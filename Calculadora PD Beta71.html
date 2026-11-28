@@ -126,6 +126,13 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .pk-ico{ display:inline-block; width:40px; height:30px; flex:0 0 40px; vertical-align:middle; image-rendering:pixelated; background:transparent url(https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png) no-repeat; }
   .pk-ico.sm{ margin:-6px 0 -4px -4px; }
   .res-ico{ width:11px; height:11px; vertical-align:-1px; display:inline-block; }   /* ícones da RES (física / especial), bem pequenos */
+  .battle-action-btn.bench-ko{ opacity:.38; cursor:default; pointer-events:none; filter:grayscale(1); }   /* banco: nocauteado esmaecido, sem clique */
+  .bench-ball{ width:14px; height:14px; }
+  [data-reorder] > button{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  [data-reorder].ro-active > button{ transition:transform .12s; }
+  [data-reorder] > button.ro-dragging{ opacity:.75; outline:2px dashed var(--mint); outline-offset:2px; transform:scale(1.06); cursor:grabbing; touch-action:none; }
+  body.pseudo-fs header{ display:none !important; }   /* tela cheia sem a Fullscreen API: some o topo da página */
+  .mono-ic{ width:1.05em; height:1.05em; vertical-align:-0.17em; flex:0 0 auto; }   /* ícones monocromáticos (MONO_ICONS) */
   .stats-ico{ width:12px; height:12px; vertical-align:-2px; margin-right:4px; color:var(--text-dim); }   /* ícone monocromático do botão Stats */
   /* Doubles: os dois cards de cada fileira com a mesma altura; no de cima o cabeçalho fica no fundo (cards alinhados) */
   .dbl-slot{ display:flex; flex-direction:column; }
@@ -135,7 +142,11 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .battle-action-title:has(.pk-ico), .battle-replacement-btn:has(.pk-ico){ overflow:visible !important; }
   /* Doubles: quem fica à ESQUERDA (slot 2 da CPU / Player 2 em cima, slot 1 do Player 1 embaixo) tem os sprites espelhados,
      virados para o outro lado — campo e banco do card */
-  .dbl-cpu .dbl-slot[data-dbl-slot="1"] .pk-ico, .dbl-me .dbl-slot[data-dbl-slot="0"] .pk-ico{ transform:scaleX(-1); }
+  .dbl-cpu .dbl-slot[data-dbl-slot="1"] .pk-ico:not(.xl), .dbl-me .dbl-slot[data-dbl-slot="0"] .pk-ico:not(.xl){ transform:scaleX(-1); }
+  /* Pokémon em campo: o espelho vai no contêiner (sem zoom) — no celular o transform junto com o zoom do sprite não era aplicado */
+  .dbl-cpu .dbl-slot[data-dbl-slot="1"] .bt-sprite, .dbl-me .dbl-slot[data-dbl-slot="0"] .bt-sprite{ transform:scaleX(-1); }
+  /* Sprite em campo centralizado pelo desenho (PK_ICON_DX mede o ícone na folha); espelhado => o deslocamento inverte junto */
+  .pk-ico.xl{ position:relative; left:var(--pkdx, 0px); }
   /* Toque duplo não amplia a página (o duplo clique confirma a ação, inclusive no layout PC do celular) */
   html, body{ touch-action:manipulation; }
   /* Status não volátil na mesma linha do item/habilidade */
@@ -493,7 +504,7 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 
   @media (max-width: 780px){ #battleResetBtn{ width:auto !important; min-width:0 !important; padding:4px 12px !important; font-size:11px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; } }
   body.force-mobile #battleResetBtn{ width:auto !important; min-width:0 !important; padding:4px 12px !important; font-size:11px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; }
-  .battle-poke-name-center{ text-align:center; font-family:var(--font-display); font-size:18px; font-weight:700; margin:0; }
+  .battle-poke-name-center{ text-align:center; font-family:var(--font-display); font-size:15px; font-weight:700; margin:0; }
   .lead-selector-row{ display:flex; align-items:center; gap:8px; margin-top:10px; padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
   .lead-selector-row label{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); text-transform:uppercase; }
   .lead-selector-row select{ flex:1; background:var(--panel-2); border:1px solid var(--line); color:var(--text); font-family:var(--font-mono); font-size:12px; padding:6px 8px; border-radius:6px; }
@@ -563,6 +574,13 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .mode-btn{ flex:0 0 auto; padding:6px 16px; font-size:12px; }
   .tab-bar{ justify-content:center; }
   .tab-bar .tab-btn{ flex:0 0 auto; padding:8px 28px; }
+  .tab-bar{ overflow-x:auto; scrollbar-width:none; }
+  .tab-bar::-webkit-scrollbar{ display:none; }
+  .tab-bar .tab-btn.btab{ padding:8px 10px 8px 16px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .tab-bar .btab-x{ font-size:11px; opacity:.55; padding:2px 4px; border-radius:4px; }
+  .tab-bar .btab-x:hover{ opacity:1; background:var(--panel-2); }
+  @media (max-width: 780px){ .tab-bar .tab-btn{ padding:8px 12px; } .tab-bar .tab-btn.btab{ padding:8px 6px 8px 10px; gap:4px; } }
+  body.force-mobile .tab-bar .tab-btn{ padding:8px 12px; }
   #battleResetBtn{ width:auto !important; min-width:180px; padding:8px 22px !important; display:block; margin-left:auto !important; margin-right:auto !important; font-size:13px; }
 }
 @media (min-width:1100px){
@@ -656,8 +674,8 @@ button.primary.battle-lutar-inline{display:block;margin-left:auto;margin-right:a
 <body>
 <div class="wrap">
   <header>
-    <button class="device-toggle" id="deviceToggle" title="Alternar layout celular / PC">💻</button>
-    <button class="theme-toggle" id="themeToggle" title="Modo noturno">🌙</button>
+    <button class="device-toggle" id="deviceToggle" title="Alternar layout celular / PC"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></button>
+    <button class="theme-toggle" id="themeToggle" title="Modo noturno"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <div class="eyebrow">Champions VGC <span class="beta-badge">BETA 31</span></div>
     <h1>Calculadora de Potencial de Dano</h1>
     <div class="sub">Sobe sua planilha, cola o paste do Showdown, e recebe o PD+ e PD- de cada golpe ofensivo do time.</div>
@@ -763,7 +781,6 @@ Adamant Nature
     </div>
   </div>
 
-  <footer>PDS+ = (Atk Final × BP Final × DMod Final × 0,44 / Def) + 2 · PDS- = PDS+ × 0,85</footer>
 </div>
 
 <datalist id="itemsList"><!-- as Mega Stones (tabela MEGA_STONES) são acrescentadas por JS ao carregar -->
@@ -784,13 +801,112 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 70; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 71; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
 const ICON_TRASH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 const ICON_LOCK_CLOSED = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 const ICON_LOCK_OPEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+// ===== Tela cheia (barra da batalha). Usa a Fullscreen API; onde ela não existe (ex.: iPhone), esconde o topo da página. =====
+function pageFullscreenOn(){ return !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('pseudo-fs')); }
+function togglePageFullscreen(){
+  const el = document.documentElement;
+  try {
+    if(document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if(document.body.classList.contains('pseudo-fs')){ document.body.classList.remove('pseudo-fs'); renderBattle(); return; }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if(req){ const r = req.call(el); if(r && r.catch) r.catch(() => { document.body.classList.add('pseudo-fs'); renderBattle(); }); return; }
+  } catch(e){}
+  document.body.classList.add('pseudo-fs'); renderBattle();
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if(typeof battle !== 'undefined' && battle) renderBattle(); }));
+// ===== Ordem dos botões (barra da batalha e grupos do ⚙️): segurar um botão e arrastar para mudar o lugar =====
+//  A ordem fica salva neste navegador (localStorage 'pd_menuOrder'). "📋 Copiar ordem dos botões" (⚙️ Geral) copia o texto para
+//  mandar e virar o padrão (MENU_ORDER_DEFAULT).
+const MENU_ORDER_DEFAULT = {};
+function menuOrderLoad(){ try { const o = JSON.parse(localStorage.getItem('pd_menuOrder') || 'null'); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
+function menuOrderSave(o){ try { localStorage.setItem('pd_menuOrder', JSON.stringify(o)); } catch(e){} }
+function menuOrderAll(){ return Object.assign({}, MENU_ORDER_DEFAULT, menuOrderLoad() || {}); }
+function menuItemKey(el){ if(el.id) return el.id; const d = Object.keys(el.dataset).filter(k => !/^ro/.test(k)).map(k => k + '=' + el.dataset[k]).join('|'); return d || el.textContent.trim().slice(0, 30); }
+function menuItems(box){ return Array.from(box.children).filter(c => c.tagName === 'BUTTON'); }
+function applyMenuOrders(root){
+  const all = menuOrderAll();
+  (root || document).querySelectorAll('[data-reorder]').forEach(box => {
+    const ord = all[box.dataset.reorder]; if(!Array.isArray(ord) || !ord.length) return;
+    const items = menuItems(box); if(items.length < 2) return;
+    const anchor = Array.from(box.children).find(c => c.tagName !== 'BUTTON' && c.tagName !== 'DATALIST' && items.indexOf(c) < 0 && box.children[box.children.length - 1] === c) || null;
+    const pos = k => { const i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
+    items.map((el, i) => ({ el, i, p: pos(menuItemKey(el)) })).sort((a, b) => a.p !== b.p ? a.p - b.p : a.i - b.i).forEach(x => box.insertBefore(x.el, anchor));
+  });
+}
+function exportMenuOrder(){
+  const cur = menuOrderAll();
+  document.querySelectorAll('[data-reorder]').forEach(box => { cur[box.dataset.reorder] = menuItems(box).map(menuItemKey); });
+  const txt = 'ORDEM DOS BOTÕES (Calculadora PD): ' + JSON.stringify(cur);
+  const done = () => presToast('Ordem copiada — é só colar no chat');
+  try { navigator.clipboard.writeText(txt).then(done, () => window.prompt('Copie o texto abaixo:', txt)); } catch(e){ window.prompt('Copie o texto abaixo:', txt); }
+}
+(function menuDrag(){
+  let st = null;   // { el, box, timer, x, y, active }
+  const HOLD_MS = 450, MOVE_TOL = 8;
+  const cancel = () => { if(!st) return; clearTimeout(st.timer); if(st.active){ st.el.classList.remove('ro-dragging'); st.box.classList.remove('ro-active'); } st = null; };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('[data-reorder] > button'); if(!el || e.button > 0) return;
+    const box = el.parentElement;
+    st = { el, box, x: e.clientX, y: e.clientY, active: false, pid: e.pointerId };
+    st.timer = setTimeout(() => { if(!st) return; st.active = true; el.classList.add('ro-dragging'); box.classList.add('ro-active'); try { navigator.vibrate && navigator.vibrate(15); } catch(_){} }, HOLD_MS);
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if(!st || e.pointerId !== st.pid) return;
+    if(!st.active){ if(Math.abs(e.clientX - st.x) > MOVE_TOL || Math.abs(e.clientY - st.y) > MOVE_TOL) cancel(); return; }
+    e.preventDefault();
+    const over = document.elementFromPoint(e.clientX, e.clientY), tgt = over && over.closest && over.closest('[data-reorder] > button');
+    if(!tgt || tgt === st.el || tgt.parentElement !== st.box) return;
+    const r = tgt.getBoundingClientRect(), after = (e.clientY > r.bottom - 2) || (e.clientY >= r.top && e.clientX > r.left + r.width / 2);
+    st.box.insertBefore(st.el, after ? tgt.nextSibling : tgt);
+  }, { capture: true, passive: false });
+  document.addEventListener('touchmove', e => { if(st && st.active) e.preventDefault(); }, { passive: false });
+  const end = e => {
+    if(!st) return;
+    if(st.active){
+      const o = menuOrderLoad() || {}; o[st.box.dataset.reorder] = menuItems(st.box).map(menuItemKey); menuOrderSave(o);
+      const el = st.el; const kill = ev => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', kill, true), 400);
+    }
+    cancel();
+  };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', () => cancel(), true);
+  document.addEventListener('contextmenu', e => { if(st && e.target.closest && e.target.closest('[data-reorder]')) e.preventDefault(); }, true);
+})();
+// ===== Ícones monocromáticos (SVG na cor do texto: currentColor) — substituem os emojis coloridos da interface =====
+const MONO_ICONS = {
+  pokeball: '<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 6.5 6 3H3v3l3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  log: '<path d="M8 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8"/><path d="M8 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3"/><path d="M10 9h7M10 13h7M10 17h4"/>',
+  potion: '<path d="M9 3h6M10 3v5l-5 9a2.5 2.5 0 0 0 2.2 4h9.6a2.5 2.5 0 0 0 2.2-4l-5-9V3"/><path d="M7.5 14h9"/>',
+  revive: '<path d="M12 2 20 12 12 22 4 12z"/><path d="M12 7v10M8.5 12h7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  harshsun: '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v3M12 20v3M3.5 3.5l2.1 2.1M18.4 18.4l2.1 2.1M1 12h3M20 12h3M3.5 20.5l2.1-2.1M18.4 5.6l2.1-2.1"/>',
+  rain: '<path d="M7 15a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 9 3 3 0 0 1 18 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  heavyrain: '<path d="M7 13a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 7 3 3 0 0 1 18 13z" fill="currentColor"/><path d="M7 16l-1.5 5M11 16l-1.5 5M15 16l-1.5 5M19 16l-1.5 5"/>',
+  sand: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/><circle cx="6" cy="20" r=".6" fill="currentColor"/><circle cx="11" cy="20" r=".6" fill="currentColor"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2"/>',
+  wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
+  psychic: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+  mist: '<path d="M4 8h12M2 12h18M6 16h14M4 20h10"/>',
+  laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  fullscreenExit: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+};
+function monoIcon(name, cls){ const b = MONO_ICONS[name]; if(!b) return ''; return `<svg class="mono-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`; }
 const ICON_DICE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>`;
 
 const TYPE_CHART = {
@@ -898,6 +1014,8 @@ const HEAVY_SLAM_MOVES = new Set(["Heavy Slam","Heat Crash"].map(normKey));
 const FLING_MOVES = new Set(["Fling"].map(normKey));
 const RECHARGE_MOVES = new Set(['hyper beam','giga impact','blast burn','hydro cannon','frenzy plant','rock wrecker','roar of time','prismatic laser','eternabeam','meteor assault'].map(normKey));
 const SUCKER_PUNCH_MOVES = new Set(['sucker punch','thunderclap'].map(normKey));
+// Upper Hand: a ação do alvo (ainda não feita) é golpe de dano com prioridade efetiva de +1 a +3 (inclusive o próprio Upper Hand)
+function upperHandTargetOK(x){ return !!x && x.type === 'move' && !x.done && !(x.move && x.move.isStruggle) && x.priority >= 1 && x.priority <= 3; }
 const THAW_MOVES = new Set(['scald','scorching sands','steam eruption'].map(normKey));
 const DRAIN_MOVES_50 = new Set(['Absorb','Mega Drain','Giga Drain','Drain Punch','Horn Leech','Bitter Blade','Leech Life','Matcha Gotcha','Parabolic Charge','Dream Eater'].map(normKey));
 const DRAIN_MOVES_75 = new Set(['Oblivion Wing','Draining Kiss'].map(normKey));
@@ -1132,7 +1250,7 @@ function seedSpDBonus(poke){ if(__seedsDisabled) return 0; const k = normKey(pok
 
 let DEX = {}, MOVES = {}, STATUS_MOVES = {}, currentPokemons = [];
 // Recarregar / fechar sem querer: o navegador pede confirmação quando há planilha carregada ou batalha em andamento
-window.addEventListener('beforeunload', e => { try { if(Object.keys(DEX).length || (typeof battle !== 'undefined' && battle)){ e.preventDefault(); e.returnValue = ''; return ''; } } catch(err){} });
+window.addEventListener('beforeunload', e => { try { if(Object.keys(DEX).length || (typeof battle !== 'undefined' && battle) || (typeof BT !== 'undefined' && BT.tabs.length)){ e.preventDefault(); e.returnValue = ''; return ''; } } catch(err){} });
 let critState={}, weatherState={}, terrainState={}, glaiveRushState={}, burnState={}, multiHitState={}, helpingHandState={}, bpCustomMultState={}, otherMultState={}, auroraVeilState={}, multiscaleState={}, friendGuardState={}, filterState={}, fluffyState={}, auraGuardState={}, flashFireAtivadoState={}, defesaCustomState={}, auraState={}, fallenState={}, chargeAtivadoState={}, steelySpiritState={}, acrobaticsNoItemState={}, knockOffItemState={}, lowKickState={}, lowKickTargetState={}, effectivenessState={}, stageState={}, hpState={}, hpPercentState={}, hpMaxOverrideState={}, hpUnlockedState={}, evUnlockedState={}, hpResBonusState={}, rageFistState={}, foulPlayBaseState={}, foulPlayNatureState={}, foulPlayFinalState={}, foulPlayTargetNameState={}, foulPlaySPState={}, hsBpIdx={}, hsUserPokeName={}, hsTargetPokeName={}, hsUserWeightOverride={}, hsTargetWeightOverride={}, flingBPState={}, risingVoltageTargetGroundedState={};
 let openHPPanels = new Set(), deleteMode = false, deletedMoveKeys = {};
 let displayMode = 'dr', resRankFiltro = 'all', rankFiltro = 'all', openEVPanels = new Set();
@@ -1149,6 +1267,7 @@ let battleCritEnabled = true;
 let battleResCurrentHP = true;
 let battleAccuracyEnabled = true;
 let battlePPEnabled = true;
+let battleShowAccInfo = false;   // mostra "Acc NN" nos botões de golpe (desligado por padrão)
 const battleUsePDR = true;
 let battleShowDamageAsPercent = true;
 let openStatsPanels = new Set();
@@ -1530,7 +1649,32 @@ function pkIconIdx(name){
 function pkIcon(name, extraClass){
   const n = pkIconIdx(name);
   if(n == null) return '';
-  return `<span class="pk-ico${extraClass ? ' ' + extraClass : ''}" style="background-position:${-(n % 12) * 40}px ${-Math.floor(n / 12) * 30}px" aria-hidden="true"></span>`;
+  const dx = (extraClass === 'xl') ? pkIconDx(n) : 0;   // Pokémon em campo: centraliza o desenho (não a caixa de 40 px) sob o nome
+  return `<span class="pk-ico${extraClass ? ' ' + extraClass : ''}" style="background-position:${-(n % 12) * 40}px ${-Math.floor(n / 12) * 30}px${dx ? `;--pkdx:${dx}px` : ''}" aria-hidden="true"></span>`;
+}
+// Os ícones da folha não ficam centralizados dentro da caixa de 40×30. Lê a folha uma vez (canvas) e mede, por ícone, quanto o
+// desenho está deslocado do centro. Se a folha não puder ser lida (sem CORS / offline), não desloca nada.
+const PK_ICON_DX = {};
+let __pkSheet = null;
+(function pkSheetMeasure(){
+  try {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { try {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      __pkSheet = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+      if(typeof battle !== 'undefined' && battle) renderBattle();
+    } catch(e){ __pkSheet = null; } };
+    img.src = 'https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png';
+  } catch(e){}
+})();
+function pkIconDx(n){
+  if(PK_ICON_DX[n] !== undefined) return PK_ICON_DX[n];
+  const S = __pkSheet; if(!S) return 0;
+  const x0 = (n % 12) * 40, y0 = Math.floor(n / 12) * 30; let mn = 40, mx = -1;
+  if(y0 + 30 > S.h) return (PK_ICON_DX[n] = 0);
+  for(let y = 0; y < 30; y++) for(let x = 0; x < 40; x++){ if(S.d[((y0 + y) * S.w + x0 + x) * 4 + 3] > 24){ if(x < mn) mn = x; if(x > mx) mx = x; } }
+  return (PK_ICON_DX[n] = mx < 0 ? 0 : Math.round(20 - (mn + mx + 1) / 2));
 }
 function findDexEntry(name){
   if(!name) return null;
@@ -2481,15 +2625,25 @@ function auraResolve(){
   const f = auraFieldAbilities();
   const fa = f.has('fairy aura'), da = f.has('dark aura'), ab = f.has('aura break');
   const sig = `${fa ? 1 : 0}${da ? 1 : 0}${ab ? 1 : 0}`;
-  if(sig !== _auraSig){ _auraSig = sig; auraSelBattle = null; }          // o campo mudou: volta ao automático
-  const visible = auraBarEnabled || fa || da;                             // Aura Break sozinho não mostra a barra
-  let mode = 'none';
-  if(visible) mode = auraSelBattle != null ? auraSelBattle : ((ab && (fa || da)) ? 'break' : (fa && da) ? 'both' : fa ? 'fairy' : da ? 'dark' : 'none');
-  return { mode, fa, da, ab, visible };
+  _auraSig = sig;
+  // Aura escolhida à mão: continua ativa até ser trocada (mesmo que o campo mude ou que a opção "Barra de Aura" seja desligada).
+  //  Se Aura Break estiver em campo e a escolha não for Break, a aura escolhida fica INVERTIDA (×3072/4096 em vez de ×5448/4096).
+  const man = auraSelBattle != null && auraSelBattle !== '' ? auraSelBattle : null;
+  const bar = auraBarEnabled || fa || da;                                 // Aura Break sozinho não mostra a barra
+  const visible = bar || man != null;
+  let mode = 'none', inv = false;
+  if(man != null){ mode = man; inv = ab && man !== 'break'; }
+  else if(bar) mode = (ab && (fa || da)) ? 'break' : (fa && da) ? 'both' : fa ? 'fairy' : da ? 'dark' : 'none';
+  return { mode, fa, da, ab, visible, bar, inv, manual: man != null };
 }
 function auraEffect(moveType){
   if(moveType !== 'Fairy' && moveType !== 'Dark') return null;
   const r = auraResolve();
+  if(r.inv){   // aura escolhida à mão + Aura Break em campo: invertida
+    if(moveType === 'Fairy' && (r.mode === 'fairy' || r.mode === 'both')) return { mult: AURA_BREAK, label: 'Aura Break: Fairy (×3072/4096)' };
+    if(moveType === 'Dark' && (r.mode === 'dark' || r.mode === 'both')) return { mult: AURA_BREAK, label: 'Aura Break: Dark (×3072/4096)' };
+    return null;
+  }
   if(moveType === 'Fairy' && (r.mode === 'fairy' || r.mode === 'both')) return { mult: AURA_BOOST, label: 'Fairy Aura (×5448/4096)' };
   if(moveType === 'Dark' && (r.mode === 'dark' || r.mode === 'both')) return { mult: AURA_BOOST, label: 'Dark Aura (×5448/4096)' };
   if(r.mode === 'break'){
@@ -2502,7 +2656,7 @@ function auraBarVisible(){ return auraResolve().visible; }
 // Barra: só os nomes (Fairy, Dark, Break, Fairy/Dark). Sem nenhuma aura ativa mostra apenas "Aura".
 function auraSelectHtml(attrs, extraStyle){
   const r = auraResolve();
-  const opts = ['fairy','dark','break','both'].map(k => `<option value="${k}"${r.mode === k ? ' selected' : ''}>${AURA_LABELS[k]}</option>`).join('');
+  const opts = ['fairy','dark','break','both'].map(k => `<option value="${k}"${r.mode === k ? ' selected' : ''}>${AURA_LABELS[k]}${r.inv && r.mode === k ? ' invertida' : ''}</option>`).join('');
   const none = r.mode === 'none' ? '<option value="" selected hidden>Aura</option>' : '';
   return `<select ${attrs} title="Aura (BP Mod): Fairy/Dark ×5448/4096 · Break ×3072/4096" style="${extraStyle || ''}">${none}${opts}</select>`;
 }
@@ -2616,7 +2770,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3628,6 +3782,7 @@ function condList(side, idx){
   add(v.magnetRise > 0, '🧲', 'Magnet Rise', 'flutuando: imune a golpes Ground', v.magnetRise > 0 ? v.magnetRise + 't' : '');
   add(v.tele > 0, '🪶', 'Telekinesis', 'no ar: imune a Ground e todo golpe contra ele acerta', v.tele > 0 ? v.tele + 't' : '');
   add(v.smacked, '⬇️', 'Derrubado (Smack Down)', 'fica no chão até sair de campo');
+  add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
   add(sub > 0, '🧸', 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
   add(v.gastro, '🚫', 'Gastro Acid', 'habilidade suprimida');
@@ -3701,6 +3856,7 @@ function volBadgesHtml(side, idx){
   if(v.smacked) b.push(['⬇️', 'Derrubado ao chão (Smack Down / Thousand Arrows)']);
   if(v.confused > 0) b.push(['💫', 'Confuso']);
   if(v.perish > 0) b.push(['🎵', `Perish Song — contagem ${v.perish}`]);
+  if(v.encore && v.encore.turns > 0) b.push(['👏', `Encore: só ${v.encore.name} — ${v.encore.turns}t`]);
   if(v.wideOpen) b.push(['🎯', battle.turn >= v.wideOpen ? 'Wide Open (Glaive Rush): dano ×2 e sempre acerta neste turno' : 'Wide Open (Glaive Rush): no próximo turno']);
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
 }
@@ -3749,16 +3905,18 @@ const CONFUSE_STATUS = { 'confuse ray': null, 'sweet kiss': null, 'swagger': ['A
 const CHOICE_ITEMS = new Set(['choice band','choice specs','choice scarf']);
 function choiceLockOf(side, idx){ if(!battle || idx == null) return null; const v = volPeek(side, idx); return (v.choice && CHOICE_ITEMS.has(heldItem(side, idx))) ? v.choice : null; }
 function choiceBlocks(side, idx, name){ const c = choiceLockOf(side, idx); return !!c && normKey(baseMoveNameFromKey(name || '')) !== c; }
-// Fake Out: só pode ser escolhido no 1º turno do Pokémon em campo. Fora dele o botão fica desativado e a CPU não escolhe.
+// Fake Out / First Impression: só podem ser escolhidos no 1º turno do Pokémon em campo. Fora dele o botão fica desativado e a CPU
+//  não escolhe (mod Champions: onDisableMove). Preso pelo Encore num deles fora do 1º turno => Struggle.
+const FIRST_TURN_MOVES = new Set(['fake out', 'first impression']);
 function fakeOutBlocks(side, idx, name){
-  if(!battle || !battle.sides || normKey(baseMoveNameFromKey(name || '')) !== 'fake out') return false;
+  if(!battle || !battle.sides || !FIRST_TURN_MOVES.has(normKey(baseMoveNameFromKey(name || '')))) return false;
   const S = battle.sides[side]; if(!S) return false;
   const ent = battle.format === 'doubles' ? ((S.entry || {})[idx] || 0) : (S.currentEntryTurn || 0);
   return battle.turn !== ent + 1;
 }
 // Golpe que não pode ser escolhido agora (item Choice ou Fake Out fora do 1º turno).
-function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name); }
-function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : (fakeOutBlocks(side, idx, name) ? 'Fake Out só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
+function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name); }
+function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
 function choiceLockSet(side, idx, name){ if(CHOICE_ITEMS.has(heldItem(side, idx)) && !volPeek(side, idx).choice) volOf(side, idx).choice = normKey(baseMoveNameFromKey(name || '')); }
 // ===== Rest / Sleep Talk / Yawn =====
 // Rest: HP cheio e dorme exatamente 2 turnos (Early Bird: 1). Cura outros status não voláteis. side.restSleep[idx] = turnos.
@@ -4196,7 +4354,7 @@ function _sortRandomMoves(poke, arr){
 // Stalwart (Champions): ignora o substituto dos alvos nos golpes do usuário (dano e status) e ignora o que atrai golpes
 //  (Follow Me / Rage Powder / Lightning Rod / Storm Drain). Showdown: tracksTarget (Battle#getTarget) para o redirecionamento.
 function ignoresSubs(p){ return normKey((p && p.ability) || '') === 'stalwart'; }
-function subUp(n, p){ return ignoresSubs(p) ? 0 : (n || 0); }
+function subUp(n, p){ return (ignoresSubs(p) || normKey((p && p.ability) || '') === 'infiltrator') ? 0 : (n || 0); }   // Stalwart / Infiltrator (Showdown: move.infiltrates) passam pelo substituto também em golpes de status
 // Blaze / Torrent / Overgrow / Swarm (só na batalha): o stat de ataque ×1,5 quando o HP está em 1/3 ou menos
 const PINCH_ABILITIES = { 'blaze': { type: 'Fire', name: 'Blaze' }, 'torrent': { type: 'Water', name: 'Torrent' }, 'overgrow': { type: 'Grass', name: 'Overgrow' }, 'swarm': { type: 'Bug', name: 'Swarm' } };
 // ===== Electric Boost (Charge / Electromorphosis) — Showdown data/moves.ts (charge.condition), Gen 9. Singles e Doubles.
@@ -4498,6 +4656,12 @@ function glaiveRushClear(sd, idx, a){
 function asleepLike(sd, idx){ return getStatusOf(sd, idx) === 'Asleep' || abOf(sd, idx) === 'comatose'; }   // Comatose: conta como dormindo
 function itemNameNow(sd, idx){ const p = battle.sharedPrepared[idx]; if(!p || itemGoneIdx(idx, sd)) return ''; return p.itemReal || p.item || ''; }   // item segurado (Magic Room não tira o item)
 function isMorpeko(p){ return !!p && /^morpeko/i.test(String(p.realName || p.name || '')); }
+// CPU (Médio/Difícil): Upper Hand não serve contra quem não tem golpe de dano com prioridade +1 a +3
+function cpuUpperHandUseless(m, tIdx){
+  if(!m || normKey(baseMoveNameFromKey(m.moveKey || m.Name || '')) !== 'upper hand') return false;
+  const tp = battle.sharedPrepared[tIdx]; if(!tp) return true;
+  return !(tp.moveResults || []).some(x => { const pr = effMovePriority(tp, x.moveKey); return pr >= 1 && pr <= 3; });
+}
 function battleMoveFailReason(sd, idx, m, tSd, tIdx){
   if(!m || m.isStruggle) return null;
   const k = normKey(baseMoveNameFromKey(m.moveKey || m.Name || '')), p = battle.sharedPrepared[idx];
@@ -4696,6 +4860,9 @@ function hungerSwitchLines(){
   return out;
 }
 // extra = { hh: 1.5 } → Helping Hand (Doubles): BP ×1,5 (detalhado em "BP Final" no log de cálculo).
+// Fickle Beam: true só durante os hits de um uso que sorteou os 30% (prévias e estimativas não usam)
+let __fickleAllOut = false;
+function fickleRoll(mk){ return mk === 'fickle beam' && battleRandom() < 0.3; }
 function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, noMulti, extra){
   const _mm = moveResult && !__moldCalled && MOLD_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || ''))) && attacker;
   if(!_mm) return _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, noMulti, extra);
@@ -4795,6 +4962,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     const _asd = battleSideOfPrepared(attacker) || ((locOfPrepared(attacker) || {}).side);   // também a prévia da Mega marcada
     if(_asd && flashFireActive(_asd)){ bpVal = Math.trunc(bpVal * 1.5); _bpLabels.push('Flash Fire (×1.5)'); }
   }
+  // Fickle Beam (Showdown onBasePower: randomChance(3,10) → chainModify(2)): o sorteio é feito uma vez por uso (fickleRoll) na hora do golpe
+  if(__fickleAllOut && normKey(baseMoveNameFromKey(moveResult.moveKey || '')) === 'fickle beam'){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push('Fickle Beam (×2)'); }
   // Electric Boost (Charge / Electromorphosis): golpe Electric com poder ×2 (Showdown: condition charge, onBasePower chainModify(2))
   { const _aL = (battle && battle.sides) ? locOfPrepared(attacker) : null;
     if(d.moveType === 'Electric' && _aL && electricBoostOn(_aL.side, _aL.idx) && !_bpLabels.some(l => /electric boost|charge \(/i.test(l))){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push('Electric Boost (×2)'); } }
@@ -4902,7 +5071,7 @@ function refreshBattlePrepared(){
 // Sem nenhum golpe usável (sem PP ou bloqueado pela Gravity): só resta Struggle.
 function sideHasNoPP(side){
   const s = battle.sides[side];
-  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx)) return false;
+  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx)) return false;
   const pool = s.pp[s.activePokeIdx] || {};
   const keys = Object.keys(pool);
   if(keys.length === 0) return false;
@@ -4950,9 +5119,9 @@ function setBattleTerrain(t, side, startTurn){
 }
 function envTurnsText(info){
   if(!info) return '';
-  if(info.dur === null) return ' · ∞';
+  if(info.dur === null) return ' ∞';
   const left = Math.max(0, Math.min(info.dur, info.dur - (battle.turn - info.start)));
-  return ' · ' + left + 't';
+  return ' ' + left + 't';
 }
 function tickEnvironment(turnLog){
   let changed = false;
@@ -5132,6 +5301,60 @@ function isSoundMove(name){ return SOUND_MOVES.has(normKey(baseMoveNameFromKey(n
 function throatChopped(sd, idx){ return volPeek(sd, idx).throatChop > 0; }
 function throatChopApply(sd, idx){ const v = volOf(sd, idx); if(!(v.throatChop > 0)) v.throatChop = 2; }
 function throatChopBlocks(sd, idx, name){ return !!battle && throatChopped(sd, idx) && isSoundMove(name); }
+// ===== Encore (Showdown Gen 9 + mod Champions; Singles e Doubles) =====
+//  vol.encore = { mk, name, turns }: só pode usar o último golpe usado. Dura exatamente 3 turnos: se o alvo ainda vai agir no turno,
+//  a ação dele vira o golpe do Encore (conta este turno); se já agiu (ou vai trocar), conta a partir do próximo turno.
+//  Falha: alvo sem último golpe, já sob Encore, golpe com a flag failencore ou sem PP. Ignora o substituto (bypasssub); Magic Bounce reflete.
+//  Termina antes se o golpe ficar sem PP. Preso num golpe bloqueado (First Impression fora do 1º turno, sem PP...) => Struggle.
+const ENCORE_FAIL_MOVES = new Set(['assist','copycat','encore','me first','metronome','mimic','mirror move','nature power','sketch','sleep talk','struggle','transform']);
+const ENCORE_TURNS = 3;
+function encoreOf(sd, idx){ const e = volPeek(sd, idx).encore; return e && e.turns > 0 ? e : null; }
+function encoreBlocks(sd, idx, name){ const e = !!battle && encoreOf(sd, idx); return !!e && normKey(baseMoveNameFromKey(name || '')) !== e.mk; }
+function encorePoolKey(sd, idx, mk){ const pool = battle.sides[sd].pp[idx] || {}; return Object.keys(pool).find(k => normKey(baseMoveNameFromKey(k)) === mk) || null; }
+function lastMoveOf(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? ((S.lastMove || {})[idx] || null) : (S.activePokeIdx === idx ? (S.lastMoveKey || null) : null); }
+function encoreApply(aSd, aIdx, tSd, tIdx, attIgnores){
+  let sd = tSd, i = tIdx, pre = '';
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, 'Encore') + ' '; }
+  const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  if(encoreOf(sd, i)) return { fail: pre + p.name + ' já está sob Encore' };
+  const lm = lastMoveOf(sd, i);
+  if(!lm) return { fail: pre + p.name + ' ainda não usou nenhum golpe' };
+  const pk = encorePoolKey(sd, i, lm);
+  if(ENCORE_FAIL_MOVES.has(lm) || !pk) return { fail: pre + 'Encore não funciona com ' + ((findMoveInfo(lm) || {}).Name || pk || lm) };
+  if(battlePPEnabled && (battle.sides[sd].pp[i][pk] || 0) <= 0) return { fail: pre + pk + ' está sem PP' };
+  volOf(sd, i).encore = { mk: lm, name: pk, turns: ENCORE_TURNS };
+  return { text: pre + LF.encoreStart(p.name, pk), sd, idx: i };
+}
+// Ação forçada pelo Encore (Singles): o golpe do Encore, ou Struggle se ele estiver bloqueado.
+function encoreForcedAction(sd){
+  const S = battle.sides[sd], idx = S.activePokeIdx, e = encoreOf(sd, idx), act = getSidePrepared(sd); if(!e || !act) return null;
+  if(sideHasNoPP(sd) && act.struggle) return buildAction(sd, 'move', act.struggle.moveKey);
+  const dm = act.moveResults.find(m => normKey(baseMoveNameFromKey(m.moveKey)) === e.mk); if(dm) return buildAction(sd, 'move', dm.moveKey);
+  const sm = (act.statusMoves || []).find(m => normKey(m.Name) === e.mk); if(sm) return buildAction(sd, 'status-move', sm.Name);
+  return act.struggle ? buildAction(sd, 'move', act.struggle.moveKey) : null;
+}
+// Doubles: golpe { type, move } forçado pelo Encore para o Pokémon idx (Struggle se bloqueado).
+function dEncoreForced(sd, idx){
+  const e = encoreOf(sd, idx), p = battle.sharedPrepared[idx]; if(!e || !p) return null;
+  const pool = battle.sides[sd].pp[idx] || {}, usable = k => (!battlePPEnabled || pool[k] === undefined || pool[k] > 0) && !gravityBlocks(k) && !moveLockBlocks(sd, idx, k);
+  if(usable(e.name)){
+    const dm = p.moveResults.find(m => normKey(baseMoveNameFromKey(m.moveKey)) === e.mk); if(dm) return { type: 'move', move: dm };
+    const sm = (p.statusMoves || []).find(m => normKey(m.Name) === e.mk); if(sm) return { type: 'status-move', move: sm };
+  }
+  return p.struggle ? { type: 'move', move: p.struggle } : null;
+}
+// Fim do turno: contagem do Encore (acaba antes se o golpe ficou sem PP).
+function encoreTickLines(){
+  const out = [];
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
+    const v = volPeek(sd, i), p = battle.sharedPrepared[i]; if(!v.encore) return;
+    const pk = encorePoolKey(sd, i, v.encore.mk);
+    v.encore.turns--;
+    if(v.encore.turns <= 0 || !pk || (battlePPEnabled && (battle.sides[sd].pp[i][pk] || 0) <= 0)){ delete v.encore; if(p) out.push(LF.encoreEnd(p.name)); }
+  }));
+  return out;
+}
 // Uproar: 3 usos seguidos (preso no golpe, sem gastar PP nos seguintes); ao começar acorda todos; ninguém dorme enquanto durar.
 function uproarActive(){ return !!battle && ['A','B'].some(sd => fieldMons(sd).some(i => volPeek(sd, i).uproar > 0)); }
 function uproarLockOf(sd, idx){ const v = volPeek(sd, idx); return v.uproar > 0 ? { name: 'Uproar', moveKey: v.uproarKey, kind: 'uproar' } : null; }
@@ -5164,7 +5387,7 @@ function uproarThroatTickLines(){
 //  Focus Energy / Lansat Berry +2, Dragon Cheer +1 (+2 se o alvo é Dragon). Golpes de crítico garantido: sempre.
 //  Battle Armor / Shell Armor do alvo impedem (Mold Breaker ignora). Golpes de dano direto e confusão nunca são críticos.
 // Lista do usuário (Bulbapedia "Moves with a high critical-hit ratio"):
-const HIGH_CRIT_MOVES = new Set(['10,000,000 volt thunderbolt','aeroblast','air cutter','aqua cutter','attack order','blaze kick','crabhammer','cross chop','cross poison','dire claw','dragon claw','drill run','esper wing','ivy cudgel','karate chop','leaf blade','night slash','plasma fists','poison tail','psycho cut','razor leaf','razor wind','shadow blast','shadow claw','sky attack','slash','snipe shot','spacial rend','stone edge','triple arrows'].map(normKey));
+const HIGH_CRIT_MOVES = new Set(['10,000,000 volt thunderbolt','aeroblast','air cutter','aqua cutter','attack order','blaze kick','crabhammer','cross chop','cross poison','drill run','esper wing','ivy cudgel','karate chop','leaf blade','night slash','poison tail','psycho cut','razor leaf','razor wind','shadow blast','shadow claw','sky attack','slash','snipe shot','spacial rend','stone edge','triple arrows'].map(normKey));
 const DIRECT_DAMAGE_MOVES = new Set(['bide','comeuppance','counter','dragon rage','endeavor','final gambit','guardian of alola','metal burst','mirror coat',"nature's madness",'night shade','psywave','ruination','seismic toss','shadow half','sonic boom','super fang']);
 function critStageOf(sd, idx){
   const p = battle && battle.sharedPrepared[idx]; if(!p) return 0;
@@ -5429,7 +5652,7 @@ function cpuChooseAction(side){
     if(EXPLOSIVE_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && (normKey(active.ability || '') === 'damp' || normKey(opp.ability || '') === 'damp')) return false;
     if(gravityBlocks(m.moveKey)) return false;   // Gravity: não pode ser escolhido
     if(moveLockBlocks(side, battle.sides[side].activePokeIdx, m.moveKey)) return false;   // preso pelo item Choice
-    if(logic !== 'random' && battleMoveFailReason(side, battle.sides[side].activePokeIdx, m, oppSide, battle.sides[oppSide].activePokeIdx)) return false;   // golpe que vai falhar (Snore acordado, Steel Roller sem terreno...)
+    if(logic !== 'random' && (battleMoveFailReason(side, battle.sides[side].activePokeIdx, m, oppSide, battle.sides[oppSide].activePokeIdx) || cpuUpperHandUseless(m, battle.sides[oppSide].activePokeIdx))) return false;   // golpe que vai falhar (Snore acordado, Steel Roller sem terreno...)
     if(!battlePPEnabled) return true;
     const ppKey = baseMoveNameFromKey(m.moveKey);
     const cur = ppPool[ppKey];
@@ -5941,7 +6164,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -5950,6 +6173,17 @@ function _executeAction(action, ordered, actionIdx){
         return { side: action.side, type: 'move-miss', attackerName: attacker.name, moveName: action.move.Name, semiDodge: defender.name };
       { const _ea = electricStatusAbsorb(action.side, attackerActiveIdx, defSide, _dIdx, action.move); if(_ea) return _txtS(_ea); }   // Volt Absorb / Motor Drive / Lightning Rod
       if(pranksterDarkBlocks(action, defender, true)) return _failS(LF.pranksterDark(defender.name));   // Prankster x Dark
+      if(moveNameKey === 'encore'){   // ignora o substituto (bypasssub)
+        const _en = encoreApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
+        if(_en.fail) return _failS(_en.fail);
+        // mod Champions: se o alvo ainda vai usar um golpe neste turno, a ação vira o golpe do Encore; senão conta a partir do próximo turno
+        const _j = ordered ? ordered.findIndex((x, k) => k > actionIdx && x.side === _en.sd && (x.type === 'move' || x.type === 'status-move')) : -1;
+        if(_j < 0) volOf(_en.sd, _en.idx).encore.turns++;
+        else { const _na = encoreForcedAction(_en.sd), _cur = ordered[_j];
+          if(_na && normKey(baseMoveNameFromKey(_cur.move.moveKey || _cur.move.Name || '')) !== normKey(baseMoveNameFromKey(_na.move.moveKey || _na.move.Name || ''))){
+            _cur.type = _na.type; _cur.move = _na.move; _cur.pranksterBoosted = _na.pranksterBoosted; } }
+        return _txtS(_en.text);
+      }
       if(moveNameKey === 'after you'){
         const _op = ordered ? ordered.findIndex(a => a.side === defSide) : -1, _oa = _op >= 0 ? ordered[_op] : null;
         if(!_oa || _op < actionIdx || !(_oa.type === 'move' || _oa.type === 'status-move')) return _failS(defender.name + ' já agiu ou não vai usar golpe');
@@ -6242,10 +6476,10 @@ function _executeAction(action, ordered, actionIdx){
     }
   }
 
-  if(moveNameKey === 'fake out'){
+  if(FIRST_TURN_MOVES.has(moveNameKey)){   // Fake Out / First Impression
     const entTurn = attackerSideState.currentEntryTurn || 0;
     if(battle.turn !== entTurn + 1){
-      return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: 'Fake Out', reason: 'não é o primeiro turno em campo' };
+      return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: baseMoveNameFromKey(action.move.moveKey || action.move.Name), reason: 'não é o primeiro turno em campo' };
     }
   }
 
@@ -6267,6 +6501,12 @@ function _executeAction(action, ordered, actionIdx){
     }
   }
 
+  // Upper Hand (Showdown onTry): falha se o alvo não vai usar, depois dele, um golpe de dano com prioridade de +1 a +3
+  //  (prioridade efetiva: Gale Wings etc. contam). Se acertar, o flinch vem do efeito secundário da planilha (100%).
+  if(moveNameKey === 'upper hand'){
+    const _uj = ordered ? ordered.findIndex((x, k) => k > actionIdx && x.side === defSide) : -1, _ux = _uj >= 0 ? ordered[_uj] : null;
+    if(!upperHandTargetOK(_ux)) return { side: action.side, type: 'sucker-fail', attackerName: attacker.name, moveName: action.move.moveName };
+  }
   if(moveNameKey === 'poltergeist') battle._preLines = [LF.poltergeist(defender.name, itemNameNow(defSide, defenderSideState.activePokeIdx))];   // antes da checagem de precisão
   const accRoll = battleRandom() * 100;
   const moveInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
@@ -6334,6 +6574,8 @@ function _executeAction(action, ordered, actionIdx){
   let contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false;
   const abilNotes = [];
   let _csPending = null;   // Static / Flame Body / Spicy Spray de golpe de 1 hit: aplicado depois (como antes)
+  const _fickle = fickleRoll(moveNameKey); __fickleAllOut = _fickle;
+  try {
   for(let h = 0; h < nHits; h++){
     // Triple Axel/Kick e Population Bomb: checagem de precisão antes de cada hit. Skill Link: só a checagem inicial.
     if(h > 0 && perHitAcc && !skillLink && battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ missAt = h + 1; break; }
@@ -6399,6 +6641,7 @@ function _executeAction(action, ordered, actionIdx){
     if(_esSleep) break;   // Effect Spore fez o atacante dormir
     if(s.hp[s.activePokeIdx] <= 0) break;
   }
+  } finally { __fickleAllOut = false; }
   const subbed = subAbsorbed > 0 && hpDamageDone === 0;
   const isCrit = hits.some(h => h.isCrit);
   const rollIdx = hits[0].rollIdx;
@@ -6613,7 +6856,7 @@ function _executeAction(action, ordered, actionIdx){
     rollIdx, causesRecharge, hits, multiStrike: nHits > 1 || !!tripleBP, missAt,
     isCrit, focusSashConsumed, sturdyHeld, endureHeld, thawedDefender,
     drainHeal, drainApplicable, drainPct, drainHpBefore, drainHpAfter, drainDealt: dealt, attackerMaxHp: attacker.hpMax,
-    hitNote, recoil: recoilDmg, recoilBlockedBy, attackerFainted, contactKO: _contactKO || _oozeKO || _loKO, fgFaint: moveNameKey === 'final gambit' && selfKO, selfKO, isStruggle: isStruggleMove,
+    hitNote, fickle: _fickle && !!lastRes && lastRes.typeEff > 0, recoil: recoilDmg, recoilBlockedBy, attackerFainted, contactKO: _contactKO || _oozeKO || _loKO, fgFaint: moveNameKey === 'final gambit' && selfKO, selfKO, isStruggle: isStruggleMove,
     _split: true, _after, _faintLater: selfKO && _defKO(),   // _after: linhas de dreno / recuo / autodestruição / Life Orb / Shell Bell (runTurn)
     subHit: subbed, subAbsorbed, subBroken, subRemain: s.sub || 0, pivot, eject: ejectSide,
     doubleKO: attackerFainted && s.hp[s.activePokeIdx] <= 0,
@@ -6702,7 +6945,7 @@ function snapshotBattle(){
     weatherInfo: battle.weatherInfo ? JSON.parse(JSON.stringify(battle.weatherInfo)) : null,
     terrainInfo: battle.terrainInfo ? JSON.parse(JSON.stringify(battle.terrainInfo)) : null,
     gravity: battle.gravity || 0,
-    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0,
+    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
     megaOv: JSON.parse(JSON.stringify(battle.megaOv || {})), megaUsed: Object.assign({ A: false, B: false }, battle.megaUsed || {}), megaPend: JSON.parse(JSON.stringify(battle.megaPend || { A: {}, B: {} })), lrBase: JSON.parse(JSON.stringify(battle.lrBase || {})),
     sides: {
@@ -6728,7 +6971,8 @@ function restoreSnapshot(snap){
   battle.weatherInfo = snap.weatherInfo ? JSON.parse(JSON.stringify(snap.weatherInfo)) : null;
   battle.terrainInfo = snap.terrainInfo ? JSON.parse(JSON.stringify(snap.terrainInfo)) : null;
   battle.gravity = snap.gravity || 0;
-  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.plasmaTurn = null; battle.electrify = {};
+  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0;
+  battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {}));   // Illusion: o disfarce volta junto com o Undo battle.plasmaTurn = null; battle.electrify = {};
   battle.itemOv = JSON.parse(JSON.stringify(snap.itemOv || {}));
   battle.megaOv = JSON.parse(JSON.stringify(snap.megaOv || {})); battle.megaUsed = Object.assign({ A: false, B: false }, snap.megaUsed || {}); battle.megaPend = JSON.parse(JSON.stringify(snap.megaPend || { A: {}, B: {} })); battle.lrBase = JSON.parse(JSON.stringify(snap.lrBase || {}));
   battle.pausedTurn = null;
@@ -7197,6 +7441,10 @@ function resolveBattleTurn(){
     actions.push(bAction);
   }
 
+  // Encore: quem está sob Encore só usa o golpe do Encore (Struggle se ele estiver bloqueado)
+  { const _mkOf = x => normKey(baseMoveNameFromKey((x.move && (x.move.moveKey || x.move.Name)) || ''));
+    actions.forEach((a, k) => { if((a.type !== 'move' && a.type !== 'status-move') || a.semiAttack || a.noPP) return;
+      const f = encoreForcedAction(a.side); if(f && _mkOf(f) !== _mkOf(a)) actions[k] = Object.assign({}, a, { type: f.type, move: f.move, priority: f.priority, pranksterBoosted: f.pranksterBoosted }); }); }
   if(battle.mode === 'pvc'){ const _ba = actions.find(a => a.side === 'B'); if(_ba && (_ba.type === 'move' || _ba.type === 'status-move') && !_ba.semiAttack) cpuMegaDecide('B', [sB.activePokeIdx]); }
   const ordered = determineActionOrder(actions);
   const turnLog = newTurnLog(battle.turn);
@@ -7367,6 +7615,7 @@ function runTurn(ctx, startIdx){
   perishTick((sd, idx, text) => turnLog.actions.push({ side: sd, type: 'note', text, _snap: snapView() }));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Uproar / Throat Chop
+  encoreTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Encore
   hungerSwitchLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Hunger Switch (Morpeko)
   tickEnvironment(turnLog);
   trackFaints();
@@ -7616,12 +7865,15 @@ function pickCpuLead(shared, aLeadIdx, validB, validA){
   return best;
 }
 
+// Modo Infinito: só funciona vs CPU e com alguma equipe aleatória marcada (minha ou da CPU)
+function infiniteAllowed(){ return battleSetup.mode === 'pvc' && !!(battleSetup.randomA || battleSetup.randomB); }
+function effInfiniteMode(){ return infiniteAllowed() ? (Number(battleSetup.infiniteMode) || 0) : 0; }
 function initBattle(){
   auraSelBattle = null;
   if(battleSetup.format === 'doubles'){ return dblInit(); }
   hpAnimPrev = {}; cancelPresentation(); presClearDeferred();
-  currentPokemons.forEach((p, i) => { if(p && p.battleOnly) currentPokemons[i] = null; });
-  const _N = battleSetup.mode === 'pvc' ? (Number(battleSetup.infiniteMode) || 0) : 0;
+  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  const _N = effInfiniteMode();
   const _size = _N > 1 ? _N : 6;
   if(battleSetup.randomA || _N > 1){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; } }
   if(battleSetup.randomB || _N > 1){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; } }
@@ -7688,7 +7940,7 @@ function initBattle(){
 
   battle = {
     mode: battleSetup.mode,
-    infiniteMode: battleSetup.mode === 'pvc' ? (Number(battleSetup.infiniteMode) || 0) : 0,
+    infiniteMode: effInfiniteMode(),
     score: { A: 0, B: 0 },
     cpuLogic: battleSetup.mode === 'pvc' ? battleSetup.cpuLogic : null,
     sharedPrepared: shared,
@@ -7726,10 +7978,12 @@ function initBattle(){
 
 function resetBattle(){ cancelPresentation(); presClearDeferred(); battle = null; hpAnimPrev = {}; renderBattle(); }
 
+// Largura da barra de HP: com HP > 0 nunca fica invisível (mínimo de 4 px, mesmo com 1 HP)
+function hpBarW(pc){ return pc > 0 ? `max(4px, ${pc}%)` : '0%'; }
 function battleHpBarHtml(current, max){
-  const pct = max > 0 ? Math.max(0, Math.min(100, Math.floor((current/max)*100))) : 0;
+  const pct = max > 0 && current > 0 ? Math.max(1, Math.min(100, Math.floor((current/max)*100))) : 0;
   const cor = pct >= 50 ? '#6FE3B4' : pct >= 20 ? '#FFB454' : '#FF6B5C';
-  return `<div style="background:var(--line);border-radius:999px;height:8px;overflow:hidden;"><div class="hp-bar-fill" style="width:${pct}%;height:100%;background:${cor};"></div></div>`;
+  return `<div style="background:var(--line);border-radius:999px;height:8px;overflow:hidden;"><div class="hp-bar-fill" style="width:${hpBarW(pct)};height:100%;background:${cor};"></div></div>`;
 }
 const HP_MS_PER_HP = 22, HP_ANIM_MIN = 500, HP_ANIM_MAX = 9000;
 const HP_ANIM_MS = 900; // (legado) usado só como base de espera
@@ -7748,7 +8002,7 @@ function runHpAnimations(){
       const pc = pctOf(v);
       if(num) num.textContent = `${v} / ${max}`;
       if(pctEl){ pctEl.textContent = `(${pc}%)`; pctEl.style.color = corOf(pc); }
-      if(bar){ bar.style.width = pc + '%'; bar.style.background = pc >= 50 ? '#6FE3B4' : pc >= 20 ? '#FFB454' : '#FF6B5C'; }
+      if(bar){ bar.style.width = hpBarW(pc); bar.style.background = pc >= 50 ? '#6FE3B4' : pc >= 20 ? '#FFB454' : '#FF6B5C'; }
       resEls.forEach(el => { const k = Number(el.dataset.resK), ms = el.dataset.resMs === '1' && v >= Number(el.dataset.resMax) ? 2 : 1; el.textContent = fmt2(Math.max(0, v) * ms * k); });
     };
     apply(from);
@@ -8001,6 +8255,9 @@ function moveDelX(side, kind, value){
 /* ================= LOG UNIFICADO (Singles + Doubles) =================
    Todos os textos de log comuns passam por aqui. NUNCA escreva texto de log solto em um modo só. */
 const LF = {
+  encoreStart: (n, mv) => `<b>${n}</b> recebeu um Encore! (só pode usar <b>${mv}</b> por ${ENCORE_TURNS} turnos)`,
+  encoreEnd: (n) => `O Encore de <b>${n}</b> acabou!`,
+  fickle: (n) => `<b>${n}</b> está dando tudo de si neste ataque! (Fickle Beam ×2)`,
   who: sd => sd === 'A' ? (battle.mode === 'pvc' ? 'Você' : 'Player 1') : (battle.mode === 'pvc' ? 'Oponente' : 'Player 2'),
   switchMsg: (sd, from, to, via) => `${LF.who(sd)} trocou <b>${from}</b> por <b>${to}</b>${via ? ' (' + via + ')' : ''}.`,
   autoSwitch: (sd, to) => `${LF.who(sd)} enviou <b>${to}</b> ao campo.`,
@@ -8187,7 +8444,7 @@ function fmtDamageHtml(a, opt){
         const drainPct = a.attackerMaxHp > 0 ? Math.round((a.drainHeal / a.attackerMaxHp) * 100) : 0;
         drainStr = ` <span style="color:var(--mint);">(+${a.drainHeal} HP${battleShowDamageAsPercent ? ' · +' + drainPct + '%' : ''} recuperados)</span>`;
       }
-      const _head = opt.nohead ? `<b>${a.defenderName}</b>:` : `<b>${a.attackerName}</b> usou <b>${a.moveName}</b>!`;
+      const _head = (opt.nohead ? `<b>${a.defenderName}</b>:` : `<b>${a.attackerName}</b> usou <b>${a.moveName}</b>!`) + (a.fickle ? ' ' + LF.fickle(a.attackerName) : '');
       if(_multi){
         const _n = a._hitsShown !== undefined ? a._hitsShown : a.hits.length;
         const _hd = h => battleShowDamageAsPercent ? (a.defenderMax > 0 ? Math.round(h.damage / a.defenderMax * 100) + '%' : '0%') : h.damage + ' dano';
@@ -8307,13 +8564,13 @@ function battlePreviewForAction(side, action, targetIdx){
 
 function weatherLabel(w){
   if(!w || w === 'none') return null;
-  const labels = {sun:'☀️ Sol', rain:'🌧️ Chuva', sand:'🏜️ Areia', snow:'❄️ Neve', harshsun:'🔥 Sol Extremo', heavyrain:'💧 Chuva Pesada', strongwinds:'💨 Ventos Fortes'};
-  return labels[w] || w;
+  const labels = {sun:['sun','Sol'], rain:['rain','Chuva'], sand:['sand','Areia'], snow:['snow','Neve'], harshsun:['harshsun','Sol Extremo'], heavyrain:['heavyrain','Chuva Pesada'], strongwinds:['wind','Ventos Fortes']};
+  return labels[w] ? monoIcon(labels[w][0]) + ' ' + labels[w][1] : w;
 }
 function terrainLabel(t){
   if(!t || t === 'none') return null;
-  const labels = {electric:'⚡︎ Elétrico', grassy:'🌿 Gramado', psychic:'🔮 Psíquico', misty:'🌫️ Neblina'};
-  return labels[t] || t;
+  const labels = {electric:['bolt','Elétrico'], grassy:['leaf','Gramado'], psychic:['psychic','Psíquico'], misty:['mist','Neblina']};
+  return labels[t] ? monoIcon(labels[t][0]) + ' ' + labels[t][1] : t;
 }
 
 function oppDamageLineHtml(side, m){
@@ -8358,7 +8615,7 @@ function topCardMovesHtml(side, c){
   const attackerStatus = getStatusOf(side, s.activePokeIdx);
   const showHpMode = openHpDamage.has(skey(side));
   const _tHp = battle.sides[oppSide].hp[battle.sides[oppSide].activePokeIdx], tgtCurHP = _tI ? Math.round(_tHp / Math.max(1, _tR.hpMax) * target.hpMax) : _tHp;
-  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || (gravityOn() && !!active.struggle && sideHasNoPP(side));
+  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || ((gravityOn() || !!encoreOf(side, s.activePokeIdx)) && !!active.struggle && sideHasNoPP(side));
   const hideMoves = isCpu && battleHideCpuMoves;
   const rev = (s.revealed || {})[s.activePokeIdx] || [];
   const dmgList = noDmgPP ? [active.struggle] : (hideMoves ? active.moveResults.filter(mm => rev.includes(normKey(baseMoveNameFromKey(mm.moveKey)))) : active.moveResults);
@@ -8391,7 +8648,7 @@ function topCardMovesHtml(side, c){
     return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : ''}"${dis || fakeOutBlocks(side, s.activePokeIdx, ppKey) ? ' disabled' : ''}${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}>
       ${m.isStruggle ? '' : moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
       <div class="battle-action-sub">${battlePDText(side, m, overrideBP)}</div>
-      <div class="btn-foot"><span>${acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${m.isStruggle ? 'sem PP' : (battlePPEnabled ? ppCur + '/' + ppMax : '')}</span></div>
+      <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${m.isStruggle ? 'sem PP' : (battlePPEnabled ? ppCur + '/' + ppMax : '')}</span></div>
       <div class="battle-action-sub" style="font-size:11px;text-align:center;margin-top:8px;">${damageStr}</div>
     </button>`;
   });
@@ -8408,7 +8665,7 @@ function topCardMovesHtml(side, c){
     return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : (canAct ? '' : 'cursor:default;')}"${dis ? ' disabled' : ''}${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}>
       ${moveDelX(side, 'status', sm.Name)}<div class="battle-action-title">${sm.Name}</div>
       <div class="battle-action-sub">Status</div>
-      <div class="btn-foot"><span>${acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
+      <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
     </button>`;
   });
   let hidden = '';
@@ -8483,10 +8740,15 @@ function battleSideCardInner(side){
   const _canSwitchNow = isPlayer && !isAwaiting && !isRecharging && !isSemi && !battle.finished && !dblLock;
   const _trapTxt = _canSwitchNow ? switchLockText(side, s.activePokeIdx) : null;
   const benchBlockHtml = () => {
-    const list = getAvailableSwitchTargets(side), can = _canSwitchNow && !_trapTxt;
-    const label = (side === 'B' && battle.mode === 'pvc') ? `🔄 Time do Oponente${Number(battle.infiniteMode) ? ' (∞)' : ''}` : '🔄 Trocar Pokémon';
+    // Banco: todos fora de campo, na ordem do time; os nocauteados continuam no lugar, esmaecidos e sem clique ("Nocauteado")
+    const list = s.roster.filter(i => i !== s.activePokeIdx && !(s.active && s.active.includes(i))), can = _canSwitchNow && !_trapTxt;
+    const label = monoIcon('pokeball', 'bench-ball'), labelTitle = (side === 'B' && battle.mode === 'pvc') ? 'Time do Oponente' : 'Trocar Pokémon';
     const btns = list.length ? list.map(i => {
       const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
+      if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-ko" disabled tabindex="-1">
+        <div class="battle-action-title">${pkIcon(p.name)}${p.name}</div>
+        <div class="battle-action-sub">Nocauteado</div>
+      </button>`;
       const sel = can && action && action.type === 'switch' && action.targetIdx === i;
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
       return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>
@@ -8496,7 +8758,7 @@ function battleSideCardInner(side){
     }).join('') : '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
     return `<div class="battle-actions-group">
-      <div class="battle-actions-label">${label}</div>${lock}
+      <div class="battle-actions-label" title="${labelTitle}">${label}</div>${lock}
       <div class="battle-actions-grid">${btns}</div>
     </div>`;
   };
@@ -8505,7 +8767,7 @@ function battleSideCardInner(side){
 
   let movesHtml = '';
   if(dblLock){
-    movesHtml = `<div class="dbl-note">${hp <= 0 ? '💀 Nocauteado' : '⏳ Aguardando a troca…'}</div>`;
+    movesHtml = `<div class="dbl-note">${hp <= 0 ? 'Nocauteado' : '⏳ Aguardando a troca…'}</div>`;
   } else if(isAwaiting){
     const picks = getAvailableSwitchTargets(side);
     const picksHtml = picks.map(i => {
@@ -8520,7 +8782,7 @@ function battleSideCardInner(side){
       </button>`;
     }).join('');
     movesHtml = `<div class="battle-replacement-picker">
-      <div class="battle-replacement-label">Escolha o próximo Pokémon a enviar${battle.cpuWaiting && side === 'A' ? ' <span style="text-transform:none;font-weight:400;color:var(--text-dim);">· a CPU envia o dela depois de você</span>' : ''}${(side === 'A' || battle.mode === 'pvp') ? ' <span style="text-transform:none;font-weight:400;color:var(--text-dim);">· clique 2x para enviar</span>' : ''}</div>
+      <div class="battle-replacement-label" style="text-transform:none;">Escolha o próximo Pokémon.</div>
       <div class="battle-replacement-grid">${picksHtml}</div>
     </div>${(battle.pendingReplacement && battle.pendingReplacement[side] != null) ? benchInfoHtml(battle.pendingReplacement[side]) : ''}`;
   } else if(side === 'B'){
@@ -8567,7 +8829,7 @@ function battleSideCardInner(side){
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_t)}${sel?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}" ${btnStyle}>
         ${moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
         ${sub ? `<div class="battle-action-sub">${sub}</div>` : ''}
-        <div class="btn-foot"><span>${acc < 101 ? 'Acc ' + acc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
+        <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
       </button>`);
     });
     (forcedStruggle ? [] : (active.statusMoves || [])).forEach(sm => {
@@ -8585,7 +8847,7 @@ function battleSideCardInner(side){
       const _sAcc = battleMoveAccuracy(sm.Name, sm);
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_st)}${sel?' selected':''}" data-side="${side}" data-action-type="status-move" data-action-value="${sm.Name}" ${btnStyle}>
         ${moveDelX(side, 'status', sm.Name)}<div class="battle-action-title">${sm.Name}</div>
-        <div class="btn-foot"><span>${_sAcc < 101 ? 'Acc ' + _sAcc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
+        <div class="btn-foot"><span>${battleShowAccInfo && _sAcc < 101 ? 'Acc ' + _sAcc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
       </button>`);
     });
     const previewHtml = (action && action.type === 'switch') ? benchInfoHtml(action.targetIdx) : (!battleShowEstimate ? '' : ((action && action.type === 'move' && !action.noTgt) ? battlePreviewForAction(side, action) : (action && action.type === 'status-move') ? '' : `<div class="battle-preview-box"><div>Dano estimado:</div><div style="opacity:.6;">${action && action.noTgt ? 'escolha o alvo' : '—'}</div></div>`));
@@ -8604,16 +8866,16 @@ function battleSideCardInner(side){
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} style="background:var(--panel-2);color:var(--mint);border:1px solid var(--mint);">✓ Confirmado · ${_cnt.have}/${_cnt.need} — toque para alterar</button>`;
-      else { const _ok = !!(_dd && (!_dd.need || _dd.tgt)); lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>⚔️ Lutar (Turno ${battle.turn}) · ${_cnt.have}/${_cnt.need}</button>`; }
+      else { const _ok = !!(_dd && (!_dd.need || _dd.tgt)); lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
     } else if(isAwaiting){
       const canConfirm = battle.pendingReplacement && battle.pendingReplacement[side] !== null && battle.pendingReplacement[side] !== undefined;
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-confirm="${side}" ${canConfirm ? '' : 'disabled'}>✓ Confirmar escolha</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-confirm="${side}" ${canConfirm ? '' : 'disabled'}>Confirmar</button>`;
     } else if(isSemi){
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Continuar golpe (Turno ${battle.turn})</button>`;
     } else if(isRecharging){
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Pular turno (recarregando)</button>`;
     } else {
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⚔️ Lutar (Turno ${battle.turn})${_dc ? ' · ' + dChosenCount().have + '/' + dChosenCount().need : ''}</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">${monoIcon('swords')} Confirmar</button>`;
     }
   }
 
@@ -8621,10 +8883,10 @@ function battleSideCardInner(side){
   if(side === 'A' && !battle.finished && !isAwaiting && (!_dc || _dc.slot === 0)){   // Doubles: "Cura" só no 1º slot (esquerda) do player
     const hm = battle.healSide === side ? battle.healMode : null;
     const healBtns = `
-      <button type="button" class="battle-action-btn${hm==='potion50'?' selected':''}" data-heal-mode="potion50" data-heal-sd="${side}"><div class="battle-action-title">🧪 Potion 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">🧪 Potion 100%</div></button>
-      <button type="button" class="battle-action-btn${hm==='revive'?' selected':''}" data-heal-mode="revive" data-heal-sd="${side}"><div class="battle-action-title">💫 Revive 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">💫 Revive Max</div></button>
+      <button type="button" class="battle-action-btn${hm==='potion50'?' selected':''}" data-heal-mode="potion50" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 50%</div></button>
+      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 100%</div></button>
+      <button type="button" class="battle-action-btn${hm==='revive'?' selected':''}" data-heal-mode="revive" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive 50%</div></button>
+      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive Max</div></button>
     `;
     let targetGrid = '';
     if(hm){
@@ -8654,7 +8916,6 @@ function battleSideCardInner(side){
       </div>`;
     }
     healHtml = `<div class="battle-actions-group">
-      <div class="battle-actions-label">🧪 Cura</div>
       <div class="battle-actions-grid">${healBtns}</div>
     </div>${targetGrid}`;
   }
@@ -8666,7 +8927,7 @@ function battleSideCardInner(side){
   const _sv = (base, key, ref) => { const st = s.stages[key] || 0; const v = stageVal(base, st); const r = ref !== undefined ? ref : base;
     if(v === r && !st) return `<b style="color:var(--text);">${v}</b>`;
     const col = v > r ? 'var(--mint)' : v < r ? 'var(--coral)' : (st > 0 ? 'var(--mint)' : 'var(--coral)');
-    const tag = (ref !== undefined && ref !== base) ? (key === 'Def' ? ' ❄️' : ' 🏜️') : '';
+    const tag = (ref !== undefined && ref !== base) ? (key === 'Def' ? ' ' + monoIcon('snow') : ' ' + monoIcon('sand')) : '';
     return `<b style="color:${col};">${v}</b> <span style="color:var(--text-dim);font-size:10px;">(${r})${tag}</span>`; };
   const _stg = k => `${(s.stages[k] || 0) >= 0 ? '+' : ''}${s.stages[k] || 0}`;
   const statsBody = `HP: <b style="color:var(--text);">${active.hpMax}</b> · Atk: ${_sv(active.atkFinalClean,'Atk')} · Def: ${_sv(active.defFinal,'Def', active.defNoWx)} · SpA: ${_sv(active.spaFinalClean,'SpA')} · SpD: ${_sv(active.spdFinal,'SpD', active.spdNoWx)} · Spe: ${_sv(active.speFinal,'Spe')}<br>
@@ -8676,7 +8937,7 @@ function battleSideCardInner(side){
     ? `${k} <input type="number" min="0" max="32" step="1" value="${(active.evs||{})[k]||0}" data-manual-sp="${k}" data-idx="${s.activePokeIdx}" style="width:42px;font-family:var(--font-mono);font-size:11px;">`
     : `${k} <b style="color:var(--text);">${(active.evs||{})[k]||0}</b>`).join(' · ')}`;
   const statsExpandableHtml = `<div class="battle-stats-toggle">
-    <button type="button" data-toggle-stats="${skey(side)}"><svg class="stats-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Stats ${statsOpen ? '▾' : '▸'}</button>
+    <button type="button" data-toggle-stats="${skey(side)}"><svg class="stats-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Stats</button>
   </div>
   <div class="battle-stats-panel${statsOpen ? ' open' : ''}" data-stats-panel="${skey(side)}">
     ${statsBody}${manualStagesHtml}<br>${spNatureHtml}
@@ -8881,11 +9142,11 @@ function renderSetup(){
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--coral);padding:6px 10px;border:1px solid var(--coral);border-radius:8px;background:rgba(255,107,92,.08);">
         Modo Infinito
-        <select id="infiniteModeSel" style="font-family:var(--font-mono);font-size:11px;">
-          <option value="0" ${!Number(battleSetup.infiniteMode)?'selected':''}>Desligado</option>
-          <option value="1" ${Number(battleSetup.infiniteMode)===1?'selected':''}>1 por vez</option>
-          ${battleSetup.format==='doubles' ? `<option value="4" ${Number(battleSetup.infiniteMode)===4?'selected':''}>4 por vez</option>` : `<option value="3" ${Number(battleSetup.infiniteMode)===3?'selected':''}>3 por vez</option>`}
-          <option value="6" ${Number(battleSetup.infiniteMode)===6?'selected':''}>6 por vez</option>
+        <select id="infiniteModeSel" style="font-family:var(--font-mono);font-size:11px;" ${infiniteAllowed() ? '' : 'disabled title="Marque Minha equipe aleatória ou Equipe aleatória da CPU para usar o Modo Infinito"'}>
+          <option value="0" ${!effInfiniteMode()?'selected':''}>Desligado</option>
+          <option value="1" ${effInfiniteMode()===1?'selected':''}>1 por vez</option>
+          ${battleSetup.format==='doubles' ? `<option value="4" ${effInfiniteMode()===4?'selected':''}>4 por vez</option>` : `<option value="3" ${effInfiniteMode()===3?'selected':''}>3 por vez</option>`}
+          <option value="6" ${effInfiniteMode()===6?'selected':''}>6 por vez</option>
         </select>
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);"><input type="checkbox" id="randomAChk" ${battleSetup.randomA?'checked':''}> Minha equipe aleatória</label>
@@ -8949,7 +9210,7 @@ function renderSetup(){
     if(battleSetup.B.length > 0) battleSetup.leadB = battleSetup.B[Math.floor(Math.random() * battleSetup.B.length)];
     renderBattle();
   });
-  document.getElementById('battleStartBtn').addEventListener('click', initBattle);
+  document.getElementById('battleStartBtn').addEventListener('click', () => { if(typeof btStart === 'function') btStart(); else initBattle(); });
 }
 
 // Em Doubles as duas leads de cada lado nunca podem ser o mesmo Pokémon (mesma regra vale para trocas).
@@ -9387,6 +9648,12 @@ function presStatusLater(token, a, snapOverride){
   // linha de golpe de dano: o status do alvo vem na linha própria ("agora está ..."), então aqui só os voláteis mudam
   if(a && a.type === 'move' && !snapOverride) ['A','B'].forEach(sd => { if(!w[sd]) return; const p = prev && prev[sd] && prev[sd].i === w[sd].i ? prev[sd] : null;
     if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; });
+  // Status anunciado por uma linha "agora está ..." que ainda vai aparecer (depois do Life Orb, recuo etc.): espera essa linha
+  { const later = pres.log.actions.slice(pres.shown);
+    ['A','B'].forEach(sd => { if(!w[sd] || w[sd].st === undefined) return; const p = prev && prev[sd] && prev[sd].i === w[sd].i ? prev[sd] : null;
+      const pp = battle.sharedPrepared[w[sd].i]; if(!pp || (p && p.st === w[sd].st)) return;
+      if(later.some(x => x.type === 'status-gain' && x.side === sd && x.name === pp.name && x.newStatus === w[sd].st)){
+        if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; } }); }
   setTimeout(() => { if(pres && pres.token === token){ pres.stView = w; renderBattle(); } }, STATUS_SHOW_DELAY);
 }   // ms de espera antes de a CPU mandar um Pokémon ao campo (o resto da apresentação não muda)
 function presStep(token){
@@ -9482,7 +9749,7 @@ function renderBattleInner(){
 
   if(!battle){ renderSetup(); return; }
 
-  const toolbarHtml = `<div class="battle-toolbar">
+  const toolbarHtml = `<div class="battle-toolbar" data-reorder="toolbar">
     <datalist id="battleMovesList">${battleEditMoves ? battleAllMoveNames().map(n => `<option value="${n}">`).join('') : ''}</datalist>
     <button type="button" class="battle-toolbar-btn" id="battleFastBtn" style="${battleFastMode?'border-color:var(--mint);color:var(--mint);':''}" title="Desligado: o log e as barras de HP aparecem uma ação por vez. Ligado: o turno aparece de uma vez">⏩ Modo rápido ${battleFastMode?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">⚡︎ Crítico ${battleCritEnabled?'ON':'OFF'}</button>
@@ -9495,9 +9762,11 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">👁 PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleSecToggle" style="${battleSecEffects?'border-color:var(--mint);color:var(--mint);':''}" title="Efeitos secundários dos golpes">Efeitos 2º ${battleSecEffects?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">🎲 Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleAccInfoToggle" style="${battleShowAccInfo?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a precisão (Acc) nos botões de golpe">Acc nos golpes ${battleShowAccInfo?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleFullscreenBtn" style="${pageFullscreenOn()?'border-color:var(--mint);color:var(--mint);':''}" title="Tela cheia">${monoIcon(pageFullscreenOn() ? 'fullscreenExit' : 'fullscreen')} Tela cheia</button>
     <button type="button" class="battle-toolbar-btn" id="battleGearBtn" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
-    ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" style="${battleGearSub==='arceus'?'border-color:var(--amber);color:var(--amber);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div>${battleGearSub==='cores' ? `<div class="battle-gear-group"><div class="battle-gear-btns"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button></div></div>` : ''}${battleGearSub==='geral' ? `<div class="battle-gear-group"><div class="battle-gear-btns"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div></div>` : ''}${battleGearSub==='arceus' ? `<div class="battle-gear-group"><div class="battle-gear-btns">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>` : ''}</div>` : ''}
+    ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" style="${battleGearSub==='arceus'?'border-color:var(--amber);color:var(--amber);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div>${battleGearSub==='cores' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button></div></div>` : ''}${battleGearSub==='geral' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia a ordem atual dos botões (barra e menus ⚙️) para você mandar e ela virar o padrão">📋 Copiar ordem dos botões</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta a ordem dos botões ao padrão">↺ Ordem padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div></div>` : ''}${battleGearSub==='arceus' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>` : ''}</div>` : ''}
   </div>`;
 
   const _dbl = battle.format === 'doubles';
@@ -9514,15 +9783,16 @@ function renderBattleInner(){
 
   const wLabel = weatherLabel(battle.weather);
   const tLabel = terrainLabel(battle.terrain);
-  const weatherChip = `<div class="env-chip${wLabel?'':' empty'}"><span class="env-label">Clima</span><span class="env-value">${wLabel || '—'}${wLabel ? envTurnsText(battle.weatherInfo) : ''}</span></div>`;
-  const terrainChip = `<div class="env-chip${tLabel?'':' empty'}"><span class="env-label">Terreno</span><span class="env-value">${tLabel || '—'}${tLabel ? envTurnsText(battle.terrainInfo) : ''}</span></div>`;
+  const weatherChip = `<div class="env-chip${wLabel?'':' empty'}">${wLabel ? '' : '<span class="env-label">Clima</span>'}<span class="env-value">${wLabel || '—'}${wLabel ? envTurnsText(battle.weatherInfo) : ''}</span></div>`;
+  const terrainChip = `<div class="env-chip${tLabel?'':' empty'}">${tLabel ? '' : '<span class="env-label">Terreno</span>'}<span class="env-value">${tLabel || '—'}${tLabel ? envTurnsText(battle.terrainInfo) : ''}</span></div>`;
 
   const logBlockHtml = `<div class="battle-log-col">
     <div class="battle-log-header">
-      <div class="battle-log-title" style="cursor:pointer;" data-toggle-log>📜 Log de turnos ${battleLogCollapsed ? '▸' : '▾'}</div>
+      <div class="battle-log-title" style="cursor:pointer;" data-toggle-log>${monoIcon('log')} Log ${battleLogCollapsed ? '▸' : '▾'}</div>
       ${battleManual.weather ? envSelectHtml('weather') : weatherChip}
       ${battleManual.terrain ? envSelectHtml('terrain') : terrainChip}
-      ${auraBarVisible() ? auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;') : ''}
+      ${(() => { const _ar = auraResolve(); if(_ar.bar) return auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;');
+        return _ar.manual ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)"><span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
       ${_dbl ? dblFieldChips() : ''}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
       ${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player" style="margin-left:auto;">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}
@@ -9530,15 +9800,15 @@ function renderBattleInner(){
     </div>
     <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
     <div class="battle-log-foot">
-      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Voltar turno">← Undo</button>
+      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('arrowLeft')}</button>
       <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="Alternar entre log e cálculos de dano">${battleCalcView ? 'Log' : 'Cálculo'}</button>
-      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Avançar turno">Redo →</button>
+      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('arrowRight')}</button>
     </div>
   </div>`;
 
   const resetBtn = battle.finished
     ? `<button class="secondary" id="battleResetBtn" style="width:100%;padding:13px;">Nova Batalha</button>`
-    : `<button class="secondary danger" id="battleResetBtn" style="width:100%;padding:13px 16px;">Nova Batalha</button>`;
+    : `<button class="secondary" id="battleResetBtn" style="width:100%;padding:13px 16px;">Nova Batalha</button>`;
 
   let layoutHtml;
   if(true){
@@ -9614,6 +9884,11 @@ function renderBattleInner(){
   document.getElementById('battleRollsToggle')?.addEventListener('click', () => { battleShowRolls = !battleShowRolls; renderBattle(); });
   document.getElementById('battleCritToggle')?.addEventListener('click', () => { battleCritEnabled = !battleCritEnabled; renderBattle(); });
   document.getElementById('battleAccToggle')?.addEventListener('click', () => { battleAccuracyEnabled = !battleAccuracyEnabled; renderBattle(); });
+  document.getElementById('battleAccInfoToggle')?.addEventListener('click', () => { battleShowAccInfo = !battleShowAccInfo; renderBattle(); });
+  document.getElementById('battleFullscreenBtn')?.addEventListener('click', () => { togglePageFullscreen(); });
+  document.getElementById('battleOrderCopyBtn')?.addEventListener('click', () => { exportMenuOrder(); });
+  document.getElementById('battleOrderResetBtn')?.addEventListener('click', () => { if(confirm('Voltar a ordem dos botões ao padrão?')){ menuOrderSave({}); renderBattle(); } });
+  applyMenuOrders(cont);
   document.getElementById('battlePPToggle')?.addEventListener('click', () => { battlePPEnabled = !battlePPEnabled; renderBattle(); });
   document.getElementById('battleDamageFormatToggle')?.addEventListener('click', () => { battleShowDamageAsPercent = !battleShowDamageAsPercent; renderBattle(); });
   document.getElementById('battleResToggle')?.addEventListener('click', () => { battleResCurrentHP = !battleResCurrentHP; renderBattle(); });
@@ -9667,7 +9942,7 @@ function renderBattleInner(){
   document.getElementById('battleGearBtn')?.addEventListener('click', () => { battleGearOpen = !battleGearOpen; renderBattle(); });
   document.querySelectorAll('[data-aura-sel]').forEach(sel => sel.addEventListener('change', e => { auraSelBattle = e.target.value || null; renderBattle(); }));
   document.querySelectorAll('[data-gear-sub]').forEach(b => b.addEventListener('click', () => { battleGearSub = battleGearSub === b.dataset.gearSub ? null : b.dataset.gearSub; renderBattle(); }));
-  document.getElementById('battleAuraBarBtn')?.addEventListener('click', () => { auraBarEnabled = !auraBarEnabled; auraSelBattle = null; renderBattle(); });
+  document.getElementById('battleAuraBarBtn')?.addEventListener('click', () => { auraBarEnabled = !auraBarEnabled; renderBattle(); });   // desligar não apaga a aura escolhida à mão
   document.querySelectorAll('[data-manual]').forEach(b => b.addEventListener('click', () => { battleManual[b.dataset.manual] = !battleManual[b.dataset.manual]; renderBattle(); }));
   document.querySelectorAll('[data-manual-env]').forEach(sel => sel.addEventListener('change', e => { const k = sel.dataset.manualEnv, v = e.target.value; presGateDefer(() => manualSetEnv(k, v)); }));
   document.querySelectorAll('[data-manual-stage]').forEach(sel => sel.addEventListener('change', e => {
@@ -9760,6 +10035,7 @@ function renderBattleInner(){
   });
   document.getElementById('battleResetBtn')?.addEventListener('click', () => {
     if(battle && !battle.finished && !confirm('Encerrar esta batalha e voltar ao menu? O progresso será perdido.')) return;
+    if(typeof btCloseCurrent === 'function' && btCloseCurrent()) return;   // fecha a aba desta batalha e volta ao menu
     resetBattle();
   });
 
@@ -10935,7 +11211,7 @@ function resetAllState(){
   deletedMoveKeys = {}; deleteMode = false; rankFiltro = 'all'; openRollsPanels = new Set();
   moveOrderState = {}; cpuPreviewMove = {}; openStatsPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
   lastMoveClick = null;
-  battle = null;
+  battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
   battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
 }
 
@@ -10970,7 +11246,7 @@ const PRESET_TEAMS = [
     const novos = parsePaste(PRESET_TEAMS[Number(b.dataset.presetAdd)].paste);
     if(!novos.length){ warnBox.textContent = 'Nenhum Pokémon válido encontrado.'; return; }
     currentPokemons = currentPokemons.filter(p => p && !p.battleOnly).concat(novos);
-    battle = null;
+    battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
     battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
     warnBox.textContent = '';
     computeAndRender();
@@ -10994,7 +11270,7 @@ document.getElementById('addTeamBtn').addEventListener('click', ()=>{
   const novos = parsePaste(text);
   if(novos.length === 0){ warnBox.textContent = 'Nenhum Pokémon válido encontrado.'; return; }
   currentPokemons = currentPokemons.filter(p => p && !p.battleOnly).concat(novos);
-  battle = null;
+  battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
   battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
   warnBox.textContent = '';
   computeAndRender();
@@ -11015,7 +11291,7 @@ document.getElementById('weatherSelect').addEventListener('change', ()=>{ if(cur
 document.getElementById('terrainSelect').addEventListener('change', ()=>{ if(currentPokemons.length) computeAndRender(); });
 document.getElementById('themeToggle').addEventListener('click', ()=>{
   document.body.classList.toggle('light');
-  document.getElementById('themeToggle').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+  document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('sun') : monoIcon('moon');
 });
 /* ===== Alternar layout Celular / PC sem recarregar a página =====
    Reescreve as media queries (min-width/max-width) para forçar um dos layouts e ajusta o viewport.
@@ -11042,7 +11318,7 @@ const DeviceLayout = (() => {
     document.body.classList.toggle('force-mobile', m === 'mobile' && window.innerWidth > 600);
     document.body.classList.toggle('force-desktop', m === 'desktop');
     const b = document.getElementById('deviceToggle');
-    if(b){ const c = current(); b.textContent = c === 'desktop' ? '💻' : '📱'; b.title = c === 'desktop' ? 'Layout PC — tocar para ver como celular' : 'Layout celular — tocar para ver como PC'; }
+    if(b){ const c = current(); b.innerHTML = c === 'desktop' ? monoIcon('laptop') : monoIcon('phone'); b.title = c === 'desktop' ? 'Layout PC — tocar para ver como celular' : 'Layout celular — tocar para ver como PC'; }
     try{ localStorage.setItem('pd_deviceLayout', m); }catch(e){}
     try{ if(typeof dblSyncAllBars === 'function') dblSyncAllBars(); }catch(e){}
   }
@@ -11050,7 +11326,7 @@ const DeviceLayout = (() => {
   return { apply, toggle, current };
 })();
 document.getElementById('deviceToggle').addEventListener('click', () => DeviceLayout.toggle());
-window.addEventListener('resize', () => { if(DeviceLayout.current) { const b = document.getElementById('deviceToggle'); if(b) b.textContent = DeviceLayout.current() === 'desktop' ? '💻' : '📱'; } });
+window.addEventListener('resize', () => { if(DeviceLayout.current) { const b = document.getElementById('deviceToggle'); if(b) b.innerHTML = DeviceLayout.current() === 'desktop' ? monoIcon('laptop') : monoIcon('phone'); } });
 (function(){ let m = 'auto'; try{ m = localStorage.getItem('pd_deviceLayout') || 'auto'; }catch(e){} DeviceLayout.apply(['auto','mobile','desktop'].includes(m) ? m : 'auto'); })();
 document.querySelectorAll('.mode-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{ displayMode = btn.dataset.mode; document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(currentPokemons.length) computeAndRender(); });
@@ -11064,9 +11340,10 @@ document.querySelectorAll('.pdv-btn').forEach(btn=>{
 document.querySelectorAll('.sort-btn:not(.pdv-btn)').forEach(btn=>{
   btn.addEventListener('click', ()=>{ sortOrder = btn.dataset.sort; document.querySelectorAll('.sort-btn:not(.pdv-btn)').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); moveOrderState = {}; if(currentPokemons.length) computeAndRender(); });
 });
-document.querySelectorAll('.tab-btn').forEach(btn => {
+document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
+    if(typeof btShow === 'function') return btShow(tab === 'battle' ? 'menu' : 'calc');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('tabCalc').style.display = tab === 'calc' ? 'block' : 'none';
     document.getElementById('tabBattle').style.display = tab === 'battle' ? 'block' : 'none';
@@ -11240,6 +11517,9 @@ function dRenderPres(){
       return Object.assign({}, t, { lines: ls, actions: (t.actions || []).filter(a => a._line == null || a._line < dpres.shown) });   // Cálculo: só o que já apareceu
     });
     _F.need = null; _F.await = null; _F.finished = false; _F.winner = null;
+    // Nocaute: o card só mostra "Nocauteado" depois da linha do log que o anuncia (a barra de HP chega a 0 antes)
+    { const shownV = dpres.shown > 0 ? (dpres.log.snaps || [])[dpres.shown - 1] : (dpres.log.hp0 || null); _F._koPending = new Set();
+      if(v) ['A','B'].forEach(sd => { const w = v[sd], w0 = shownV && shownV[sd]; if(!w) return; Object.keys(w.hp || {}).forEach(i => { if(w.hp[i] <= 0 && !(w0 && w0.hp && w0.hp[i] !== undefined && w0.hp[i] <= 0)) _F._koPending.add(sd + ':' + i); }); }); }
     battle = _F;
     try {
       ['A','B'].forEach(sd => { const S = _F.sides[sd], w = v && v[sd]; if(!w) return;
@@ -11325,8 +11605,8 @@ function dNewSide(valid, shared, active){
 function dblInit(){
   try{ hpAnimPrev = {}; cancelPresentation(); presClearDeferred(); }catch(e){}
   fixDoublesLeads();
-  currentPokemons.forEach((p, i) => { if(p && p.battleOnly) currentPokemons[i] = null; });
-  const N = battleSetup.mode === 'pvc' ? (Number(battleSetup.infiniteMode) || 0) : 0;
+  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  const N = effInfiniteMode();
   const size = N > 1 ? Math.max(4, N) : 6;
   if(battleSetup.randomA || N > 1){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; battleSetup.leadA2 = t[1] ?? null; } }
   if(battleSetup.randomB || N > 1){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; battleSetup.leadB2 = t[1] ?? null; } }
@@ -11475,6 +11755,10 @@ function dRunTurn(){
       a = m ? { side: sd, slot, idx, type: 'move', priority: effMovePriority(dP(idx), m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: f ? { sd: dOpp(sd), slot: f.slot } : null, noPP: true } : null;
     }
     else a = dMkAct(sd, slot, dHuman(sd) ? battle.dp[sd][slot] : dCpuChoose(sd, slot));
+    if(a && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack && !a.noPP){   // Encore: só o golpe do Encore (Struggle se bloqueado)
+      const f = dEncoreForced(sd, idx), _k = x => normKey(baseMoveNameFromKey(x.moveKey || x.Name || ''));
+      if(f && _k(f.move) !== _k(a.move)){ a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
+    }
     if(a) acts.push(a);
   }));
   ['A','B'].forEach(sd => { if(!dHuman(sd)) cpuMegaDecide(sd, acts.filter(a => a.side === sd && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack).map(a => a.idx)); });
@@ -11623,7 +11907,7 @@ function _dMoveAct(a, order){
     const damp = [...dActives('A'), ...dActives('B')].find(x => normKey(dP(x.idx).ability || '') === 'damp');
     if(damp){ dLog(LF.moveFail(att.name, mn, 'Damp de ' + dP(damp.idx).name + ' impede explosões')); return null; }
   }
-  if(mk === 'fake out' && battle.turn !== (S.entry[idx] || 0) + 1){ dLog(LF.moveFail(att.name, 'Fake Out', 'não é o primeiro turno em campo')); return null; }
+  if(FIRST_TURN_MOVES.has(mk) && battle.turn !== (S.entry[idx] || 0) + 1){ dLog(LF.moveFail(att.name, baseMoveNameFromKey(m.moveKey), 'não é o primeiro turno em campo')); return null; }   // Fake Out / First Impression
   if(mk === 'uproar' && !a.noPP){ const fo = dActives(dOpp(sd)); if(fo.length){ const f = fo[Math.floor(battleRandom() * fo.length)]; a.tgt = { sd: dOpp(sd), slot: f.slot }; } }   // Uproar: oponente aleatório
   const tg = dResolveTargets(a, m, mk);
   battle._hadTarget = tg.list.length > 0;
@@ -11793,6 +12077,10 @@ function dHit(a, tSd, tIdx, o){
   const noGuard = normKey(att.ability || '') === 'no guard' || normKey(def.ability || '') === 'no guard';
   const dsemi = T.semis[tIdx];
   if(dsemi && dsemi.kind !== 'charge' && !noGuard && !SEMI_HITTERS[dsemi.kind].has(mk)){ dLog(sp ? `<b>${def.name}</b> está invulnerável!` : LF.miss({ attackerName: att.name, moveName: m.moveName, semiDodge: def.name })); o.headDone = true; return res; }
+  if(mk === 'upper hand'){   // Upper Hand: o alvo precisa ainda ir usar um golpe de dano com prioridade +1 a +3
+    const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
+    if(!x || x.done || !upperHandTargetOK(x)){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
+  }
   if(SUCKER_PUNCH_MOVES.has(mk)){
     const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
     if(!x || x.done || x.type !== 'move'){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
@@ -11836,6 +12124,8 @@ function dHit(a, tSd, tIdx, o){
   const debris = dAb === 'toxic debris' && !attackerIgnoresAbility(att) && !!(m.detail && m.detail.isPhysical) && tSd !== sd;
   const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false; const abilN = [];
   const hitRecs = []; let csPend = null;
+  const _fickle = fickleRoll(mk); __fickleAllOut = _fickle;
+  try {
   for(let h = 0; h < nHits; h++){
     // Triple Axel/Kick e Population Bomb: precisão antes de cada hit (Skill Link: só a inicial).
     if(h > 0 && perHitAcc && !skillLink && battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ missAt = h + 1; break; }
@@ -11885,6 +12175,7 @@ function dHit(a, tSd, tIdx, o){
     if(esSleep) break;   // Effect Spore fez o atacante dormir
     if(T.hp[tIdx] <= 0) break;
   }
+  } finally { __fickleAllOut = false; }
   const subbed = subAbs > 0 && hpDone === 0;
   const dealt = subbed ? subAbs : Math.max(0, hpBefore - T.hp[tIdx]);
   if(hpDone > 0 && tIdx !== idx) battleHitRecord(sd, idx, tSd, tIdx);   // Avalanche / Revenge do alvo: "o atacante me causou dano neste turno"
@@ -11899,7 +12190,7 @@ function dHit(a, tSd, tIdx, o){
   const _rec = { attackerName: att.name, defenderName: def.name, moveName: m.moveName, defenderMax: def.hpMax, damage: dealt, typeEff: eff,
     rollIdx: hitRecs[hitRecs.length - 1].rollIdx, isCrit: crit, defenderAfter: T.hp[tIdx], subHit: subbed, subAbsorbed: subAbs,
     subBroken: (T.subs[tIdx] || 0) <= 0, subRemain: T.subs[tIdx] || 0, fainted: T.hp[tIdx] <= 0 && !subbed, focusSashConsumed: sash, sturdyHeld, endureHeld: endured,
-    hitNote: (!sp && !o.headDone) ? (o.noteTxt || '') : '' };
+    hitNote: (!sp && !o.headDone) ? (o.noteTxt || '') : '', fickle: _fickle && eff > 0 };
   // Autodestruição (Self-Destruct, Explosion... / Final Gambit que acertou): o nocaute do alvo vem depois do nocaute do usuário
   if(_rec.fainted && S.hp[idx] > 0 && (SELF_KO_MOVES.has(mk) || (mk === 'final gambit' && eff > 0))){ _rec._faintLater = true; (o.lateFaints || (o.lateFaints = [])).push(def.name); }
   if(nHits > 1 || tripleBP){ _rec.hits = hitRecs.map(h => ({ damage: h.damage, isCrit: h.isCrit, rollIdx: h.rollIdx, notes: h.notes })); _rec.multiStrike = true; _rec.missAt = missAt; }
@@ -12080,7 +12371,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -12096,6 +12387,19 @@ function dStatusAct(a){
     if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
     { const ea = electricStatusAbsorb(sd, idx, t.sd, tIdx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
     if(pranksterDarkBlocks(a, tp, t.sd !== sd)) return fail(LF.pranksterDark(tp.name));   // Prankster x Dark (aliado Dark é afetado)
+    if(mk === 'encore'){   // ignora o substituto (bypasssub)
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const en = encoreApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att)); if(en.fail) return fail(en.fail);
+      // mod Champions: se o alvo ainda vai usar um golpe neste turno, a ação vira o golpe do Encore; senão conta a partir do próximo turno
+      const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
+      const j = order.findIndex((x, k) => k > cur && x.side === en.sd && x.idx === en.idx && !x.done && (x.type === 'move' || x.type === 'status-move'));
+      if(j < 0) volOf(en.sd, en.idx).encore.turns++;
+      else { const x = order[j], f = dEncoreForced(en.sd, en.idx), _k = y => normKey(baseMoveNameFromKey(y.moveKey || y.Name || ''));
+        if(f && _k(f.move) !== _k(x.move)){ x.type = f.type; x.move = f.move; x.priority = effMovePriority(dP(en.idx), f.move.moveKey || f.move.Name);
+          if(f.type === 'move' && x.tgt && x.tgt.sd === en.sd){ const fo = dActives(dOpp(en.sd)); x.tgt = fo.length ? { sd: dOpp(en.sd), slot: fo[Math.floor(battleRandom() * fo.length)].slot } : null; } } }
+      dLog(LF.moveText(att.name, m.Name, en.text)); return null;
+    }
     if(mk === 'after you'){
       const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
       const j = order.findIndex(x => x.side === t.sd && x.idx === tIdx && !x.done && (x.type === 'move' || x.type === 'status-move'));
@@ -12402,6 +12706,7 @@ function dEndTurn(){
   perishTick((sd, idx, text) => dLog(text));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => dLog(t));   // Uproar / Throat Chop
+  encoreTickLines().forEach(t => dLog(t));   // Encore
   hungerSwitchLines().forEach(t => dLog(t));   // Hunger Switch (Morpeko)
   dTickEnv();
   postStepEffects();
@@ -12547,7 +12852,7 @@ function dCpuChoose(sd, slot){
     // Illusion: a CPU vê o disfarce; no Difícil vale o pior caso entre o que vê e os suspeitos
     const views = cpuTargetViews(tSd, tIdx, sd, battle.cpuLogic), mt = (base.detail && base.detail.moveType) || '';
     // Médio e Difícil: golpe de prioridade contra um lado com Armor Tail / Queenly Majesty em campo falha => 0 (o Fácil é aleatório)
-    if(battle.cpuLogic !== 'random' && battleMoveFailReason(sd, idx, base, tSd, tIdx)) return { f: 0, ko: false, guard: true };   // golpe que vai falhar
+    if(battle.cpuLogic !== 'random' && (battleMoveFailReason(sd, idx, base, tSd, tIdx) || (tSd !== sd && cpuUpperHandUseless(base, tIdx)))) return { f: 0, ko: false, guard: true };   // golpe que vai falhar
     if(battle.cpuLogic !== 'random' && psychicTerrainBlocks(p, base.moveKey, tSd, tIdx, sd)) return { f: 0, ko: false, guard: true };   // Psychic Terrain
     if(battle.cpuLogic !== 'random' && tSd !== sd && priorityGuardHolder(p, base.moveKey, dActives(tSd).map(x => dP(x.idx)).concat(views.map(v => v.def)))) return { f: 0, ko: false, guard: true };
     const info = findMoveInfo(baseMoveNameFromKey(base.moveKey));
@@ -12642,7 +12947,8 @@ function dblProject(side, slot, fn){
     if(foe != null){ O.activePokeIdx = foe; O.stages = dStg(o, foe); O.sub = O.subs[foe] || 0; O.recharge = !!O.rech[foe]; O.semi = O.semis[foe] || null; }
     b.pendingAction[side] = dblToAction(side, slot); b.pendingAction[o] = null;
     b.awaitingReplacement = { A: false, B: false }; b.awaitingReplacement[side] = awaiting;
-    DBL_CUR = { side, slot, idx, foe, lock: !awaiting && (!!(b.need || b.await) || S.hp[idx] <= 0) };
+    const _koP = !!(b._koPending && b._koPending.has(side + ':' + idx));   // HP já chegou a 0, mas a linha "foi nocauteado!" ainda não apareceu
+    DBL_CUR = { side, slot, idx, foe, lock: !awaiting && (!!(b.need || b.await) || (S.hp[idx] <= 0 && !_koP)) };
     return fn();
   } finally {
     [S.activePokeIdx, S.stages, S.sub, S.recharge, S.semi, S.lastMoveKey] = sv.S;
@@ -12685,10 +12991,10 @@ function dblExtraHtml(side, slot){
         return `${Math.floor(r.min / tp.hpMax * 100)}% – ${Math.floor(r.max / tp.hpMax * 100)}%`;
       } catch(e){ return ''; }
     };
-    return `<div class="battle-actions-group"><div class="battle-actions-label">🎯 Alvo</div><div class="battle-actions-grid">${opts.map(t => {
+    return `<div class="battle-actions-group"><div class="battle-actions-label">${monoIcon('target')} Alvo</div><div class="battle-actions-grid">${opts.map(t => {
       const pp = dP(t.idx), h = dS(t.tsd).hp[t.idx], pct = pp.hpMax > 0 ? Math.floor(h / pp.hpMax * 100) : 0;
       const sel = !!(ch && ch.tgt && ch.tgt.sd === t.tsd && ch.tgt.slot === t.slot);
-      return `<button type="button" class="battle-action-btn${sel ? ' selected' : ''}" data-dbl-tgt="1" data-tsd="${t.tsd}" data-tslot="${t.slot}" style="border-color:${t.ally ? 'var(--mint)' : 'var(--coral)'};${sel ? 'background:rgba(111,227,180,0.15);box-shadow:0 0 0 1px var(--mint) inset;' : ''}"><div class="battle-action-title">${t.ally ? '(aliado) ' : ''}${pp.name}</div><div class="battle-action-sub">${h}/${pp.hpMax} (${pct}%)</div>${(() => { const d = dmgTxt(t); return d ? `<div class="battle-action-sub" style="color:var(--amber);font-weight:700;">${d}</div>` : ''; })()}</button>`;
+      return `<button type="button" class="battle-action-btn${sel ? ' selected' : ''}" data-dbl-tgt="1" data-tsd="${t.tsd}" data-tslot="${t.slot}" style="border-color:${t.ally ? 'var(--mint)' : 'var(--coral)'};${sel ? 'background:rgba(111,227,180,0.15);box-shadow:0 0 0 1px var(--mint) inset;' : ''}"><div class="battle-action-title">${t.ally ? '(aliado) ' : ''}${pp.name}</div><div class="battle-action-sub">${h}/${pp.hpMax} (${pct}%)</div>${(() => { const d = dmgTxt(t); return d ? `<div class="battle-action-sub">${d}</div>` : ''; })()}</button>`;
     }).join('')}</div></div>`;
   }
   if(ch && ch.type !== 'switch'){
@@ -12696,7 +13002,7 @@ function dblExtraHtml(side, slot){
       const _ti2 = ch.tgt ? dS(ch.tgt.sd).active[ch.tgt.slot] : null;
       return `<div class="dbl-note">🎯 Atinge todos os alvos${_ti2 != null ? ' · prévia: <b>' + (ch.tgt.sd === side ? '(aliado) ' : '') + dP(_ti2).name + '</b>' : ''}${conf ? ' ✓' : ''}</div>`;
     } }
-    if(ch.tgt){ const ti = dS(ch.tgt.sd).active[ch.tgt.slot]; if(ti != null) return `<div class="dbl-note">🎯 Alvo: <b>${ch.tgt.sd === side ? '(aliado) ' : ''}${dP(ti).name}</b>${conf ? ' ✓' : ''}</div>`; }
+    if(ch.tgt){ const ti = dS(ch.tgt.sd).active[ch.tgt.slot]; if(ti != null) return `<div class="dbl-note">${monoIcon('target')} Alvo: <b>${ch.tgt.sd === side ? '(aliado) ' : ''}${dP(ti).name}</b>${conf ? ' ✓' : ''}</div>`; }
     else if(ch.type === 'move'){ const m = getBattleMoveByKey(dP(idx), ch.key); if(m && dMoveKind(m, false) === 'spread') return `<div class="dbl-note">🎯 Atinge todos os alvos${conf ? ' ✓' : ''}</div>`; }
   }
   return '';
@@ -12819,6 +13125,112 @@ function dConfirmRep(side, idx){
   return dReplacePick(side, idx);
 }
 
+/* ======================================================================
+   ABAS DE BATALHA — a aba "Batalha" é só o MENU (modo, formato, times...). "Iniciar Batalha" abre a batalha numa aba
+   própria ("Batalha 1", "Batalha 2", "Batalha 3"): até 3 batalhas ao mesmo tempo. Cada aba guarda o seu estado inteiro
+   (batalha, setup, Undo/Redo, Aura escolhida, builds editadas dos Pokémon...). Ao sair de uma aba no meio da animação do
+   turno, a animação é concluída na hora. Mudar o time na Calculadora fecha as abas (os índices dos Pokémon mudam).
+   ====================================================================== */
+const BATTLE_TABS_MAX = 3;
+const BT = { tabs: [], view: 'calc', menuSetup: null, seq: 0 };
+function btCloneSetup(x){ return JSON.parse(JSON.stringify(x)); }
+function btRosterIdx(b){ const out = new Set(); if(b && b.sides) ['A','B'].forEach(sd => ((b.sides[sd] || {}).roster || []).forEach(i => out.add(i))); return out; }
+// índice usado por OUTRA aba de batalha (não a que está carregada agora)
+function btIdxInUse(i){ const cur = BT.tabs.find(t => t.id === BT.view); return BT.tabs.some(t => t !== cur && t.ctx && btRosterIdx(t.ctx.battle).has(i)); }
+function btSettle(){ try { cancelPresentation(); presFlushDeferred(); } catch(e){} hpAnimPrev = {}; }
+function btCtxSave(){
+  const pk = {}; btRosterIdx(battle).forEach(i => { if(currentPokemons[i]) pk[i] = JSON.parse(JSON.stringify(currentPokemons[i])); });
+  return { battle, battleSetup, auraSelBattle, _auraSig, cpuPreviewMove, openStatsPanels, openCondPanels, openPreviewRolls, openHpDamage,
+    lastMoveClick, lastReplacementClick, lastTgtClick, dblScrollReq, dblPresScrollReq, Dui: D.ui, Dctx: D.ctx, DcpuTaken: D.cpuTaken,
+    stSnap: window._stSnap, moveAdd: { A: battleMoveAddOpen.A, B: battleMoveAddOpen.B }, pk };
+}
+function btCtxLoad(c){
+  battle = c.battle; battleSetup = c.battleSetup; auraSelBattle = c.auraSelBattle; _auraSig = c._auraSig; cpuPreviewMove = c.cpuPreviewMove;
+  openStatsPanels = c.openStatsPanels; openCondPanels = c.openCondPanels; openPreviewRolls = c.openPreviewRolls; openHpDamage = c.openHpDamage;
+  lastMoveClick = c.lastMoveClick; lastReplacementClick = c.lastReplacementClick; lastTgtClick = c.lastTgtClick; dblScrollReq = c.dblScrollReq; dblPresScrollReq = c.dblPresScrollReq;
+  D.ui = c.Dui || { pick: null }; D.ctx = c.Dctx || null; D.cpuTaken = c.DcpuTaken || null; window._stSnap = c.stSnap;
+  battleMoveAddOpen.A = !!(c.moveAdd && c.moveAdd.A); battleMoveAddOpen.B = !!(c.moveAdd && c.moveAdd.B);
+  Object.keys(c.pk || {}).forEach(i => { currentPokemons[i] = JSON.parse(JSON.stringify(c.pk[i])); });
+  hpAnimPrev = {};
+  if(battle) refreshBattlePrepared();
+}
+function btFreshUi(){
+  battle = null; auraSelBattle = null; _auraSig = ''; cpuPreviewMove = {}; openStatsPanels = new Set(); openCondPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
+  lastMoveClick = null; lastReplacementClick = null; lastTgtClick = null; dblScrollReq = null; dblPresScrollReq = null;
+  D.ui = { pick: null }; D.ctx = null; D.cpuTaken = null; window._stSnap = null; battleMoveAddOpen.A = false; battleMoveAddOpen.B = false; hpAnimPrev = {};
+}
+// Sai da vista atual guardando o que for preciso
+function btLeave(){
+  const t = BT.tabs.find(x => x.id === BT.view);
+  if(t){ btSettle(); t.ctx = btCtxSave(); }
+  else if(BT.view === 'menu'){ BT.menuSetup = battleSetup; }
+}
+function btShow(view){
+  if(view !== BT.view){
+    btLeave();
+    const t = BT.tabs.find(x => x.id === view);
+    if(t) btCtxLoad(t.ctx);
+    else if(view === 'menu'){ btFreshUi(); if(BT.menuSetup) battleSetup = BT.menuSetup; }
+    BT.view = view;
+  }
+  const isB = view !== 'calc';
+  document.getElementById('tabCalc').style.display = isB ? 'none' : 'block';
+  document.getElementById('tabBattle').style.display = isB ? 'block' : 'none';
+  document.body.classList.toggle('battle-tab-active', isB);
+  btRenderTabs();
+  if(isB) renderBattle();
+}
+function btStart(){
+  if(BT.view !== 'menu') return initBattle();
+  if(BT.tabs.length >= BATTLE_TABS_MAX){ alert(`Já existem ${BATTLE_TABS_MAX} batalhas abertas. Feche uma delas (✕ na aba) para começar outra.`); return; }
+  BT.menuSetup = battleSetup;
+  const used = new Set(BT.tabs.map(t => t.num)); let num = 1; while(used.has(num)) num++;
+  const tab = { id: 'b' + (++BT.seq), num, ctx: null };
+  btFreshUi(); battleSetup = btCloneSetup(BT.menuSetup);
+  BT.tabs.push(tab); BT.view = tab.id;          // o índice dos Pokémon desta aba já conta como "em uso" durante o initBattle
+  try { initBattle(); } catch(e){ console.error(e); }
+  if(!battle){   // não começou (alerta de time inválido): volta ao menu
+    BT.tabs = BT.tabs.filter(t => t !== tab); BT.view = 'menu'; btFreshUi(); battleSetup = BT.menuSetup; btShow('menu'); return;
+  }
+  tab.fmt = battle.format === 'doubles' ? 'Doubles' : 'Singles';
+  BT.tabs.sort((a, b) => a.num - b.num);
+  btShow(tab.id);
+}
+function btClose(id){
+  const t = BT.tabs.find(x => x.id === id); if(!t) return;
+  if(BT.view === id){ btSettle(); BT.tabs = BT.tabs.filter(x => x !== t); BT.view = 'closing'; btFreshUi(); battleSetup = BT.menuSetup || battleSetup; BT.view = 'menu'; btShow('menu'); return; }
+  BT.tabs = BT.tabs.filter(x => x !== t); btRenderTabs();
+}
+function btCloseCurrent(){ if(!BT.tabs.some(x => x.id === BT.view)) return false; btClose(BT.view); return true; }
+function btResetAll(){
+  if(!BT.tabs.length && BT.view !== 'menu') return;
+  const wasBattle = BT.tabs.some(x => x.id === BT.view);
+  BT.tabs = []; if(BT.menuSetup) BT.menuSetup = btCloneSetup(battleSetup);
+  if(wasBattle){ BT.view = 'menu'; }
+  btRenderTabs();
+}
+function btRenderTabs(){
+  const bar = document.querySelector('.tab-bar'); if(!bar) return;
+  bar.querySelectorAll('[data-btab]').forEach(b => b.remove());
+  const menuBtn = bar.querySelector('[data-tab="battle"]');
+  BT.tabs.forEach(t => {
+    const b = document.createElement('button'); b.className = 'tab-btn btab'; b.dataset.btab = t.id;
+    b.innerHTML = `Batalha ${t.num}<span class="btab-x" data-btab-x="${t.id}" title="Fechar esta batalha" role="button">✕</span>`;
+    b.title = (t.fmt || '') + ' — Batalha ' + t.num;
+    b.addEventListener('click', e => {
+      if(e.target.closest('[data-btab-x]')){
+        e.stopPropagation();
+        const ctxB = BT.view === t.id ? battle : (t.ctx && t.ctx.battle);
+        if(ctxB && !ctxB.finished && !confirm(`Fechar a Batalha ${t.num}? O progresso será perdido.`)) return;
+        btClose(t.id); return;
+      }
+      btShow(t.id);
+    });
+    bar.appendChild(b);
+  });
+  bar.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', BT.view === 'calc' ? b.dataset.tab === 'calc' : BT.view === 'menu' ? b.dataset.tab === 'battle' : b.dataset.btab === BT.view));
+  if(menuBtn) menuBtn.textContent = 'Batalha';
+}
 </script>
 </body>
 </html>
