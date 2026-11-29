@@ -71,7 +71,7 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de Potencial de Dano — Champions VGC (beta 31)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* MOVEPOOLS — gerado de data/mods/champions (Reg M-A + M-B) do Pokémon Showdown (28/11/2026) pelo script tools/gen_movepools.py do
@@ -85,9 +85,9 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
     --text: #E7E7EC; --text-dim: #9198AA; --mint: #6FE3B4; --amber: #FFB454;
     --coral: #FF6B5C; --darkorange: #B5480F; --darkpurple: #7C3AED;
     --turn-blue: #60A5FA;
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Poppins', sans-serif;   /* Beta 76: fonte do projeto = Poppins */
+    --font-body: 'Poppins', sans-serif;
+    --font-mono: 'Poppins', sans-serif;
   }
   body.light{
     --bg: #F4F5F7; --panel: #FFFFFF; --panel-2: #EEF0F3; --line: #D8DCE3;
@@ -172,6 +172,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-action-btn, [data-cpu-move], [data-cpu-status]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }   /* segurar não seleciona texto (cancelava o toque) */
   @media (min-width: 781px){ body:not(.force-mobile) .battle-actions-label:has(> .bench-ball), body:not(.force-mobile) .battle-actions-label:has(> .heal-title-ic){ text-align:center; margin-bottom:4px; } }   /* Poké Ball / Potion: centralizados só no desktop */
   .battle-actions-label .heal-title-ic{ height:16px; }
+  #battleContent, #battleContent *{ overflow-anchor:none; }   /* Beta 76: sem reancoragem de rolagem no celular */
   .tp-wave-box{ border:1px solid var(--purple, #b48cff); border-radius:12px; padding:10px; }
   .tp-wave-box .tp-wrap{ margin:0; }
   .dbl-tgt-wrap{ display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -187,7 +188,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-name{ font-family:var(--font-display); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:2px; }
   .dbl-tgt-hp, .dbl-tgt-dmg{ font-size:10px; color:var(--text-dim); }
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
-  .dbl-tgt-back{ font-size:10px !important; padding:2px 8px !important; min-height:0 !important; }
+  .dbl-tgt-back{ display:block; margin:8px auto 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
   .dbl-confirmed{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 6px; border:1px dashed var(--line); border-radius:10px; }
   .dbl-confirmed-what{ font-family:var(--font-mono); font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:center; }
@@ -981,7 +982,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 75; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 76; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -4633,6 +4634,14 @@ function battleWeatherForm(pokeIdx, speciesName, effAb, weather){
 function formChangeLines(){
   if(!battle._form) battle._form = {};
   const out = [];
+  // Beta 76: quem acabou de ENTRAR em campo (ex.: Castform na neve) ainda está com a forma calculada fora de campo —
+  //  recalcula antes de comparar (antes a forma só mudava quando o clima mudava).
+  { let stale = false;
+    ['A','B'].forEach(sd => fieldMons(sd).forEach(i => { const p = battle.sharedPrepared[i], cp = currentPokemons[i]; if(!p || !cp) return;
+      const b = baseNameOf(spName(p)); if(b !== 'castform' && b !== 'cherrim') return;
+      const want = battleWeatherForm(i, cp.name, normKey(cp.abilityUsed || ''), battle.weather) || spName(p);
+      if(normKey(want) !== normKey(spName(p))) stale = true; }));
+    if(stale) refreshBattlePrepared(); }
   ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
     const p = battle.sharedPrepared[i]; if(!p) return;
     const _sn = spName(p), base = baseNameOf(_sn); if(base !== 'castform' && base !== 'cherrim') return;
@@ -6582,9 +6591,9 @@ function _executeAction(action, ordered, actionIdx){
     s.lastProtectAcc = 101;
     s.toxicCounter[action.targetIdx] = 0;
     const _snap = snapView();   // quadro da entrada (HP antes das armadilhas): a barra anima o dano de cada hazard depois
+    const toName = getSidePrepared(action.side).name;   // nome de quem entra ANTES da troca de forma pelo clima (Castform)
     const weatherChanges = applyEntryWeather(action.side, false, true);
     if(_regen) weatherChanges.unshift({ type: 'note', text: _regen, _snap });
-    const toName = getSidePrepared(action.side).name;
     return { side: action.side, type: 'switch', fromName, toName, weatherChanges, _snap };
   }
   
@@ -7905,8 +7914,9 @@ function doPivotSwitch(side, idx, pv, turnLog){
   s.lastProtectAcc = 101;
   s.toxicCounter[idx] = 0;
   const _snap = snapView();
+  const _toName = getSidePrepared(side).name;   // antes da troca de forma pelo clima (Castform)
   const wc = applyEntryWeather(side, false, true);
-  turnLog.actions.push({ side, type: 'switch', fromName, toName: getSidePrepared(side).name, viaMove: pv.via, _snap });
+  turnLog.actions.push({ side, type: 'switch', fromName, toName: _toName, viaMove: pv.via, _snap });
   if(_regen) turnLog.actions.push({ side, type: 'note', text: _regen, _snap });
   (wc || []).forEach(ch => turnLog.actions.push({ side, ...ch }));
 }
@@ -9380,9 +9390,7 @@ function battleSideCardInner(side){
       const _opNG = getSidePrepared(side==='A'?'B':'A');
       const acc = (normKey(active.ability||'') === 'no guard' || (_opNG && normKey(_opNG.ability||'') === 'no guard')) ? 101 : battleMoveAccuracy(ppKey, info);
       let subParts = [];
-      if(battleShowEstimate){
-        subParts.push(battlePDText(side, m));
-      }
+      subParts.push(battlePDText(side, m));   // Beta 76: PD sempre visível (o botão Dano só controla o dano estimado)
       const sub = subParts.join(' · ');
       const ghBlock = normKey(ppKey) === 'gigaton hammer' && s.lastMoveKey === 'gigaton hammer';
       const grBlock = gravityBlocks(ppKey) || moveLockBlocks(side, s.activePokeIdx, ppKey);
@@ -9429,7 +9437,7 @@ function battleSideCardInner(side){
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = '';   // confirmado: o aviso fica no lugar dos golpes (dConfirmedBlockHtml)
-      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
+      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
     } else if(isAwaiting){
       const canConfirm = battle.pendingReplacement && battle.pendingReplacement[side] !== null && battle.pendingReplacement[side] !== undefined;
@@ -9717,6 +9725,10 @@ function renderSetup(){
       </div>
     </div>
     <div class="control-row" style="margin-top:10px;">
+      <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);" title="Ligada: na batalha só dá para adicionar golpes do movepool da espécie">
+        <input type="checkbox" id="mpLockBattleChk" ${movepoolLockBattle?'checked':''}>
+        Trava de movepool
+      </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideMyLeadChk" ${battleSetup.hideMyLead?'checked':''}>
         🔒 Ocultar minha lead da CPU
@@ -9766,6 +9778,7 @@ function renderSetup(){
   });
   document.getElementById('battleMode').addEventListener('change', (e) => { battleSetup.mode = e.target.value; renderBattle(); });
   document.getElementById('battleCpuLogic').addEventListener('change', (e) => { battleSetup.cpuLogic = e.target.value; });
+  document.getElementById('mpLockBattleChk')?.addEventListener('change', (e) => { movepoolLockBattle = e.target.checked; try { localStorage.setItem('pd_mpBattle', movepoolLockBattle ? '1' : '0'); } catch(_){} });   // Beta 76: no menu antes da batalha
   document.getElementById('hideMyLeadChk').addEventListener('change', (e) => { battleSetup.hideMyLead = e.target.checked; if(!e.target.checked) battleSetup.hideCpuLead = true; renderBattle(); });
   document.getElementById('hideCpuLeadChk').addEventListener('change', (e) => { battleSetup.hideCpuLead = e.target.checked; if(!e.target.checked) battleSetup.hideMyLead = true; renderBattle(); });
   document.getElementById('infiniteModeSel').addEventListener('change', (e) => { battleSetup.infiniteMode = Number(e.target.value); });
@@ -10380,7 +10393,7 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battleGearBtn" data-drop="gear" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
-  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleMpLockBtn" style="${movepoolLockBattle?'border-color:var(--mint);color:var(--mint);':''}" title="Ligada: só dá para adicionar golpes do movepool da espécie">Trava de movepool ${movepoolLockBattle?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
@@ -10449,12 +10462,15 @@ function renderBattleInner(){
   }
 
   const _scr = _dbl ? ['A','B'].map(k => (document.getElementById('dblRow' + k) || {}).scrollLeft || 0) : null;
+  const _winY = window.scrollY, _winX = window.scrollX;   // Beta 76: o redesenho nunca rola a página para cima/baixo sozinho
   cont.innerHTML = `
     ${toolbarHtml}
     ${winnerHtml}
     ${layoutHtml}
     <div style="margin-top:12px;">${resetBtn}</div>
   `;
+  if(Math.abs(window.scrollY - _winY) > 1) window.scrollTo(_winX, _winY);
+  requestAnimationFrame(() => { if(Math.abs(window.scrollY - _winY) > 1 && !document.activeElement?.matches?.('input,select,textarea')) window.scrollTo(window.scrollX, _winY); });
   if(_dbl){
     cont.querySelectorAll('.dbl-slot').forEach(w => {
       w.querySelectorAll('[data-side],[data-cpu-side],[data-del-side],[data-manual-stage],[data-move-add-toggle],[data-move-add-input],[data-move-add-ok],[data-status-side],[data-heal-sd],[data-dbl-lutar],[data-mega-side]').forEach(el => { el.dataset.slot = w.dataset.dblSlot; });
@@ -10680,8 +10696,7 @@ function renderBattleInner(){
       const isDoubleClick = lastMoveClick && lastMoveClick.key === key && (now - lastMoveClick.timestamp) < 600;
       if(battle.format === 'doubles'){
         if(isDoubleClick && _picked === true){ lastMoveClick = null; dConfirmSlot(side, Number(btn.dataset.slot)); }
-        else if(isDoubleClick && _picked === 'pick'){ lastMoveClick = null; const _sl = Number(btn.dataset.slot), _dd = battle.dd && battle.dd[side][_sl];
-          if(_dd && _dd.tgt) dConfirmSlot(side, _sl); else dLutarClick(side, _sl); }   // Beta 75: confirma no alvo pré-selecionado; sem alvo, abre a grade
+        else if(isDoubleClick && _picked === 'pick'){ lastMoveClick = null; dLutarClick(side, Number(btn.dataset.slot)); }   // grade de alvos (alvo pré-selecionado já marcado)
         else { lastMoveClick = { key, timestamp: now }; renderBattle(); }
         return;
       }
@@ -12180,9 +12195,11 @@ function dPresStep(token){
     // Também desliza até o Pokémon que está USANDO o golpe (atacante). Se atacante e alvo estão na mesma fileira (golpe no aliado), vale o alvo.
     { const hit = [];
       ['A','B'].forEach(k => (nv[k].a || []).forEach((i, slot) => { if(i == null) return; const x = p.view[k].hp[i], y = nv[k].hp[i]; if(x !== undefined && y !== undefined && y < x) hit.push({ sd: k, slot }); }));
-      const reqs = [];
-      // Beta 75 (pedido do usuário): durante as ações do turno o card NÃO desliza sozinho (nem até o atacante, nem até o alvo,
-      //  nem no nocaute) — só quando um Pokémon NOVO entra em campo.
+      const att = (tl.atts && tl.atts[p.shown]) || null, reqs = [];
+      if(att) reqs.push(att);
+      if(hit.length === 1) reqs.push(hit[0]);
+      // Nocauteado nesta linha e Pokémon que entrou em campo: o card desliza até ele (por último, então vale sobre os outros pedidos da fileira)
+      ['A','B'].forEach(k => (nv[k].a || []).forEach((i, slot) => { if(i == null) return; const x = p.view[k].hp[i], y = nv[k].hp[i]; if(x > 0 && y !== undefined && y <= 0) reqs.push({ sd: k, slot }); }));
       ['A','B'].forEach(k => (nv[k].a || []).forEach((i, slot) => { if(i != null && ((p.view[k] || {}).a || [])[slot] !== i) reqs.push({ sd: k, slot }); }));
       if(reqs.length) dblPresScrollReq = reqs; }
     // Entrou outro Pokémon em campo: o card troca e a linha do log aparece NO MESMO instante.
@@ -13731,7 +13748,7 @@ function dblExtraHtml(side, slot){
         return `${Math.floor(r.min / tp.hpMax * 100)}% – ${Math.floor(r.max / tp.hpMax * 100)}%`;
       } catch(e){ return ''; }
     };
-    return `<div class="battle-actions-group"><div class="battle-actions-label">${monoIcon('target')} Alvo</div><div class="battle-actions-grid">${opts.map(t => {
+    return `<div class="battle-actions-group"><div class="battle-actions-label">${monoIcon('target')}</div><div class="battle-actions-grid">${opts.map(t => {
       const pp = dP(t.idx), h = dS(t.tsd).hp[t.idx], pct = pp.hpMax > 0 ? Math.floor(h / pp.hpMax * 100) : 0;
       const sel = !!(ch && ch.tgt && ch.tgt.sd === t.tsd && ch.tgt.slot === t.slot);
       return `<button type="button" class="battle-action-btn${sel ? ' selected' : ''}" data-dbl-tgt="1" data-tsd="${t.tsd}" data-tslot="${t.slot}" style="border-color:${t.ally ? 'var(--mint)' : 'var(--coral)'};${sel ? 'background:rgba(111,227,180,0.15);box-shadow:0 0 0 1px var(--mint) inset;' : ''}"><div class="battle-action-title">${pp.name}</div><div class="battle-action-sub">${h}/${pp.hpMax} (${pct}%)</div>${(() => { const d = dmgTxt(t); return d ? `<div class="battle-action-sub">${d}</div>` : ''; })()}</button>`;
@@ -13743,7 +13760,7 @@ function dblExtraHtml(side, slot){
       const _ti2 = ch.tgt ? dS(ch.tgt.sd).active[ch.tgt.slot] : null;
       return `<div class="dbl-note">🎯 Atinge todos os alvos${_ti2 != null ? ' · prévia: <b>' + dP(_ti2).name + '</b>' : ''}</div>`;
     } }
-    if(ch.tgt){ const ti = dS(ch.tgt.sd).active[ch.tgt.slot]; if(ti != null) return `<div class="dbl-note">${monoIcon('target')} Alvo: <b>${dP(ti).name}</b></div>`; }
+    if(ch.tgt){ const ti = dS(ch.tgt.sd).active[ch.tgt.slot]; if(ti != null) return ''; }   // Beta 76: sem a linha "Alvo:" 
     else if(ch.type === 'move'){ const m = getBattleMoveByKey(dP(idx), ch.key); if(m && dMoveKind(m, false) === 'spread') return `<div class="dbl-note">🎯 Atinge todos os alvos</div>`; }
   }
   return '';
@@ -13779,7 +13796,7 @@ function dTargetGridHtml(sd, slot){
     return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${sel ? ' sel' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>
       <div class="dbl-tgt-name">${pkIcon(pp.name, 'sm')}${pp.name}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
-  return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
+  return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
 }
 // Toque no alvo: seleciona (prévia de dano). Toque duplo no mesmo alvo — ou o botão Confirmar — confirma a ação.
 // Ação já confirmada: no lugar da grade de golpes mostra o que foi escolhido + "Confirmado · n/m — toque para alterar"
@@ -13798,6 +13815,7 @@ function dConfirmedBlockHtml(sd, slot){
 }
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
+  if(D.ui.tgtMode && D.ui.tgtMode.t && Date.now() - D.ui.tgtMode.t < 450) return;   // Beta 76: o 2º toque do duplo clique no golpe não cai na grade
   const now = Date.now(), k = sd + slot + ':' + tsd + tslot, same = !!(dd.tgt && dd.tgt.sd === tsd && dd.tgt.slot === tslot);
   dd.tgt = { sd: tsd, slot: tslot };
   if(same && lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; D.ui.tgtMode = null; dConfirmSlot(sd, slot); return; }
@@ -13924,7 +13942,7 @@ function dLutarClick(sd, slot){
   { const dd = b.dd && b.dd[sd][slot];
     if(dd && dd.need && dd.type !== 'switch'){
       if(dTgtModeOn(sd, slot)){ if(!dd.tgt) return; D.ui.tgtMode = null; }   // na grade: Confirmar com alvo escolhido confirma
-      else { D.ui.tgtMode = { sd, slot }; D.ui.pick = null; renderBattle(); return; }   // abre a grade de alvos (com o alvo pré-selecionado marcado)
+      else { D.ui.tgtMode = { sd, slot, t: Date.now() }; D.ui.pick = null; renderBattle(); return; }   // abre a grade de alvos (com o alvo pré-selecionado marcado)
     } }
   dConfirmSlot(sd, slot);
 }
