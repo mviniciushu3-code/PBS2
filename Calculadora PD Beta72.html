@@ -59,6 +59,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 17) GERAÇÃO: o jogo é o Pokémon Champions = 9ª GERAÇÃO (constante GAME_GEN = 9). Quando uma mecânica
    mudou entre gerações (Bulbapedia separa por "Generation ..."), vale a regra da Gen 9 (no Showdown:
    data/ sem mods/gen*). Ex.: Perish Song — desde a Gen 8 o usuário com Soundproof também ganha a contagem.
+18) EMOJIS: REGRA ABSOLUTA — o site só mostra emojis MONOCROMÁTICOS (ícones SVG de uma cor, currentColor). Nunca use emoji
+   colorido. Ícones novos vão em MONO_ICONS (desenho) ou SPRITE_ICONS (sprite convertido para uma cor) e o emoji equivalente em
+   EMOJI_MONO: qualquer emoji que sobrar na página é trocado automaticamente pelo ícone (monoEmojiScan) — sem ícone, fica cinza.
 =====================================================================
 -->
 <meta charset="UTF-8">
@@ -88,8 +91,12 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .wrap{ max-width: 780px; margin: 0 auto; transition: max-width .2s; }
   body.battle-tab-active .wrap{ max-width: min(1500px, 100%); }
   header{ margin-bottom: 28px; position:relative; }
-  .theme-toggle, .device-toggle{ position: absolute; top: -16px; right: 0; z-index: 5; width: 38px; height: 38px; border-radius: 999px; border:1px solid var(--line); background: var(--panel-2); color: var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size: 17px; }
-  .device-toggle{ right: 46px; }
+  .theme-toggle, .device-toggle, .fs-toggle{ position: absolute; top: -16px; right: 0; z-index: 5; width: 38px; height: 38px; border-radius: 999px; border:1px solid var(--line); background: var(--panel-2); color: var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size: 17px; }
+  .device-toggle{ right: 92px; }
+  .theme-toggle{ right: 46px; }
+  .fs-toggle{ right: 0; }   /* tela cheia: à direita do modo noturno */
+  #fsExitBtn{ position:fixed; left:12px; bottom:12px; z-index:400; width:42px; height:42px; border-radius:999px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); display:none; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  body.fs-on.fs-mobile #fsExitBtn, body.pseudo-fs #fsExitBtn{ display:flex; }
   body.force-mobile .wrap, body.force-mobile.battle-tab-active .wrap{ max-width: 440px; }
   .mode-toggle{ display:flex; gap:6px; margin-top:14px; }
   .mode-btn{ flex:1; padding: 9px 10px; border-radius: 8px; border:1px solid var(--line); background: var(--panel-2); color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; cursor:pointer; }
@@ -129,9 +136,18 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .battle-action-btn.bench-ko{ opacity:.38; cursor:default; pointer-events:none; filter:grayscale(1); }   /* banco: nocauteado esmaecido, sem clique */
   .bench-ball{ width:14px; height:14px; }
   [data-reorder] > button{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-  [data-reorder].ro-active > button{ transition:transform .12s; }
-  [data-reorder] > button.ro-dragging{ opacity:.75; outline:2px dashed var(--mint); outline-offset:2px; transform:scale(1.06); cursor:grabbing; touch-action:none; }
+  .ro-ghost{ opacity:.92; box-shadow:0 8px 22px rgba(0,0,0,.45); transform:scale(1.06); cursor:grabbing; }
+  button.ro-src{ opacity:.3; outline:2px dashed var(--mint); outline-offset:2px; }
+  .ro-drop{ outline:2px solid var(--mint) !important; outline-offset:2px; background:rgba(111,227,180,.14) !important; }
+  body.ro-dragging-on, body.ro-dragging-on *{ cursor:grabbing !important; }
+  .battle-toolbar.menu-editing > button:not([data-nodrag]), .battle-toolbar.menu-editing .battle-gear-btns > button{ outline:1px dashed var(--amber); outline-offset:1px; }
+  .menu-add-cat{ border-style:dashed !important; }
+  .cat-panel{ width:100%; }
   body.pseudo-fs header{ display:none !important; }   /* tela cheia sem a Fullscreen API: some o topo da página */
+  .sprite-ic{ height:1.25em; width:auto; vertical-align:-0.3em; flex:0 0 auto; }
+  .emo-wrap{ display:inline-flex; vertical-align:-0.15em; }
+  .emo-wrap .mono-ic, .emo-wrap .sprite-ic{ vertical-align:0; }
+  .emo-gray{ filter:grayscale(1) brightness(1.4); }   /* emoji sem ícone mapeado: cinza (regra 18) */
   .mono-ic{ width:1.05em; height:1.05em; vertical-align:-0.17em; flex:0 0 auto; }   /* ícones monocromáticos (MONO_ICONS) */
   .stats-ico{ width:12px; height:12px; vertical-align:-2px; margin-right:4px; color:var(--text-dim); }   /* ícone monocromático do botão Stats */
   /* Doubles: os dois cards de cada fileira com a mesma altura; no de cima o cabeçalho fica no fundo (cards alinhados) */
@@ -390,8 +406,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .battle-actions-label{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
   .battle-actions-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
   .battle-action-btn{ position:relative; }
-  .move-del-x{ position:absolute; top:2px; right:4px; width:18px; height:18px; line-height:18px; text-align:center; font-size:12px; font-weight:700; color:var(--coral); background:rgba(255,107,92,.14); border:1px solid var(--coral); border-radius:50%; cursor:pointer; z-index:2; }
-  .move-del-x:hover{ background:var(--coral); color:#000; }
+  .move-del-x{ position:absolute; top:3px; right:4px; width:18px; height:18px; display:flex; align-items:center; justify-content:center; padding:0; color:var(--text-dim); background:var(--panel); border:1px solid var(--line); border-radius:50%; cursor:pointer; z-index:2; box-sizing:border-box; }   /* sem cor; X centralizado na esfera */
+  .move-del-x svg{ width:10px; height:10px; display:block; }
+  .move-del-x:hover{ color:var(--text); border-color:var(--text-dim); }
   .bench-fast{ position:absolute; top:3px; right:5px; font-size:13px; line-height:1; pointer-events:none; }
   .battle-action-btn{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--text); text-align:left; font-family:var(--font-body); font-size:12px; cursor:pointer; transition: all .15s; }
   .battle-action-btn:hover{ border-color:var(--mint); background:rgba(111,227,180,0.05); }
@@ -520,7 +537,8 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .battle-action-title, .battle-action-sub{ text-align:center; }
   .battle-action-btn{ text-align:center; }
   .battle-preview-box{ min-height:104px; }
-  .battle-preview-box .ko-chance{ color:var(--amber); font-weight:700; font-size:14px; }
+  .battle-preview-box .ko-chance{ color:var(--text); font-weight:700; font-size:14px; }
+  .battle-preview-box .ko-chance .ko-ohko{ color:var(--amber); }
   .battle-action-btn.cpu-move{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
   .battle-action-btn.cpu-move .battle-action-title, .battle-action-btn.cpu-move .battle-action-sub{ width:100%; text-align:center; margin-left:auto; margin-right:auto; }
   .battle-action-btn.cpu-move .btn-foot{ width:100%; }
@@ -546,6 +564,10 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .bt-sprite{ display:flex; justify-content:center; align-items:center; min-height:30px; }
   .bt-sprite .pk-ico{ margin:-8px 0 -3px; }
   .bt-name{ text-align:center; margin-top:4px; }
+  .bt-name-row{ display:grid; grid-template-columns:minmax(max-content,1fr) auto 1fr; align-items:end; gap:6px; width:260px; max-width:calc(100% - 120px); margin:0 auto; }
+  .bt-name-row .bt-name{ justify-self:start; text-align:left; white-space:nowrap; margin:0 0 1px; }
+  .bt-name-row .bt-sprite{ min-height:0; }
+  .bt-head-grid{ min-height:22px; }
   .bt-hp-row{ display:flex; justify-content:center; align-items:center; gap:6px; margin-top:6px; min-width:0; }
   .bt-hp-bar{ position:relative; width:260px; max-width:calc(100% - 120px); flex:0 1 260px; }
   .bt-hp-bar > div:not(.battle-hp-display):not(.bt-hp-pct){ height:11px !important; }
@@ -560,6 +582,31 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .bt-meta-col .battle-res-display{ justify-content:flex-end; gap:14px; margin:0; font-size:13px; }
   .bt-meta-col .battle-res-display .res-item{ text-align:right; }
   .bt-meta-col .battle-res-display .res-item .label{ font-size:9px; margin-bottom:0; }
+  /* Beta 72: submenu das batalhas e tela de seleção (valem em qualquer largura) */
+  .tab-bar{ overflow-x:auto; scrollbar-width:none; }
+  .tab-bar::-webkit-scrollbar{ display:none; }
+  .tp-wrap{ max-width:760px; margin:0 auto; }
+  .tp-title{ font-family:var(--font-display); font-weight:700; font-size:15px; text-align:center; margin:4px 0 14px; }
+  .tp-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  .tp-card{ position:relative; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); cursor:pointer; }
+  .tp-card.on{ border-color:var(--mint); box-shadow:0 0 0 1px var(--mint) inset; }
+  .tp-top{ display:flex; align-items:center; gap:6px; }
+  .tp-name{ font-family:var(--font-display); font-weight:700; font-size:14px; }
+  .tp-num{ margin-left:auto; min-width:20px; height:20px; border-radius:999px; background:var(--mint); color:#0A1712; font:700 11px var(--font-mono); display:inline-flex; align-items:center; justify-content:center; }
+  .tp-lead{ font:700 9px var(--font-mono); text-transform:uppercase; letter-spacing:.05em; color:var(--mint); border:1px solid var(--mint); border-radius:4px; padding:1px 4px; }
+  .tp-meta, .tp-moves{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); margin-top:4px; }
+  .tp-opp{ margin-top:14px; padding:10px 12px; border:1px dashed var(--line); border-radius:10px; }
+  .tp-opp-label{ font:700 10px var(--font-mono); text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; }
+  .tp-opp-list{ display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; }
+  .tp-opp-mon{ display:inline-flex; align-items:center; gap:2px; }
+  .tp-confirm{ display:block; margin:16px auto 0; min-width:200px; }
+  .sub-tab-bar{ display:flex; justify-content:center; gap:6px; margin:-14px 0 14px; overflow-x:auto; scrollbar-width:none; }
+  .sub-tab-bar::-webkit-scrollbar{ display:none; }
+  .sub-tab-btn{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel-2); color:var(--text-dim); font-family:var(--font-display); font-size:12px; font-weight:600; cursor:pointer; }
+  .sub-tab-btn.active{ color:var(--mint); border-color:var(--mint); }
+  .sub-tab-btn .btab-x{ display:inline-flex; width:14px; height:14px; padding:2px; border-radius:50%; opacity:.6; }
+  .sub-tab-btn .btab-x svg{ width:10px; height:10px; }
+  .sub-tab-btn .btab-x:hover{ opacity:1; background:var(--panel); }
 </style>
 <style id="dblStyles">
 .dbl-row{display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;min-width:0;scrollbar-width:none;}
@@ -571,16 +618,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 @media (min-width:1100px){
   /* desktop: botões no tamanho do conteúdo (antes ocupavam a largura toda) */
   .mode-toggle{ display:flex; justify-content:center; gap:8px; }
-  .mode-btn{ flex:0 0 auto; padding:6px 16px; font-size:12px; }
+  .mode-btn{ flex:0 0 auto; padding:2px 10px; font-size:10px; border-radius:6px; }   /* PC: botões PDS/PDR bem pequenos */
   .tab-bar{ justify-content:center; }
   .tab-bar .tab-btn{ flex:0 0 auto; padding:8px 28px; }
-  .tab-bar{ overflow-x:auto; scrollbar-width:none; }
-  .tab-bar::-webkit-scrollbar{ display:none; }
-  .tab-bar .tab-btn.btab{ padding:8px 10px 8px 16px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
-  .tab-bar .btab-x{ font-size:11px; opacity:.55; padding:2px 4px; border-radius:4px; }
-  .tab-bar .btab-x:hover{ opacity:1; background:var(--panel-2); }
-  @media (max-width: 780px){ .tab-bar .tab-btn{ padding:8px 12px; } .tab-bar .tab-btn.btab{ padding:8px 6px 8px 10px; gap:4px; } }
-  body.force-mobile .tab-bar .tab-btn{ padding:8px 12px; }
   #battleResetBtn{ width:auto !important; min-width:180px; padding:8px 22px !important; display:block; margin-left:auto !important; margin-right:auto !important; font-size:13px; }
 }
 @media (min-width:1100px){
@@ -600,10 +640,11 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
   .battle-dbl-layout.log-right>.dbl-cpu{grid-column:1;grid-row:1;}
   .battle-dbl-layout.log-right>.dbl-me{grid-column:1;grid-row:2;}
   .battle-dbl-layout.log-right>.dbl-log{grid-column:2;grid-row:1 / span 2;}
-  /* SLOTS: nos cards de cima (CPU/outro player) o slot 1 fica à DIREITA e o slot 2 à ESQUERDA */
-  .dbl-cpu .dbl-slot[data-dbl-slot="0"]{order:2;}
-  .dbl-cpu .dbl-slot[data-dbl-slot="1"]{order:1;}
 }
+/* SLOTS (REGRA 6): nos cards de cima (CPU/outro player) o slot 1 fica à DIREITA e o slot 2 à ESQUERDA — em QUALQUER largura
+   (antes só valia acima de 1100 px, e no celular o slot 1 aparecia à esquerda) */
+.dbl-cpu .dbl-slot[data-dbl-slot="0"]{order:2;}
+.dbl-cpu .dbl-slot[data-dbl-slot="1"]{order:1;}
 /* Singles: cards mais estreitos e idênticos; log à direita (ou no meio, pelo botão) */
 @media (min-width:900px){
   .battle-dbl-layout.is-singles .log-pos-btn{display:inline-block;}
@@ -675,13 +716,14 @@ button.primary.battle-lutar-inline{display:block;margin-left:auto;margin-right:a
 <div class="wrap">
   <header>
     <button class="device-toggle" id="deviceToggle" title="Alternar layout celular / PC"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></button>
+    <button class="fs-toggle" id="fsToggle" title="Tela cheia"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button class="theme-toggle" id="themeToggle" title="Modo noturno"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <div class="eyebrow">Champions VGC <span class="beta-badge">BETA 31</span></div>
     <h1>Calculadora de Potencial de Dano</h1>
     <div class="sub">Sobe sua planilha, cola o paste do Showdown, e recebe o PD+ e PD- de cada golpe ofensivo do time.</div>
     <div class="mode-toggle" id="modeToggle">
-      <button class="mode-btn" data-mode="pd">PDS <span style="opacity:.6">(Potencial de Dano Simplificado)</span></button>
-      <button class="mode-btn active" data-mode="dr">PDR <span style="opacity:.6">(Potencial de Dano Real)</span></button>
+      <button class="mode-btn" data-mode="pd" title="Potencial de Dano Simplificado">PDS</button>
+      <button class="mode-btn active" data-mode="dr" title="Potencial de Dano Real">PDR</button>
     </div>
     <div class="tab-bar">
       <button class="tab-btn active" data-tab="calc">Calculadora</button>
@@ -772,9 +814,10 @@ Adamant Nature
   </div>
 
   <div id="tabBattle" style="display:none;">
+    <div class="sub-tab-bar" id="battleSubTabs"></div>
     <div class="panel" id="battlePanel">
       <div class="battle-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <h2 style="margin:0;"><span class="n">05</span> Batalha <span id="scoreBar" style="margin-left:14px;font-size:13px;"></span></h2>
+        <h2 style="margin:0;"><span id="battlePanelTitle">Menu da Batalha</span> <span id="scoreBar" style="margin-left:14px;font-size:13px;"></span></h2>
         <button type="button" id="arceusBtn" class="battle-toolbar-btn" title="Modo Arceus: libera todas as edições (Pokémon, habilidades, itens, golpes, stats, HP, clima/terreno)">🔱 Modo Arceus OFF</button>
       </div>
       <div id="battleContent"></div>
@@ -801,7 +844,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 71; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 72; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -814,74 +857,198 @@ function togglePageFullscreen(){
   const el = document.documentElement;
   try {
     if(document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-    if(document.body.classList.contains('pseudo-fs')){ document.body.classList.remove('pseudo-fs'); renderBattle(); return; }
+    if(document.body.classList.contains('pseudo-fs')){ document.body.classList.remove('pseudo-fs'); fsSync(); return; }
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if(req){ const r = req.call(el); if(r && r.catch) r.catch(() => { document.body.classList.add('pseudo-fs'); renderBattle(); }); return; }
+    if(req){ const r = req.call(el); if(r && r.catch) r.catch(() => { document.body.classList.add('pseudo-fs'); fsSync(); }); return; }
   } catch(e){}
-  document.body.classList.add('pseudo-fs'); renderBattle();
+  document.body.classList.add('pseudo-fs'); fsSync();
 }
-['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if(typeof battle !== 'undefined' && battle) renderBattle(); }));
-// ===== Ordem dos botões (barra da batalha e grupos do ⚙️): segurar um botão e arrastar para mudar o lugar =====
-//  A ordem fica salva neste navegador (localStorage 'pd_menuOrder'). "📋 Copiar ordem dos botões" (⚙️ Geral) copia o texto para
-//  mandar e virar o padrão (MENU_ORDER_DEFAULT).
-const MENU_ORDER_DEFAULT = {};
-function menuOrderLoad(){ try { const o = JSON.parse(localStorage.getItem('pd_menuOrder') || 'null'); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
-function menuOrderSave(o){ try { localStorage.setItem('pd_menuOrder', JSON.stringify(o)); } catch(e){} }
-function menuOrderAll(){ return Object.assign({}, MENU_ORDER_DEFAULT, menuOrderLoad() || {}); }
-function menuItemKey(el){ if(el.id) return el.id; const d = Object.keys(el.dataset).filter(k => !/^ro/.test(k)).map(k => k + '=' + el.dataset[k]).join('|'); return d || el.textContent.trim().slice(0, 30); }
-function menuItems(box){ return Array.from(box.children).filter(c => c.tagName === 'BUTTON'); }
-function applyMenuOrders(root){
-  const all = menuOrderAll();
-  (root || document).querySelectorAll('[data-reorder]').forEach(box => {
-    const ord = all[box.dataset.reorder]; if(!Array.isArray(ord) || !ord.length) return;
-    const items = menuItems(box); if(items.length < 2) return;
-    const anchor = Array.from(box.children).find(c => c.tagName !== 'BUTTON' && c.tagName !== 'DATALIST' && items.indexOf(c) < 0 && box.children[box.children.length - 1] === c) || null;
-    const pos = k => { const i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
-    items.map((el, i) => ({ el, i, p: pos(menuItemKey(el)) })).sort((a, b) => a.p !== b.p ? a.p - b.p : a.i - b.i).forEach(x => box.insertBefore(x.el, anchor));
+// Botão no topo (à direita do modo noturno) e, no celular, um botão fixo no canto inferior esquerdo para sair
+function fsSync(){
+  const on = pageFullscreenOn(); let mob = window.innerWidth < 1100; try { mob = DeviceLayout.current() === 'mobile'; } catch(e){}
+  document.body.classList.toggle('fs-on', on); document.body.classList.toggle('fs-mobile', mob);
+  const ic = monoIcon(on ? 'fullscreenExit' : 'fullscreen');
+  const t = document.getElementById('fsToggle'); if(t){ t.innerHTML = ic; t.title = on ? 'Sair da tela cheia' : 'Tela cheia'; }
+  let x = document.getElementById('fsExitBtn');
+  if(!x){ x = document.createElement('button'); x.id = 'fsExitBtn'; x.type = 'button'; x.title = 'Sair da tela cheia'; x.addEventListener('click', () => togglePageFullscreen()); document.body.appendChild(x); }
+  x.innerHTML = monoIcon('fullscreenExit');
+  if(!on){ fsZoomReset(); }
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsSync(); }));
+window.addEventListener('resize', () => { if(pageFullscreenOn()) fsSync(); });
+// Pinça na tela cheia: o navegador do celular desliga o zoom da página em tela cheia, então o zoom é feito pelo site
+//  (CSS zoom no conteúdo, ancorado entre os dois dedos). Fora da tela cheia, o zoom é o do próprio navegador.
+let __fsZoom = 1;
+function fsZoomApply(z, cx, cy){
+  const wrap = document.querySelector('.wrap'); if(!wrap) return;
+  const old = __fsZoom; z = Math.max(1, Math.min(3, z)); if(Math.abs(z - old) < 0.001) return;
+  const sx = window.scrollX, sy = window.scrollY;
+  __fsZoom = z; wrap.style.zoom = z === 1 ? '' : String(z);
+  window.scrollTo((sx + cx) * z / old - cx, (sy + cy) * z / old - cy);
+}
+function fsZoomReset(){ __fsZoom = 1; const wrap = document.querySelector('.wrap'); if(wrap) wrap.style.zoom = ''; }
+(function fsPinch(){
+  let p0 = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  document.addEventListener('touchstart', e => { if(!(document.fullscreenElement || document.webkitFullscreenElement) || e.touches.length !== 2) return; p0 = { d: dist(e.touches), z: __fsZoom }; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if(!p0 || e.touches.length !== 2) return;
+    e.preventDefault();
+    const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    fsZoomApply(p0.z * dist(e.touches) / p0.d, cx, cy);
+  }, { passive: false });
+  document.addEventListener('touchend', e => { if(e.touches.length < 2) p0 = null; }, { passive: true });
+})();
+// ===== MENU DA BATALHA PERSONALIZÁVEL (barra, ⚙️ Geral / Arceus / Cores e categorias criadas pelo usuário) =====
+//  Segurar um botão e arrastar: um "fantasma" segue o dedo/mouse. Solte entre outros botões (muda a ordem) ou EM CIMA de uma
+//  categoria (⚙️, Geral, Arceus, Cores ou uma pasta criada) para mover o botão para dentro dela.
+//  ⚙️ Geral → "Editar menu": clicar num botão o renomeia; "+ Nova categoria" cria uma pasta (renomear para vazio apaga a pasta).
+//  Tudo fica salvo neste navegador (localStorage 'pd_menuLayout'); "Copiar menu" copia o texto para virar o padrão (MENU_LAYOUT_DEFAULT).
+const MENU_LAYOUT_DEFAULT = { order: {}, cats: [], names: {} };
+let menuEditMode = false, menuOpenCat = null;
+function menuLayoutLoad(){ try { const o = JSON.parse(localStorage.getItem('pd_menuLayout') || 'null'); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
+function menuLayout(){ const sv = menuLayoutLoad(), d = JSON.parse(JSON.stringify(MENU_LAYOUT_DEFAULT)); if(!sv) return d; return { order: Object.assign({}, d.order, sv.order || {}), cats: sv.cats || d.cats, names: Object.assign({}, d.names, sv.names || {}) }; }
+function menuLayoutSave(L){ try { localStorage.setItem('pd_menuLayout', JSON.stringify(L)); } catch(e){} }
+function menuItemKey(el){ if(el.dataset.cat) return 'cat:' + el.dataset.cat; if(el.id) return el.id; const d = Object.keys(el.dataset).filter(k => !/^(ro|drop|home|orig)/.test(k)).map(k => k + '=' + el.dataset[k]).join('|'); return d || el.textContent.trim().slice(0, 30); }
+function menuItems(box){ return Array.from(box.children).filter(c => c.tagName === 'BUTTON' && !c.dataset.nodrag); }
+function menuCatPanelHtml(){
+  if(!menuOpenCat) return '';
+  const c = menuLayout().cats.find(x => x.id === menuOpenCat); if(!c){ menuOpenCat = null; return ''; }
+  return `<div class="battle-gear-panel cat-panel"><div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="cat-${c.id}"></div></div></div>`;
+}
+function menuRename(el, name){
+  if(!el.dataset.orig) el.dataset.orig = el.innerHTML;
+  if(name == null){ el.innerHTML = el.dataset.orig; return; }
+  const tmp = document.createElement('div'); tmp.innerHTML = el.dataset.orig;
+  const txt = tmp.textContent.trim(), st = (txt.match(/\s(ON|OFF)$/) || [])[0] || '';
+  const lead = (txt.match(/^(\p{Extended_Pictographic}️?\s*)/u) || [])[0] || '';
+  const svgs = Array.from(tmp.querySelectorAll('svg')).filter(x => !x.closest('.btab-x')).map(x => x.outerHTML).join('');
+  el.textContent = ''; el.insertAdjacentHTML('beforeend', (svgs ? svgs + ' ' : '') + lead); el.appendChild(document.createTextNode(name + st));
+}
+function applyMenuLayout(root){
+  root = root || document;
+  const tb = root.querySelector('.battle-toolbar[data-reorder="toolbar"]'); if(!tb) return;
+  const pool = root.querySelector('.menu-pool') || tb;
+  const L = menuLayout();
+  // pastas criadas pelo usuário: botões na barra (abrem o próprio painel)
+  L.cats.forEach(c => { if(tb.querySelector(`[data-cat="${c.id}"]`)) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'battle-toolbar-btn menu-cat-btn'; b.dataset.cat = c.id; b.dataset.drop = 'cat-' + c.id;
+    b.innerHTML = monoIcon('folder') + ' ' + c.name.replace(/[<>&]/g, '');
+    if(menuOpenCat === c.id){ b.style.borderColor = 'var(--mint)'; b.style.color = 'var(--mint)'; }
+    b.addEventListener('click', () => { if(menuEditMode) return; menuOpenCat = menuOpenCat === c.id ? null : c.id; renderBattle(); });
+    tb.appendChild(b); });
+  const items = new Map();
+  menuItems(tb).forEach(el => items.set(menuItemKey(el), { el, home: 'toolbar' }));
+  pool.querySelectorAll('[data-home]').forEach(h => menuItems(h).forEach(el => items.set(menuItemKey(el), { el, home: h.dataset.home })));
+  const where = new Map();
+  Object.keys(L.order).forEach(c => (L.order[c] || []).forEach(k => { if(items.has(k) && !where.has(k)) where.set(k, c); }));
+  items.forEach((v, k) => { if(!where.has(k)) where.set(k, v.home); });
+  const conts = {}; root.querySelectorAll('[data-reorder]').forEach(c => { conts[c.dataset.reorder] = c; });
+  const anchorIn = c => c === tb ? (Array.from(tb.children).find(x => x.tagName === 'DIV') || null) : null;
+  Object.keys(conts).forEach(cn => {
+    const box = conts[cn], ord = L.order[cn] || [], anc = anchorIn(box);
+    const list = ord.filter(k => items.has(k) && where.get(k) === cn).concat(Array.from(items.keys()).filter(k => where.get(k) === cn && ord.indexOf(k) < 0));
+    list.forEach(k => box.insertBefore(items.get(k).el, anc));
   });
+  items.forEach((v, k) => { if(!conts[where.get(k)]) (pool.querySelector(`[data-home="${v.home}"]`) || pool).appendChild(v.el); });
+  items.forEach((v, k) => { if(L.names[k]) menuRename(v.el, L.names[k]); });
+  if(menuEditMode){
+    tb.classList.add('menu-editing');
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'battle-toolbar-btn menu-add-cat'; add.dataset.nodrag = '1';
+    add.innerHTML = monoIcon('plus') + ' Nova categoria';
+    add.addEventListener('click', e => { e.stopPropagation(); const n = (prompt('Nome da nova categoria:', 'Categoria') || '').trim(); if(!n) return;
+      const L2 = menuLayout(); L2.cats.push({ id: 'c' + Date.now().toString(36), name: n }); menuLayoutSave(L2); renderBattle(); });
+    tb.insertBefore(add, anchorIn(tb));
+  }
+}
+function menuLayoutFromDom(L){
+  document.querySelectorAll('[data-reorder]').forEach(box => { L.order[box.dataset.reorder] = menuItems(box).map(menuItemKey); });
+  return L;
 }
 function exportMenuOrder(){
-  const cur = menuOrderAll();
-  document.querySelectorAll('[data-reorder]').forEach(box => { cur[box.dataset.reorder] = menuItems(box).map(menuItemKey); });
-  const txt = 'ORDEM DOS BOTÕES (Calculadora PD): ' + JSON.stringify(cur);
-  const done = () => presToast('Ordem copiada — é só colar no chat');
+  const L = menuLayoutFromDom(menuLayout());
+  const txt = 'MENU DA BATALHA (Calculadora PD): ' + JSON.stringify(L);
+  const done = () => presToast('Menu copiado — é só colar no chat');
   try { navigator.clipboard.writeText(txt).then(done, () => window.prompt('Copie o texto abaixo:', txt)); } catch(e){ window.prompt('Copie o texto abaixo:', txt); }
 }
+// Editar menu: clicar num botão (ou numa pasta) renomeia
+document.addEventListener('click', e => {
+  if(!menuEditMode) return;
+  const el = e.target.closest && e.target.closest('[data-reorder] > button, .menu-cat-btn');
+  if(!el || el.dataset.nodrag || el.id === 'battleMenuEditBtn' || el.dataset.gearSub) return;
+  e.preventDefault(); e.stopPropagation();
+  const L = menuLayout(), key = menuItemKey(el);
+  if(el.dataset.cat){
+    const c = L.cats.find(x => x.id === el.dataset.cat); if(!c) return;
+    const n = prompt('Novo nome da categoria (deixe vazio para apagar a categoria; os botões dela voltam ao lugar de origem):', c.name); if(n === null) return;
+    if(!n.trim()){ L.cats = L.cats.filter(x => x !== c); delete L.order['cat-' + c.id]; Object.keys(L.order).forEach(k => { L.order[k] = (L.order[k] || []).filter(x => x !== key); }); if(menuOpenCat === c.id) menuOpenCat = null; }
+    else c.name = n.trim();
+  } else {
+    const cur = L.names[key] || ((el.dataset.orig ? (() => { const t = document.createElement('div'); t.innerHTML = el.dataset.orig; return t.textContent; })() : el.textContent).trim().replace(/\s(ON|OFF)$/, ''));
+    const n = prompt('Novo nome do botão (vazio = nome original):', cur); if(n === null) return;
+    if(n.trim()) L.names[key] = n.trim(); else delete L.names[key];
+  }
+  menuLayoutSave(L); renderBattle();
+}, true);
 (function menuDrag(){
-  let st = null;   // { el, box, timer, x, y, active }
-  const HOLD_MS = 450, MOVE_TOL = 8;
-  const cancel = () => { if(!st) return; clearTimeout(st.timer); if(st.active){ st.el.classList.remove('ro-dragging'); st.box.classList.remove('ro-active'); } st = null; };
+  let st = null;   // { el, timer, x, y, active, ghost, drop }
+  const HOLD_MS = 350, MOVE_TOL = 8;
+  const clearDrop = () => { if(st && st.drop){ st.drop.classList.remove('ro-drop'); st.drop = null; } };
+  const cancel = () => { if(!st) return; clearTimeout(st.timer); clearDrop(); if(st.ghost) st.ghost.remove(); st.el.classList.remove('ro-src'); document.body.classList.remove('ro-dragging-on'); st = null; };
   document.addEventListener('pointerdown', e => {
-    const el = e.target.closest && e.target.closest('[data-reorder] > button'); if(!el || e.button > 0) return;
-    const box = el.parentElement;
-    st = { el, box, x: e.clientX, y: e.clientY, active: false, pid: e.pointerId };
-    st.timer = setTimeout(() => { if(!st) return; st.active = true; el.classList.add('ro-dragging'); box.classList.add('ro-active'); try { navigator.vibrate && navigator.vibrate(15); } catch(_){} }, HOLD_MS);
+    if(menuEditMode) return;
+    const el = e.target.closest && e.target.closest('[data-reorder] > button, .menu-cat-btn'); if(!el || el.dataset.nodrag || e.button > 0) return;
+    st = { el, x: e.clientX, y: e.clientY, active: false, pid: e.pointerId, ghost: null, drop: null };
+    st.timer = setTimeout(() => { if(!st) return; st.active = true;
+      const r = el.getBoundingClientRect(), g = el.cloneNode(true); g.removeAttribute('id'); g.classList.add('ro-ghost');
+      g.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:9999;pointer-events:none;`;
+      st.dx = st.x - r.left; st.dy = st.y - r.top; document.body.appendChild(g); st.ghost = g;
+      el.classList.add('ro-src'); document.body.classList.add('ro-dragging-on'); try { navigator.vibrate && navigator.vibrate(15); } catch(_){} }, HOLD_MS);
   }, true);
   document.addEventListener('pointermove', e => {
     if(!st || e.pointerId !== st.pid) return;
     if(!st.active){ if(Math.abs(e.clientX - st.x) > MOVE_TOL || Math.abs(e.clientY - st.y) > MOVE_TOL) cancel(); return; }
     e.preventDefault();
-    const over = document.elementFromPoint(e.clientX, e.clientY), tgt = over && over.closest && over.closest('[data-reorder] > button');
-    if(!tgt || tgt === st.el || tgt.parentElement !== st.box) return;
-    const r = tgt.getBoundingClientRect(), after = (e.clientY > r.bottom - 2) || (e.clientY >= r.top && e.clientX > r.left + r.width / 2);
-    st.box.insertBefore(st.el, after ? tgt.nextSibling : tgt);
+    st.ghost.style.left = (e.clientX - st.dx) + 'px'; st.ghost.style.top = (e.clientY - st.dy) + 'px';
+    const over = document.elementFromPoint(e.clientX, e.clientY); if(!over) return;
+    const dz = over.closest('[data-drop]');
+    clearDrop();
+    const _fixed = !!st.el.dataset.cat || st.el.id === 'battleGearBtn';   // pastas e o ⚙️ só ficam na barra
+    if(dz && dz !== st.el && !(_fixed && /^cat-|^gear/.test(dz.dataset.drop))){ st.drop = dz; dz.classList.add('ro-drop'); return; }
+    const box = over.closest('[data-reorder]'); if(!box) return;
+    if(_fixed && box.dataset.reorder !== 'toolbar') return;
+    const tgt = over.closest('[data-reorder] > button');
+    if(tgt && tgt !== st.el && tgt.parentElement === box){
+      const r = tgt.getBoundingClientRect(), after = (e.clientY > r.bottom - 2) || (e.clientY >= r.top && e.clientX > r.left + r.width / 2);
+      box.insertBefore(st.el, after ? tgt.nextSibling : tgt);
+    } else if(!tgt && st.el.parentElement !== box){
+      box.insertBefore(st.el, Array.from(box.children).find(x => x.tagName === 'DIV') || null);
+    }
   }, { capture: true, passive: false });
   document.addEventListener('touchmove', e => { if(st && st.active) e.preventDefault(); }, { passive: false });
-  const end = e => {
+  const end = () => {
     if(!st) return;
     if(st.active){
-      const o = menuOrderLoad() || {}; o[st.box.dataset.reorder] = menuItems(st.box).map(menuItemKey); menuOrderSave(o);
-      const el = st.el; const kill = ev => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', kill, true), 400);
+      const el = st.el, key = menuItemKey(el), L = menuLayoutFromDom(menuLayout());
+      if(st.drop){
+        let to = st.drop.dataset.drop; if(to === 'gear') to = 'gear-' + (battleGearSub || 'geral');
+        Object.keys(L.order).forEach(k => { L.order[k] = (L.order[k] || []).filter(x => x !== key); });
+        if(!L.order[to]) L.order[to] = Array.from(document.querySelectorAll(`.menu-pool [data-home="${to}"] > button`)).map(menuItemKey).filter(k => k !== key);   // entra no FIM da categoria
+        L.order[to].push(key);
+      }
+      menuLayoutSave(L);
+      const kill = ev => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', kill, true), 400);
+      cancel(); renderBattle(); return;
     }
     cancel();
   };
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', () => cancel(), true);
-  document.addEventListener('contextmenu', e => { if(st && e.target.closest && e.target.closest('[data-reorder]')) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', e => { if(st && e.target.closest && e.target.closest('[data-reorder], .menu-cat-btn')) e.preventDefault(); }, true);
 })();
 // ===== Ícones monocromáticos (SVG na cor do texto: currentColor) — substituem os emojis coloridos da interface =====
 const MONO_ICONS = {
   pokeball: '<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>',
-  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 6.5 6 3H3v3l3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   log: '<path d="M8 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8"/><path d="M8 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3"/><path d="M10 9h7M10 13h7M10 17h4"/>',
@@ -892,7 +1059,11 @@ const MONO_ICONS = {
   rain: '<path d="M7 15a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 9 3 3 0 0 1 18 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
   heavyrain: '<path d="M7 13a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 7 3 3 0 0 1 18 13z" fill="currentColor"/><path d="M7 16l-1.5 5M11 16l-1.5 5M15 16l-1.5 5M19 16l-1.5 5"/>',
   sand: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/><circle cx="6" cy="20" r=".6" fill="currentColor"/><circle cx="11" cy="20" r=".6" fill="currentColor"/>',
-  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2"/>',
+  snow: '<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7"/><path d="m9 3.5 3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/><path d="m3.6 10.4 3.4-1.4-.6-3.6M20.4 13.6 17 15l.6 3.6"/><path d="m20.4 10.4-3.4-1.4.6-3.6M3.6 13.6 7 15l-.6 3.6"/>',
+  microscope: '<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+  calc: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18.5h4"/>',
+  expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
   wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
@@ -901,11 +1072,133 @@ const MONO_ICONS = {
   laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  battery: '<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',
+  dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2H18a4 4 0 0 0 4-4C22 7 17.5 2 12 2z"/>',
+  hourglass: '<path d="M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  sleep: '<path d="M3 9h7l-7 9h7M14 4h6l-6 7h6"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  drop: '<path d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0c0-4.9-6-11.3-6-11.3z"/>',
+  dropFill: '<path fill="currentColor" d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0c0-4.9-6-11.3-6-11.3z"/>',
+  skip: '<path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  spiral: '<path d="M12 12a2 2 0 1 0 2-2 4 4 0 1 0 4 4 6 6 0 1 0-6 6"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  ghost: '<path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>',
+  sprout: '<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  magnet: '<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15M5 8l4 4M12 15l4 4"/>',
+  feather: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8 2 22M17.5 15H9"/>',
+  arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  arrowUpDown: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  doll: '<circle cx="12" cy="8" r="4"/><circle cx="8" cy="4.5" r="1.6"/><circle cx="16" cy="4.5" r="1.6"/><path d="M6 21v-2a6 6 0 0 1 12 0v2z"/>',
+  undoArrow: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  timer: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 14l3-3"/>',
+  ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  eyeOff: '<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 1 1-4.2-4.2"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  spikes: '<path d="M2 20h20M4 20l3-8 3 8M10 20l3-10 3 10M16 20l2.5-6 2.5 6"/>',
+  skull: '<path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.4 3 5.6V20h10v-3.4c1.7-1.2 3-3 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="M10 20v-2M14 20v-2"/>',
+  rock: '<path d="M4 18 2 12l5-7 7-1 6 5 2 7-5 4H8z"/><path d="m7 5 3 6 6-2M10 11l-2 7"/>',
+  web: '<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
+  nut: '<path d="M12 2 20.7 7v10L12 22 3.3 17V7z"/><circle cx="12" cy="12" r="3.5"/>',
+  mirror: '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="m10 7-2 3M14 8l-4 6"/>',
+  bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z"/>',
+  octopus: '<path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.2L5 20M19 20l-3-6.8c1-.8 2-2.2 2-4.2a6 6 0 0 0-6-6M9.5 15l-1 6M14.5 15l1 6M12 15v6"/><circle cx="10" cy="9" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/>',
+  chain: '<path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/>',
+  angry: '<circle cx="12" cy="12" r="9"/><path d="M8 16c1.2-1.3 2.5-2 4-2s2.8.7 4 2M7.5 8.5l3 1.5M16.5 8.5l-3 1.5"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  mask: '<path d="M2 6c3 1 6 1 10 0 4 1 7 1 10 0v5c0 5-4 9-10 9S2 16 2 11z"/><path d="M7 11h2M15 11h2M9 16c2 1 4 1 6 0"/>',
+  diamond: '<path d="M12 3 21 12 12 21 3 12z"/>',
+  plug: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20M12 22 8 9l4-6 4 6z"/>',
+  handshake: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7 .9l.6.6M21 3l1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/>',
+  equals: '<path d="M5 9h14M5 15h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ff: '<path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  chart: '<path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/>',
+  brain: '<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-3"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  grip: '<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>',
   arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
 };
+// Ícones copiados de sprites (item Potion e o ícone do Arceus), convertidos para UMA cor (currentColor) com tons de opacidade
+const SPRITE_ICONS = {
+  potion: { w: 24, h: 35, d: '<path fill-opacity="0.3" d="M7 1h1v1h-1zM13 1h1v1h-1zM5 2h1v1h-1zM16 2h1v1h-1zM3 4h3v1h-3zM9 5h1v1h-1zM19 5h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM19 7h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM2 9h5v1h-5zM18 9h1v1h-1zM2 10h1v1h-1zM10 11h1v1h-1zM13 12h2v1h-2zM4 13h1v1h-1zM12 13h2v1h-2zM15 13h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM19 14h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM7 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM11 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM6 19h1v1h-1zM11 19h1v1h-1zM17 19h1v1h-1zM11 20h1v1h-1zM17 20h1v1h-1zM2 21h1v1h-1zM11 21h1v1h-1zM16 21h3v1h-3zM6 22h1v1h-1zM10 22h7v1h-7zM19 22h1v1h-1zM4 23h2v1h-2zM7 23h1v1h-1zM9 23h2v1h-2zM20 23h1v1h-1zM7 24h3v1h-3zM21 24h1v1h-1zM2 25h1v1h-1zM22 26h1v1h-1zM1 27h1v1h-1zM1 28h1v1h-1zM1 29h1v1h-1zM22 30h1v1h-1zM2 31h1v1h-1zM21 31h1v1h-1zM4 32h1v1h-1zM19 32h2v1h-2zM7 33h11v1h-11z"/><path fill-opacity="0.5" d="M8 1h2v1h-2zM11 1h2v1h-2zM7 3h2v1h-2zM6 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM6 5h2v1h-2zM4 6h3v1h-3zM19 6h1v1h-1zM4 7h3v1h-3zM10 7h1v1h-1zM4 8h3v1h-3zM10 8h1v1h-1zM10 9h1v1h-1zM10 10h1v1h-1zM10 12h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM18 13h1v1h-1zM4 14h1v1h-1zM13 14h2v1h-2zM16 14h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM3 16h1v1h-1zM11 16h1v1h-1zM13 16h3v1h-3zM12 17h4v1h-4zM17 17h1v1h-1zM2 18h1v1h-1zM12 18h6v1h-6zM12 19h5v1h-5zM19 19h1v1h-1zM2 20h1v1h-1zM6 20h1v1h-1zM12 20h5v1h-5zM18 20h1v1h-1zM6 21h1v1h-1zM12 21h4v1h-4zM3 22h1v1h-1zM17 22h2v1h-2zM6 23h1v1h-1zM11 23h9v1h-9zM3 24h1v1h-1zM5 24h2v1h-2zM10 24h5v1h-5zM16 24h5v1h-5zM4 25h11v1h-11zM17 25h5v1h-5zM4 26h11v1h-11zM17 26h5v1h-5zM4 27h19v1h-19zM4 28h19v1h-19zM4 29h19v1h-19zM5 30h17v1h-17zM5 31h16v1h-16zM5 32h14v1h-14z"/><path fill-opacity="0.75" d="M10 1h1v1h-1zM6 2h1v1h-1zM10 2h4v1h-4zM15 2h1v1h-1zM6 3h1v1h-1zM17 3h1v1h-1zM18 4h1v1h-1zM4 5h2v1h-2zM9 6h1v1h-1zM18 8h1v1h-1zM7 9h1v1h-1zM12 9h6v1h-6zM11 10h7v1h-7zM3 11h1v1h-1zM11 11h7v1h-7zM9 12h1v1h-1zM11 12h2v1h-2zM15 12h3v1h-3zM8 13h1v1h-1zM10 13h2v1h-2zM16 13h2v1h-2zM9 14h3v1h-3zM17 14h2v1h-2zM8 15h3v1h-3zM17 15h3v1h-3zM8 16h3v1h-3zM17 16h3v1h-3zM6 17h5v1h-5zM18 17h2v1h-2zM7 18h4v1h-4zM18 18h2v1h-2zM2 19h1v1h-1zM7 19h4v1h-4zM18 19h1v1h-1zM7 20h4v1h-4zM3 21h3v1h-3zM7 21h4v1h-4zM4 22h2v1h-2zM7 22h3v1h-3zM8 23h1v1h-1zM4 24h1v1h-1zM15 24h1v1h-1zM3 25h1v1h-1zM15 25h2v1h-2zM2 26h2v1h-2zM15 26h2v1h-2zM2 27h2v1h-2zM2 28h2v1h-2zM2 29h2v1h-2zM2 30h3v1h-3zM3 31h2v1h-2z"/><path d="M7 2h3v1h-3zM14 2h1v1h-1zM4 3h2v1h-2zM9 3h8v1h-8zM7 4h1v1h-1zM9 4h9v1h-9zM8 5h1v1h-1zM10 5h9v1h-9zM8 6h1v1h-1zM10 6h9v1h-9zM8 7h2v1h-2zM11 7h8v1h-8zM8 8h2v1h-2zM11 8h7v1h-7zM8 9h2v1h-2zM11 9h1v1h-1zM3 10h7v1h-7zM4 11h6v1h-6zM4 12h5v1h-5zM5 13h3v1h-3zM5 14h3v1h-3zM4 15h3v1h-3zM4 16h3v1h-3zM3 17h3v1h-3zM3 18h3v1h-3zM3 19h3v1h-3zM3 20h3v1h-3z"/>' },
+  arceus: { w: 27, h: 40, d: '<path fill-opacity="0.3" d="M15 0h1v1h-1zM18 0h1v1h-1zM17 1h1v1h-1zM15 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM8 3h2v1h-2zM14 3h1v1h-1zM13 4h1v1h-1zM12 5h1v1h-1zM9 6h2v1h-2zM8 7h1v1h-1zM25 8h1v1h-1zM4 9h2v1h-2zM7 9h1v1h-1zM2 10h4v1h-4zM7 11h1v1h-1zM9 11h2v1h-2zM20 11h1v1h-1zM22 11h1v1h-1zM8 12h1v1h-1zM19 12h1v1h-1zM2 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM9 14h1v1h-1zM21 14h1v1h-1zM11 15h2v1h-2zM15 15h1v1h-1zM2 16h1v1h-1zM8 16h2v1h-2zM21 16h1v1h-1zM2 17h1v1h-1zM4 18h2v1h-2zM20 18h1v1h-1zM4 19h2v1h-2zM2 20h4v1h-4zM3 21h1v1h-1zM5 21h1v1h-1zM3 22h1v1h-1zM5 22h1v1h-1zM3 23h1v1h-1zM5 23h1v1h-1zM4 24h4v1h-4zM16 24h1v1h-1zM21 24h1v1h-1zM1 25h1v1h-1zM6 25h2v1h-2zM16 25h2v1h-2zM1 26h1v1h-1zM4 26h1v1h-1zM12 26h1v1h-1zM16 26h3v1h-3zM20 26h2v1h-2zM1 27h1v1h-1zM6 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM1 28h1v1h-1zM17 28h1v1h-1zM14 29h1v1h-1zM17 29h2v1h-2zM8 31h1v1h-1zM15 31h1v1h-1zM2 32h1v1h-1zM15 32h1v1h-1zM19 32h1v1h-1zM19 33h1v1h-1zM21 33h1v1h-1zM9 34h1v1h-1zM12 34h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM3 35h1v1h-1zM16 35h1v1h-1zM19 35h1v1h-1zM3 36h1v1h-1zM19 36h1v1h-1zM3 37h2v1h-2zM9 37h1v1h-1zM11 37h1v1h-1zM10 39h1v1h-1z"/><path fill-opacity="0.5" d="M16 0h2v1h-2zM13 1h1v1h-1zM16 1h1v1h-1zM5 3h3v1h-3zM10 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM11 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM6 8h1v1h-1zM23 8h2v1h-2zM3 9h1v1h-1zM6 9h1v1h-1zM6 10h1v1h-1zM2 11h4v1h-4zM4 12h1v1h-1zM9 12h1v1h-1zM17 12h2v1h-2zM20 12h3v1h-3zM9 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM3 14h1v1h-1zM17 14h2v1h-2zM3 15h1v1h-1zM8 15h2v1h-2zM18 15h1v1h-1zM20 15h1v1h-1zM3 16h1v1h-1zM10 16h1v1h-1zM13 16h2v1h-2zM18 16h2v1h-2zM3 17h1v1h-1zM5 17h1v1h-1zM9 17h1v1h-1zM17 17h1v1h-1zM20 17h2v1h-2zM6 18h1v1h-1zM16 18h1v1h-1zM6 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM13 21h1v1h-1zM15 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM1 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM15 22h2v1h-2zM20 22h1v1h-1zM4 23h1v1h-1zM6 23h1v1h-1zM14 23h4v1h-4zM20 23h1v1h-1zM1 24h1v1h-1zM3 24h1v1h-1zM13 24h2v1h-2zM17 24h3v1h-3zM4 25h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM6 26h2v1h-2zM11 26h1v1h-1zM15 26h1v1h-1zM19 26h1v1h-1zM4 27h2v1h-2zM11 27h1v1h-1zM13 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM4 28h1v1h-1zM16 28h1v1h-1zM18 28h4v1h-4zM21 29h1v1h-1zM3 30h1v1h-1zM8 30h1v1h-1zM11 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM2 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM21 31h1v1h-1zM17 32h1v1h-1zM21 32h1v1h-1zM3 33h1v1h-1zM9 33h1v1h-1zM16 33h2v1h-2zM3 34h1v1h-1zM16 34h1v1h-1zM9 35h1v1h-1zM20 35h1v1h-1zM4 36h1v1h-1zM9 36h1v1h-1zM10 38h1v1h-1z"/><path fill-opacity="0.75" d="M7 4h2v1h-2zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM1 7h2v1h-2zM1 8h2v1h-2zM5 8h1v1h-1zM7 8h1v1h-1zM1 9h2v1h-2zM22 9h2v1h-2zM21 10h2v1h-2zM6 11h1v1h-1zM21 11h1v1h-1zM5 12h1v1h-1zM3 13h2v1h-2zM8 14h1v1h-1zM16 14h1v1h-1zM19 14h2v1h-2zM16 15h2v1h-2zM19 15h1v1h-1zM6 16h1v1h-1zM11 16h2v1h-2zM15 16h3v1h-3zM6 17h1v1h-1zM14 17h3v1h-3zM18 17h1v1h-1zM8 18h1v1h-1zM15 18h1v1h-1zM17 18h3v1h-3zM15 19h1v1h-1zM17 19h3v1h-3zM11 20h1v1h-1zM14 20h2v1h-2zM17 20h3v1h-3zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM2 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h3v1h-3zM1 23h2v1h-2zM12 23h2v1h-2zM18 23h2v1h-2zM21 23h1v1h-1zM2 24h1v1h-1zM8 24h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM2 25h2v1h-2zM8 25h1v1h-1zM13 25h2v1h-2zM19 25h2v1h-2zM2 26h2v1h-2zM8 26h1v1h-1zM13 26h2v1h-2zM2 27h2v1h-2zM14 27h2v1h-2zM2 28h2v1h-2zM11 28h1v1h-1zM14 28h2v1h-2zM2 29h3v1h-3zM8 29h1v1h-1zM10 29h1v1h-1zM15 29h2v1h-2zM19 29h2v1h-2zM2 30h1v1h-1zM4 30h1v1h-1zM9 30h1v1h-1zM16 30h1v1h-1zM20 30h1v1h-1zM3 31h2v1h-2zM11 31h1v1h-1zM16 31h1v1h-1zM20 31h1v1h-1zM3 32h2v1h-2zM16 32h1v1h-1zM20 32h1v1h-1zM4 33h1v1h-1zM20 33h1v1h-1zM4 34h1v1h-1zM20 34h1v1h-1zM4 35h1v1h-1zM10 36h2v1h-2zM10 37h1v1h-1z"/><path d="M14 1h2v1h-2zM12 2h3v1h-3zM11 3h3v1h-3zM3 4h4v1h-4zM9 4h4v1h-4zM2 5h4v1h-4zM7 5h1v1h-1zM9 5h1v1h-1zM2 6h4v1h-4zM7 6h1v1h-1zM3 7h5v1h-5zM3 8h2v1h-2zM6 12h2v1h-2zM5 13h4v1h-4zM18 13h1v1h-1zM20 13h1v1h-1zM4 14h4v1h-4zM4 15h4v1h-4zM4 16h2v1h-2zM7 16h1v1h-1zM20 16h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM10 17h4v1h-4zM7 18h1v1h-1zM9 18h6v1h-6zM21 18h1v1h-1zM7 19h8v1h-8zM21 19h1v1h-1zM7 20h4v1h-4zM12 20h2v1h-2zM21 20h1v1h-1zM7 21h5v1h-5zM21 21h1v1h-1zM7 22h5v1h-5zM13 22h1v1h-1zM21 22h1v1h-1zM7 23h5v1h-5zM9 24h4v1h-4zM9 25h3v1h-3zM9 26h2v1h-2zM8 27h3v1h-3zM8 28h3v1h-3zM9 29h1v1h-1zM11 29h1v1h-1zM10 30h1v1h-1zM9 31h2v1h-2zM9 32h3v1h-3zM10 33h2v1h-2zM10 34h2v1h-2zM10 35h2v1h-2z"/>' },
+};
+function spriteIcon(name, cls){ const s = SPRITE_ICONS[name]; if(!s) return ''; return `<svg class="sprite-ic${cls ? ' ' + cls : ''}" viewBox="0 0 ${s.w} ${s.h}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${s.d}</svg>`; }
+// ===== REGRA 18: SÓ EMOJIS MONOCROMÁTICOS NO SITE. Todo emoji colorido que aparecer na página (HTML fixo ou gerado pelo JS:
+//  botões, log, títulos, toasts...) é trocado automaticamente pelo ícone SVG de uma cor (EMOJI_MONO). Em <option> e em textos de
+//  dica (title) o emoji é apenas retirado. Emoji novo: acrescente-o em EMOJI_MONO (sem ícone mapeado ele fica em cinza).
+const EMOJI_MONO = {
+  '⚙':'gear','🔒':'lock','🔓':'lock','🎯':'target','🔋':'battery','🎲':'dice','🎨':'palette','⏳':'hourglass','⌛':'hourglass','➕':'plus','🔱':'@arceus',
+  '💤':'sleep','😪':'sleep','🧊':'snow','❄':'snow','🔥':'flame','♨':'flame','🟣':'drop','💜':'dropFill','☣':'dropFill','🟡':'bolt','⚡':'bolt','🔌':'plug',
+  '⏭':'skip','🛡':'shield','📋':'clipboard','🔎':'search','🔍':'search','💫':'spiral','🌀':'spiral','🎵':'music','🎶':'music','👻':'ghost','🎃':'ghost',
+  '🌱':'sprout','🌿':'leaf','🧲':'magnet','🪶':'feather','⬇':'arrowDown','⬍':'arrowUpDown','➡':'arrowRight','⬅':'arrowLeft','👏':'repeat','🔁':'repeat','🔄':'repeat',
+  '🧸':'doll','↩':'undoArrow','⏱':'timer','📏':'ruler','👁':'eye','🙈':'eyeOff','🕵':'eyeOff','🗑':'trash','📍':'spikes','☠':'skull','🪨':'rock',
+  '🕸':'web','🔩':'nut','🪞':'mirror','💡':'bulb','🌌':'sparkles','✨':'sparkles','🐙':'octopus','🧚':'lock','⛓':'chain','😠':'angry','🚫':'ban','🎭':'mask',
+  '🔹':'diamond','🔸':'diamond','💎':'gem','🤝':'handshake','🟰':'equals','🕒':'clock','⏩':'ff','📦':'box','📊':'chart','🧠':'brain','✏':'pencil',
+  '🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
+  '🌧':'rain','🏜':'sand','💧':'drop','💨':'wind','🔮':'psychic','🌫':'mist','🖥':'laptop','📐':'ruler','🔧':'gear','🎮':'gear',
+};
+const EMOJI_RE = new RegExp('(' + Object.keys(EMOJI_MONO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')️?︎?|️', 'gu');
+const EMOJI_ANY_RE = /\p{Extended_Pictographic}️?/u;
+function emojiIconHtml(ch){ const k = EMOJI_MONO[ch]; if(!k) return ''; return k[0] === '@' ? spriteIcon(k.slice(1), 'emo-ic') : monoIcon(k, 'emo-ic'); }
+function monoEmojiScan(root){
+  if(!root) return;
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT)$/;
+  const strip = t => t.replace(EMOJI_RE, '').replace(/\p{Extended_Pictographic}️?/gu, '').replace(/\s{2,}/g, ' ');
+  const walk = n => {
+    if(n.nodeType === 1){
+      if(SKIP.test(n.tagName)) return;
+      if(n.hasAttribute && n.hasAttribute('title')){ const t = n.getAttribute('title'); if(EMOJI_ANY_RE.test(t) || /️/.test(t)) n.setAttribute('title', strip(t).trim()); }
+      if(n.tagName === 'OPTION' || (n.closest && n.closest('svg'))){ if(EMOJI_ANY_RE.test(n.textContent)) n.textContent = strip(n.textContent).trim(); return; }
+      Array.from(n.childNodes).forEach(walk); return;
+    }
+    if(n.nodeType !== 3) return;
+    const t = n.nodeValue; if(!t || !(EMOJI_ANY_RE.test(t) || t.indexOf('️') >= 0)) return;
+    const par = n.parentNode; if(!par || (par.closest && par.closest('svg'))) return;
+    const frag = document.createDocumentFragment(); let last = 0;
+    const re = new RegExp(EMOJI_RE.source + '|(\\p{Extended_Pictographic})️?', 'gu'); let m;
+    while((m = re.exec(t))){
+      if(m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+      const ch = m[1] || m[2] || '';
+      const html = m[1] ? emojiIconHtml(m[1]) : '';
+      if(html){ const w = document.createElement('span'); w.className = 'emo-wrap'; w.innerHTML = html; frag.appendChild(w); }
+      else if(m[2]){ const w = document.createElement('span'); w.className = 'emo-gray'; w.textContent = ch; frag.appendChild(w); }
+      last = m.index + m[0].length;
+    }
+    if(last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    par.replaceChild(frag, n);
+  };
+  walk(root);
+}
+(function monoEmojiObserver(){
+  const start = () => {
+    monoEmojiScan(document.body);
+    new MutationObserver(ms => { ms.forEach(m => {
+      if(m.type === 'characterData'){ monoEmojiScan(m.target.parentNode); return; }
+      if(m.type === 'attributes'){ monoEmojiScan(m.target.nodeType === 1 ? m.target : null); return; }
+      m.addedNodes.forEach(n => monoEmojiScan(n.nodeType === 3 ? (n.parentNode || n) : n));
+    }); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title'] });
+  };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
 function monoIcon(name, cls){ const b = MONO_ICONS[name]; if(!b) return ''; return `<svg class="mono-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`; }
 const ICON_DICE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>`;
 
@@ -1315,7 +1608,8 @@ let battleLogCollapsed = false;
 let battleLogCompact = true;
 let battleLogMid = false; // Singles e Doubles (desktop): false = log em coluna à direita; true = log no meio (entre CPU e player)
 let lastMoveClick = null;
-let battleSetup = { mode: 'pvc', format: 'singles', leadA2: null, leadB2: null, cpuLogic: 'hard', A: [], B: [], leadA: null, leadB: null, hideMyLead: true, hideCpuLead: true, infiniteMode: 0, randomA: false, randomB: false };
+let battlePreview = null;   // tela de seleção (ver TELA DE SELEÇÃO)
+let battleSetup = { tier: 'livre', mode: 'pvc', format: 'singles', leadA2: null, leadB2: null, cpuLogic: 'hard', A: [], B: [], leadA: null, leadB: null, hideMyLead: true, hideCpuLead: true, infiniteMode: 0, randomA: false, randomB: false };
 
 const STAGE_MULT = {6:8/2,5:7/2,4:6/2,3:5/2,2:4/2,1:3/2,0:2/2,'-1':2/3,'-2':2/4,'-3':2/5,'-4':2/6,'-5':2/7,'-6':2/8};
 const EV_STAT_DEFS = [{key:'HP',label:'HP'},{key:'Atk',label:'Attack'},{key:'Def',label:'Defense'},{key:'SpA',label:'Sp. Atk.'},{key:'SpD',label:'Sp. Def.'},{key:'Spe',label:'Speed'}];
@@ -7647,7 +7941,7 @@ function runTurn(ctx, startIdx){
   }
 
   const aw = { A: aFainted, B: bFainted };
-  if(infiniteCpu){ ['A','B'].forEach(sd => { let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, Number(battle.infiniteMode), turnLog)) aw[sd] = !(battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0); }); }
+  if(infiniteCpu){ ['A','B'].forEach(sd => { let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, Number(battle.infiniteMode), turnLog, sd === 'A')) aw[sd] = !(battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0); }); }
 
   if(aw.A || aw.B){
     battle.cpuWaiting = false;
@@ -7773,7 +8067,7 @@ function applyHeal(side, pokeIdx, healMode){
   } else if(mode === 'potion100'){
     if(isFainted) return false;
     newHp = maxHp;
-    healType = 'Potion 100%'; success = true;
+    healType = 'Max Potion'; success = true;
   } else if(mode === 'revive'){
     if(!isFainted) return false;
     newHp = Math.floor(maxHp * 0.5);
@@ -7781,7 +8075,7 @@ function applyHeal(side, pokeIdx, healMode){
   } else if(mode === 'revivemax'){
     if(!isFainted) return false;
     newHp = maxHp;
-    healType = 'Revive Max'; success = true;
+    healType = 'Max Revive'; success = true;
   }
   if(!success) return false;
   s.hp[pokeIdx] = newHp;
@@ -7872,11 +8166,11 @@ function initBattle(){
   auraSelBattle = null;
   if(battleSetup.format === 'doubles'){ return dblInit(); }
   hpAnimPrev = {}; cancelPresentation(); presClearDeferred();
-  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
   const _N = effInfiniteMode();
   const _size = _N > 1 ? _N : 6;
-  if(battleSetup.randomA || _N > 1){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; } }
-  if(battleSetup.randomB || _N > 1){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; } }
+  if(!battleSetup._teamsReady && (battleSetup.randomA || _N > 1)){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; } }
+  if(!battleSetup._teamsReady && (battleSetup.randomB || _N > 1)){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; } }
   const rosterA = battleSetup.A.filter(i => currentPokemons[i]);
   const rosterB = battleSetup.B.filter(i => currentPokemons[i]);
   if(rosterA.length === 0 || rosterB.length === 0){ alert('Selecione pelo menos 1 Pokémon para cada lado.'); return; }
@@ -8082,7 +8376,7 @@ function koChanceText(rolls, hp){
       for(const r of rolls){ const ns = Math.min(hp, sum + r); nd.set(ns, (nd.get(ns) || 0) + p / rolls.length); }
     }
     dist = nd;
-    const lab = n === 1 ? 'OHKO' : n + 'HKO';
+    const lab = n === 1 ? '<span class="ko-ohko">OHKO</span>' : n + 'HKO';   // só a palavra OHKO é colorida
     if(mn * n >= hp) return lab + ' garantido';
     const p = nd.get(hp) || 0;
     if(p > 1e-9){
@@ -8108,12 +8402,12 @@ function otherStepHtml(key, st, od){
 function battleCalcLogHtml(){
   if(!battle.log.length) return '<div style="color:var(--text-dim);font-size:12px;font-family:var(--font-mono);">Nenhum turno resolvido ainda.</div>';
   const sg = n => (n > 0 ? '+' : '') + n;
-  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">🔬</button></div>`;
+  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">${monoIcon('microscope')}</button></div>`;
   return globalIcon + battle.log.map(t => {
     const mkRow = (a, c, rollIdxV, hpB, hpA, hitTag, isLast) => {
       const okey = t.turn + '-' + a.attackerName + '-' + a.moveName + '-' + (hpB ?? '') + hitTag;
       const ALL = (okey in calcAllOverride) ? calcAllOverride[okey] : battleCalcAll;   // "todas as etapas": ícone global (no topo do log) e um ícone em cada golpe
-      const allIcon = `<button type="button" class="calc-all-icon${ALL ? ' on' : ''}" data-calc-all="${okey.replace(/"/g, '&quot;')}" title="Todas as etapas deste golpe">🔬</button>`;
+      const allIcon = `<button type="button" class="calc-all-icon${ALL ? ' on' : ''}" data-calc-all="${okey.replace(/"/g, '&quot;')}" title="Todas as etapas deste golpe">${monoIcon('microscope')}</button>`;
       const stepsList = (ALL && c.allSteps) ? c.allSteps : c.steps;
       const stepHtml = st => {
         if(st.label === 'Roll') return `Random <b>R${(rollIdxV ?? 0) + 1}</b> ×${c.roll.toFixed(2).replace('.', ',')} → <b>${st.result}</b>`;
@@ -8249,7 +8543,7 @@ function battleMoveEditAreaHtml(side){
   </div>`;
 }
 function moveDelX(side, kind, value){
-  return battleEditMoves ? `<span class="move-del-x" data-del-side="${side}" data-del-kind="${kind}" data-del-value="${String(value).replace(/"/g,'&quot;')}" title="Excluir golpe">✕</span>` : '';
+  return battleEditMoves ? `<span class="move-del-x" data-del-side="${side}" data-del-kind="${kind}" data-del-value="${String(value).replace(/"/g,'&quot;')}" title="Excluir golpe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span>` : '';
 }
 
 /* ================= LOG UNIFICADO (Singles + Doubles) =================
@@ -8585,12 +8879,14 @@ function oppDamageLineHtml(side, m){
   const rMax = (r.max / opp.hpMax) * 100, rMin = (r.min / opp.hpMax) * 100;
   const cMax = gradientDamageColor(100 - Math.max(0, ((oppHp - r.max) / opp.hpMax) * 100));
   const cMin = gradientDamageColor(100 - Math.max(0, ((oppHp - r.min) / opp.hpMax) * 100));
-  return `<div class="battle-action-sub" style="font-size:11px;text-align:center;margin-top:8px;"><span style="color:${cMin};font-weight:700;">${Math.round(rMin)}%</span>–<span style="color:${cMax};font-weight:700;">${Math.round(rMax)}%</span></div>`;
+  const _cc = battleCpuDmgColors;   // ⚙️ → Cores → "Cores % CPU" (desligado por padrão: sem cor)
+  return `<div class="battle-action-sub" style="font-size:11px;text-align:center;margin-top:8px;"><span style="${_cc ? `color:${cMin};` : ''}font-weight:700;">${Math.round(rMin)}%</span>–<span style="${_cc ? `color:${cMax};` : ''}font-weight:700;">${Math.round(rMax)}%</span></div>`;
 }
 
 /* ===== Cores de tipo nos golpes (⚙️ → 🎨 Cores → "Cores Moves"; ligado por padrão) =====
    Struggle e golpes sem tipo (Typeless) NÃO recebem cor. */
 const TYPE_COLORS = { Normal:'#A8A77A', Fire:'#EE8130', Water:'#6390F0', Electric:'#F7D02C', Grass:'#7AC74C', Ice:'#96D9D6', Fighting:'#C22E28', Poison:'#A33EA1', Ground:'#E2BF65', Flying:'#A98FF3', Psychic:'#F95587', Bug:'#A6B91A', Rock:'#B6A136', Ghost:'#735797', Dragon:'#6F35FC', Dark:'#705746', Steel:'#B7B7CE', Fairy:'#D685AD' };
+let battleCpuDmgColors = (() => { try{ return localStorage.getItem('pd_cpuDmgColors') === '1'; }catch(e){ return false; } })();   // cor da % de dano nos golpes da CPU (desligado por padrão)
 let battleResColors = (() => { try{ return localStorage.getItem('pd_resColors') === '1'; }catch(e){ return false; } })();   // RES Fís azul / RES Esp rosa (desligado por padrão)
 const RES_ICON_FIS = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGjUlEQVR42u1Xf4wU5Rl+vpnZPe6OlcPA9coBxw8VbCvS1oqaw8Z/GpPWStparSlVKcRiIjVgaSpNiPxoUiBR0RRL/YdgbLAR7D+KsamkTQlayqnXyrl33rF7P9mdvVtud2Z25vvx9I/dxeW6h61NY5v0TSaZTGa+532f53vf7xngfzlI2iTtTwpcfOIM+JF/c8Ro1X+iOoukU69KkrYQAkqp9ayGUhuFEKgnB0lRWcv6WNROTaR6H5J/NoUcWRg3mnxz6rdV4H9JtuoLRYZfUEp9m6nU7CmJ2ACQ6+1dIEnPP3HU+G8cpSQ9dzA5v2ZjXgTOp1KzKeU3oyj64mWTqFIURVGnogpJUpFDUeQ/xtHR1loJwkL+XpKceGqrmnhyqyLJ0C/cWwvMkZG5LEU/0eQQSWpqySjqrMWamoADAFGptIkk/b53fKZ7WElkTMpwh+em2yvvHiJJd/Mamdu8RpYBeBgA/PGRDi3DxzU5SpJMn2XQ93ZAklGptKkWq95mEcVM5tNRFPZTllg8sE1O7P+RUmPnqom4MvD2aPKcGnyf2XWrTfb7q40a7KEmB3To7VVkhiTV2DmOP7VVFQ5sk4xKjKLwA9d126s4l5XhXDL5Gan0eRWVmPvpWu3ed6O58NwOKdNJkqQhOXnsObr33Uz3/ls4eexXNJWGkOkk8wd3ycx3bzS5bWu1liWGSmWGBwaW16Nf1GyM6uUIIcLMcGr17Lb21+lNxgu7HwQH+wSaWxhbsUo33f4dO3jpoIiS70IAsJevRHzNA4yO/1qrv562WcgLsXApr9j2S9iJK8PcSPorre0dfyTZAEABIAAKIcp0CCFYj5HR9AfrWtsXPSuH+2zv549YKPmAVhDxGGDHQFY+syxARWAUQjgzIGY0ounHTxpn3mLjTWTXz5oz79B0XVdloAHAMl+Fi23HucaGfa0AlmhgPoBFNmCrvi4ET2yFgQWQ5esSLgUgBCwAzY/shXX1CmhAWcAAgIwFJDX0WaNUrzBioDve/d4N4gYpfPoLG9B4BMBNl4gT5IHMMLxUL/RwClY+A9P7DpQXAJZdYXGKmkbDampC7OrroGfPhdO+FE0dS4HWdqCx5cPKAWij/+KE9jfEZOBtTMxo+oWfSUu+e8qoZDfVwHsWs6MW/KIFYyxh24DtQMycBTjOP1Zfy4JWYHESUBLUCrRsI5oTxprTZpzF1xp72fXCum6V1di6MKal/IEYHx+/PpFIvO44ztzyKgrIu9CZEcjRNNRICvr8EDiRA3PnQRWWgeqLCsTjsK78FETLHNhtC2DP60C8bT7s1nagZQ6A8giQSubCUnibAID+/v6ORKKl026MX+U4znKnoeEqG1hoAbMMELcBIdNn4e/dDChVlsDoS8Grz2IOmrY8gVjHcgjAGCAkMGmAtFIqqWTYi0glx/3xk0vmLUlN1wX2Mw/d1fj1LTvvaVu45ACKk1Zhz8MW3REIApaOwIYmsNzF5W4IfcCJlTdiaztmPrrfxBKzdG5sZMNLO3b/5sGDB0MAerousKozAYAlhJD0/QWmMf4HoeSi/L5Hjez6k2U3N8FqX6qbbr/bCn//spCpZDnbjmsQu+1ORq+9aMxQv83Qh7Oy0yQ277OE5fRbpdKXRXPzEMk4AFMzB0zdSUjXvUJr3UWShWe2aPdbn2Vu1wZVPPXqh5PwyNN077+lPAmPPH3RGhRPHuf4rg0qe9fnmN+/VZftgnx7YmKi5aNOQ1ExIjMjFf6OJP3n98nctnuUd+bERWCvMHm8RJ2NeruYfaDTuOtWm6i3i4rM+p73ajUR78wJ5h67W104vFeSZKTCN5jNJioYYtrTUAXBepIsJrv84M3XyvOdZBAEx0bS/bcCQKj1y6Siu+mryt30NUWjGJG/BYBMuv/WIAyPynK+9E4eZ/H9Mz5JhkG4/nKnoQ0AnufdWa0iIpVXCl5wB/tX1TIV5PMPkeTEvh/KiT0PS5IMvMmNtZWNDQzc5AXeCxGpquuVSqU7arHqzBEBAMJ13e8VCoWdQ8nk56f6RADI9vQsV2RUfOWw8V553igyzPafXQYAp0+fjtWeeD3dZ750oXDhZ+fHz6/9WG66AmzVMrAdsELybyozpHR2RCmye/t2WFM8ofVPG9FpfjjqOtkqC4Hn7axSG3je49NpW+Ow69LuTCOFvkx+WgiBU2+9tXvlihUpqbXIZDKHKtXrOmuZSu//d4b4N35eBICqRGY6U/P/+Kj4O1arL6ezbIM7AAAAAElFTkSuQmCC';   // ícone da RES física (enviado pelo usuário)
 const RES_ICON_ESP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAHtUlEQVR42u2Xa4ycZRXHf+d53svM7M5eOtst2wu90C1QwqXagi2ltEpTEowJkaBEW5QPBglE/STGO4TEb5KgJZAQlYuaDULEEkGotZRSW5DWyqWFtlu7u6Wdve/O7My8l+f4YWZxA0WKiYmJnuT98r7POed/znnP/zkH/tdF/h0lVT2jnojofwRAw6FpnE8/yFHjnAUUcGcDyPsQx7YRWQqk0+97XtNgzQLynil5ZaDmXPJaX8ukiERA8gH6Z58BVTWATkcwWNa5HTlWAVeDWwksANcK0ghAEzDjQD+Yl4GdxTJ75zTLqRmZERFxHwpAVe004jjWaz2PL4PbCKZ9DOgdhoFRZbCUUIkdgpDxoaPZY367YVEB2gFwY8DzSWIe8n155r223wdgJsqpKFqb9e3dYNb3R/DHQxGvnaylpydTrURI7BCnM8CLIiIaGDTno7PzVi7qCu2nLghYEAKws1KJv53LBbtnZPefAGY6j+P4B57nfae3jP3lvpI7NJRoJcIoIk2BMLvJ0NEEbVkhYwUFagmMV5XBsqNYUkqRYkS1KRB3YaeRmz6eN4uaSRMX3ePb8PszQcgM5xrH0c89z9/yi/0lff6t1CUOKwKLZ3msXmhZ3GZIFUarjvEqVON6GjK+0JIR2jKCZ6B3xLGnL+bYiANVfEu6cWkom1dkTeKSn/nWv6Xxgzrp6emxN954Y5pqep/B3P6jF0rxgYHE861IocnwuYtDujsse04k7D8ZEaVCR5NhdpPQ7NeTWI6VYtkxXHb4nrCiy2P1uT6Hh1J6DtYYmXLEKbpink2+ua7Zj1zy09D6t6uqFYBStXpdUxhuu39fJdl5NLKhL7JstuHrq7O8NeS4f2+FxQWP65Z5XHKOBwiKoxQpqNAUgkEA4W/FhKffjOgdcdx6Rcj5nYZ7d9c4VEyJUse688L4tlVZv1arfTqTyTztPfDAK35T6N1zcAh94WgkuUCkq8XwrXU5dvYm/PilCrddkeXabh+AP/cnbH+7xskJRzWtU07Gh6685ZqlPp9Y4HFxZ5Zn3465a3uFr12V4c51TXxve4mBcWXXkcisXRLqJQX/rh079Fnb88RP1vrW3nn/nikma86kDu64MoM18MPtFa4812PLihBV+N3hmAf3VRitKKkKUg+aOIXBsmPX8ZTANywrCN0Fy6mS48nXIzYuDejusOw8FuMZzOlJx/rFwdzCnGS7yfpcPalC33jiRIT2nGFZwbKvP6ESOfJho01RDg8mOKfkQyHwwJP641toDqRxJmaaf1syQiVW9vbHdBcM7VmLiHBiNHaTKuSzrPdAWqtaj8IKGAFBiFPI+cKr/Y5Dix0XdBi+sCJkogZHhhOcE6apXhVE4YLZHptXZLBiODwc8/JATC4QYqeAIlLvmiQVKgp50VavcXGAKL4VhsuO4+OOlfMsPQcgcsq9u6e4fnnI+iUed1+T5chIyttDjpEphwKFnLC0w9I9yxKlyrNHavz2jYhqDIEVVs3z6R1zDE85sp5QTbRePozz0jQaaLEeOU9IHIjAI69W+e6GJm64NOSRv9TIZ4RH91f5/WHD8jmWizot3R2GnGdRoJoop0qOPx2Leb2YMFSqBzNZU27+WMA5zZa7dtQQwGk9s60CpGm/9A8Onj+vY9Zft74cBbuO1mjLikxWHZfP97h1dY49f494dH/MRM3h2Xq6UbAGrKnTaeqUROu0KgJpKuRD4YsrAtYsDNi6t8q+vpiWAMaqqledF3LbqiAaGCpd2qDi2uMjSfDZbzw5mnjWer6Byaoyv92w+bIMHTnDS30Rr76TcHJMqSaKagNMw6kRCD2hq0VYOddnzcKA0+WUR/fX6B9z5DOQOohSTe69vtVr86q/sZK9QVRV+orF8xZ0Fg7uOJ5mtr40pW0ZY6yBSgJxqiyfbVmzyGdeiyF2ylhFmagqlbgOIBNAa0ZoDQXfwjsTyovHY94opgQWsn69vBO11H11dU42LPIrJ4qTl5zb2XpMpq/I4bGxz89qbf3VM0dq+vArFedbY7N+PcqpWKml9VY7J2/obDa0huBbQYAohfGaUiylnJpUypES2HqtRaASQ5JoumVlxmzqDmWkNH5TId/2655pKp4GcXJoaEtXof2ht8aN9+DuyeTEWGqzgUjGE4xA4iBKIHFKqo320ekS1KMPDHi2/rNVE6hGqc5v89KvXJn3zm9N0+HRiVs6Zs16eNrnu3f6jh07vA0bNiQDp0fWzu3MbwXv4ud6lT8cmkj7xxVVTOCJ+Eawpl7zmeK0XuPYKVGiagQ3t8WyaXmz3bhIwMWvnxgavXXhnDkvqqonIsn7JqJpVA889VRu8zWfvCObDW8Hb/6RMuztTTh0quKKJXVTEcSJkwZFggHfijb5QkezmAu7MubyJT7dOYCkr1KubX189+77tmzaVD7TVHSmeRCAx7btai+Vxr+kGj2lGhVVVRNVLarqoZLqgVHV/aOqb5ZUi67+rS7RoGptW6k0fvPWx7a1vzvM9vTYsx1KBTAzkT7x3N7CVZctuTTfFF4R+t4SPOkEDRoFiIhlsJakRyu1dO+uA0cPfmbDyqH3TMdnHNPlLPcBPdNE+yG603vEv9wP5CNuQ9NGpw3qe+zIR1lK/i//FfIP1+8DvJgHlHwAAAAASUVORK5CYII=';   // ícone da RES especial (enviado pelo usuário)
@@ -8884,9 +9180,9 @@ function battleSideCardInner(side){
     const hm = battle.healSide === side ? battle.healMode : null;
     const healBtns = `
       <button type="button" class="battle-action-btn${hm==='potion50'?' selected':''}" data-heal-mode="potion50" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 100%</div></button>
+      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Max Potion</div></button>
       <button type="button" class="battle-action-btn${hm==='revive'?' selected':''}" data-heal-mode="revive" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive Max</div></button>
+      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Max Revive</div></button>
     `;
     let targetGrid = '';
     if(hm){
@@ -8916,6 +9212,7 @@ function battleSideCardInner(side){
       </div>`;
     }
     healHtml = `<div class="battle-actions-group">
+      <div class="battle-actions-label" title="Cura">${spriteIcon('potion', 'heal-title-ic')}</div>
       <div class="battle-actions-grid">${healBtns}</div>
     </div>${targetGrid}`;
   }
@@ -8994,12 +9291,18 @@ function battleSideCardInner(side){
   const hpPctOut = `<span class="hp-pct-big bt-hp-pct" style="color:${_corOf(_pctOf(_hf))};">(${_pctOf(_hf)}%)</span>`;   // logo depois da barra
   const _cond = condBadgesHtml(side, s.activePokeIdx);
   // Cabeçalho do card: [condições] [SPRITE] [Spe] · nome embaixo do sprite · barra de HP embaixo do nome (HP e % na ponta direita da barra)
+  // Beta 72: [condições] ... [Spe] · linha do nome: nome na ponta ESQUERDA da barra de HP e sprite no CENTRO (se o nome for
+  //  comprido e chegar ao centro, o sprite vem logo depois dele) · barra de HP
   const nameHpHtml = `<div class="bt-head-grid">
     <div class="bt-hg-l">${_cond.head}</div>
-    <div class="bt-sprite">${pkIcon(active.name, 'xl')}</div>
+    <div></div>
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
   </div>
-  <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx)}${active.name}</div>
+  <div class="bt-name-row">
+    <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx)}${active.name}</div>
+    <div class="bt-sprite">${pkIcon(active.name, 'xl')}</div>
+    <div></div>
+  </div>
   <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}"><div class="bt-hp-bar">${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
 
   let contentHtml;
@@ -9119,6 +9422,10 @@ function renderSetup(){
         <option value="singles" ${battleSetup.format!=='doubles'?'selected':''}>Singles</option>
         <option value="doubles" ${battleSetup.format==='doubles'?'selected':''}>Doubles</option>
       </select></div>
+      <div class="control"><label>Tier</label><select id="battleTier">
+        <option value="livre" ${(battleSetup.tier || 'livre') === 'livre' ? 'selected' : ''}>Livre</option>
+        ${battleSetup.format === 'doubles' ? `<option value="vgc-md" ${battleSetup.tier === 'vgc-md' ? 'selected' : ''}>VGC Reg M-D</option>` : ''}
+      </select></div>
       <div class="control" id="cpuLogicWrap" style="display:${battleSetup.mode==='pvc'?'flex':'none'};"><label>Dificuldade CPU</label><select id="battleCpuLogic">
         <option value="random" ${battleSetup.cpuLogic==='random'?'selected':''}>Fácil (Aleatório)</option>
         <option value="maxdamage" ${battleSetup.cpuLogic==='maxdamage'?'selected':''}>Médio (Maior Dano)</option>
@@ -9127,7 +9434,6 @@ function renderSetup(){
       <div class="control" style="justify-content:flex-end;"><label>&nbsp;</label>
         <div class="battle-setup-toolbar">
           <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtn" title="Times aleatórios">🎲 Times</button>
-          <button type="button" class="battle-toolbar-btn" id="battleRandomLeadBtn" title="Leads aleatórias">🎲 Leads</button>
         </div>
       </div>
     </div>
@@ -9140,7 +9446,7 @@ function renderSetup(){
         <input type="checkbox" id="hideCpuLeadChk" ${battleSetup.hideCpuLead?'checked':''}>
         🔒 Ocultar lead da CPU de mim
       </label>
-      <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--coral);padding:6px 10px;border:1px solid var(--coral);border-radius:8px;background:rgba(255,107,92,.08);">
+      <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:#B98CFF;padding:6px 10px;border:1px solid #A855F7;border-radius:8px;background:rgba(168,85,247,.10);">
         Modo Infinito
         <select id="infiniteModeSel" style="font-family:var(--font-mono);font-size:11px;" ${infiniteAllowed() ? '' : 'disabled title="Marque Minha equipe aleatória ou Equipe aleatória da CPU para usar o Modo Infinito"'}>
           <option value="0" ${!effInfiniteMode()?'selected':''}>Desligado</option>
@@ -9155,19 +9461,17 @@ function renderSetup(){
     <div style="margin-top:14px;">
       <div style="font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:8px;color:var(--mint);">SEU TIME <span class="battle-setup-count">(${battleSetup.A.length}/6)</span></div>
       ${teamChecksHtml('A')}
-      ${leadSelectHtml('A')}
     </div>
     <div style="margin-top:14px;">
       <div style="font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:8px;color:var(--coral);">TIME DA CPU <span class="battle-setup-count">(${battleSetup.B.length}/6)</span></div>
       ${teamChecksHtml('B')}
-      ${leadSelectHtml('B')}
     </div>
     <button class="primary" id="battleStartBtn" style="margin-top:16px;" ${(battleSetup.A.length===0&&!battleSetup.randomA)||(battleSetup.B.length===0&&!battleSetup.randomB)?'disabled':''}>Iniciar Batalha</button>
-    <div class="warn" style="margin-top:10px;font-size:11px;color:var(--text-dim);">Dica: clique 2x no golpe pra agir. Potion/Revive disponíveis. Status imunidades: Fire não queima, Electric não paralisa, Ice não congela.</div>
   `;
 
   document.getElementById('battleFormat').addEventListener('change', (e) => {
     battleSetup.format = e.target.value;
+    if(battleSetup.format !== 'doubles') battleSetup.tier = 'livre';   // Singles: só Livre
     const n = Number(battleSetup.infiniteMode);
     if(battleSetup.format === 'doubles' && n === 3) battleSetup.infiniteMode = 4;     // aleatório: 3 vira 4 em Doubles
     if(battleSetup.format !== 'doubles' && n === 4) battleSetup.infiniteMode = 3;
@@ -9205,7 +9509,8 @@ function renderSetup(){
     battleSetup.leadB = battleSetup.B[0] ?? null;
     renderBattle();
   });
-  document.getElementById('battleRandomLeadBtn').addEventListener('click', () => {
+  document.getElementById('battleTier').addEventListener('change', (e) => { battleSetup.tier = e.target.value; renderBattle(); });
+  document.getElementById('battleRandomLeadBtn')?.addEventListener('click', () => {
     if(battleSetup.A.length > 0) battleSetup.leadA = battleSetup.A[Math.floor(Math.random() * battleSetup.A.length)];
     if(battleSetup.B.length > 0) battleSetup.leadB = battleSetup.B[Math.floor(Math.random() * battleSetup.B.length)];
     renderBattle();
@@ -9387,7 +9692,7 @@ function activateInfinite(side, idx, turnLog){
   turnLog.actions.push({ side, type: 'auto-switch', toName: battle.sharedPrepared[idx].name });
   applyEntryWeather(side, true, true).forEach(ch => turnLog.actions.push({ side, ...ch }));
 }
-function infiniteRefill(side, N, turnLog){
+function infiniteRefill(side, N, turnLog, deferLead){
   const S = battle.sides[side], other = side === 'A' ? 'B' : 'A';
   if(N === 1 && side === 'B'){
     const faintedIdx = S.activePokeIdx;
@@ -9400,10 +9705,13 @@ function infiniteRefill(side, N, turnLog){
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(side); if(i !== null) created.push(i); }
   if(!created.length) return false;
   old.forEach(i => dropMon(side, i));
+  if(deferLead && created.length > 1){ turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon! Escolha a lead.` }); return true; }   // jogador escolhe a lead na troca
   activateInfinite(side, created[0], turnLog);
   return true;
 }
 function updateScoreBar(){
+  { const tt = document.getElementById('battlePanelTitle');   // "Menu da Batalha" no menu; "Batalha N" dentro de uma batalha
+    if(tt){ const t = (typeof BT !== 'undefined') ? BT.tabs.find(x => x.id === BT.view) : null; tt.textContent = t ? 'Batalha ' + t.num : (battle ? 'Batalha' : 'Menu da Batalha'); } }
   const el = document.getElementById('scoreBar'); if(!el) return;
   const show = battle && Number(battle.infiniteMode) >= 3 && battle.score;
   el.innerHTML = show ? `Você <span style="color:var(--mint);">${battle.score.A}</span> × <span style="color:var(--coral);">${battle.score.B}</span> CPU` : '';
@@ -9747,6 +10055,7 @@ function renderBattleInner(){
   const cont = document.getElementById('battleContent');
   if(!cont) return;
 
+  if(battlePreview){ renderTeamPreview(); return; }   // tela de seleção (antes da batalha / nova equipe do Modo Infinito)
   if(!battle){ renderSetup(); return; }
 
   const toolbarHtml = `<div class="battle-toolbar" data-reorder="toolbar">
@@ -9763,11 +10072,11 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battleSecToggle" style="${battleSecEffects?'border-color:var(--mint);color:var(--mint);':''}" title="Efeitos secundários dos golpes">Efeitos 2º ${battleSecEffects?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">🎲 Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleAccInfoToggle" style="${battleShowAccInfo?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a precisão (Acc) nos botões de golpe">Acc nos golpes ${battleShowAccInfo?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleFullscreenBtn" style="${pageFullscreenOn()?'border-color:var(--mint);color:var(--mint);':''}" title="Tela cheia">${monoIcon(pageFullscreenOn() ? 'fullscreenExit' : 'fullscreen')} Tela cheia</button>
-    <button type="button" class="battle-toolbar-btn" id="battleGearBtn" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
-    ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" style="${battleGearSub==='arceus'?'border-color:var(--amber);color:var(--amber);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div>${battleGearSub==='cores' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button></div></div>` : ''}${battleGearSub==='geral' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia a ordem atual dos botões (barra e menus ⚙️) para você mandar e ela virar o padrão">📋 Copiar ordem dos botões</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta a ordem dos botões ao padrão">↺ Ordem padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div></div>` : ''}${battleGearSub==='arceus' ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>` : ''}</div>` : ''}
-  </div>`;
+    <button type="button" class="battle-toolbar-btn" id="battleGearBtn" data-drop="gear" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
+    ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--amber);color:var(--amber);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
+  </div>
+  <div class="menu-pool" hidden><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button><button type="button" class="battle-toolbar-btn" id="battleMenuEditBtn" style="${menuEditMode?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: clicar num botão o renomeia; aparece + Nova categoria">✏️ Editar menu ${menuEditMode?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
   const isAwaiting = _dbl ? !!(battle.need || battle.await) : (battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B));
@@ -9788,7 +10097,7 @@ function renderBattleInner(){
 
   const logBlockHtml = `<div class="battle-log-col">
     <div class="battle-log-header">
-      <div class="battle-log-title" style="cursor:pointer;" data-toggle-log>${monoIcon('log')} Log ${battleLogCollapsed ? '▸' : '▾'}</div>
+      <div class="battle-log-title" style="cursor:pointer;" data-toggle-log>${monoIcon('log')} Log</div>
       ${battleManual.weather ? envSelectHtml('weather') : weatherChip}
       ${battleManual.terrain ? envSelectHtml('terrain') : terrainChip}
       ${(() => { const _ar = auraResolve(); if(_ar.bar) return auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;');
@@ -9796,12 +10105,12 @@ function renderBattleInner(){
       ${_dbl ? dblFieldChips() : ''}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
       ${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player" style="margin-left:auto;">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}
-      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="Reduzir/expandir a caixa do log">${battleLogCompact ? '⤢ Expandir' : '⤡ Reduzir'}</button>
+      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button>
     </div>
     <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
     <div class="battle-log-foot">
       <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('arrowLeft')}</button>
-      <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="Alternar entre log e cálculos de dano">${battleCalcView ? 'Log' : 'Cálculo'}</button>
+      <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="${battleCalcView ? 'Log' : 'Cálculo'}" aria-label="${battleCalcView ? 'Log' : 'Cálculo'}">${battleCalcView ? monoIcon('log') : monoIcon('calc')}</button>
       <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('arrowRight')}</button>
     </div>
   </div>`;
@@ -9851,13 +10160,13 @@ function renderBattleInner(){
       const qs = dblPresScrollReq; dblPresScrollReq = null;
       qs.forEach(q => {
         const row = document.getElementById('dblRow' + q.sd), el = row && row.querySelector(`.dbl-slot[data-dbl-slot="${q.slot}"]`);
-        if(row && el && row.scrollWidth > row.clientWidth + 2){ const x = el.offsetLeft - row.firstElementChild.offsetLeft; if(Math.abs(row.scrollLeft - x) > 2) setTimeout(() => row.scrollTo({ left: x, behavior: 'smooth' }), 30); }
+        if(row && el && row.scrollWidth > row.clientWidth + 2){ const x = el.offsetLeft - Math.min(...Array.from(row.children).map(c => c.offsetLeft)); if(Math.abs(row.scrollLeft - x) > 2) setTimeout(() => row.scrollTo({ left: x, behavior: 'smooth' }), 30); }
       });
     }
     if(dblScrollReq && !presActive()){
       const q = dblScrollReq; dblScrollReq = null;
       const row = document.getElementById('dblRow' + q.sd), el = row && row.querySelector(`.dbl-slot[data-dbl-slot="${q.slot}"]`);
-      if(row && el && row.scrollWidth > row.clientWidth + 2){ const x = el.offsetLeft - row.firstElementChild.offsetLeft; setTimeout(() => row.scrollTo({ left: x, behavior: 'smooth' }), 60); }
+      if(row && el && row.scrollWidth > row.clientWidth + 2){ const x = el.offsetLeft - Math.min(...Array.from(row.children).map(c => c.offsetLeft)); setTimeout(() => row.scrollTo({ left: x, behavior: 'smooth' }), 60); }
     }
     dblSyncAllBars();
   }
@@ -9887,8 +10196,9 @@ function renderBattleInner(){
   document.getElementById('battleAccInfoToggle')?.addEventListener('click', () => { battleShowAccInfo = !battleShowAccInfo; renderBattle(); });
   document.getElementById('battleFullscreenBtn')?.addEventListener('click', () => { togglePageFullscreen(); });
   document.getElementById('battleOrderCopyBtn')?.addEventListener('click', () => { exportMenuOrder(); });
-  document.getElementById('battleOrderResetBtn')?.addEventListener('click', () => { if(confirm('Voltar a ordem dos botões ao padrão?')){ menuOrderSave({}); renderBattle(); } });
-  applyMenuOrders(cont);
+  document.getElementById('battleOrderResetBtn')?.addEventListener('click', () => { if(confirm('Voltar o menu (ordem, categorias e nomes) ao padrão?')){ try { localStorage.removeItem('pd_menuLayout'); } catch(e){} menuOpenCat = null; renderBattle(); } });
+  document.getElementById('battleMenuEditBtn')?.addEventListener('click', () => { menuEditMode = !menuEditMode; renderBattle(); });
+  applyMenuLayout(cont);
   document.getElementById('battlePPToggle')?.addEventListener('click', () => { battlePPEnabled = !battlePPEnabled; renderBattle(); });
   document.getElementById('battleDamageFormatToggle')?.addEventListener('click', () => { battleShowDamageAsPercent = !battleShowDamageAsPercent; renderBattle(); });
   document.getElementById('battleResToggle')?.addEventListener('click', () => { battleResCurrentHP = !battleResCurrentHP; renderBattle(); });
@@ -9920,6 +10230,7 @@ function renderBattleInner(){
     btn.addEventListener('contextmenu', e => e.preventDefault());
   });
   document.getElementById('battleResColorToggle')?.addEventListener('click', () => { battleResColors = !battleResColors; try{ localStorage.setItem('pd_resColors', battleResColors ? '1' : '0'); }catch(e){} renderBattle(); });
+  document.getElementById('battleCpuDmgColorToggle')?.addEventListener('click', () => { battleCpuDmgColors = !battleCpuDmgColors; try{ localStorage.setItem('pd_cpuDmgColors', battleCpuDmgColors ? '1' : '0'); }catch(e){} renderBattle(); });
   document.getElementById('battleTypeColorToggle')?.addEventListener('click', () => { battleTypeColors = !battleTypeColors; try{ localStorage.setItem('pd_typeColors', battleTypeColors ? '1' : '0'); }catch(e){} renderBattle(); });
   document.getElementById('battleSecToggle')?.addEventListener('click', () => { battleSecEffects = !battleSecEffects; renderBattle(); });
   document.getElementById('battleSecAlwaysBtn')?.addEventListener('click', () => { battleSecAlways = !battleSecAlways; renderBattle(); });
@@ -11212,7 +11523,7 @@ function resetAllState(){
   moveOrderState = {}; cpuPreviewMove = {}; openStatsPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
   lastMoveClick = null;
   battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
-  battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
+  battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre' };
 }
 
 const PRESET_TEAMS = [
@@ -11247,7 +11558,7 @@ const PRESET_TEAMS = [
     if(!novos.length){ warnBox.textContent = 'Nenhum Pokémon válido encontrado.'; return; }
     currentPokemons = currentPokemons.filter(p => p && !p.battleOnly).concat(novos);
     battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
-    battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
+    battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre' };
     warnBox.textContent = '';
     computeAndRender();
   }));
@@ -11271,7 +11582,7 @@ document.getElementById('addTeamBtn').addEventListener('click', ()=>{
   if(novos.length === 0){ warnBox.textContent = 'Nenhum Pokémon válido encontrado.'; return; }
   currentPokemons = currentPokemons.filter(p => p && !p.battleOnly).concat(novos);
   battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
-  battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB };
+  battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre' };
   warnBox.textContent = '';
   computeAndRender();
 });
@@ -11289,6 +11600,8 @@ document.getElementById('clearAllBtn').addEventListener('click', ()=>{
 
 document.getElementById('weatherSelect').addEventListener('change', ()=>{ if(currentPokemons.length) computeAndRender(); });
 document.getElementById('terrainSelect').addEventListener('change', ()=>{ if(currentPokemons.length) computeAndRender(); });
+document.getElementById('fsToggle').addEventListener('click', () => togglePageFullscreen());
+fsSync();
 document.getElementById('themeToggle').addEventListener('click', ()=>{
   document.body.classList.toggle('light');
   document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('sun') : monoIcon('moon');
@@ -11343,7 +11656,7 @@ document.querySelectorAll('.sort-btn:not(.pdv-btn)').forEach(btn=>{
 document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
-    if(typeof btShow === 'function') return btShow(tab === 'battle' ? 'menu' : 'calc');
+    if(typeof btShow === 'function') return btShow(tab === 'battle' ? (BT.lastSub && (BT.lastSub === 'menu' || BT.tabs.some(t => t.id === BT.lastSub)) ? BT.lastSub : 'menu') : 'calc');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('tabCalc').style.display = tab === 'calc' ? 'block' : 'none';
     document.getElementById('tabBattle').style.display = tab === 'battle' ? 'block' : 'none';
@@ -11605,19 +11918,26 @@ function dNewSide(valid, shared, active){
 function dblInit(){
   try{ hpAnimPrev = {}; cancelPresentation(); presClearDeferred(); }catch(e){}
   fixDoublesLeads();
-  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
   const N = effInfiniteMode();
   const size = N > 1 ? Math.max(4, N) : 6;
-  if(battleSetup.randomA || N > 1){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; battleSetup.leadA2 = t[1] ?? null; } }
-  if(battleSetup.randomB || N > 1){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; battleSetup.leadB2 = t[1] ?? null; } }
+  if(!battleSetup._teamsReady && (battleSetup.randomA || N > 1)){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; battleSetup.leadA2 = t[1] ?? null; } }
+  if(!battleSetup._teamsReady && (battleSetup.randomB || N > 1)){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.B = t; battleSetup.leadB = t[0]; battleSetup.leadB2 = t[1] ?? null; } }
   fixDoublesLeads();
   const rosterA = battleSetup.A.filter(i => currentPokemons[i]), rosterB = battleSetup.B.filter(i => currentPokemons[i]);
   if(!rosterA.length || !rosterB.length){ alert('Selecione pelo menos 1 Pokémon para cada lado.'); return; }
   const shared = {};
   __battleInitPrep = true;
   try { for(const idx of new Set([...rosterA, ...rosterB])){ const p = prepareBattleSide(idx); if(p && p.moveResults.length > 0) shared[idx] = p; } } finally { __battleInitPrep = false; }
-  const validA = rosterA.filter(i => shared[i]), validB = rosterB.filter(i => shared[i]);
+  const validA = rosterA.filter(i => shared[i]);
+  let validB = rosterB.filter(i => shared[i]);
   if(!validA.length || !validB.length){ alert('Erro ao preparar Pokémon (faltam golpes de dano).'); return; }
+  // VGC Reg M-D: a CPU leva 4 dos 6 (escolhidos pela mesma lógica da lead, na ordem; as 2 primeiras são as leads)
+  if(battleSetup.tier === 'vgc-md' && battleSetup.mode === 'pvc' && validB.length > 4){
+    const pool = validB.slice(), four = [];
+    while(four.length < 4 && pool.length){ const f = battleSetup.cpuLogic === 'random' ? pool[Math.floor(Math.random() * pool.length)] : pickCpuLead(shared, battleSetup.leadA, pool, validA); four.push(f); pool.splice(pool.indexOf(f), 1); }
+    validB = four;
+  }
   const pickLeads = (valid, l1, l2) => { let l = [...new Set([l1, l2].filter(i => i != null && valid.includes(i)))]; for(const i of valid){ if(l.length >= 2) break; if(!l.includes(i)) l.push(i); } return l.slice(0, 2); };
   const la = pickLeads(validA, battleSetup.leadA, battleSetup.leadA2);
   let lb;
@@ -12732,6 +13052,18 @@ function dInfiniteRefill(sd, N){
   const old = [...S.roster], created = [];
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(sd); if(i !== null) created.push(i); }
   if(!created.length) return false;
+  if(dHuman(sd)){   // jogador: a nova equipe passa pela tela de seleção (lead / VGC: 4 de 6)
+    old.forEach(i => { dropMon(sd, i); }); S.active = [null, null];
+    created.forEach(i => { S.stg[i] = dEmptyStg(); S.entry[i] = 0; S.prevAlive[i] = true; });
+    dSyncActive(sd);
+    dLog(`${sd === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon!`);
+    battlePreview = { wave: true, stage: sd, team: { [sd]: created.slice() }, picks: { [sd]: [] } };
+    return true;
+  }
+  if(battleSetup.tier === 'vgc-md' && created.length > 4){   // CPU no VGC: leva 4 dos 6
+    const keep = created.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    created.filter(i => !keep.includes(i)).forEach(i => dropMon(sd, i)); created.length = 0; keep.forEach(i => created.push(i));
+  }
   old.forEach(i => { dropMon(sd, i); S.active = S.active.map(x => x === i ? null : x); });
   created.forEach(i => { S.stg[i] = dEmptyStg(); S.entry[i] = 0; S.prevAlive[i] = true; });
   S.active = [null, null]; dSyncActive(sd);
@@ -12743,6 +13075,7 @@ function dInfiniteRefill(sd, N){
 function dFinishIfOut(){
   const inf = battle.mode === 'pvc' && Number(battle.infiniteMode) > 0;
   if(inf && battle.infiniteMode >= 3){ ['A','B'].forEach(sd => { if(dSideDead(sd)) dInfiniteRefill(sd, Number(battle.infiniteMode)); }); }
+  if(battlePreview && battlePreview.wave){ dblPush(); renderBattle(); return true; }   // pausa: o jogador escolhe a nova equipe (o turno continua no Confirmar)
   const aD = dSideDead('A'), bD = dSideDead('B');
   if(!aD && !bD) return false;
   const oz = battle._oozeFirst && battle._oozeFirst.turn === battle.turn ? battle._oozeFirst.side : null;   // Liquid Ooze: o usuário caiu antes
@@ -13126,30 +13459,115 @@ function dConfirmRep(side, idx){
 }
 
 /* ======================================================================
+   TELA DE SELEÇÃO (universal: toda batalha começa por ela). Tier Livre: o time inteiro vai; escolho a lead (Doubles: as 2 leads,
+   na ordem slot 1 / slot 2). Tier VGC Reg M-D (Doubles): levo 6 e escolho 4; os 2 primeiros escolhidos são as leads.
+   A CPU escolhe a dela sozinha (no VGC, os 4 pela mesma lógica da lead); no PvP cada player escolhe na sua vez.
+   Modo Infinito: a cada nova equipe do jogador a tela abre de novo (Doubles; no Singles a nova lead é escolhida na troca).
+   ====================================================================== */
+function tpNeed(sd, team){ const vgc = battleSetup.tier === 'vgc-md' && battleSetup.format === 'doubles', n = team.length;
+  return vgc ? { pick: Math.min(4, n), leads: Math.min(2, n) } : { pick: Math.min(battleSetup.format === 'doubles' ? 2 : 1, n), leads: Math.min(battleSetup.format === 'doubles' ? 2 : 1, n) }; }
+// Monta os times (aleatórios / Modo Infinito) e abre a tela de seleção. false = time inválido.
+function tpBegin(){
+  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !btIdxInUse(i)) currentPokemons[i] = null; });
+  const N = effInfiniteMode(), dbl = battleSetup.format === 'doubles';
+  const size = N > 1 ? (dbl ? Math.max(4, N) : N) : 6;
+  if(battleSetup.randomA || N > 1){ const t = genRandomTeamIdx(size); if(t.length) battleSetup.A = t; }
+  if(battleSetup.randomB || N > 1){ const t = genRandomTeamIdx(size); if(t.length) battleSetup.B = t; }
+  battleSetup._teamsReady = true;
+  const A = battleSetup.A.filter(i => currentPokemons[i]), B = battleSetup.B.filter(i => currentPokemons[i]);
+  if(!A.length || !B.length){ alert('Selecione pelo menos 1 Pokémon para cada lado.'); return false; }
+  battleSetup.A = A; battleSetup.B = B;
+  battlePreview = { stage: 'A', team: { A: A.slice(), B: B.slice() }, picks: { A: [], B: [] } };
+  return true;
+}
+function tpTitle(sd, nd, wave){
+  const who = battleSetup.mode === 'pvp' ? (sd === 'A' ? 'Player 1 — ' : 'Player 2 — ') : '';
+  if(wave) return who + (nd.pick > nd.leads ? `Nova equipe! Escolha ${nd.pick} Pokémon (os ${nd.leads} primeiros são as leads).` : (nd.leads > 1 ? 'Nova equipe! Escolha as 2 leads.' : 'Nova equipe! Escolha a lead.'));
+  if(nd.pick > nd.leads) return who + `Escolha ${nd.pick} Pokémon. Os ${nd.leads} primeiros são as leads.`;
+  return who + (nd.leads > 1 ? 'Escolha as 2 leads.' : 'Escolha a lead.');
+}
+function renderTeamPreview(){
+  const cont = document.getElementById('battleContent'); if(!cont || !battlePreview) return;
+  const P = battlePreview, sd = P.stage, team = P.team[sd] || [], picks = P.picks[sd] || [], nd = P.need || tpNeed(sd, team);
+  const card = i => {
+    const p = currentPokemons[i]; if(!p) return '';
+    const k = picks.indexOf(i), on = k >= 0;
+    const tag = on ? `<span class="tp-num">${k + 1}</span>${k < nd.leads ? '<span class="tp-lead">Lead</span>' : ''}` : '';
+    const mv = (p.moves || []).filter(Boolean).slice(0, 4).join(' · ');
+    return `<button type="button" class="tp-card${on ? ' on' : ''}" data-tp-idx="${i}">
+      <div class="tp-top">${pkIcon(p.name, 'lg')}<div class="tp-name">${p.name}</div>${tag}</div>
+      <div class="tp-meta">${p.item || '—'} · ${p.abilityUsed || p.ability || '—'}</div>
+      <div class="tp-moves">${mv}</div></button>`;
+  };
+  const oppSd = sd === 'A' ? 'B' : 'A';
+  const oppHtml = P.wave ? '' : `<div class="tp-opp"><div class="tp-opp-label">${battleSetup.mode === 'pvc' ? 'Time da CPU' : (oppSd === 'A' ? 'Time do Player 1' : 'Time do Player 2')}</div>
+    <div class="tp-opp-list">${(P.team[oppSd] || []).map(i => currentPokemons[i] ? `<span class="tp-opp-mon">${pkIcon(currentPokemons[i].name, 'sm')}${currentPokemons[i].name}</span>` : '').join('')}</div></div>`;
+  cont.innerHTML = `<div class="tp-wrap">
+    <div class="tp-title">${tpTitle(sd, nd, P.wave)}</div>
+    <div class="tp-grid">${team.map(card).join('')}</div>
+    ${oppHtml}
+    <button class="primary tp-confirm" id="tpConfirm" ${picks.length === nd.pick ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>
+  </div>`;
+  cont.querySelectorAll('[data-tp-idx]').forEach(b => b.addEventListener('click', () => {
+    const i = Number(b.dataset.tpIdx), L = P.picks[sd] || (P.picks[sd] = []), k = L.indexOf(i);
+    if(k >= 0) L.splice(k, 1); else if(L.length < nd.pick) L.push(i); else { L.pop(); L.push(i); }
+    renderTeamPreview();
+  }));
+  document.getElementById('tpConfirm').addEventListener('click', () => tpConfirm());
+}
+function tpConfirm(){
+  const P = battlePreview; if(!P) return;
+  const sd = P.stage, team = P.team[sd], nd = P.need || tpNeed(sd, team), picks = (P.picks[sd] || []).slice();
+  if(picks.length !== nd.pick) return;
+  if(P.wave){ battlePreview = null; dWaveApply(sd, picks, nd); return; }
+  if(sd === 'A' && battleSetup.mode === 'pvp'){ P.stage = 'B'; renderTeamPreview(); return; }
+  const apply = (s, pk) => {
+    const T = P.team[s], n2 = tpNeed(s, T);
+    if(n2.pick > n2.leads) battleSetup[s] = pk.slice();                 // VGC: só os 4 escolhidos (as leads primeiro)
+    else battleSetup[s] = T.slice();                                  // Livre: o time inteiro
+    battleSetup['lead' + s] = pk[0] ?? null; battleSetup['lead' + s + '2'] = pk[1] ?? null;
+  };
+  apply('A', P.picks.A || []);
+  if(battleSetup.mode === 'pvp') apply('B', P.picks.B || []); else battleSetup.B = P.team.B.slice();
+  battlePreview = null;
+  try { initBattle(); } catch(e){ console.error(e); }
+  if(!battle){ if(typeof btCloseCurrent === 'function' && btCloseCurrent()) return; }
+  renderBattle();
+}
+// Doubles, Modo Infinito: aplica a nova equipe do jogador (VGC: só os escolhidos ficam) e põe as leads em campo; o turno segue.
+function dWaveApply(sd, picks, nd){
+  const S = dS(sd);
+  if(nd.pick > nd.leads) S.roster.slice().forEach(i => { if(!picks.includes(i)) dropMon(sd, i); });
+  picks.slice(0, 2).forEach((i, slot) => { if(S.active[slot] == null){ dLogEntry(LF.autoSwitch(sd, entryName(sd, i))); dEnter(sd, slot, i, true); dTrackFaints(); } });
+  dSyncActive(sd);
+  dAfterTurn();
+}
+/* ======================================================================
    ABAS DE BATALHA — a aba "Batalha" é só o MENU (modo, formato, times...). "Iniciar Batalha" abre a batalha numa aba
    própria ("Batalha 1", "Batalha 2", "Batalha 3"): até 3 batalhas ao mesmo tempo. Cada aba guarda o seu estado inteiro
    (batalha, setup, Undo/Redo, Aura escolhida, builds editadas dos Pokémon...). Ao sair de uma aba no meio da animação do
    turno, a animação é concluída na hora. Mudar o time na Calculadora fecha as abas (os índices dos Pokémon mudam).
    ====================================================================== */
 const BATTLE_TABS_MAX = 3;
-const BT = { tabs: [], view: 'calc', menuSetup: null, seq: 0 };
+const BT = { tabs: [], view: 'calc', menuSetup: null, seq: 0, lastSub: 'menu' };
 function btCloneSetup(x){ return JSON.parse(JSON.stringify(x)); }
-function btRosterIdx(b){ const out = new Set(); if(b && b.sides) ['A','B'].forEach(sd => ((b.sides[sd] || {}).roster || []).forEach(i => out.add(i))); return out; }
+function btRosterIdx(b, pv){ const out = new Set(); if(b && b.sides) ['A','B'].forEach(sd => ((b.sides[sd] || {}).roster || []).forEach(i => out.add(i)));
+  if(pv && pv.team) ['A','B'].forEach(sd => (pv.team[sd] || []).forEach(i => out.add(i))); return out; }
 // índice usado por OUTRA aba de batalha (não a que está carregada agora)
-function btIdxInUse(i){ const cur = BT.tabs.find(t => t.id === BT.view); return BT.tabs.some(t => t !== cur && t.ctx && btRosterIdx(t.ctx.battle).has(i)); }
+function btIdxInUse(i){ const cur = BT.tabs.find(t => t.id === BT.view); return BT.tabs.some(t => t !== cur && t.ctx && btRosterIdx(t.ctx.battle, t.ctx.preview).has(i)); }
 function btSettle(){ try { cancelPresentation(); presFlushDeferred(); } catch(e){} hpAnimPrev = {}; }
 function btCtxSave(){
-  const pk = {}; btRosterIdx(battle).forEach(i => { if(currentPokemons[i]) pk[i] = JSON.parse(JSON.stringify(currentPokemons[i])); });
+  const pk = {}; btRosterIdx(battle, battlePreview).forEach(i => { if(currentPokemons[i]) pk[i] = JSON.parse(JSON.stringify(currentPokemons[i])); });
   return { battle, battleSetup, auraSelBattle, _auraSig, cpuPreviewMove, openStatsPanels, openCondPanels, openPreviewRolls, openHpDamage,
     lastMoveClick, lastReplacementClick, lastTgtClick, dblScrollReq, dblPresScrollReq, Dui: D.ui, Dctx: D.ctx, DcpuTaken: D.cpuTaken,
-    stSnap: window._stSnap, moveAdd: { A: battleMoveAddOpen.A, B: battleMoveAddOpen.B }, pk };
+    stSnap: window._stSnap, moveAdd: { A: battleMoveAddOpen.A, B: battleMoveAddOpen.B }, pk, preview: battlePreview };
 }
 function btCtxLoad(c){
   battle = c.battle; battleSetup = c.battleSetup; auraSelBattle = c.auraSelBattle; _auraSig = c._auraSig; cpuPreviewMove = c.cpuPreviewMove;
   openStatsPanels = c.openStatsPanels; openCondPanels = c.openCondPanels; openPreviewRolls = c.openPreviewRolls; openHpDamage = c.openHpDamage;
   lastMoveClick = c.lastMoveClick; lastReplacementClick = c.lastReplacementClick; lastTgtClick = c.lastTgtClick; dblScrollReq = c.dblScrollReq; dblPresScrollReq = c.dblPresScrollReq;
   D.ui = c.Dui || { pick: null }; D.ctx = c.Dctx || null; D.cpuTaken = c.DcpuTaken || null; window._stSnap = c.stSnap;
-  battleMoveAddOpen.A = !!(c.moveAdd && c.moveAdd.A); battleMoveAddOpen.B = !!(c.moveAdd && c.moveAdd.B);
+  battleMoveAddOpen.A = !!(c.moveAdd && c.moveAdd.A); battleMoveAddOpen.B = !!(c.moveAdd && c.moveAdd.B); battlePreview = c.preview || null;
   Object.keys(c.pk || {}).forEach(i => { currentPokemons[i] = JSON.parse(JSON.stringify(c.pk[i])); });
   hpAnimPrev = {};
   if(battle) refreshBattlePrepared();
@@ -13157,7 +13575,7 @@ function btCtxLoad(c){
 function btFreshUi(){
   battle = null; auraSelBattle = null; _auraSig = ''; cpuPreviewMove = {}; openStatsPanels = new Set(); openCondPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
   lastMoveClick = null; lastReplacementClick = null; lastTgtClick = null; dblScrollReq = null; dblPresScrollReq = null;
-  D.ui = { pick: null }; D.ctx = null; D.cpuTaken = null; window._stSnap = null; battleMoveAddOpen.A = false; battleMoveAddOpen.B = false; hpAnimPrev = {};
+  D.ui = { pick: null }; D.ctx = null; D.cpuTaken = null; window._stSnap = null; battleMoveAddOpen.A = false; battleMoveAddOpen.B = false; hpAnimPrev = {}; battlePreview = null;
 }
 // Sai da vista atual guardando o que for preciso
 function btLeave(){
@@ -13173,6 +13591,7 @@ function btShow(view){
     else if(view === 'menu'){ btFreshUi(); if(BT.menuSetup) battleSetup = BT.menuSetup; }
     BT.view = view;
   }
+  if(view !== 'calc') BT.lastSub = view;
   const isB = view !== 'calc';
   document.getElementById('tabCalc').style.display = isB ? 'none' : 'block';
   document.getElementById('tabBattle').style.display = isB ? 'block' : 'none';
@@ -13187,12 +13606,11 @@ function btStart(){
   const used = new Set(BT.tabs.map(t => t.num)); let num = 1; while(used.has(num)) num++;
   const tab = { id: 'b' + (++BT.seq), num, ctx: null };
   btFreshUi(); battleSetup = btCloneSetup(BT.menuSetup);
-  BT.tabs.push(tab); BT.view = tab.id;          // o índice dos Pokémon desta aba já conta como "em uso" durante o initBattle
-  try { initBattle(); } catch(e){ console.error(e); }
-  if(!battle){   // não começou (alerta de time inválido): volta ao menu
+  BT.tabs.push(tab); BT.view = tab.id;          // o índice dos Pokémon desta aba já conta como "em uso"
+  if(!tpBegin()){   // time inválido: volta ao menu
     BT.tabs = BT.tabs.filter(t => t !== tab); BT.view = 'menu'; btFreshUi(); battleSetup = BT.menuSetup; btShow('menu'); return;
   }
-  tab.fmt = battle.format === 'doubles' ? 'Doubles' : 'Singles';
+  tab.fmt = battleSetup.format === 'doubles' ? 'Doubles' : 'Singles';
   BT.tabs.sort((a, b) => a.num - b.num);
   btShow(tab.id);
 }
@@ -13210,26 +13628,29 @@ function btResetAll(){
   btRenderTabs();
 }
 function btRenderTabs(){
-  const bar = document.querySelector('.tab-bar'); if(!bar) return;
-  bar.querySelectorAll('[data-btab]').forEach(b => b.remove());
-  const menuBtn = bar.querySelector('[data-tab="battle"]');
-  BT.tabs.forEach(t => {
-    const b = document.createElement('button'); b.className = 'tab-btn btab'; b.dataset.btab = t.id;
-    b.innerHTML = `Batalha ${t.num}<span class="btab-x" data-btab-x="${t.id}" title="Fechar esta batalha" role="button">✕</span>`;
-    b.title = (t.fmt || '') + ' — Batalha ' + t.num;
+  // Abas de cima: Calculadora | Batalha. As batalhas ficam num SUBMENU dentro de Batalha: Menu | Batalha 1 ✕ | Batalha 2 ✕ ...
+  const bar = document.querySelector('.tab-bar');
+  if(bar) bar.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', BT.view === 'calc' ? b.dataset.tab === 'calc' : b.dataset.tab === 'battle'));
+  const sub = document.getElementById('battleSubTabs'); if(!sub) return;
+  sub.innerHTML = '';
+  const mk = (id, label, closable) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sub-tab-btn' + (BT.view === id ? ' active' : ''); b.dataset.btab = id;
+    b.innerHTML = label + (closable ? `<span class="btab-x" data-btab-x="${id}" title="Fechar esta batalha" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span>` : '');
     b.addEventListener('click', e => {
-      if(e.target.closest('[data-btab-x]')){
+      if(closable && e.target.closest('[data-btab-x]')){
         e.stopPropagation();
+        const t = BT.tabs.find(x => x.id === id); if(!t) return;
         const ctxB = BT.view === t.id ? battle : (t.ctx && t.ctx.battle);
         if(ctxB && !ctxB.finished && !confirm(`Fechar a Batalha ${t.num}? O progresso será perdido.`)) return;
         btClose(t.id); return;
       }
-      btShow(t.id);
+      btShow(id);
     });
-    bar.appendChild(b);
-  });
-  bar.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', BT.view === 'calc' ? b.dataset.tab === 'calc' : BT.view === 'menu' ? b.dataset.tab === 'battle' : b.dataset.btab === BT.view));
-  if(menuBtn) menuBtn.textContent = 'Batalha';
+    sub.appendChild(b);
+  };
+  mk('menu', 'Menu', false);
+  BT.tabs.forEach(t => mk(t.id, 'Batalha ' + t.num, true));
+  sub.style.display = BT.tabs.length ? '' : 'none';   // sem batalhas abertas, só o menu: o submenu fica escondido
 }
 </script>
 </body>
