@@ -173,6 +173,17 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   @media (min-width: 781px){ body:not(.force-mobile) .battle-actions-label:has(> .bench-ball), body:not(.force-mobile) .battle-actions-label:has(> .heal-title-ic){ text-align:center; margin-bottom:4px; } }   /* Poké Ball / Potion: centralizados só no desktop */
   .battle-actions-label .heal-title-ic{ height:16px; }
   #battleContent, #battleContent *{ overflow-anchor:none; }   /* Beta 76: sem reancoragem de rolagem no celular */
+  .dbl-slot{ display:flex; flex-direction:column; }
+  .dbl-slot > .bt-card{ flex:1 1 auto; }
+  .dbl-empty-card{ flex:1 1 auto; min-height:320px; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; background:var(--panel-2); border:1px dashed var(--line); border-radius:10px; padding:14px; color:var(--text-dim); font-family:var(--font-mono); font-size:12px; opacity:.75; }
+  .dbl-empty-card svg{ width:28px; height:28px; opacity:.5; }
+    .cond-tip{ position:fixed; z-index:500; display:none; max-width:min(320px, calc(100vw - 16px)); background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:12px/1.4 var(--font-mono); box-shadow:0 6px 18px rgba(0,0,0,.35); pointer-events:none; }
+  .bt-build-row svg{ width:14px; height:14px; vertical-align:middle; }
+  .bt-build-row{ display:flex; gap:6px; justify-content:center; margin-top:8px; }
+  .bt-build-pre{ margin:6px 0 0; padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font:11px/1.5 var(--font-mono); white-space:pre-wrap; text-align:left; user-select:text; }
+  .cond-img{ width:1.35em; height:1.35em; vertical-align:middle; image-rendering:pixelated; object-fit:contain; filter:grayscale(1) brightness(1.25) contrast(1.1); }
+  body.light .cond-img{ filter:grayscale(1) brightness(.7) contrast(1.2); }
+  .cond-img-sub{ width:1.7em; height:1.7em; margin:-.25em -.1em; }
   .tp-wave-box{ border:1px solid var(--purple, #b48cff); border-radius:12px; padding:10px; }
   .tp-wave-box .tp-wrap{ margin:0; }
   .dbl-tgt-wrap{ display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -188,7 +199,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-name{ font-family:var(--font-display); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:2px; }
   .dbl-tgt-hp, .dbl-tgt-dmg{ font-size:10px; color:var(--text-dim); }
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
-  .dbl-tgt-back{ display:block; margin:8px auto 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 76: acima do Confirmar, um pouco maior */
+  .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
   .dbl-confirmed{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 6px; border:1px dashed var(--line); border-radius:10px; }
   .dbl-confirmed-what{ font-family:var(--font-mono); font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:center; }
@@ -585,8 +596,8 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-replacement-btn:hover{ border-color:var(--amber); background:rgba(255,180,84,0.08); }
   .battle-replacement-btn.selected{ border-color:var(--amber); background:rgba(255,180,84,0.2); box-shadow:0 0 0 1px var(--amber) inset; }
 
-  @media (max-width: 780px){ #battleResetBtn{ width:auto !important; min-width:0 !important; padding:4px 12px !important; font-size:11px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; } }
-  body.force-mobile #battleResetBtn{ width:auto !important; min-width:0 !important; padding:4px 12px !important; font-size:11px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; }
+  @media (max-width: 780px){ #battleResetBtn, .tp-reset{ width:auto !important; min-width:0 !important; padding:9px 22px !important; font-size:14px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; } }
+  body.force-mobile #battleResetBtn, body.force-mobile .tp-reset{ width:auto !important; min-width:0 !important; padding:9px 22px !important; font-size:14px !important; display:block; margin-left:auto !important; margin-right:auto !important; border-radius:8px; }
   .battle-poke-name-center{ text-align:center; font-family:var(--font-display); font-size:13px; font-weight:700; margin:0; }
   .lead-selector-row{ display:flex; align-items:center; gap:8px; margin-top:10px; padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
   .lead-selector-row label{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); text-transform:uppercase; }
@@ -751,7 +762,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .mode-btn{ flex:0 0 auto; padding:2px 10px; font-size:10px; border-radius:6px; }   /* PC: botões PDS/PDR bem pequenos */
   .tab-bar{ justify-content:center; }
   .tab-bar .tab-btn{ flex:0 0 auto; padding:8px 28px; }
-  #battleResetBtn{ width:auto !important; min-width:180px; padding:8px 22px !important; display:block; margin-left:auto !important; margin-right:auto !important; font-size:13px; }
+  #battleResetBtn, .tp-reset{ width:auto !important; min-width:240px; padding:12px 30px !important; display:block; margin-left:auto !important; margin-right:auto !important; font-size:15px; }   /* Beta 77: maior */
 }
 @media (min-width:900px){
   /* Beta 75: Doubles com log à direita a partir de 900 px (como o Singles; antes só ≥1100 px) */
@@ -982,7 +993,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 76; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 77; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1098,6 +1109,7 @@ function fsZoomReset(){
 //  ⚙️ Geral → "Editar menu": clicar num botão o renomeia; "+ Nova categoria" cria uma pasta (renomear para vazio apaga a pasta).
 //  Tudo fica salvo neste navegador (localStorage 'pd_menuLayout'); "Copiar menu" copia o texto para virar o padrão (MENU_LAYOUT_DEFAULT).
 const MENU_LAYOUT_DEFAULT = { order: {}, cats: [], names: {} };
+let openBuildPanels = new Set();   // Beta 77: Stats → Exibir build
 let menuEditMode = false, menuOpenPath = [];   // Beta 75: pastas abertas (pasta > subpasta > ...)
 function menuLayoutLoad(){ try { const o = JSON.parse(localStorage.getItem('pd_menuLayout') || 'null'); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
 function menuLayout(){ const sv = menuLayoutLoad(), d = JSON.parse(JSON.stringify(MENU_LAYOUT_DEFAULT)); if(!sv) return d; return { order: Object.assign({}, d.order, sv.order || {}), cats: sv.cats || d.cats, names: Object.assign({}, d.names, sv.names || {}) }; }
@@ -1330,6 +1342,11 @@ const MONO_ICONS = {
   nut: '<path d="M12 2 20.7 7v10L12 22 3.3 17V7z"/><circle cx="12" cy="12" r="3.5"/>',
   mirror: '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="m10 7-2 3M14 8l-4 6"/>',
   bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  auraFairy: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M12 6.5l1.4 3.6 3.6 1.4-3.6 1.4L12 16.5l-1.4-3.6L7 11.5l3.6-1.4z"/>',
+  auraDark: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M15.5 14.2A4.6 4.6 0 1 1 10 7.3a3.7 3.7 0 0 0 5.5 6.9z"/>',
+  auraBreak: '<path d="M12 3a9 9 0 0 0-6.4 15.4M12 21a9 9 0 0 0 6.4-15.4"/><path d="m13 6-2.5 5h3L11 18"/>',
+  auraBoth: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13 3.25 3.25 0 0 1 0-6.5 3.25 3.25 0 0 0 0-6.5z" fill="currentColor"/>',
+  auraNone: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z"/>',
   octopus: '<path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.2L5 20M19 20l-3-6.8c1-.8 2-2.2 2-4.2a6 6 0 0 0-6-6M9.5 15l-1 6M14.5 15l1 6M12 15v6"/><circle cx="10" cy="9" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/>',
   chain: '<path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/>',
@@ -1779,7 +1796,7 @@ let battleShowRolls = false;
 let battleShowEstimate = true;
 let battleShowPDRes = true;
 let battleCritEnabled = true;
-let battleResCurrentHP = true;
+let battleResCurrentHP = false;   // Beta 77: RES máxima por padrão
 let battleAccuracyEnabled = true;
 let battlePPEnabled = true;
 let battleShowAccInfo = false;   // mostra "Acc NN" nos botões de golpe (desligado por padrão)
@@ -1816,7 +1833,7 @@ function syncArceusBtn(){
 }
 let battleSecEffects = true;
 let battleSecAlways = false;   // ⚙️ Geral: efeitos secundários SEMPRE ativam (101%) — desligado por padrão
-let battleManual = { weather:false, terrain:false, item:false, ability:false, build:false, status:false, mega:false, conds:false };   // conds = seta de condições sempre visível (o modo Arceus liga)   // mega = Mega ilimitada (o modo Arceus liga) // status manual: desligado por padrão
+let battleManual = { weather:false, terrain:false, item:false, ability:false, build:false, status:false, mega:false, conds:false, mpFree:false };   // mpFree (Beta 77) = Movepool irrestrita (destrava a trava de movepool; ON ao ligar o modo Arceus)   // conds = seta de condições sempre visível (o modo Arceus liga)   // mega = Mega ilimitada (o modo Arceus liga) // status manual: desligado por padrão
 let battleCalcView = false, battleCalcAll = false, calcAllOverride = {};   // battleCalcAll: no log de cálculo mostra TODAS as etapas (inclusive as ×1)
 let openPreviewRolls = new Set();
 let openHpDamage = new Set();
@@ -1827,6 +1844,9 @@ let lastReplacementClick = null;
 let battleEditMoves = false;
 const battleMoveAddOpen = { A: false, B: false };
 let hpAnimPrev = {}, hpAnimToken = 0;
+// Beta 77: Undo/Redo (ou animação interrompida) zera o estado das barras — antes, refazer o mesmo golpe começava a animação de um
+//  valor "velho" da animação cortada (a barra pulava).
+function hpAnimReset(){ hpAnimToken++; try { Object.keys(hpAnimLive).forEach(k => delete hpAnimLive[k]); } catch(e){} hpAnimPrev = {}; }
 let battleLogCollapsed = false;
 let battleLogCompact = true;
 let battleLogMid = false; // Singles e Doubles (desktop): false = log em coluna à direita; true = log no meio (entre CPU e player)
@@ -2164,6 +2184,11 @@ function pkIconIdx(name){
   return null;
 }
 // Substituto em campo: o sprite do Pokémon dá lugar ao sprite do Substitute (Showdown, gen5)
+// Beta 77: ícones de condição feitos dos SPRITES (monocromáticos via CSS .cond-img): boneco do Substitute e o item Choice Scarf
+const SUB_SPRITE_URL = 'https://play.pokemonshowdown.com/sprites/substitutes/gen5/substitute.png';
+const CHOICE_SCARF_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///9KUlpCc2tKnN4xc5yc3v9SrfeEvf97xe9jtd7O7/86jL0xMTHvURzhAAAAAXRSTlMAQObYZgAAANJJREFUGNNjYKAOYFISFFRA4ipnNBshCYikVxq7lRvBuIyuZZYuimmFcOmIZBPnDiUbmLR7h7FKeaihDky6rNPIqyzCWQCmO22myqqybucDED5LRPIk91XJLR1QvliEsUv5UmOPJqjy9E5jjfJQkzSo8WJlM528yiO806F8nTNnDnWVhWwrt4E7F2i6R9dShPMPr0oOXRVxAO4791Xp5WXJcD6P+arysjQjhPbyVUtDI3rgyo+Wh4ZGdCCUh6alJRvrwJUrhwYbI3GZzgCBEpXiBQBdiT5bx95pKwAAAABJRU5ErkJggg==';   // sprite do item (PokeAPI sprites, items/choice-scarf.png)
+const COND_ICON_SUB = `<img class="cond-img cond-img-sub" src="${SUB_SPRITE_URL}" alt="Substitute">`;
+const COND_ICON_SCARF = `<img class="cond-img" src="${CHOICE_SCARF_URL}" alt="Choice">`;
 const SUB_SPRITE_HTML = '<img class="sub-sprite" src="https://play.pokemonshowdown.com/sprites/substitutes/gen5/substitute.png" alt="Substitute" title="Substitute">';
 function pkIcon(name, extraClass){
   const n = pkIconIdx(name);
@@ -3130,7 +3155,9 @@ let auraBarEnabled = false;
 let auraSelBattle = null, _auraSig = '';        // null = automático (pelas habilidades em campo)
 let __auraDynamic = false;                       // true dentro de prepareBattleSide: na batalha a aura é aplicada ao vivo (o campo muda a cada troca)
 const AURA_BOOST = 5448 / 4096, AURA_BREAK = 3072 / 4096;
-const AURA_LABELS = { fairy: 'Fairy', dark: 'Dark', break: 'Break', both: 'Fairy/Dark' };
+const AURA_LABELS = { fairy: 'Fairy', dark: 'Dark', break: 'Break', both: 'Fairy/Dark', none: 'Sem aura' };
+const AURA_ICON_KEY = { fairy: 'auraFairy', dark: 'auraDark', break: 'auraBreak', both: 'auraBoth', none: 'auraNone' };   // Beta 77: ícone de cada opção
+function auraIcon(mode){ return monoIcon(AURA_ICON_KEY[mode] || 'auraNone'); }
 function auraFieldAbilities(){
   const out = new Set();
   const add = ab => { if(ab) out.add(normKey(ab)); };
@@ -3151,7 +3178,7 @@ function auraResolve(){
   const bar = auraBarEnabled || fa || da;                                 // Aura Break sozinho não mostra a barra
   const visible = bar || man != null;
   let mode = 'none', inv = false;
-  if(man != null){ mode = man; inv = ab && man !== 'break'; }
+  if(man != null){ mode = man; inv = ab && man !== 'break' && man !== 'none'; }   // 'none' = Sem aura (escolhido à mão)
   else if(bar) mode = (ab && (fa || da)) ? 'break' : (fa && da) ? 'both' : fa ? 'fairy' : da ? 'dark' : 'none';
   return { mode, fa, da, ab, visible, bar, inv, manual: man != null };
 }
@@ -3175,9 +3202,8 @@ function auraBarVisible(){ return auraResolve().visible; }
 // Barra: só os nomes (Fairy, Dark, Break, Fairy/Dark). Sem nenhuma aura ativa mostra apenas "Aura".
 function auraSelectHtml(attrs, extraStyle){
   const r = auraResolve();
-  const opts = ['fairy','dark','break','both'].map(k => `<option value="${k}"${r.mode === k ? ' selected' : ''}>${AURA_LABELS[k]}${r.inv && r.mode === k ? ' invertida' : ''}</option>`).join('');
-  const none = r.mode === 'none' ? '<option value="" selected hidden>Aura</option>' : '';
-  return `<select ${attrs} title="Aura (BP Mod): Fairy/Dark ×5448/4096 · Break ×3072/4096" style="${extraStyle || ''}">${none}${opts}</select>`;
+  const opts = ['none','fairy','dark','break','both'].map(k => `<option value="${k}"${r.mode === k ? ' selected' : ''}>${AURA_LABELS[k]}${r.inv && r.mode === k ? ' invertida' : ''}</option>`).join('');   // Beta 77: "Sem aura" desliga a aura escolhida
+  return `<span class="env-sel-ic" title="${AURA_LABELS[r.mode] || 'Aura'}">${auraIcon(r.mode)}</span><select ${attrs} title="Aura (BP Mod): Fairy/Dark ×5448/4096 · Break ×3072/4096" style="${extraStyle || ''}">${opts}</select>`;
 }
 // BP de um golpe com a aura ao vivo (batalha). wasOverride = o bp recebido já é um BP dinâmico (não o BP do detalhe).
 function auraAdjBP(bp, d, wasOverride){
@@ -3314,7 +3340,12 @@ function itemGoneIdx(idx, side){
   return (side ? [side] : ['A','B']).some(sd => { const S = battle.sides[sd]; return !!(S && S.itemUsed && S.itemUsed[idx]); });
 }
 function heldItem(sd, idx){ const p = battle.sharedPrepared[idx]; return (!p || itemGoneIdx(idx, sd)) ? '' : normKey(p.item || ''); }
-function useItem(sd, idx){ const S = battle.sides[sd]; if(!S.itemUsed) S.itemUsed = {}; S.itemUsed[idx] = true; }
+function useItem(sd, idx){ const S = battle.sides[sd]; if(!S.itemUsed) S.itemUsed = {}; S.itemUsed[idx] = true; unburdenMark(idx); }
+// Beta 77 — Unburden (Showdown abilities.ts: onAfterUseItem / onTakeItem => volatile 'unburden'; Spe ×2 enquanto estiver SEM item;
+//  some ao sair de campo). Marca quando o item é consumido, derrubado (Knock Off), roubado (Thief/Covet), arremessado (Fling),
+//  comido por Bug Bite/Pluck ou trocado por "nada" (Trick sem item).
+function unburdenMark(idx){ try { if(!battle || idx == null) return; const sd = fieldSideOf(idx); if(sd && abOf(sd, idx) === 'unburden') volOf(sd, idx).unburden = true; } catch(e){} }
+function unburdenOn(sd, idx){ return abOf(sd, idx) === 'unburden' && !!volPeek(sd, idx).unburden && heldItem(sd, idx) === ''; }
 function withMon(sd, idx, fn){ return battle.format === 'doubles' ? dWith(sd, idx, fn) : fn(); }
 function fieldMons(sd){ const S = battle.sides[sd]; return battle.format === 'doubles' ? (S.active || []).filter(i => i != null && S.hp[i] > 0) : (S.hp[S.activePokeIdx] > 0 ? [S.activePokeIdx] : []); }
 function subOf(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0); }
@@ -3942,7 +3973,7 @@ function thiefLines(aSd, aIdx, tSd, tIdx, moveName){
   if(trickBlocked(ap, '', tp, it)) return [];
   const name = rawItemName(tp);
   if(!battle.itemOv) battle.itemOv = {};
-  battle.itemOv[aIdx] = name; battle.itemOv[tIdx] = '';
+  battle.itemOv[aIdx] = name; battle.itemOv[tIdx] = ''; unburdenMark(tIdx);
   const A = battle.sides[aSd]; if(A.itemUsed) delete A.itemUsed[aIdx]; delete volOf(aSd, aIdx).choice;
   refreshBattlePrepared();
   const seeds = applySeedActivations().map(c => LF.seed(c));
@@ -3989,7 +4020,7 @@ function knockOffLines(aSd, aIdx, tSd, tIdx, helmetKO){
   if(normKey(tp.ability || '') === 'sticky hold' && battle.sides[tSd].hp[tIdx] > 0 && !attackerIgnoresAbility(ap)) return [LF.stickyHold(tp.name)];
   if(trickBlocked(ap, '', tp, it)) return [];
   const name = rawItemName(tp);
-  if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = '';
+  if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = ''; unburdenMark(tIdx);
   refreshBattlePrepared();
   return [LF.knockOff(ap.name, tp.name, name)];
 }
@@ -4052,7 +4083,7 @@ function stealBlocked(pa, pb, it){
 function moveItem(fSd, fIdx, tSd, tIdx){
   const fp = battle.sharedPrepared[fIdx], name = rawItemName(fp);
   if(!battle.itemOv) battle.itemOv = {};
-  battle.itemOv[tIdx] = name; battle.itemOv[fIdx] = '';
+  battle.itemOv[tIdx] = name; battle.itemOv[fIdx] = ''; unburdenMark(fIdx);
   const T = battle.sides[tSd]; if(T.itemUsed) delete T.itemUsed[tIdx]; delete volOf(tSd, tIdx).choice;
   refreshBattlePrepared();
   return name;
@@ -4139,7 +4170,7 @@ function pluckLines(aSd, aIdx, tSd, tIdx){
   const it = rawHeldItem(tSd, tIdx); if(!/ berry$/.test(it)) return [];
   if(normKey(tp.ability || '') === 'sticky hold' && battle.sides[tSd].hp[tIdx] > 0 && !attackerIgnoresAbility(ap)) return [LF.pluckBlocked(tp.name)];
   const berry = rawItemName(tp);
-  if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = '';
+  if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = ''; unburdenMark(tIdx);
   let heal = 0;
   if(it === 'lum berry'){ const c = lumCure(aSd, aIdx); if(c.length){ refreshBattlePrepared(); return [LF.pluck(ap.name, tp.name, berry, 0, A.hp[aIdx], ap.hpMax) + ' ' + LF.lum(ap.name, c).replace(/comeu a Lum Berry e /, '')]; } }
   if(it === 'sitrus berry' && A.hp[aIdx] < ap.hpMax){ const b = A.hp[aIdx]; A.hp[aIdx] = Math.min(ap.hpMax, b + Math.floor(ap.hpMax / (abOf(aSd, aIdx) === 'ripen' ? 2 : 4))); heal = A.hp[aIdx] - b; }
@@ -4272,7 +4303,7 @@ function beastBoostStat(p){
 const PARA_SKIP_CHANCE = 1 / 8;
 // Ícones dos status NÃO voláteis: os ÚNICOS ícones coloridos permitidos (decisão do usuário, Beta 73)
 const NV_STATUS_ICON = { 'Burned': ['flame', '#FF6B5C'], 'Poisoned': ['skull', '#B46CF5'], 'Badly Poisoned': ['skullFill', '#9D4EDD'], 'Paralyzed': ['boltFill', '#F5C542'], 'Asleep': ['sleep', '#A5ADBF'], 'Frozen': ['iceCube', '#6BB8FF'] };
-function nvIcon(st){ const x = NV_STATUS_ICON[st]; return x ? `<span class="nv-ic" style="color:${x[1]}">${monoIcon(x[0])}</span>` : ''; }
+function nvIcon(st){ const x = NV_STATUS_ICON[st]; return x ? `<span class="nv-ic" data-cond-info="${(() => { const i = (typeof NV_STATUS_INFO !== 'undefined') && NV_STATUS_INFO[st]; return i ? i[1] + ': ' + i[2] : st; })()}" style="color:${x[1]}">${monoIcon(x[0])}</span>` : ''; }
 const NV_STATUS_INFO = {
   'Burned': ['🔥', 'Queimado', 'perde 1/16 do HP no fim do turno; dano físico ×0,5'],
   'Poisoned': ['🟣', 'Envenenado', 'perde 1/8 do HP no fim do turno'],
@@ -4306,12 +4337,12 @@ function condList(side, idx){
   add(v.smacked, '🛬', 'Derrubado (Smack Down)', 'fica no chão até sair de campo');
   add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
-  add(sub > 0, '🧸', 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
+  add(sub > 0, COND_ICON_SUB, 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
   add(v.gastro, '🚫', 'Gastro Acid', 'habilidade suprimida');
   add(v.traced, '🔁', 'Trace', v.traced ? 'copiou ' + v.traced : 'habilidade copiada de um oponente');
   add(v.abil, '🎭', 'Habilidade trocada', v.abil ? 'agora tem ' + v.abil + ' (' + v.abilSrc + '); volta ao sair de campo' : 'Entrainment, Mummy, Wandering Spirit ou Power of Alchemy');
   const cl = choiceLockOf(side, idx);
-  add(cl, '🧣', 'Preso pelo item Choice', cl ? 'só pode usar ' + ((findMoveInfo(cl) || {}).Name || cl) : 'só pode usar o primeiro golpe escolhido');
+  add(cl, COND_ICON_SCARF, 'Preso pelo item Choice', cl ? 'só pode usar ' + ((findMoveInfo(cl) || {}).Name || cl) : 'só pode usar o primeiro golpe escolhido');
   { const sc = screensOf(side); Object.keys(SCREEN_INFO).forEach(k => add(sc[k] > 0, SCREEN_INFO[k][1], SCREEN_INFO[k][0], k === 'reflect' ? 'reduz o dano físico recebido' : k === 'lightscreen' ? 'reduz o dano especial recebido' : 'reduz o dano físico e especial recebido', sc[k] > 0 ? sc[k] + 't' : '')); }
   add(v.minimize, '🔹', 'Minimize', 'Flying Press contra ele: dano ×2 e sempre acerta');
   add(fireBoostOn(side, idx), '♨️', 'Fire Boost (Flash Fire)', 'golpes Fire com poder ×1,5; continua depois da Mega Evolução; some ao sair de campo');
@@ -4364,6 +4395,32 @@ function _statusTurnBadgeHtml(side, idx){
   }
   return '';
 }
+// Beta 77 — balão dos ícones de status (volátil e não volátil): passar o cursor ou segurar o dedo mostra o texto, e ele
+//  continua na tela enquanto o cursor/dedo estiver lá (mesmo que o card seja redesenhado durante a animação do turno).
+const condTip = (() => {
+  const st = { el: null, on: false, touch: false, held: false, timer: null };
+  const el = () => { if(!st.el){ st.el = document.createElement('div'); st.el.id = 'condTip'; st.el.className = 'cond-tip'; document.body.appendChild(st.el); } return st.el; };
+  const show = (txt, x, y) => { const e = el(); e.textContent = txt; e.style.display = 'block';
+    const w = e.offsetWidth, h = e.offsetHeight, vw = window.innerWidth;
+    e.style.left = Math.max(8, Math.min(vw - w - 8, x - w / 2)) + 'px'; e.style.top = Math.max(8, y - h - 14) + 'px'; st.on = true; };
+  const hide = () => { if(st.el) st.el.style.display = 'none'; st.on = false; };
+  const at = (x, y) => { const o = document.elementFromPoint(x, y); return o && o.closest ? o.closest('[data-cond-info]') : null; };
+  document.addEventListener('pointermove', e => {
+    if(e.pointerType === 'touch'){ if(st.touch && st.on){ const b = at(e.clientX, e.clientY); if(b) show(b.dataset.condInfo, e.clientX, e.clientY); } return; }
+    const b = at(e.clientX, e.clientY);
+    if(b){ const r = b.getBoundingClientRect(); show(b.dataset.condInfo, r.left + r.width / 2, r.top); } else if(st.on && !st.touch) hide();
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('[data-cond-info]'); if(!b || e.pointerType === 'mouse') return;
+    st.touch = true; st.held = false; clearTimeout(st.timer);
+    const r = b.getBoundingClientRect();
+    st.timer = setTimeout(() => { st.held = true; show(b.dataset.condInfo, r.left + r.width / 2, r.top); }, 300);
+  }, true);
+  const end = () => { clearTimeout(st.timer); if(st.touch){ st.touch = false; hide(); } };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  window.addEventListener('scroll', () => { if(st.on && !st.touch) hide(); }, { passive: true });
+  return st;
+})();
 function condToast(text){
   let el = document.getElementById('condToast');
   if(!el){ el = document.createElement('div'); el.id = 'condToast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:var(--panel);border:1px solid var(--line);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:8px 14px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;'; document.body.appendChild(el); }
@@ -4556,7 +4613,7 @@ function trickApply(aSd, aIdx, tSd, tIdx){
   const bl = trickBlocked(pa, ia, pb, ib); if(bl) return { fail: 'o item ' + bl + ' não pode ser trocado' };
   const nameA = ia ? rawItemName(pa) : '', nameB = ib ? rawItemName(pb) : '';
   if(!battle.itemOv) battle.itemOv = {};
-  battle.itemOv[aIdx] = nameB; battle.itemOv[tIdx] = nameA;
+  battle.itemOv[aIdx] = nameB; battle.itemOv[tIdx] = nameA; if(!nameB) unburdenMark(aIdx); if(!nameA) unburdenMark(tIdx);
   [[aSd, aIdx], [tSd, tIdx]].forEach(([sd, i]) => { const S = battle.sides[sd]; if(S.itemUsed) delete S.itemUsed[i]; delete volOf(sd, i).choice; });
   refreshBattlePrepared();
   const _seeds = applySeedActivations().map(c => ' ' + LF.seed(c)).join('');   // item novo age na hora (ex.: Seeds com o terreno ativo)
@@ -4587,6 +4644,7 @@ function abilitySpeedMult(sd, idx){
   if(abOf(sd, idx) === 'swift swim' && rainOnFor(sd, idx)) m *= 2;   // chuva efetiva (Umbrella ignora)
   if(abOf(sd, idx) === 'sand rush' && sandOn()) m *= 2;
   if(abOf(sd, idx) === 'slush rush' && snowOn()) m *= 2;
+  if(unburdenOn(sd, idx)) m *= 2;   // Beta 77: Unburden
   const pr = volPeek(sd, idx).proto; if(pr && pr.stat === 'Spe') m *= 1.5;
   return m;
 }
@@ -7192,7 +7250,7 @@ function _executeAction(action, ordered, actionIdx){
   const rollIdx = hits[0].rollIdx;
   const res = { damage: totalDamage, typeEff: lastRes.typeEff, calc: Object.assign({}, hits[0].calc, { multi: hits.length, damage: totalDamage }) };
   const causesRecharge = RECHARGE_MOVES.has(normKey(baseMoveNameFromKey(action.move.moveKey)));
-  if(causesRecharge) battle.sides[action.side].recharge = true;
+  if(causesRecharge && (hpDamageDone > 0 || subAbsorbed > 0)) battle.sides[action.side].recharge = true;   // Beta 77: só recarrega se o golpe conectou e causou dano
 
   const dealt = subbed ? subAbsorbed : Math.max(0, hpBefore - s.hp[s.activePokeIdx]);
   if(hpDamageDone > 0) battleHitRecord(action.side, attackerActiveIdx, defSide, s.activePokeIdx);   // Avalanche / Revenge do alvo: "o atacante me causou dano neste turno"
@@ -7479,6 +7537,7 @@ function restoreSideStatus(s, data){
 }
 function snapshotBattle(){
   return {
+    aura: auraSelBattle,   // Beta 77: a aura escolhida à mão também volta no Undo
     turn: battle.turn,
     log: JSON.parse(JSON.stringify(battle.log)),
     finished: battle.finished,
@@ -7505,6 +7564,8 @@ function snapshotBattle(){
   };
 }
 function restoreSnapshot(snap){
+  hpAnimReset();
+  if('aura' in snap) auraSelBattle = snap.aura;
   battle.turn = snap.turn;
   battle.log = JSON.parse(JSON.stringify(snap.log));
   battle.finished = snap.finished;
@@ -7621,8 +7682,8 @@ const SEED_TERRAIN_MAP = { 'grassy seed': ['grassy','Def'], 'electric seed': ['e
 function applySeedActivations(){
   const out = [];
   if(!battle || !battle.sharedPrepared || !battle.terrain || battle.terrain === 'none') return out;
-  ['A','B'].forEach(sd => {
-    const S = battle.sides[sd]; const idx = S.activePokeIdx;
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(idx => withMon(sd, idx, () => {   // Beta 77: todos em campo (Doubles também)
+    const S = battle.sides[sd];
     if(!(S.hp[idx] > 0)) return;
     const p = battle.sharedPrepared[idx]; if(!p) return;
     if(!S.itemUsed) S.itemUsed = {};
@@ -7631,9 +7692,9 @@ function applySeedActivations(){
     if(!m || m[0] !== battle.terrain) return;
     if(!canChangeStage(sd, m[1], 1)) return;
     const _sr = changeStage(sd, m[1], 1);
-    S.itemUsed[idx] = true;
-    out.push({ side: sd, type: 'seed-activate', name: p.name, item: p.item, stat: m[1], before: _sr.before, after: _sr.after, delta: _sr.delta, contrary: _sr.contrary });
-  });
+    useItem(sd, idx);
+    out.push({ side: sd, idx, type: 'seed-activate', name: p.name, item: p.item, stat: m[1], before: _sr.before, after: _sr.after, delta: _sr.delta, contrary: _sr.contrary });
+  })));
   return out;
 }
 
@@ -8549,7 +8610,7 @@ function runHpAnimations(){
   const myToken = ++hpAnimToken;
   document.querySelectorAll('[data-hp-anim]').forEach(box => {
     const [from, to, max] = box.dataset.hpAnim.split(',').map(Number);
-    if(!(max > 0) || from === to) return;
+    if(!(max > 0) || from === to || !Number.isFinite(from) || !Number.isFinite(to)) return;   // Beta 77: sem animação com valor inválido (evita "NaN%")
     const side = box.dataset.hpSide, liveKey = box.dataset.hpKey;
     const num = box.querySelector('.hp-num-big'), pctEl = box.querySelector('.hp-pct-big'), bar = box.querySelector('.hp-bar-fill');
     const resEls = side ? Array.from(document.querySelectorAll(`[data-res-side="${side}"]`)) : [];
@@ -8558,7 +8619,7 @@ function runHpAnimations(){
     const apply = v => {
       const pc = pctOf(v);
       if(num) num.textContent = `${v} / ${max}`;
-      if(pctEl){ pctEl.textContent = `(${pc}%)`; pctEl.style.color = corOf(pc); }
+      if(pctEl){ pctEl.textContent = `${pc}%`; pctEl.style.color = corOf(pc); }
       if(bar){ bar.style.width = hpBarW(pc); bar.style.background = pc >= 50 ? '#6FE3B4' : pc >= 20 ? '#FFB454' : '#FF6B5C'; }
       resEls.forEach(el => { const k = Number(el.dataset.resK), ms = el.dataset.resMs === '1' && v >= Number(el.dataset.resMax) ? 2 : 1; el.textContent = fmt2(Math.max(0, v) * ms * k); });
       if(liveKey){ if(v === to) delete hpAnimLive[liveKey]; else hpAnimLive[liveKey] = { v, to }; }
@@ -8618,7 +8679,7 @@ function battleLivePD(side, m0, overrideBP){
   if(glv) dm *= 2;
   const burned = isPhys && getStatusOf(side, st.activePokeIdx) === 'Burned' && !hasTypeP(act, 'Fire') && !BURN_IMMUNE_ABILITIES.has(act.ability);
   if(burned) dm *= 0.5;
-  const pdsP = calcPDS(atk, bp, dm, DEFESA_PADRAO_DR, d.tripleHitsBP ? 1 : (d.multiHits || 1));
+  const pdsP = calcPDS(atk, bp, dm, DEFESA_PADRAO_DR, 1);   // Beta 77: na batalha o PD do multistrike é o de UM hit
   const ratio = m.pd.plus > 0 ? pdsP.plus / m.pd.plus : 1;
   const pdrPlus = m.dr.plus.total * ratio, pdrMinus = m.dr.minus.total * ratio;
   return { act, m, d, isPhys, ob, live, bp, bpLabels, stg, atk, atkLabels, dm, glv, burned, pdsP, pdrPlus, pdrMinus, mega: !!_mp && act === _mp };
@@ -8645,7 +8706,7 @@ function koChanceText(rolls, hp){
     const p = nd.get(hp) || 0;
     if(p > 1e-9){
       const pct = Math.min(99.9, p * 100);
-      return (pct >= 10 ? Math.round(pct) : pct.toFixed(1)) + '% ' + lab;
+      return String(Math.round(pct * 10) / 10).replace('.', ',') + '% ' + lab;   // Beta 77: 10/16 = 62,5% (uma casa, sem arredondar para 63%)
     }
   }
   return '—';
@@ -8779,7 +8840,7 @@ function battleAddMove(side, typed){
   const name = String(typed || '').trim(); if(!name) return false;
   const found = [MOVES, STATUS_MOVES, HARDCODED_STATUS_MOVES].map(src => Object.values(src).find(m => m && normKey(m.Name) === normKey(name) && golpeElegivelParaAdicionar(m.Name))).find(Boolean);
   if(!found){ alert(`"${name}" não encontrado.`); return false; }
-  if(movepoolLockBattle && !moveInMovepool(prep.name || poke.name, found.Name)){ alert(`${found.Name} não está no movepool de ${prep.name || poke.name}. (Desligue a trava em ⚙️ → Geral → Trava de movepool.)`); return false; }
+  if(movepoolLockBattle && !battleManual.mpFree && !moveInMovepool(prep.name || poke.name, found.Name)){ alert(`${found.Name} não está no movepool de ${prep.name || poke.name}. (Desligue a trava em ⚙️ → Geral → Trava de movepool.)`); return false; }
   if(!poke.moves) poke.moves = [];
   if(poke.moves.some(n => n && normKey(n) === normKey(found.Name))){ alert('O Pokémon já tem esse golpe.'); return false; }
   { const kn = knownMoveKeys(idx), lb = battle.lrBase || (battle.lrBase = {});   // Last Resort: golpes aprendidos depois dele não contam
@@ -8803,7 +8864,7 @@ function battleMoveEditAreaHtml(side){
   if(!battleEditMoves) return '';
   const open = battleMoveAddOpen[skey(side)];
   const _act = getSidePrepared(side), _lst = 'battleMovesList' + skey(side);   // trava de movepool: só os golpes da espécie
-  const _names = battleAllMoveNames().filter(n => !movepoolLockBattle || !_act || moveInMovepool(_act.name, n));
+  const _names = battleAllMoveNames().filter(n => !movepoolLockBattle || battleManual.mpFree || !_act || moveInMovepool(_act.name, n));
   return `<div class="move-add-area" style="margin:6px 0;">
     <button type="button" class="battle-toolbar-btn" data-move-add-toggle="${skey(side)}" title="Adicionar golpe" style="font-size:16px;line-height:1;padding:4px 12px;">+</button>
     ${open ? `<span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;vertical-align:middle;"><input type="text" list="${_lst}" data-move-add-input="${skey(side)}" placeholder="Nome do golpe" autocomplete="off" style="font-family:var(--font-mono);font-size:12px;"><button type="button" class="battle-toolbar-btn" data-move-add-ok="${skey(side)}">Adicionar</button></span>` : ''}
@@ -9271,7 +9332,7 @@ function topCardMovesHtml(side, c){
 
 function battleSideCardHtml(side, slot){
   if(battle && battle.format === 'doubles' && slot !== undefined){
-    if(battle.sides[side].active[slot] == null) return `<div style="background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--text-dim);font-family:var(--font-mono);font-size:12px;text-align:center;opacity:.6;">— sem Pokémon neste slot —</div>`;
+    if(battle.sides[side].active[slot] == null) return `<div class="bt-card dbl-empty-card">${monoIcon('pokeball')}<span>sem Pokémon disponível</span></div>`;   // Beta 77: o card continua lá, vazio
     return dblProject(side, slot, () => battleSideCardInner(side));
   }
   return battleSideCardInner(side);
@@ -9326,7 +9387,7 @@ function battleSideCardInner(side){
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
       return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>
         <div class="battle-action-title">${pkIcon(p.name)}${p.name}</div>
-        <div class="battle-action-sub">${hpp}/${p.hpMax} (${pctS}%)</div>
+        <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
     }).join('') : '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
@@ -9351,7 +9412,7 @@ function battleSideCardInner(side){
       const _fast = benchFasterThanOpp(side, i);
       return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">⚡︎</span>' : ''}
         <div style="font-weight:600;">${pkIcon(p.name)}${p.name}</div>
-        <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} (${pct}%)</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
       </button>`;
     }).join('');
     movesHtml = `<div class="battle-replacement-picker">
@@ -9395,7 +9456,7 @@ function battleSideCardInner(side){
       const ghBlock = normKey(ppKey) === 'gigaton hammer' && s.lastMoveKey === 'gigaton hammer';
       const grBlock = gravityBlocks(ppKey) || moveLockBlocks(side, s.activePokeIdx, ppKey);
       const _t = moveTypeOf(m);
-      const btnStyle = (noPP || ghBlock || grBlock) ? `style="${typeVarOf(_t)}opacity:.4;cursor:not-allowed;" disabled${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}` : `style="${typeVarOf(_t)}"`;
+      const btnStyle = (noPP || ghBlock || grBlock) ? `style="${typeVarOf(_t)}opacity:.4;cursor:not-allowed;" aria-disabled="true" data-blocked="1"${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}` : `style="${typeVarOf(_t)}"`;
       const ppColor = noPP ? 'color:var(--coral)' : '';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_t)}${sel?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}" ${btnStyle}>
         ${moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
@@ -9413,7 +9474,7 @@ function battleSideCardInner(side){
       const sub = subParts.join(' · ');
       const _st = sm.Type || '';
       const grBlock = gravityBlocks(sm.Name) || moveLockBlocks(side, s.activePokeIdx, sm.Name);
-      const btnStyle = (noPP || grBlock) ? `style="${typeVarOf(_st)}opacity:.4;cursor:not-allowed;" disabled${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}` : `style="${typeVarOf(_st)}"`;
+      const btnStyle = (noPP || grBlock) ? `style="${typeVarOf(_st)}opacity:.4;cursor:not-allowed;" aria-disabled="true" data-blocked="1"${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}` : `style="${typeVarOf(_st)}"`;
       const ppColor = noPP ? 'color:var(--coral)' : '';
       const _sAcc = battleMoveAccuracy(sm.Name, sm);
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_st)}${sel?' selected':''}" data-side="${side}" data-action-type="status-move" data-action-value="${sm.Name}" ${btnStyle}>
@@ -9427,6 +9488,7 @@ function battleSideCardInner(side){
       ${_dc && battle.dp[side] && battle.dp[side][_dc.slot] ? dConfirmedBlockHtml(side, _dc.slot) : _dc && dTgtModeOn(side, _dc.slot) ? dTargetGridHtml(side, _dc.slot) : `<div class="battle-actions-grid moves-grid">${allMoveBtns.join('') || '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem golpes</div>'}</div>`}
       ${battleMoveEditAreaHtml(side)}
     </div>
+    <!--MEGA-->
     ${previewHtml}`;
   }
 
@@ -9481,7 +9543,7 @@ function battleSideCardInner(side){
             const pct = p.hpMax > 0 ? Math.floor((h / p.hpMax) * 100) : 0;
             return `<button class="battle-replacement-btn" data-heal-target="${i}" data-heal-side="${sd}">
               <div>${sd !== side ? (battle.mode === 'pvc' ? 'CPU · ' : 'Player 2 · ') : ''}${pkIcon(p.name)}${p.name}</div>
-              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} (${pct}%)</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
             </button>`;
           }).join('') || '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem alvos válidos</div>'}
         </div>
@@ -9515,6 +9577,14 @@ function battleSideCardInner(side){
   </div>
   <div class="battle-stats-panel${statsOpen ? ' open' : ''}" data-stats-panel="${skey(side)}">
     ${statsBody}${manualStagesHtml}<br>${spNatureHtml}
+    ${(() => {   // Beta 77: exibir a build atual (paste do Showdown) e copiar
+      if(side === 'B' && battle.mode === 'pvc' && battleHideCpuMoves) return '';
+      const k = skey(side), cp = currentPokemons[s.activePokeIdx]; if(!cp) return '';
+      const open = openBuildPanels.has(k);
+      return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
+        <button type="button" class="battle-toolbar-btn" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>
+        ${open ? `<pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : ''}`;
+    })()}
   </div>`;
 
   const _resAttr = (stat) => battleResCurrentHP ? `data-res-side="${skey(side)}" data-res-k="${stageVal(stat === 'Def' ? active.defFinal : active.spdFinal, s.stages[stat] || 0) / 100}" data-res-ms="${['multiscale','shadow shield'].includes(normKey(active.ability || '')) ? 1 : 0}" data-res-max="${active.hpMax}"` : '';
@@ -9561,12 +9631,13 @@ function battleSideCardInner(side){
 
   const _hk = side + ':' + s.activePokeIdx;
   const _live = hpAnimLive[_hk];
-  const _hf = (_live && _live.to === hp) ? _live.v : (hpAnimPrev[_hk] !== undefined ? hpAnimPrev[_hk] : hp);   // animação em andamento: continua de onde está
+  let _hf = (_live && _live.to === hp) ? _live.v : (hpAnimPrev[_hk] !== undefined ? hpAnimPrev[_hk] : hp);   // animação em andamento: continua de onde está
+  if(!Number.isFinite(_hf)) _hf = Number.isFinite(hp) ? hp : 0;   // Beta 77: nunca "NaN%" (valor de animação inválido volta ao HP real)
   hpAnimPrev[_hk] = hp;
   const _pctOf = v => v <= 0 ? 0 : Math.max(1, Math.floor((v / active.hpMax) * 100));
   const _corOf = pc => pc >= 50 ? 'var(--mint)' : pc >= 20 ? 'var(--amber)' : 'var(--coral)';
   const hpText = `<div class="battle-hp-display"><span class="hp-num-big">${_hf} / ${active.hpMax}</span></div>`;   // dentro da barra: só a quantidade
-  const hpPctOut = `<span class="hp-pct-big bt-hp-pct" style="color:${_corOf(_pctOf(_hf))};">(${_pctOf(_hf)}%)</span>`;   // logo depois da barra
+  const hpPctOut = `<span class="hp-pct-big bt-hp-pct" style="color:${_corOf(_pctOf(_hf))};">${_pctOf(_hf)}%</span>`;   // logo depois da barra
   const _cond = condBadgesHtml(side, s.activePokeIdx);
   // Cabeçalho do card: [condições] [SPRITE] [Spe] · nome embaixo do sprite · barra de HP embaixo do nome (HP e % na ponta direita da barra)
   // Beta 72: [condições] ... [Spe] · linha do nome: nome na ponta ESQUERDA da barra de HP e sprite no CENTRO (se o nome for
@@ -9587,8 +9658,7 @@ function battleSideCardInner(side){
     </div>
     <div class="status-ability-row">${statusHtml}<div class="bt-meta-col">${abilityItemHtml}</div></div>
     ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
-    ${megaBarHtml(side)}
-    ${movesHtml}
+    ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaBarHtml(side)) : movesHtml + megaBarHtml(side)}
     ${dblExtra}
     ${lutarInline}
     ${switchHtml}
@@ -9597,8 +9667,7 @@ function battleSideCardInner(side){
     contentHtml = `${oppRosterHtml}
     <div class="status-ability-row">${statusHtml}<div class="bt-meta-col">${abilityItemHtml}</div></div>
     ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
-    ${megaBarHtml(side)}
-    ${movesHtml}
+    ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaBarHtml(side)) : movesHtml + megaBarHtml(side)}
     ${dblExtra}
     ${lutarInline}
     ${switchHtml}
@@ -9965,7 +10034,7 @@ function genRandomTeamIdx(n){
   while(out.length < n && tries < 120){
     tries++;
     const _noMega = !rndOpts().megaUnlimited && out.some(i => isMegaPoke(currentPokemons[i]));   // Mega ilimitada OFF: uma por equipe
-    const p = generateRandomPokemonForInfinite({ noMega: _noMega }); if(!p) break;
+    const p = generateRandomPokemonForInfinite({ noMega: _noMega, exclude: new Set(out.map(i => baseNameOf(currentPokemons[i].name))) }); if(!p) break;
     const idx = currentPokemons.length; currentPokemons.push(p);
     const pr = ensureRandomMonMoves(idx);
     if(pr && randomMonHas4Moves(pr)) out.push(idx); else currentPokemons.pop();
@@ -9975,7 +10044,7 @@ function genRandomTeamIdx(n){
 function addInfiniteMon(side){
   for(let t = 0; t < 30; t++){
     const _S0 = battle.sides[side], _noMega = !rndOpts().megaUnlimited && (_S0.roster || []).some(i => _S0.hp[i] > 0 && isMegaPoke(currentPokemons[i]));
-    const poke = generateRandomPokemonForInfinite({ noMega: _noMega }); if(!poke) return null;
+    const poke = generateRandomPokemonForInfinite({ noMega: _noMega, exclude: new Set((_S0.roster || []).filter(i => _S0.hp[i] > 0 && currentPokemons[i]).map(i => baseNameOf(currentPokemons[i].name))) }); if(!poke) return null;
     const idx = currentPokemons.length; currentPokemons.push(poke);
     const prepared = ensureRandomMonMoves(idx, { weather: fieldWeather(), terrain: battle.terrain });
     if(!prepared || !randomMonHas4Moves(prepared)){ currentPokemons.pop(); continue; }
@@ -10004,12 +10073,17 @@ function activateInfinite(side, idx, turnLog){
   turnLog.actions.push({ side, type: 'auto-switch', toName: battle.sharedPrepared[idx].name });
   applyEntryWeather(side, true, true).forEach(ch => turnLog.actions.push({ side, ...ch }));
 }
+// Beta 77 — Modo infinito: equipe nova = +1 Mega para ela; as armadilhas (hazards) só duram enquanto a mesma equipe está de pé.
+function infiniteTeamReset(side){
+  if(battle.megaUsed) battle.megaUsed[side] = false;
+  ['A','B'].forEach(sd => { const S = battle.sides[sd]; if(S) S.hazards = { spikes: 0, tspikes: 0, sr: 0, web: 0, steel: 0 }; });
+}
 function infiniteRefill(side, N, turnLog, deferLead){
   const S = battle.sides[side], other = side === 'A' ? 'B' : 'A';
   if(N === 1 && side === 'B'){
     const faintedIdx = S.activePokeIdx;
     const idx = addInfiniteMon(side); if(idx === null) return false;
-    dropMon(side, faintedIdx); activateInfinite(side, idx, turnLog); return true;
+    dropMon(side, faintedIdx); infiniteTeamReset(side); activateInfinite(side, idx, turnLog); return true;
   }
   if(S.roster.some(i => S.hp[i] > 0)) return false;
   if(N >= 3) battle.score[other]++;
@@ -10017,6 +10091,7 @@ function infiniteRefill(side, N, turnLog, deferLead){
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(side); if(i !== null) created.push(i); }
   if(!created.length) return false;
   old.forEach(i => dropMon(side, i));
+  infiniteTeamReset(side);
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
   if(deferLead && created.length > 1){ turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon! Escolha a lead.` }); return true; }   // jogador escolhe a lead na troca
   activateInfinite(side, created[0], turnLog);
@@ -10394,7 +10469,7 @@ function renderBattleInner(){
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
   <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES (Fís azul / Esp rosa)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
   const isAwaiting = _dbl ? !!(battle.need || battle.await) : (battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B));
@@ -10419,7 +10494,7 @@ function renderBattleInner(){
       ${battleManual.weather ? envSelectHtml('weather') : weatherChip}
       ${battleManual.terrain ? envSelectHtml('terrain') : terrainChip}
       ${(() => { const _ar = auraResolve(); if(_ar.bar) return auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;');
-        return _ar.manual ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)"><span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
+        return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
       ${_dbl ? dblFieldChips() : ''}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
       <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
@@ -10568,7 +10643,14 @@ function renderBattleInner(){
   document.getElementById('battleCpuKnowsBtn')?.addEventListener('click', () => { battleSetup.hideMyLead = !battleSetup.hideMyLead; if(!battleSetup.hideMyLead) battleSetup.hideCpuLead = true; renderBattle(); });
   document.getElementById('battleIKnowBtn')?.addEventListener('click', () => { battleSetup.hideCpuLead = !battleSetup.hideCpuLead; if(!battleSetup.hideCpuLead) battleSetup.hideMyLead = true; renderBattle(); });
   document.getElementById('battleGearBtn')?.addEventListener('click', () => { battleGearOpen = !battleGearOpen; renderBattle(); });
-  document.querySelectorAll('[data-aura-sel]').forEach(sel => sel.addEventListener('change', e => { auraSelBattle = e.target.value || null; renderBattle(); }));
+  document.querySelectorAll('[data-aura-sel]').forEach(sel => sel.addEventListener('change', e => { const v = e.target.value || null;
+    presGateDefer(() => {   // Beta 77: a troca da aura aparece no log (com o ícone da aura) e é um passo do Undo
+      auraSelBattle = v; battle._aura = v;
+      const act = { side: 'A', type: 'note', text: `${auraIcon(v || 'none')} Aura alterada: <b>${AURA_LABELS[v] || 'Sem aura'}</b> (manual)` };
+      const last = battle.log[battle.log.length - 1];
+      if(last && last.turn === battle.turn) last.actions.push(act); else battle.log.push({ turn: battle.turn, actions: [act] });
+      refreshBattlePrepared(); pushSnapshot(); renderBattle();
+    }); }));
   document.querySelectorAll('[data-gear-sub]').forEach(b => b.addEventListener('click', () => { battleGearSub = battleGearSub === b.dataset.gearSub ? null : b.dataset.gearSub; renderBattle(); }));
   document.getElementById('battleAuraBarBtn')?.addEventListener('click', () => { auraBarEnabled = !auraBarEnabled; renderBattle(); });   // desligar não apaga a aura escolhida à mão
   document.querySelectorAll('[data-manual]').forEach(b => b.addEventListener('click', () => { battleManual[b.dataset.manual] = !battleManual[b.dataset.manual]; renderBattle(); }));
@@ -10577,8 +10659,17 @@ function renderBattleInner(){
     const d = Object.assign({}, sel.dataset), val = e.target.value;
     presGateDefer(() => {
       const sd = battle.sides[d.manualStage]; if(!sd) return;
-      const _st = (battle.format === 'doubles' && d.slot !== undefined) ? dStg(d.manualStage, sd.active[Number(d.slot)]) : sd.stages;
-      _st[d.stat] = Math.max(-6, Math.min(6, Number(val) || 0));
+      const _idx = (battle.format === 'doubles' && d.slot !== undefined) ? sd.active[Number(d.slot)] : sd.activePokeIdx;
+      const _st = (battle.format === 'doubles' && d.slot !== undefined) ? dStg(d.manualStage, _idx) : sd.stages;
+      const _old = _st[d.stat] || 0, _new = Math.max(-6, Math.min(6, Number(val) || 0));
+      _st[d.stat] = _new;
+      // Beta 77: a mudança de estágio aparece no log (e cada uma é um passo do Undo)
+      if(_old !== _new && battle.sharedPrepared[_idx]){
+        const fmtS = v => (v > 0 ? '+' : '') + v, dlt = _new - _old;
+        const act = { side: d.manualStage, type: 'note', text: `<b>${battle.sharedPrepared[_idx].name}</b>: <b>${d.stat}</b> ${fmtS(_old)} → ${fmtS(_new)} <span style="color:var(${dlt > 0 ? '--mint' : '--coral'})">(${dlt > 0 ? '+' : ''}${dlt})</span> (manual)` };
+        const last = battle.log[battle.log.length - 1];
+        if(last && last.turn === battle.turn) last.actions.push(act); else battle.log.push({ turn: battle.turn, actions: [act] });
+      }
       pushSnapshot();
       renderBattle();
     });
@@ -10677,6 +10768,7 @@ function renderBattleInner(){
   cont.querySelectorAll('.battle-action-btn').forEach(btn => {
     if(!btn.dataset.actionType) return;
     btn.addEventListener('click', (e) => {
+      if(btn.dataset.blocked) return;   // Beta 77: golpe bloqueado (Choice, sem PP, Gravity...) — não fica "disabled" para o segurar mostrar a ficha
       e.stopPropagation();
       if(presGateBlock()) return;   // não dá para escolher o próximo golpe até a animação do turno acabar
       const side = btn.dataset.side;
@@ -10712,11 +10804,13 @@ function renderBattleInner(){
 
   cont.querySelectorAll('[data-bench-view]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); showBenchInfo(Number(b.dataset.benchView)); }));
   cont.querySelectorAll('[data-cond-toggle]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.condToggle; if(openCondPanels.has(k)) openCondPanels.delete(k); else openCondPanels.add(k); renderBattle(); }));
+  cont.querySelectorAll('[data-build-toggle]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.buildToggle; if(openBuildPanels.has(k)) openBuildPanels.delete(k); else openBuildPanels.add(k); renderBattle(); }));
+  cont.querySelectorAll('[data-build-copy]').forEach(b => b.addEventListener('click', async e => { e.stopPropagation();
+    const cp = currentPokemons[Number(b.dataset.buildCopy)]; if(!cp) return; const txt = serializePoke(cp);
+    try { await navigator.clipboard.writeText(txt); condToast('Build copiada'); } catch(_){ window.prompt('Copie a build:', txt); } }));
   cont.querySelectorAll('[data-cond-info]').forEach(b => {
-    let t = null;
-    b.addEventListener('pointerdown', () => { t = setTimeout(() => condToast(b.dataset.condInfo), 450); });
-    ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
-    b.addEventListener('click', e => { e.stopPropagation(); condToast(b.dataset.condInfo); });
+    b.removeAttribute('title');   // Beta 77: o texto aparece no balão próprio (condTip), que fica na tela enquanto o cursor/dedo está no ícone
+    b.addEventListener('click', e => { e.stopPropagation(); if(condTip.held) { condTip.held = false; return; } condToast(b.dataset.condInfo); });
     b.addEventListener('contextmenu', e => e.preventDefault());
   });
   cont.querySelectorAll('[data-mega-side]').forEach(b => b.addEventListener('click', e => {
@@ -10808,6 +10902,10 @@ let movepoolLockCalc = (() => { try { return localStorage.getItem('pd_mpCalc') !
 let movepoolLockBattle = (() => { try { return localStorage.getItem('pd_mpBattle') !== '0'; } catch(e){ return true; } })(); // Batalha (ligada por padrão)
 const __mpCache = {};
 const __mpKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// Beta 77: Pokémon da planilha que NÃO estão nos dados do Champions (ex.: Arboliva) usam o learnset do Scarlet/Violet do Showdown
+//  (data/learnsets.ts, golpes da geração mais recente do Pokémon — gen 9; gen 8/7 quando não está no SV — somando as pré-evoluções).
+const MOVEPOOLS_SV = {"Amoonguss":["Absorb","Astonish","Body Slam","Bullet Seed","Clear Smog","Defense Curl","Endure","Energy Ball","Facade","Foul Play","Giga Drain","Giga Impact","Grass Knot","Grassy Terrain","Growth","Hex","Hyper Beam","Ingrain","Leaf Storm","Magical Leaf","Mega Drain","Poison Powder","Pollen Puff","Protect","Rage Powder","Rain Dance","Rest","Rollout","Scary Face","Seed Bomb","Sleep Talk","Sludge Bomb","Solar Beam","Spore","Stomping Tantrum","Stun Spore","Substitute","Sunny Day","Sweet Scent","Synthesis","Tera Blast","Toxic","Venoshock","Worry Seed"],"Arboliva":["Absorb","Alluring Voice","Bullet Seed","Charm","Dazzling Gleam","Earth Power","Encore","Endure","Energy Ball","Facade","Flail","Fling","Giga Drain","Giga Impact","Grass Knot","Grassy Terrain","Growth","Helping Hand","Hyper Beam","Hyper Voice","Leaf Storm","Leech Seed","Light Screen","Magical Leaf","Mega Drain","Memento","Metronome","Mirror Coat","Petal Blizzard","Petal Dance","Pollen Puff","Protect","Psych Up","Razor Leaf","Reflect","Rest","Safeguard","Seed Bomb","Sleep Talk","Solar Beam","Solar Blade","Strength Sap","Substitute","Sunny Day","Sweet Scent","Swift","Synthesis","Tackle","Tera Blast","Terrain Pulse","Trailblaze","Weather Ball"],"Baxcalibur":["Aerial Ace","Aqua Tail","Avalanche","Bite","Blizzard","Body Press","Body Slam","Breaking Swipe","Brick Break","Bulldoze","Crunch","Dig","Double-Edge","Draco Meteor","Dragon Breath","Dragon Cheer","Dragon Claw","Dragon Dance","Dragon Pulse","Dragon Rush","Dragon Tail","Earthquake","Endure","Facade","False Swipe","Focus Energy","Freeze-Dry","Giga Impact","Glaive Rush","Helping Hand","High Horsepower","Hyper Beam","Ice Beam","Ice Fang","Ice Shard","Icicle Crash","Icicle Spear","Icy Wind","Iron Head","Leer","Outrage","Protect","Rain Dance","Rest","Scale Shot","Scary Face","Sleep Talk","Snowscape","Stomping Tantrum","Substitute","Swords Dance","Tackle","Take Down","Tera Blast","Thunder Fang","Zen Headbutt"],"Carbink":["Ancient Power","Body Press","Body Slam","Calm Mind","Charm","Dazzling Gleam","Double-Edge","Earth Power","Endeavor","Endure","Facade","Flail","Flash Cannon","Giga Impact","Gravity","Guard Split","Gyro Ball","Harden","Heavy Slam","Hyper Beam","Iron Defense","Iron Head","Light Screen","Meteor Beam","Misty Explosion","Misty Terrain","Moonblast","Power Gem","Protect","Psych Up","Psychic","Rain Dance","Reflect","Rest","Rock Blast","Rock Polish","Rock Slide","Rock Tomb","Sand Tomb","Sandstorm","Skill Swap","Sleep Talk","Smack Down","Spikes","Stealth Rock","Stomping Tantrum","Stone Edge","Substitute","Sunny Day","Tackle","Take Down","Tera Blast","Trick Room"],"Cinderace":["Acrobatics","Agility","Baton Pass","Blast Burn","Bounce","Bulk Up","Burning Jealousy","Coaching","Counter","Court Change","Double Kick","Double-Edge","Electro Ball","Ember","Endure","Facade","Feint","Fire Blast","Fire Fang","Fire Pledge","Fire Punch","Fire Spin","Flame Charge","Flamethrower","Flare Blitz","Fling","Focus Blast","Giga Impact","Growl","Gunk Shot","Headbutt","Heat Wave","Helping Hand","High Jump Kick","Hyper Beam","Iron Head","Low Kick","Low Sweep","Mud Shot","Mud-Slap","Overheat","Protect","Pyro Ball","Quick Attack","Rest","Reversal","Sand Attack","Scorching Sands","Shadow Ball","Sleep Talk","Smack Down","Snarl","Substitute","Sucker Punch","Sunny Day","Super Fang","Swift","Swords Dance","Tackle","Take Down","Taunt","Temper Flare","Tera Blast","Trailblaze","U-turn","Weather Ball","Will-O-Wisp","Zen Headbutt"],"Cobalion":["Aerial Ace","Air Slash","Aura Sphere","Body Press","Body Slam","Brick Break","Calm Mind","Close Combat","Coaching","Double Kick","Double-Edge","Endure","Facade","False Swipe","Flash Cannon","Focus Blast","Giga Impact","Heavy Slam","Helping Hand","Hyper Beam","Iron Defense","Iron Head","Leer","Metal Burst","Metal Claw","Metal Sound","Poison Jab","Protect","Psych Up","Quick Attack","Quick Guard","Rain Dance","Reflect","Rest","Retaliate","Reversal","Roar","Sacred Sword","Sandstorm","Scary Face","Sleep Talk","Smart Strike","Stealth Rock","Steel Beam","Stone Edge","Substitute","Sunny Day","Swift","Swords Dance","Take Down","Taunt","Tera Blast","Thunder Wave","Upper Hand","Vacuum Wave","Volt Switch","Work Up","X-Scissor","Zen Headbutt"],"Crobat":["Absorb","Acrobatics","Agility","Air Cutter","Air Slash","Assurance","Astonish","Attract","Bite","Brave Bird","Confuse Ray","Cross Poison","Crunch","Curse","Dark Pulse","Defog","Dual Wingbeat","Endure","Facade","Fly","Giga Drain","Giga Impact","Gust","Haze","Headbutt","Heat Wave","Hex","Hurricane","Hyper Beam","Hypnosis","Leech Life","Mean Look","Mega Drain","Nasty Plot","Payback","Poison Fang","Protect","Quick Attack","Quick Guard","Rain Dance","Rest","Roost","Round","Screech","Shadow Ball","Sleep Talk","Sludge Bomb","Snore","Steel Wing","Substitute","Sunny Day","Supersonic","Swift","Tailwind","Taunt","Thief","Toxic","U-turn","Uproar","Venom Drench","Venoshock","Whirlwind","Wing Attack","X-Scissor","Zen Headbutt"],"Cryogonal":["Acid Armor","Acrobatics","Ancient Power","Aurora Beam","Aurora Veil","Avalanche","Bind","Blizzard","Body Slam","Chilling Water","Confuse Ray","Endure","Explosion","Facade","Flash Cannon","Freeze-Dry","Frost Breath","Giga Impact","Haze","Hyper Beam","Ice Beam","Ice Shard","Ice Spinner","Icicle Spear","Icy Wind","Iron Defense","Light Screen","Mist","Night Slash","Poison Jab","Protect","Rain Dance","Rapid Spin","Recover","Reflect","Rest","Scary Face","Sheer Cold","Slash","Sleep Talk","Snowscape","Solar Beam","Substitute","Take Down","Tera Blast","Triple Axel","Water Pulse"],"Dachsbun":["Agility","Alluring Voice","Baby-Doll Eyes","Baton Pass","Bite","Body Press","Body Slam","Charm","Copycat","Covet","Crunch","Dazzling Gleam","Dig","Double-Edge","Draining Kiss","Endeavor","Endure","Facade","Fire Fang","Giga Impact","Growl","Helping Hand","Howl","Hyper Beam","Ice Fang","Last Resort","Lick","Misty Terrain","Mud Shot","Mud-Slap","Play Rough","Protect","Psych Up","Psychic Fangs","Rain Dance","Rest","Roar","Scary Face","Sleep Talk","Snarl","Stomping Tantrum","Substitute","Sunny Day","Sweet Scent","Tackle","Tail Whip","Take Down","Tera Blast","Thunder Fang","Trailblaze","Wish","Work Up","Yawn"],"Darkrai":["Blizzard","Brick Break","Calm Mind","Charge Beam","Confuse Ray","Curse","Dark Pulse","Dark Void","Disable","Double Team","Drain Punch","Dream Eater","Endure","Facade","Fling","Focus Blast","Focus Punch","Foul Play","Giga Impact","Haze","Hex","Hyper Beam","Hypnosis","Ice Beam","Icy Wind","Knock Off","Lash Out","Nasty Plot","Night Shade","Poison Jab","Protect","Psych Up","Psychic","Psyshock","Quick Attack","Rain Dance","Rest","Rock Slide","Rock Tomb","Scary Face","Shadow Ball","Shadow Claw","Sleep Talk","Sludge Bomb","Snarl","Spite","Substitute","Sucker Punch","Sunny Day","Swift","Swords Dance","Taunt","Tera Blast","Thief","Throat Chop","Thunder","Thunder Wave","Trick","Will-O-Wisp","X-Scissor"],"Delibird":["Acrobatics","Aerial Ace","Agility","Air Cutter","Air Slash","Aurora Beam","Aurora Veil","Avalanche","Baton Pass","Blizzard","Body Slam","Brave Bird","Brick Break","Chilling Water","Counter","Destiny Bond","Drill Peck","Drill Run","Dual Wingbeat","Endeavor","Endure","Facade","Fake Out","Feather Dance","Fling","Fly","Focus Punch","Foul Play","Freeze-Dry","Giga Impact","Gunk Shot","Haze","Helping Hand","Hyper Beam","Ice Beam","Ice Punch","Ice Shard","Ice Spinner","Icicle Spear","Icy Wind","Memento","Present","Protect","Quick Attack","Rain Dance","Rapid Spin","Rest","Reversal","Seed Bomb","Sleep Talk","Snowscape","Spikes","Splash","Substitute","Swift","Tailwind","Take Down","Tera Blast","Thief","Trailblaze","Triple Axel","Water Pulse","Weather Ball"],"Dondozo":["Aqua Tail","Avalanche","Body Press","Body Slam","Bulldoze","Chilling Water","Crunch","Curse","Dive","Double-Edge","Earthquake","Endure","Facade","Fissure","Flail","Giga Impact","Heavy Slam","Hydro Pump","Hyper Beam","Ice Fang","Liquidation","Noble Roar","Order Up","Outrage","Protect","Rain Dance","Rest","Rock Slide","Scary Face","Sleep Talk","Soak","Stomping Tantrum","Substitute","Supersonic","Surf","Tackle","Take Down","Tera Blast","Thrash","Tickle","Water Gun","Water Pulse","Waterfall","Wave Crash","Yawn","Zen Headbutt"],"Farfetch'd":["Acrobatics","Aerial Ace","Agility","Air Cutter","Air Slash","Attract","Baton Pass","Body Slam","Brave Bird","Brutal Swing","Close Combat","Covet","Curse","Cut","Dual Wingbeat","Endure","Facade","False Swipe","Feather Dance","Feint","Final Gambit","First Impression","Flail","Fly","Focus Energy","Fury Attack","Fury Cutter","Gust","Headbutt","Heat Wave","Helping Hand","Iron Tail","Knock Off","Leaf Blade","Leer","Mirror Move","Night Slash","Peck","Poison Jab","Protect","Quick Attack","Razor Leaf","Reflect","Rest","Retaliate","Revenge","Roost","Round","Sand Attack","Simple Beam","Sky Attack","Slash","Sleep Talk","Snore","Solar Blade","Steel Wing","Substitute","Sunny Day","Swift","Swords Dance","Thief","Throat Chop","Toxic","U-turn","Uproar","Work Up"],"Flamigo":["Acrobatics","Aerial Ace","Agility","Air Cutter","Air Slash","Brave Bird","Bulk Up","Chilling Water","Close Combat","Copycat","Detect","Double Kick","Double Team","Dual Wingbeat","Endeavor","Endure","Facade","Feather Dance","Feint","Fling","Fly","Focus Energy","Giga Impact","Hurricane","Hyper Beam","Liquidation","Low Kick","Low Sweep","Lunge","Mega Kick","Payback","Peck","Pounce","Protect","Psych Up","Quick Guard","Rest","Reversal","Roost","Sky Attack","Sleep Talk","Substitute","Swords Dance","Tailwind","Take Down","Taunt","Tera Blast","Thief","Throat Chop","U-turn","Upper Hand","Water Pulse","Wide Guard","Wing Attack"],"Gogoat":["Aerial Ace","Body Slam","Brick Break","Bulk Up","Bulldoze","Bullet Seed","Defense Curl","Dig","Double-Edge","Earthquake","Endeavor","Endure","Energy Ball","Facade","Giga Drain","Giga Impact","Grass Knot","Grassy Glide","Grassy Terrain","Growth","Helping Hand","High Horsepower","Horn Leech","Hyper Beam","Leaf Blade","Leaf Storm","Leech Seed","Magical Leaf","Milk Drink","Mud Shot","Mud-Slap","Play Rough","Protect","Rain Dance","Razor Leaf","Rest","Roar","Rock Slide","Rollout","Seed Bomb","Sleep Talk","Solar Beam","Stomping Tantrum","Substitute","Sunny Day","Surf","Synthesis","Tackle","Tail Whip","Take Down","Tera Blast","Throat Chop","Trailblaze","Vine Whip","Wild Charge","Worry Seed","Zen Headbutt"],"Golisopod":["Aqua Jet","Assurance","Attract","Blizzard","Brick Break","Bug Bite","Bug Buzz","Bulk Up","Close Combat","Dark Pulse","Defense Curl","Dive","Drill Run","Endure","Facade","False Swipe","First Impression","Fling","Focus Blast","Fury Cutter","Giga Impact","Hail","Harden","Hyper Beam","Ice Beam","Icy Wind","Iron Defense","Iron Head","Leech Life","Liquidation","Metal Claw","Mud Shot","Muddy Water","Payback","Pin Missile","Poison Jab","Protect","Rain Dance","Razor Shell","Rest","Rock Slide","Rock Smash","Rock Tomb","Rollout","Round","Sand Attack","Scald","Screech","Shadow Claw","Skitter Smack","Slash","Sleep Talk","Sludge Bomb","Sludge Wave","Snarl","Snore","Spikes","Spite","Struggle Bug","Substitute","Sucker Punch","Surf","Swift","Swords Dance","Taunt","Throat Chop","Venoshock","Waterfall","Wide Guard","X-Scissor"],"Grafaiai":["Acid Spray","Acrobatics","Baton Pass","Bite","Copycat","Cross Poison","Dig","Doodle","Double-Edge","Encore","Endeavor","Endure","Facade","Flatter","Fling","Foul Play","Fury Swipes","Giga Impact","Gunk Shot","Helping Hand","Knock Off","Leer","Low Kick","Low Sweep","Metronome","Mud Shot","Mud-Slap","Nasty Plot","Parting Shot","Poison Fang","Poison Jab","Poison Tail","Pounce","Protect","Psych Up","Rain Dance","Rest","Scary Face","Scratch","Shadow Claw","Skitter Smack","Slash","Sleep Talk","Sludge Bomb","Sludge Wave","Substitute","Sunny Day","Super Fang","Swagger","Switcheroo","Swords Dance","Take Down","Taunt","Tera Blast","Thief","Throat Chop","Toxic","Trailblaze","U-turn","Venoshock","X-Scissor"],"Grapploct":["Attract","Bind","Body Slam","Brick Break","Brine","Brutal Swing","Bulk Up","Circle Throw","Close Combat","Coaching","Detect","Dig","Dive","Drain Punch","Endure","Facade","Feint","Focus Blast","Giga Impact","Hydro Pump","Hyper Beam","Ice Punch","Leer","Liquidation","Mega Punch","Mud Shot","Muddy Water","Octazooka","Octolock","Pain Split","Payback","Power-Up Punch","Protect","Rest","Retaliate","Revenge","Reversal","Rock Smash","Round","Scary Face","Seismic Toss","Skitter Smack","Sleep Talk","Snore","Soak","Stomping Tantrum","Submission","Substitute","Sucker Punch","Superpower","Surf","Taunt","Topsy-Turvy","Waterfall","Whirlpool","Work Up"],"Grumpig":["Amnesia","Belch","Body Press","Body Slam","Bounce","Brick Break","Bulldoze","Calm Mind","Charge Beam","Chilling Water","Confuse Ray","Confusion","Dazzling Gleam","Dig","Drain Punch","Earth Power","Encore","Endeavor","Endure","Energy Ball","Expanding Force","Extrasensory","Facade","Fire Punch","Flash Cannon","Fling","Focus Blast","Focus Punch","Future Sight","Giga Impact","Grass Knot","Growl","Helping Hand","Hyper Beam","Hyper Voice","Ice Punch","Icy Wind","Imprison","Light Screen","Low Kick","Low Sweep","Lunge","Metronome","Mirror Coat","Mud Shot","Mud-Slap","Nasty Plot","Night Shade","Payback","Power Gem","Protect","Psybeam","Psych Up","Psychic","Psychic Noise","Psychic Terrain","Psyshock","Rain Dance","Reflect","Rest","Seed Bomb","Shadow Ball","Simple Beam","Skill Swap","Sleep Talk","Snarl","Snore","Snowscape","Splash","Stomping Tantrum","Stored Power","Substitute","Sunny Day","Swift","Take Down","Taunt","Teeter Dance","Tera Blast","Thief","Thunder Punch","Thunder Wave","Trailblaze","Trick","Trick Room","Uproar","Whirlwind","Zen Headbutt"],"Heatran":["Ancient Power","Body Press","Body Slam","Bulldoze","Burning Jealousy","Crunch","Dark Pulse","Dig","Dragon Pulse","Earth Power","Earthquake","Endure","Facade","Fire Blast","Fire Fang","Fire Spin","Flame Charge","Flamethrower","Flare Blitz","Flash Cannon","Giga Impact","Hard Press","Heat Crash","Heat Wave","Heavy Slam","Hyper Beam","Iron Defense","Iron Head","Lava Plume","Leer","Lunge","Magma Storm","Metal Claw","Metal Sound","Overheat","Pounce","Power Gem","Protect","Rest","Rock Blast","Rock Slide","Rock Tomb","Sandstorm","Scary Face","Scorching Sands","Sleep Talk","Solar Beam","Stealth Rock","Steel Beam","Stomping Tantrum","Stone Edge","Substitute","Sunny Day","Take Down","Taunt","Tera Blast","Will-O-Wisp"],"Indeedee":["Alluring Voice","Baton Pass","Body Slam","Calm Mind","Charm","Dazzling Gleam","Disarming Voice","Drain Punch","Draining Kiss","Endure","Energy Ball","Facade","Fake Out","Follow Me","Guard Split","Heal Pulse","Healing Wish","Helping Hand","Hyper Voice","Imprison","Light Screen","Magical Leaf","Metronome","Play Nice","Play Rough","Protect","Psybeam","Psych Up","Psychic","Psychic Terrain","Psyshock","Reflect","Rest","Shadow Ball","Skill Swap","Sleep Talk","Stored Power","Substitute","Swift","Take Down","Tera Blast","Trick","Trick Room","Zen Headbutt"],"Inteleon":["Acrobatics","Agility","Air Cutter","Air Slash","Aqua Jet","Aqua Ring","Baton Pass","Bind","Blizzard","Breaking Swipe","Chilling Water","Dark Pulse","Double Team","Endure","Facade","Fell Stinger","Fling","Flip Turn","Giga Impact","Growl","Haze","Hydro Cannon","Hydro Pump","Hyper Beam","Ice Beam","Ice Shard","Icicle Spear","Icy Wind","Light Screen","Liquidation","Metronome","Mist","Mud Shot","Muddy Water","Pound","Protect","Psych Up","Rain Dance","Reflect","Rest","Scald","Shadow Ball","Skitter Smack","Sleep Talk","Smack Down","Snipe Shot","Snowscape","Soak","Substitute","Sucker Punch","Surf","Swift","Swords Dance","Take Down","Taunt","Tearful Look","Tera Blast","U-turn","Vacuum Wave","Water Gun","Water Pledge","Water Pulse","Waterfall","Weather Ball","Whirlpool"],"Kecleon":["Aerial Ace","After You","Ancient Power","Aqua Tail","Astonish","Attract","Bind","Blizzard","Brick Break","Camouflage","Charge Beam","Confide","Disable","Dizzy Punch","Double Team","Drain Punch","Facade","Fake Out","Feint","Feint Attack","Fire Blast","Fire Punch","Flamethrower","Fling","Focus Punch","Foul Play","Frustration","Fury Swipes","Grass Knot","Hidden Power","Ice Beam","Ice Punch","Icy Wind","Iron Tail","Knock Off","Last Resort","Lick","Low Kick","Magic Coat","Nasty Plot","Power-Up Punch","Protect","Psybeam","Psych Up","Rain Dance","Recover","Recycle","Rest","Return","Rock Slide","Rock Tomb","Role Play","Round","Scratch","Screech","Shadow Ball","Shadow Claw","Shadow Sneak","Shock Wave","Skill Swap","Slash","Sleep Talk","Snatch","Snore","Solar Beam","Stealth Rock","Substitute","Sucker Punch","Sunny Day","Swagger","Synchronoise","Tail Whip","Thief","Thunder","Thunder Punch","Thunder Wave","Thunderbolt","Toxic","Trick","Trick Room","Water Pulse","Wonder Room","Work Up"],"Latias":["Aerial Ace","Agility","Air Cutter","Air Slash","Alluring Voice","Aura Sphere","Baton Pass","Body Slam","Breaking Swipe","Bulldoze","Calm Mind","Charge Beam","Charm","Chilling Water","Confusion","Disarming Voice","Double-Edge","Draco Meteor","Dragon Breath","Dragon Cheer","Dragon Claw","Dragon Dance","Dragon Pulse","Draining Kiss","Dual Wingbeat","Earthquake","Endure","Energy Ball","Facade","Fly","Future Sight","Giga Impact","Grass Knot","Guard Split","Heal Pulse","Healing Wish","Helping Hand","Hyper Beam","Ice Beam","Icy Wind","Light Screen","Liquidation","Mist Ball","Outrage","Protect","Psych Up","Psychic","Psyshock","Rain Dance","Recover","Reflect","Reflect Type","Rest","Roar","Sandstorm","Scale Shot","Shadow Ball","Shadow Claw","Sleep Talk","Solar Beam","Stored Power","Substitute","Sunny Day","Surf","Swift","Tailwind","Take Down","Tera Blast","Thunder","Thunder Wave","Thunderbolt","Trick","Water Pulse","Waterfall","Weather Ball","Whirlpool","Wish","Zen Headbutt"],"Latios":["Aerial Ace","Agility","Air Cutter","Air Slash","Ally Switch","Aura Sphere","Baton Pass","Body Slam","Breaking Swipe","Bulldoze","Calm Mind","Charge Beam","Chilling Water","Confusion","Double-Edge","Draco Meteor","Dragon Breath","Dragon Cheer","Dragon Claw","Dragon Dance","Dragon Pulse","Dual Wingbeat","Earthquake","Endure","Energy Ball","Facade","Flip Turn","Fly","Future Sight","Giga Impact","Grass Knot","Heal Pulse","Helping Hand","Hyper Beam","Ice Beam","Icy Wind","Light Screen","Liquidation","Luster Purge","Memento","Outrage","Power Split","Protect","Psych Up","Psychic","Psychic Noise","Psyshock","Rain Dance","Recover","Reflect","Rest","Roar","Sandstorm","Scale Shot","Shadow Ball","Shadow Claw","Simple Beam","Sleep Talk","Solar Beam","Stored Power","Substitute","Sunny Day","Surf","Swift","Tailwind","Take Down","Tera Blast","Thunder","Thunder Wave","Thunderbolt","Trick","Water Pulse","Waterfall","Weather Ball","Zen Headbutt"],"Mabosstiff":["Bite","Body Slam","Charm","Comeuppance","Crunch","Curse","Dark Pulse","Destiny Bond","Dig","Double-Edge","Endeavor","Endure","Facade","Fake Tears","Fire Fang","Giga Impact","Headbutt","Helping Hand","Hone Claws","Hyper Beam","Hyper Voice","Ice Fang","Jaw Lock","Lash Out","Leer","Lick","Outrage","Pain Split","Payback","Play Rough","Protect","Psychic Fangs","Rain Dance","Rest","Retaliate","Reversal","Roar","Scary Face","Sleep Talk","Snarl","Spite","Substitute","Sunny Day","Swagger","Tackle","Take Down","Taunt","Tera Blast","Thief","Thunder Fang","Trailblaze","Wild Charge"],"Magearna":["Agility","Aura Sphere","Aurora Beam","Baton Pass","Body Slam","Brick Break","Calm Mind","Charge Beam","Confuse Ray","Dazzling Gleam","Defense Curl","Disarming Voice","Draining Kiss","Eerie Impulse","Electro Ball","Electroweb","Encore","Endure","Energy Ball","Facade","False Swipe","Flash Cannon","Fleur Cannon","Focus Blast","Giga Impact","Grass Knot","Gravity","Gyro Ball","Heavy Slam","Helping Hand","Hyper Beam","Ice Beam","Ice Spinner","Imprison","Iron Defense","Iron Head","Light Screen","Lock-On","Magnetic Flux","Metal Sound","Misty Explosion","Misty Terrain","Pain Split","Play Rough","Protect","Psybeam","Psychic","Psyshock","Reflect","Rest","Rollout","Shadow Ball","Shift Gear","Skill Swap","Sleep Talk","Snowscape","Solar Beam","Spikes","Steel Beam","Stored Power","Substitute","Sunny Day","Swift","Take Down","Tera Blast","Thunder Wave","Thunderbolt","Trick","Trick Room","Volt Switch","Zap Cannon","Zen Headbutt"],"Marowak":["Ally Switch","Ancient Power","Attract","Belly Drum","Blizzard","Body Slam","Bone Club","Bone Rush","Bonemerang","Brick Break","Brutal Swing","Bulldoze","Burning Jealousy","Curse","Dark Pulse","Detect","Dig","Double Kick","Double-Edge","Dream Eater","Earth Power","Earthquake","Endeavor","Endure","Facade","False Swipe","Fire Blast","Fire Punch","Fire Spin","Flame Wheel","Flamethrower","Flare Blitz","Fling","Focus Blast","Focus Energy","Giga Impact","Growl","Headbutt","Heat Wave","Hex","Hyper Beam","Ice Beam","Icy Wind","Imprison","Iron Defense","Iron Head","Iron Tail","Leer","Low Kick","Mega Kick","Mega Punch","Mud-Slap","Outrage","Perish Song","Poltergeist","Protect","Rage","Rain Dance","Rest","Retaliate","Rock Slide","Rock Tomb","Round","Sandstorm","Scorching Sands","Screech","Seismic Toss","Shadow Ball","Shadow Bone","Skull Bash","Sleep Talk","Snore","Stealth Rock","Stomping Tantrum","Stone Edge","Substitute","Sunny Day","Swift","Swords Dance","Tail Whip","Thief","Thrash","Throat Chop","Thunder","Thunder Punch","Thunderbolt","Toxic","Uproar","Will-O-Wisp"],"Mr. Mime":["Ally Switch","Attract","Barrier","Baton Pass","Body Slam","Brick Break","Calm Mind","Charm","Confuse Ray","Confusion","Copycat","Dazzling Gleam","Double Slap","Drain Punch","Dream Eater","Encore","Endure","Energy Ball","Expanding Force","Facade","Fake Out","Fire Punch","Fling","Focus Blast","Foul Play","Future Sight","Giga Impact","Grass Knot","Guard Swap","Headbutt","Helping Hand","Hyper Beam","Hypnosis","Ice Punch","Icy Wind","Iron Defense","Light Screen","Magic Room","Magical Leaf","Meditate","Mega Kick","Mega Punch","Metronome","Mimic","Misty Terrain","Mystical Fire","Nasty Plot","Payback","Pound","Power Split","Power Swap","Protect","Psybeam","Psychic","Psychic Terrain","Psyshock","Psywave","Quick Guard","Rain Dance","Recycle","Reflect","Rest","Role Play","Round","Safeguard","Seismic Toss","Shadow Ball","Skill Swap","Sleep Talk","Snore","Solar Beam","Stored Power","Substitute","Sucker Punch","Sunny Day","Taunt","Teeter Dance","Teleport","Thief","Thunder","Thunder Punch","Thunder Wave","Thunderbolt","Tickle","Toxic","Trick","Trick Room","Uproar","Wide Guard","Wonder Room","Zen Headbutt"],"Pawmot":["Agility","Arm Thrust","Baton Pass","Bite","Body Press","Brick Break","Bulk Up","Celebrate","Charge","Charge Beam","Charm","Close Combat","Coaching","Crunch","Dig","Discharge","Double Shock","Double-Edge","Eerie Impulse","Electric Terrain","Electro Ball","Electroweb","Encore","Endure","Entrainment","Facade","Fake Out","Fire Punch","Fling","Focus Blast","Focus Punch","Giga Impact","Grass Knot","Growl","Helping Hand","Hyper Beam","Ice Punch","Knock Off","Low Kick","Low Sweep","Mach Punch","Metal Claw","Metronome","Nuzzle","Play Rough","Protect","Quick Attack","Rain Dance","Rest","Revival Blessing","Rock Tomb","Scratch","Seed Bomb","Slam","Sleep Talk","Spark","Substitute","Sunny Day","Super Fang","Supercell Slam","Sweet Kiss","Swift","Take Down","Tera Blast","Thief","Throat Chop","Thunder","Thunder Fang","Thunder Punch","Thunder Shock","Thunder Wave","Thunderbolt","Upper Hand","Volt Switch","Wild Charge","Wish"],"Perrserker":["Aerial Ace","Amnesia","Baton Pass","Body Slam","Brick Break","Charm","Chilling Water","Close Combat","Covet","Crunch","Curse","Dark Pulse","Dig","Double-Edge","Endeavor","Endure","Facade","Fake Out","Fake Tears","False Swipe","Flail","Flash Cannon","Fling","Foul Play","Fury Swipes","Giga Impact","Growl","Gunk Shot","Gyro Ball","Heavy Slam","Helping Hand","Hone Claws","Hyper Beam","Hyper Voice","Iron Defense","Iron Head","Knock Off","Lash Out","Metal Burst","Metal Claw","Metal Sound","Metronome","Nasty Plot","Night Slash","Pay Day","Play Rough","Protect","Rain Dance","Rest","Scratch","Screech","Seed Bomb","Shadow Ball","Shadow Claw","Slash","Sleep Talk","Spite","Stealth Rock","Steel Beam","Substitute","Sunny Day","Swagger","Swords Dance","Take Down","Taunt","Tera Blast","Thief","Thrash","Throat Chop","Thunder","Thunderbolt","Trailblaze","U-turn","X-Scissor"],"Persian":["Aerial Ace","Agility","Amnesia","Assurance","Bite","Body Slam","Burning Jealousy","Charm","Chilling Water","Confuse Ray","Covet","Curse","Dark Pulse","Dig","Double-Edge","Endeavor","Endure","Facade","Fake Out","Fake Tears","Feint","Flail","Flatter","Foul Play","Fury Swipes","Giga Impact","Growl","Gunk Shot","Helping Hand","Hyper Beam","Hyper Voice","Hypnosis","Icy Wind","Knock Off","Lash Out","Metal Claw","Nasty Plot","Night Slash","Parting Shot","Pay Day","Play Rough","Power Gem","Protect","Psych Up","Quash","Rain Dance","Rest","Roar","Scratch","Screech","Seed Bomb","Shadow Ball","Shadow Claw","Skitter Smack","Sleep Talk","Smack Down","Snarl","Spite","Substitute","Sunny Day","Swift","Switcheroo","Take Down","Taunt","Tera Blast","Thief","Throat Chop","Thunder","Thunder Wave","Thunderbolt","Trailblaze","U-turn"],"Pincurchin":["Acupressure","Body Slam","Bubble Beam","Charge","Charge Beam","Chilling Water","Curse","Discharge","Electric Terrain","Electro Ball","Electroweb","Endure","Facade","Fury Attack","Giga Impact","Hex","Hydro Pump","Hyper Beam","Liquidation","Memento","Muddy Water","Pain Split","Peck","Poison Jab","Protect","Rain Dance","Recover","Rest","Reversal","Scald","Sleep Talk","Spark","Spikes","Substitute","Sucker Punch","Supercell Slam","Surf","Swift","Take Down","Tera Blast","Throat Chop","Thunder","Thunder Shock","Thunder Wave","Thunderbolt","Toxic Spikes","Venoshock","Water Gun","Wild Charge","Zing Zap"],"Porygon":["Agility","Blizzard","Charge","Charge Beam","Conversion","Conversion 2","Dark Pulse","Defense Curl","Discharge","Double-Edge","Eerie Impulse","Electroweb","Endure","Facade","Foul Play","Giga Impact","Gravity","Hyper Beam","Ice Beam","Icy Wind","Lock-On","Magnet Rise","Nasty Plot","Protect","Psybeam","Psychic","Psyshock","Rain Dance","Recover","Recycle","Rest","Shadow Ball","Sleep Talk","Solar Beam","Substitute","Sunny Day","Swift","Tackle","Take Down","Tera Blast","Thief","Thunder","Thunder Shock","Thunder Wave","Thunderbolt","Tri Attack","Trick","Trick Room","Uproar","Zap Cannon","Zen Headbutt"],"Rillaboom":["Acrobatics","Body Press","Body Slam","Boomburst","Branch Poke","Brick Break","Bulk Up","Bulldoze","Bullet Seed","Double Hit","Double-Edge","Drain Punch","Drum Beating","Earth Power","Earthquake","Endeavor","Endure","Energy Ball","Facade","Fake Out","False Swipe","Fling","Focus Blast","Focus Punch","Frenzy Plant","Giga Drain","Giga Impact","Grass Knot","Grass Pledge","Grassy Glide","Grassy Terrain","Growl","Growth","Hammer Arm","High Horsepower","Hyper Beam","Hyper Voice","Knock Off","Leaf Storm","Leech Seed","Low Kick","Low Sweep","Magical Leaf","Mud Shot","Noble Roar","Protect","Razor Leaf","Rest","Scary Face","Scratch","Screech","Seed Bomb","Slam","Sleep Talk","Snarl","Solar Beam","Solar Blade","Stomping Tantrum","Strength","Substitute","Sunny Day","Swift","Swords Dance","Take Down","Taunt","Tera Blast","Thief","Trailblaze","U-turn","Uproar","Wood Hammer","Worry Seed"],"Salamence":["Aerial Ace","Air Slash","Bite","Body Slam","Breaking Swipe","Brick Break","Bulldoze","Crunch","Defense Curl","Double-Edge","Draco Meteor","Dragon Breath","Dragon Cheer","Dragon Claw","Dragon Dance","Dragon Pulse","Dragon Rush","Dragon Tail","Dual Wingbeat","Earthquake","Ember","Endure","Facade","Fire Blast","Fire Fang","Fire Spin","Flamethrower","Fly","Focus Energy","Giga Impact","Headbutt","Heat Wave","Helping Hand","Hurricane","Hydro Pump","Hyper Beam","Hyper Voice","Iron Defense","Iron Head","Leer","Mud-Slap","Outrage","Protect","Psychic Fangs","Rain Dance","Rest","Roar","Rock Slide","Rock Tomb","Roost","Scary Face","Shadow Claw","Sleep Talk","Stone Edge","Substitute","Sunny Day","Swift","Tailwind","Take Down","Temper Flare","Tera Blast","Thrash","Thunder Fang","Twister","Zen Headbutt"],"Sawk":["Attract","Brick Break","Bulk Up","Bulldoze","Close Combat","Coaching","Counter","Dig","Double Kick","Earthquake","Endure","Facade","Fire Punch","Fling","Focus Blast","Focus Energy","Giga Impact","Grass Knot","Helping Hand","Ice Punch","Leer","Low Kick","Low Sweep","Mega Kick","Mega Punch","Payback","Poison Jab","Protect","Quick Guard","Rain Dance","Rest","Retaliate","Revenge","Reversal","Rock Slide","Rock Smash","Rock Tomb","Round","Scary Face","Sleep Talk","Snore","Stone Edge","Substitute","Sunny Day","Superpower","Taunt","Throat Chop","Thunder Punch","Work Up","Zen Headbutt"],"Seviper":["Acid Spray","Assurance","Belch","Bite","Body Slam","Breaking Swipe","Brick Break","Bulldoze","Coil","Crunch","Curse","Dark Pulse","Dig","Double-Edge","Earthquake","Endeavor","Endure","Facade","Feint","Final Gambit","Fire Fang","Flamethrower","Gastro Acid","Giga Drain","Giga Impact","Glare","Gunk Shot","Haze","Helping Hand","Hyper Beam","Ice Fang","Iron Head","Knock Off","Lash Out","Lick","Night Slash","Poison Fang","Poison Jab","Poison Tail","Pounce","Protect","Psychic Fangs","Rain Dance","Rest","Reversal","Scary Face","Screech","Seed Bomb","Skitter Smack","Sleep Talk","Sludge Bomb","Sludge Wave","Snarl","Spit Up","Stockpile","Substitute","Sunny Day","Swagger","Swallow","Switcheroo","Swords Dance","Take Down","Taunt","Tera Blast","Thief","Throat Chop","Thunder Fang","Toxic","Trailblaze","Venoshock","Wrap","X-Scissor","Zen Headbutt"],"Sirfetch'd":["Assurance","Attract","Body Slam","Brave Bird","Brick Break","Brutal Swing","Close Combat","Coaching","Defog","Detect","Dual Wingbeat","Endure","Facade","Final Gambit","First Impression","Focus Energy","Fury Cutter","Grassy Glide","Helping Hand","Iron Defense","Knock Off","Leaf Blade","Leer","Meteor Assault","Peck","Poison Jab","Protect","Rest","Retaliate","Revenge","Rock Smash","Round","Sand Attack","Slam","Sleep Talk","Snore","Solar Blade","Steel Wing","Substitute","Sunny Day","Superpower","Swords Dance","Throat Chop","Work Up"],"Squawkabilly":["Aerial Ace","Air Cutter","Air Slash","Brave Bird","Copycat","Double-Edge","Dual Wingbeat","Endeavor","Endure","Facade","Fake Tears","Feather Dance","Final Gambit","Flatter","Fly","Foul Play","Fury Attack","Giga Impact","Growl","Heat Wave","Helping Hand","Hurricane","Hyper Beam","Hyper Voice","Lash Out","Mimic","Parting Shot","Peck","Pounce","Protect","Quick Attack","Rest","Reversal","Roost","Scary Face","Sleep Talk","Substitute","Sunny Day","Swagger","Tailwind","Take Down","Taunt","Tera Blast","Thief","Torment","U-turn","Uproar"],"Swalot":["Acid Armor","Acid Spray","Amnesia","Belch","Body Press","Body Slam","Brick Break","Bulldoze","Bullet Seed","Clear Smog","Curse","Destiny Bond","Double-Edge","Earthquake","Encore","Endure","Facade","Fire Punch","Fling","Gastro Acid","Giga Drain","Giga Impact","Gunk Shot","Helping Hand","Hyper Beam","Ice Beam","Ice Punch","Knock Off","Metronome","Mud Shot","Mud-Slap","Pain Split","Poison Gas","Poison Jab","Pound","Protect","Rain Dance","Rest","Seed Bomb","Shadow Ball","Sleep Talk","Sludge","Sludge Bomb","Sludge Wave","Smog","Solar Beam","Spit Up","Stockpile","Stuff Cheeks","Substitute","Sunny Day","Swallow","Swords Dance","Take Down","Tera Blast","Thief","Thunder Punch","Thunder Wave","Toxic","Toxic Spikes","Venoshock","Water Pulse","Yawn","Zen Headbutt"],"Tatsugiri":["Baton Pass","Celebrate","Chilling Water","Counter","Draco Meteor","Dragon Cheer","Dragon Dance","Dragon Pulse","Endure","Facade","Giga Impact","Harden","Helping Hand","Hydro Pump","Hyper Beam","Icy Wind","Lunge","Memento","Mirror Coat","Muddy Water","Nasty Plot","Outrage","Protect","Rain Dance","Rapid Spin","Rest","Sleep Talk","Soak","Splash","Substitute","Surf","Take Down","Taunt","Tera Blast","Water Gun","Water Pulse","Whirlpool"],"Terrakion":["Aerial Ace","Air Slash","Aura Sphere","Body Slam","Brick Break","Bulldoze","Calm Mind","Close Combat","Coaching","Double Kick","Double-Edge","Earth Power","Earthquake","Endure","Facade","False Swipe","Focus Blast","Giga Impact","Helping Hand","High Horsepower","Hyper Beam","Iron Head","Leer","Poison Jab","Protect","Psych Up","Quick Attack","Quick Guard","Reflect","Rest","Retaliate","Reversal","Roar","Rock Blast","Rock Slide","Rock Tomb","Sacred Sword","Sandstorm","Scary Face","Sleep Talk","Smack Down","Smart Strike","Stealth Rock","Stomping Tantrum","Stone Edge","Substitute","Swift","Swords Dance","Take Down","Taunt","Tera Blast","Upper Hand","Work Up","X-Scissor","Zen Headbutt"],"Thievul":["Acrobatics","Agility","Assurance","Attract","Baton Pass","Beat Up","Burning Jealousy","Crunch","Dark Pulse","Dig","Endure","Facade","Fake Tears","Fire Fang","Foul Play","Giga Impact","Grass Knot","Hone Claws","Howl","Hyper Beam","Ice Fang","Knock Off","Lash Out","Mud Shot","Nasty Plot","Night Slash","Parting Shot","Play Rough","Protect","Psychic","Quick Attack","Quick Guard","Rest","Round","Screech","Shadow Ball","Shadow Claw","Sleep Talk","Snarl","Snore","Substitute","Sucker Punch","Swift","Tail Slap","Tail Whip","Taunt","Thief","Thunder Fang","Torment","U-turn"],"Throh":["Attract","Bind","Body Slam","Brick Break","Bulk Up","Bulldoze","Circle Throw","Coaching","Dig","Earthquake","Endure","Facade","Fire Punch","Fling","Focus Blast","Focus Energy","Giga Impact","Grass Knot","Helping Hand","Ice Punch","Leer","Low Kick","Low Sweep","Mega Kick","Mega Punch","Payback","Poison Jab","Protect","Rain Dance","Rest","Retaliate","Revenge","Reversal","Rock Slide","Rock Tomb","Round","Scary Face","Seismic Toss","Sleep Talk","Snore","Stomping Tantrum","Stone Edge","Storm Throw","Substitute","Sunny Day","Superpower","Taunt","Thunder Punch","Vital Throw","Wide Guard","Work Up","Zen Headbutt"],"Toxtricity":["Acid","Acid Spray","Belch","Boomburst","Brick Break","Charge","Charge Beam","Charm","Discharge","Drain Punch","Eerie Impulse","Electric Terrain","Electro Ball","Electroweb","Encore","Endeavor","Endure","Facade","Fire Punch","Flail","Fling","Giga Impact","Growl","Gunk Shot","Helping Hand","Hex","Hyper Beam","Hyper Voice","Leer","Magnetic Flux","Metal Sound","Metronome","Noble Roar","Nuzzle","Overdrive","Poison Jab","Poison Tail","Protect","Psychic Noise","Rain Dance","Rest","Scary Face","Screech","Shock Wave","Sleep Talk","Sludge Bomb","Sludge Wave","Snarl","Spark","Stored Power","Substitute","Sunny Day","Swagger","Swift","Take Down","Taunt","Tearful Look","Tera Blast","Thief","Throat Chop","Thunder","Thunder Fang","Thunder Punch","Thunder Shock","Thunder Wave","Thunderbolt","Toxic","Toxic Spikes","Trailblaze","Uproar","Venoshock","Volt Switch","Wild Charge"],"Virizion":["Aerial Ace","Air Slash","Aura Sphere","Body Slam","Brick Break","Bullet Seed","Calm Mind","Close Combat","Coaching","Double Kick","Double-Edge","Endure","Energy Ball","Facade","False Swipe","Focus Blast","Giga Drain","Giga Impact","Grass Knot","Grassy Glide","Helping Hand","Hyper Beam","Leaf Blade","Leaf Storm","Leer","Light Screen","Magical Leaf","Protect","Psych Up","Quick Attack","Quick Guard","Reflect","Rest","Retaliate","Reversal","Roar","Sacred Sword","Scary Face","Seed Bomb","Sleep Talk","Smart Strike","Solar Beam","Solar Blade","Stone Edge","Substitute","Sunny Day","Swift","Swords Dance","Synthesis","Take Down","Taunt","Tera Blast","Trailblaze","Upper Hand","Vacuum Wave","Work Up","X-Scissor","Zen Headbutt"],"Wigglytuff":["Alluring Voice","Amnesia","Baton Pass","Blizzard","Body Press","Body Slam","Brick Break","Calm Mind","Charm","Chilling Water","Copycat","Covet","Dark Pulse","Dazzling Gleam","Defense Curl","Dig","Disable","Disarming Voice","Double-Edge","Drain Punch","Draining Kiss","Echoed Voice","Encore","Endeavor","Endure","Energy Ball","Expanding Force","Facade","Fake Tears","Fire Blast","Fire Punch","Flamethrower","Fling","Focus Blast","Focus Punch","Giga Impact","Grass Knot","Gravity","Gyro Ball","Heal Pulse","Helping Hand","Hyper Beam","Hyper Voice","Ice Beam","Ice Punch","Ice Spinner","Icy Wind","Knock Off","Last Resort","Light Screen","Magical Leaf","Metronome","Mimic","Misty Explosion","Misty Terrain","Nasty Plot","Pain Split","Perish Song","Play Rough","Pound","Present","Protect","Psych Up","Psychic","Psychic Noise","Psyshock","Rain Dance","Reflect","Rest","Rollout","Round","Sandstorm","Shadow Ball","Sing","Skill Swap","Sleep Talk","Solar Beam","Spit Up","Stealth Rock","Stockpile","Stored Power","Substitute","Sunny Day","Swallow","Sweet Kiss","Swift","Take Down","Taunt","Tera Blast","Thief","Thunder","Thunder Punch","Thunder Wave","Thunderbolt","Trailblaze","Uproar","Water Pulse","Wild Charge","Wish","Zen Headbutt"],"Zangoose":["Aerial Ace","Agility","Aura Sphere","Baton Pass","Belly Drum","Blizzard","Body Slam","Brick Break","Close Combat","Counter","Crush Claw","Curse","Detect","Dig","Disable","Double Hit","Double Kick","Double-Edge","Endeavor","Endure","Facade","False Swipe","Feint","Final Gambit","Fire Blast","Fire Punch","Flail","Flamethrower","Fling","Focus Blast","Focus Punch","Fury Cutter","Fury Swipes","Giga Impact","Grass Knot","Gunk Shot","Helping Hand","Hone Claws","Hyper Beam","Ice Beam","Ice Punch","Icy Wind","Knock Off","Leer","Low Kick","Low Sweep","Metal Claw","Night Slash","Poison Jab","Power Trip","Protect","Quick Attack","Quick Guard","Rain Dance","Rest","Reversal","Roar","Rock Slide","Rock Tomb","Scratch","Seed Bomb","Shadow Ball","Shadow Claw","Slash","Sleep Talk","Solar Beam","Substitute","Sunny Day","Surf","Swift","Switcheroo","Swords Dance","Take Down","Taunt","Tera Blast","Thief","Throat Chop","Thunder","Thunder Punch","Thunder Wave","Thunderbolt","Upper Hand","X-Scissor","Zen Headbutt"],"Zeraora":["Acrobatics","Agility","Assurance","Aura Sphere","Blaze Kick","Bounce","Brick Break","Brutal Swing","Bulk Up","Calm Mind","Charge","Close Combat","Coaching","Discharge","Drain Punch","Electric Terrain","Electro Ball","Electroweb","Endure","Facade","Fake Out","False Swipe","Fire Punch","Fling","Focus Blast","Fury Swipes","Giga Impact","Grass Knot","Helping Hand","Hone Claws","Hyper Beam","Iron Tail","Low Kick","Low Sweep","Mega Kick","Mega Punch","Outrage","Pay Day","Plasma Fists","Play Rough","Power-Up Punch","Protect","Quick Attack","Quick Guard","Rest","Revenge","Reversal","Rising Voltage","Round","Scary Face","Scratch","Slash","Sleep Talk","Snarl","Snore","Spark","Substitute","Superpower","Swift","Taunt","Throat Chop","Thunder","Thunder Punch","Thunder Wave","Thunderbolt","Volt Switch","Wild Charge","Work Up"],"Zygarde":["Bind","Bite","Body Slam","Breaking Swipe","Brick Break","Bulldoze","Coil","Core Enforcer","Crunch","Dig","Draco Meteor","Dragon Breath","Dragon Dance","Dragon Pulse","Earth Power","Earthquake","Endure","Facade","Focus Blast","Giga Impact","Glare","Grass Knot","Haze","High Horsepower","Hyper Beam","Hyper Voice","Iron Tail","Land's Wrath","Outrage","Payback","Protect","Rest","Retaliate","Reversal","Rock Slide","Round","Safeguard","Sandstorm","Scale Shot","Scorching Sands","Skitter Smack","Sleep Talk","Sludge Wave","Snore","Stomping Tantrum","Stone Edge","Substitute","Sunny Day","Superpower","Swift","Thousand Arrows","Thousand Waves","Zen Headbutt"]};
+Object.keys(MOVEPOOLS_SV).forEach(n => { if(!(n in MOVEPOOLS)) MOVEPOOLS[n] = MOVEPOOLS_SV[n]; });
 const __mpIndex = (() => { const o = {}; try { Object.keys(MOVEPOOLS).forEach(n => { o[__mpKey(n)] = n; }); } catch(e){} return o; })();
 // Movepool da espécie (Set de normKey dos golpes) ou null se não houver (sem trava)
 function movepoolOf(species){
@@ -10827,7 +10925,7 @@ function moveInMovepool(species, move){ const s = movepoolOf(species); return !s
 //  abilities: habilidades aleatórias (ON = qualquer habilidade do jogo; OFF = só as habilidades originais da espécie)
 //  megaUnlimited: várias Megas por equipe (OFF = no máximo uma) · megaItem: a Mega pode segurar qualquer item (OFF = só a própria
 //  Mega Stone) · megaEvolve (só com megaItem OFF): a Mega vem na forma base com a pedra e precisa Mega Evoluir na batalha.
-const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: true, megaItem: true, megaEvolve: false };   // moves OFF = só o movepool
+const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: true, megaItem: false, megaEvolve: true };   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
 function rndOpts(){ return Object.assign({}, RND_DEFAULT, (battleSetup && battleSetup.rnd) || {}); }
 // Sorteio: com "Golpes aleatórios" desligado, só entram golpes do movepool da espécie (sem movepool: qualquer golpe)
 function randomMoveInPool(name, species){ return rndOpts().moves || moveInMovepool(species, name); }
@@ -10843,7 +10941,8 @@ function megaEntryOfForm(name){ const k = normKey(name || ''); return MEGA_STONE
 function isMegaPoke(p){ if(!p) return false; return !!megaEntryOfForm(p.name) || !!megaFormFor(p.name, p.item); }
 function generateRandomPokemonForInfinite(ctx){
   ctx = ctx || {}; const R = rndOpts();
-  const allDex = Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !(ctx.noMega && megaEntryOfForm(p.Name)));
+  const _ex = ctx.exclude || null;   // Beta 77: espécies que já estão na equipe (sem Pokémon repetido na mesma equipe aleatória)
+  const allDex = Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !(ctx.noMega && megaEntryOfForm(p.Name)) && !(_ex && _ex.has(baseNameOf(p.Name))));
   if(allDex.length === 0) return null;
   const chosen = allDex[Math.floor(Math.random() * allDex.length)];
   const natureKeys = Object.keys(NATURES);
@@ -10931,7 +11030,7 @@ function renderResults(teamResults){
     block.className = 'poke-block'; block.id = 'poke-block-' + pr.pokeIdx;
     if(indiceNoTime === teamResults.length-1) block.style.borderBottom = 'none';
 
-    const abilityNote = (pr.abilityPendente ? ` <span class="meta">(habilidade "${pr.ability}" não implementada)</span>` : '')   // (sem o nome da habilidade depois do Pokémon)
+    const abilityNote = ''   // Beta 77: sem o aviso de "habilidade não implementada"   // (sem o nome da habilidade depois do Pokémon)
       + (() => { if(!movepoolLockCalc) return ''; const _ms = ((currentPokemons[pr.pokeIdx] || {}).moves || []).filter(m => m && m.trim() && !moveInMovepool(pr.pokeName, m));   // aviso discreto (não bloqueia)
         return _ms.length ? ` <span class="meta mp-warn" title="Golpes fora do movepool de ${pr.pokeName}">fora do movepool: ${_ms.join(', ')}</span>` : ''; })();
     const resFisicaAtual = displayMode==='dr'?pr.resFisicaDR:pr.resFisica;
@@ -11267,7 +11366,7 @@ function renderResults(teamResults){
 
         row.innerHTML = `
           <div class="move-row-main">
-            <div><div class="move-name">${mr.moveName}</div><div class="move-tags">${tagsCatIcons(mr.tags)}</div></div>
+            <div><div class="move-name">${mr.moveName}${(d.tripleHitsBP && d.tripleHitsBP.length > 1) ? ` (${d.tripleHitsBP.length} hits)` : ((d.multiHits || 1) > 1 ? ` (${d.multiHits} hits)` : '')}</div><div class="move-tags">${tagsCatIcons(mr.tags)}</div></div>
             <div class="core-values">${mainValues}</div>
             <div class="move-side"><div class="expand-arrow" style="display:none"></div><div class="delete-x" data-key="${moveKey}" title="Excluir">×</div></div>
           </div>
@@ -12681,7 +12780,7 @@ function _dMoveAct(a, order){
   }
   if(!ho.headDone && ho.headTxt) dLog(ho.headTxt);
   const out = {};
-  if(RECHARGE_MOVES.has(mk) && anyHit) S.rech[idx] = true;
+  if(RECHARGE_MOVES.has(mk) && anyHit && (total > 0 || totalAll > 0)) S.rech[idx] = true;   // Beta 77: só recarrega se conectou e causou dano
   // Recuo / Struggle
   const rk = mk.replace(/[^a-z]/g, '');
   let recoilBase = 0;
@@ -12882,7 +12981,7 @@ function dHit(a, tSd, tIdx, o){
     // Rocky Helmet do alvo: cada hit de contato que acerta o Pokémon tira 1/6 do HP máx. do atacante
     if(info && info.Contact && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && tIdx !== idx){ const rh = rockyHelmetDmg(att, tSd, tIdx); if(rh){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - rh); hHurt += b - S.hp[idx]; if(S.hp[idx] <= 0) helmetKO = true; } }
     if(!hitSub && !ifb && r.typeEff > 0){ const pt = poisonTouchLine(sd, idx, tSd, tIdx, info); if(pt) abilN.push(pt); }   // Poison Touch (cada hit)
-    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx] });
+    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: S.hp[idx] });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
     if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && tSd !== sd && !csPend){
       const cs = contactStatusRoll(def, att, info, sd, idx);
@@ -12922,7 +13021,22 @@ function dHit(a, tSd, tIdx, o){
   // Autodestruição (Self-Destruct, Explosion... / Final Gambit que acertou): o nocaute do alvo vem depois do nocaute do usuário
   if(_rec.fainted && S.hp[idx] > 0 && (SELF_KO_MOVES.has(mk) || (mk === 'final gambit' && eff > 0))){ _rec._faintLater = true; (o.lateFaints || (o.lateFaints = [])).push(def.name); }
   if(nHits > 1 || tripleBP){ _rec.hits = hitRecs.map(h => ({ damage: h.damage, isCrit: h.isCrit, rollIdx: h.rollIdx, notes: h.notes })); _rec.multiStrike = true; _rec.missAt = missAt; }
-  { const _fo = { nohead: sp || !!o.headDone }; dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo)); } o.headDone = true;   // MESMO formatador do Singles
+  { const _fo = { nohead: sp || !!o.headDone };
+    if(_rec.multiStrike && hitRecs.length > 1){
+      // Beta 77: multistrike — uma linha do log por hit, cada uma com a sua animação de HP (como no Singles); o "Total" vem por último
+      const part = k => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k }), _fo), full = fmtDamageHtml(_rec, _fo);
+      let prev = part(0);
+      for(let k = 1; k <= hitRecs.length; k++){
+        const cur = part(k);
+        dLog(k === 1 ? cur : cur.slice(prev.length), k === 1 ? prev : null);
+        const sn = battle._tl.snaps[battle._tl.snaps.length - 1], hr = hitRecs[k - 1];
+        if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = hr.hpAfter; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
+        if(sn && sn[sd] && sn[sd].hp && hr.attHp !== undefined) sn[sd].hp[idx] = hr.attHp;
+        prev = cur;
+      }
+      dLog(full.startsWith(prev) ? full.slice(prev.length) : full);
+    } else dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
+  } o.headDone = true;   // MESMO formatador do Singles
   if(hpDone > 0 && !subbed){ const ie = illusionEnd(tIdx); if(ie) dLog(ie); }   // Illusion: dano de golpe de dano quebra a ilusão
   if(T.hp[tIdx] <= 0 && !subbed && tSd !== sd && volPeek(tSd, tIdx).destinyBond && S.hp[idx] > 0){   // Destiny Bond (aliado não ativa)
     S.hp[idx] = 0; dLog(LF.destinyBond(def.name, att.name)); dLog(LF.faint(att.name)); faintFirst(tSd);
@@ -13461,6 +13575,7 @@ function dInfiniteRefill(sd, N){
   const old = [...S.roster], created = [];
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(sd); if(i !== null) created.push(i); }
   if(!created.length) return false;
+  infiniteTeamReset(sd);
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
   if(dHuman(sd)){   // jogador: a nova equipe passa pela tela de seleção (lead / VGC: 4 de 6)
     old.forEach(i => { dropMon(sd, i); }); S.active = [null, null];
@@ -13569,6 +13684,8 @@ function dRestore(i){
   const b = battle, o = JSON.parse(b.history[i]), keep = { sharedPrepared: b.sharedPrepared, history: b.history, historyIdx: i };
   Object.keys(b).forEach(k => delete b[k]); Object.assign(b, o, keep);
   if(battleUndoReroll){ b.rngSeed = Math.floor(Math.random() * 0xFFFFFFFF) >>> 0; b.rngCounter = 0; }
+  auraSelBattle = b._aura !== undefined ? b._aura : null;   // Beta 77: aura manual volta no Undo
+  hpAnimReset();
   b._tl = null; D.ui.pick = null; refreshBattlePrepared(); renderBattle();
 }
 const dUndo = () => { if(battle && battle.historyIdx > 0) dRestore(battle.historyIdx - 1); };
@@ -13751,7 +13868,7 @@ function dblExtraHtml(side, slot){
     return `<div class="battle-actions-group"><div class="battle-actions-label">${monoIcon('target')}</div><div class="battle-actions-grid">${opts.map(t => {
       const pp = dP(t.idx), h = dS(t.tsd).hp[t.idx], pct = pp.hpMax > 0 ? Math.floor(h / pp.hpMax * 100) : 0;
       const sel = !!(ch && ch.tgt && ch.tgt.sd === t.tsd && ch.tgt.slot === t.slot);
-      return `<button type="button" class="battle-action-btn${sel ? ' selected' : ''}" data-dbl-tgt="1" data-tsd="${t.tsd}" data-tslot="${t.slot}" style="border-color:${t.ally ? 'var(--mint)' : 'var(--coral)'};${sel ? 'background:rgba(111,227,180,0.15);box-shadow:0 0 0 1px var(--mint) inset;' : ''}"><div class="battle-action-title">${pp.name}</div><div class="battle-action-sub">${h}/${pp.hpMax} (${pct}%)</div>${(() => { const d = dmgTxt(t); return d ? `<div class="battle-action-sub">${d}</div>` : ''; })()}</button>`;
+      return `<button type="button" class="battle-action-btn${sel ? ' selected' : ''}" data-dbl-tgt="1" data-tsd="${t.tsd}" data-tslot="${t.slot}" style="border-color:${t.ally ? 'var(--mint)' : 'var(--coral)'};${sel ? 'background:rgba(111,227,180,0.15);box-shadow:0 0 0 1px var(--mint) inset;' : ''}"><div class="battle-action-title">${pp.name}</div><div class="battle-action-sub">${h}/${pp.hpMax} ${pct}%</div>${(() => { const d = dmgTxt(t); return d ? `<div class="battle-action-sub">${d}</div>` : ''; })()}</button>`;
     }).join('')}</div></div>`;
   }
   if(conf) return '';   // confirmado: já aparece no bloco do lugar dos golpes
@@ -13983,6 +14100,7 @@ function tpTitle(sd, nd, wave){
 // Beta 75: Modo Infinito (nova onda) — a seleção da nova equipe fica no lugar dos cards do jogador (o resto da batalha continua na tela)
 function tpWaveInject(cont){
   const P = battlePreview; if(!P || !P.wave || !cont) return;
+  if(typeof presActive === 'function' && presActive()) return;   // Beta 77: só depois da animação do nocaute (fim da apresentação do turno)
   const box = cont.querySelector(P.stage === 'B' ? '.dbl-cpu' : '.dbl-me'); if(!box) return;
   box.innerHTML = `<div class="tp-wave-box">${tpInnerHtml()}</div>`;
   tpBind(box);
@@ -14013,6 +14131,7 @@ function tpInnerHtml(){
     <div class="tp-grid">${team.map(card).join('')}</div>
     ${oppHtml}
     <button class="primary tp-confirm" id="tpConfirm" ${picks.length === nd.pick ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>
+    ${P.wave ? '' : `<button class="secondary tp-reset" id="tpResetBtn" style="margin-top:14px;">Nova Batalha</button>`}
   </div>`;
 }
 function tpBind(cont){
@@ -14023,6 +14142,11 @@ function tpBind(cont){
     renderTeamPreview();
   }));
   cont.querySelector('#tpConfirm').addEventListener('click', () => tpConfirm());
+  cont.querySelector('#tpResetBtn')?.addEventListener('click', () => {   // Beta 77: Nova Batalha já na escolha das leads (volta ao menu)
+    battlePreview = null;
+    if(typeof btCloseCurrent === 'function' && btCloseCurrent()) return;
+    resetBattle();
+  });
 }
 function tpConfirm(){
   const P = battlePreview; if(!P) return;
