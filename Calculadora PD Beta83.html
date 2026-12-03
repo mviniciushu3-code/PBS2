@@ -636,7 +636,20 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   /* Cabeçalho do card (Beta67): [condições] [SPRITE centralizado] [Spe] · nome embaixo do sprite · barra de HP embaixo do nome,
      com "HP / HPmáx (%)" na ponta DIREITA dentro da própria barra */
   .bt-head-grid{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; min-height:30px; padding-top:4px; }
-  .bt-hp-row{ padding-bottom:3px; }   /* bloco do sprite + HP um pouco mais alto */
+  .bt-hp-row{ padding-bottom:3px; }
+/* Beta 83: status não volátil à esquerda da barra de HP; setinha de edição (Status manual) à esquerda do ícone */
+.bt-st-left{ display:inline-flex; align-items:center; justify-content:flex-end; gap:2px; min-width:0; flex:0 0 auto; }
+.bt-st-left:empty{ display:none; }
+.bt-st-left .hz-badge.status-turns{ margin-right:0 !important; display:inline-flex; align-items:center; gap:3px; font-family:var(--font-mono); font-size:11px !important; }
+.bt-st-left .nv-ic svg{ width:14px; height:14px; }
+.bt-st-edit{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; color:var(--text-dim); cursor:pointer; }
+.bt-st-edit:hover{ color:var(--mint); }
+.bt-st-edit svg{ width:14px; height:14px; }
+.bt-st-edit select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+.bt-stats-slot{ margin:0 !important; }
+.bt-stats-slot{ flex:0 0 auto; }
+.bt-stats-slot .bt-stats-btn{ white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+.bt-hp-row:has(.bt-st-left:not(:empty)) .bt-hp-bar{ max-width:calc(100% - 150px); }   /* bloco do sprite + HP um pouco mais alto */
   .bt-hg-l{ justify-self:start; position:relative; z-index:1; min-width:0; }
   .bt-hg-r{ justify-self:end; white-space:nowrap; }
   .bt-sprite{ display:flex; justify-content:center; align-items:center; min-height:30px; }
@@ -993,7 +1006,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 82; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 83; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1327,6 +1340,7 @@ const MONO_ICONS = {
   magnet: '<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15M5 8l4 4M12 15l4 4"/>',
   feather: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8 2 22M17.5 15H9"/>',
   arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
   arrowUpDown: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   doll: '<circle cx="12" cy="8" r="4"/><circle cx="8" cy="4.5" r="1.6"/><circle cx="16" cy="4.5" r="1.6"/><path d="M6 21v-2a6 6 0 0 1 12 0v2z"/>',
@@ -9572,8 +9586,8 @@ function battleSideCardInner(side){
   const spNatureHtml = `Nature: ${battleManual.build ? `<select data-manual-nature="1" data-idx="${s.activePokeIdx}" style="font-family:var(--font-mono);font-size:11px;">${Object.keys(NATURES).map(n => `<option value="${n}"${n === active.nature ? ' selected' : ''}>${n}</option>`).join('')}</select>` : `<b style="color:var(--text);">${active.nature || '—'}</b>`}<br>SP: ${EV_ORDER.map(k => battleManual.build
     ? `${k} <input type="number" min="0" max="32" step="1" value="${(active.evs||{})[k]||0}" data-manual-sp="${k}" data-idx="${s.activePokeIdx}" style="width:42px;font-family:var(--font-mono);font-size:11px;">`
     : `${k} <b style="color:var(--text);">${(active.evs||{})[k]||0}</b>`).join(_sp)}`;
-  const statsExpandableHtml = `<div class="battle-stats-toggle">
-    <button type="button" data-toggle-stats="${skey(side)}"><svg class="stats-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Stats</button><!--RES-->
+  const statsBtnHtml = `<button type="button" class="bt-stats-btn" data-toggle-stats="${skey(side)}"><svg class="stats-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Stats</button>`;
+  const statsExpandableHtml = `<div class="battle-stats-toggle"><!--RES-->
   </div>
   <div class="battle-stats-panel${statsOpen ? ' open' : ''}" data-stats-panel="${skey(side)}">
     ${statsBody}${manualStagesHtml}<br>${spNatureHtml}
@@ -9627,7 +9641,10 @@ function battleSideCardInner(side){
   const statusColors = {Healthy:'#6FE3B4', Poisoned:'#A855F7', 'Badly Poisoned':'#7C3AED', Burned:'#FF6B5C', Paralyzed:'#FFB454', Asleep:'#9198AA', Frozen:'#60A5FA'};
   const statusVal = currentStatus;
   const statusOptionsHtml = availableStatuses.map(st => `<option value="${st}" ${st===statusVal?'selected':''}>${st}</option>`).join('');
-  const statusHtml = `<div class="battle-status-row"><label>Status</label>${battleManual.status ? nvIcon(statusVal) : ''}<select data-status-side="${side}" data-status-idx="${s.activePokeIdx}" ${battleManual.status ? '' : 'disabled title="Ative ⚙️ → Arceus → Status manual para editar"'} style="border-color:${statusColors[statusVal]||'#6FE3B4'}55;">${statusOptionsHtml}</select></div>`;
+  // Beta 83: o status não volátil fica na ponta ESQUERDA da barra de HP (ícone colorido + contagem). A antiga barra de status virou
+  //  uma setinha (chevron) à esquerda do ícone, só com a edição de status ligada (Modo Arceus → Status manual): abre a lista de status.
+  const statusArrowHtml = battleManual.status ? `<span class="bt-st-edit" title="Mudar o status">${monoIcon('chevronDown')}<select data-status-side="${side}" data-status-idx="${s.activePokeIdx}" aria-label="Status">${statusOptionsHtml}</select></span>` : '';
+  const statusLeftHtml = `<span class="bt-st-left">${statusArrowHtml}${_statusTurnBadgeHtml(side, s.activePokeIdx)}</span>`;
 
   const _hk = side + ':' + s.activePokeIdx;
   const _live = hpAnimLive[_hk];
@@ -9648,15 +9665,15 @@ function battleSideCardInner(side){
     <div class="bt-sprite"${s.semi && s.semi.kind !== 'charge' ? ' style="visibility:hidden" title="Semi-invulnerável (fora de vista)"' : ''}>${(s.sub || 0) > 0 ? SUB_SPRITE_HTML : pkIcon(active.name, 'xl')}</div>
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
   </div>
-  <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx)}${active.name}</div>
-  <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}"><div class="bt-hp-bar">${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
+  <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
+  <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}">${statusLeftHtml}<div class="bt-hp-bar">${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
 
   let contentHtml;
   if (side === 'A') {
     contentHtml = `<div style="position:relative;padding-bottom:8px;border-bottom:1px dashed var(--line);margin-bottom:10px;">
       ${nameHpHtml}${_cond.panel}
     </div>
-    <div class="status-ability-row">${statusHtml}<div class="bt-meta-col">${abilityItemHtml}</div></div>
+    <div class="status-ability-row"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div></div>
     ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
     ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaBarHtml(side)) : movesHtml + megaBarHtml(side)}
     ${dblExtra}
@@ -9665,7 +9682,7 @@ function battleSideCardInner(side){
     ${healHtml}`;
   } else {
     contentHtml = `${oppRosterHtml}
-    <div class="status-ability-row">${statusHtml}<div class="bt-meta-col">${abilityItemHtml}</div></div>
+    <div class="status-ability-row"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div></div>
     ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
     ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaBarHtml(side)) : movesHtml + megaBarHtml(side)}
     ${dblExtra}
