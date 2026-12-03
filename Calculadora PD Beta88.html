@@ -1050,7 +1050,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 87; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 88; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -4201,6 +4201,16 @@ function lumLines(){
 //  Recuo, Life Orb, Rough Skin / Iron Barbs / Rocky Helmet (Showdown): o alvo nocauteado cai primeiro (o atacante vence);
 //  se o alvo não caiu, o atacante caiu primeiro.
 function faintFirst(sd){ battle._oozeFirst = { side: sd, turn: battle.turn }; }
+// ===== Normal Gem (Showdown items.ts normalgem: onSourceTryPrimaryHit + condition gem ×5325/4096): golpe de dano do tipo Normal
+//  (tipo FINAL: Pixilate / Electrify / Ion Deluge etc. impedem) que acerta OUTRO Pokémon → o portador consome a gem e só esse golpe
+//  tem ×1,3 (o bônus está no BP do golpe enquanto a gem está no item; consumida, prepareBattleSide deixa de contar). Errou /
+//  protegido / imune: não consome. =====
+function gemConsume(sd, idx, moveType){
+  if(heldItem(sd, idx) !== 'normal gem' || moveType !== 'Normal') return '';
+  const p = battle.sharedPrepared[idx]; useItem(sd, idx); battle._gemRefresh = true;
+  return LF.gem(p ? p.name : '');
+}
+function gemRefreshIfUsed(){ if(battle && battle._gemRefresh){ battle._gemRefresh = false; refreshBattlePrepared(); } }
 // ===== Life Orb: depois de um golpe de dano que causou dano (inclusive no substituto), o portador perde 1/10 do HP máx. (mín. 1).
 //  Magic Guard impede; Sheer Force (golpe com efeito secundário) impede. Vem depois do Magician e antes do Shell Bell. Devolve o texto. =====
 function lifeOrbRecoil(sd, idx, total, info){
@@ -4807,10 +4817,34 @@ const MEGA_ICON = `<span class="mega-ico" role="img" aria-label="Mega Evolução
 //  Uma Mega por batalha por lado. Ilimitada: ⚙️ Arceus → "Mega ilimitada" (ON no modo Arceus) e CPU no nível Fácil (Aleatório).
 //  Stats, velocidade (ordem do turno) e habilidade já valem no instante da Mega. A Mega continua ao sair de campo.
 function megaUnlimited(side){ return !!battleManual.mega || (battle.mode === 'pvc' && side === 'B' && battle.cpuLogic === 'random'); }
+// ===== Beta 87: formas que mudam na batalha (nome e sprite; Showdown formeChange) =====
+//  Stance Change (abilities.ts stancechange, onModifyMove): Aegislash muda para a Blade Forme imediatamente antes de usar um golpe
+//   de dano e para a Shield Forme antes de King's Shield; os outros golpes de status não mudam a forma. Se o golpe não chega a ser
+//   usado (sono, congelamento, paralisia, flinch, confusão), não muda. Sempre entra em campo na Shield Forme e volta a ela ao sair
+//   (vol.blade some com os voláteis). "Aegislash-Blade" e "Aegislash-All" (simplificação da Calculadora) viram Aegislash na batalha.
+//  Hunger Switch (onResidualOrder 29): vol.hangry => Morpeko-Hangry; sempre entra em campo como Morpeko (Full Belly).
+const BATTLE_ONLY_FORMS = new Set(['aegislash-blade','aegislash-all','morpeko-hangry']);   // nunca sorteadas (a forma muda só durante a batalha)
+function battleAltFormName(pokeIdx){
+  const poke = currentPokemons[pokeIdx]; if(!poke) return null;
+  const n = normKey(limparNomeParaBusca(poke.name || '')), fs = (battle && battle.sides && !__battleInitPrep) ? fieldSideOf(pokeIdx) : null;
+  if(/^aegislash/.test(n)) return (fs && volPeek(fs, pokeIdx).blade) ? 'Aegislash-Blade' : 'Aegislash';
+  if(/^morpeko/.test(n)) return (fs && volPeek(fs, pokeIdx).hangry) ? 'Morpeko-Hangry' : 'Morpeko';
+  return null;
+}
+function stanceChangeLine(sd, idx, mk, damaging){
+  const poke = currentPokemons[idx], p = battle.sharedPrepared[idx];
+  if(!poke || !p || !/^aegislash/.test(normKey(limparNomeParaBusca(poke.name || ''))) || normKey(p.ability || '') !== 'stance change') return '';
+  const v = volOf(sd, idx), to = mk === "king's shield" ? (v.blade ? 'shield' : null) : (damaging && !v.blade ? 'blade' : null);
+  if(!to) return '';
+  if(to === 'blade') v.blade = true; else delete v.blade;
+  refreshBattlePrepared();
+  return LF.stanceChange(battle.sharedPrepared[idx].name, to === 'blade');
+}
 // Forma de batalha do Pokémon: a Mega ativa, ou a forma BASE quando ele está como Mega na Calculadora só por segurar a pedra.
 function battleFormOf(pokeIdx){
   const poke = currentPokemons[pokeIdx]; if(!poke) return null;
   if(battle && !__battleInitPrep && battle.megaOv && battle.megaOv[pokeIdx]) return { name: battle.megaOv[pokeIdx], mega: true };
+  { const alt = battleAltFormName(pokeIdx); if(alt) return { name: findDexEntry(alt) ? alt : alt.replace(/-[^-]*$/, ''), display: alt, mega: false, alt: true }; }   // Morpeko-Hangry não está no DEX: conta como Morpeko (mesmos stats), só o nome e o sprite mudam   // Beta 87
   const cur = limparNomeParaBusca(poke.name);
   if(isMegaOfStone(cur, poke.item)){
     const e = megaEntryForStone(poke.item);
@@ -5069,6 +5103,8 @@ function prepareBattleSide(pokeIdx, env){
     if(_abOv !== null) poke.abilityUsed = _abOv;
     if(_itOv !== null) poke.item = _itOv;
     if(_mrHide) poke.item = '';
+    var _gemGone = !!battle && !__battleInitPrep && normKey(poke.item || '') === 'normal gem' && itemGoneIdx(pokeIdx);   // Beta 87: Normal Gem consumida
+    if(_gemGone) poke.item = '';
     // Castform (Forecast) / Cherrim (Flower Gift): forma pelo clima, só em campo e com a habilidade ativa
     var _savedAbRaw = poke.ability, _wxForm = null;
     if(battle && !__battleInitPrep){
@@ -5098,7 +5134,7 @@ function prepareBattleSide(pokeIdx, env){
       if(sm) statusMoves.push(sm);
     }
     return {
-      pokeIdx, name: (() => { const sp = (!__battleInitPrep && battle) ? illusionShownPrep(pokeIdx) : null; return sp ? spName(sp) : pr.pokeName; })(),   // Illusion: nome do disfarce para quem é enganado
+      pokeIdx, name: (() => { const sp = (!__battleInitPrep && battle) ? illusionShownPrep(pokeIdx) : null; return sp ? spName(sp) : ((_form && _form.alt) ? _form.display : pr.pokeName); })(),   // Illusion: nome do disfarce para quem é enganado
       realName: pr.pokeName,
       type1: _effTypes ? _effTypes[0] : dex.Type1, type2: _effTypes ? (_tyOv.types ? (_tyOv.types[1] || '') : (dex.Type2 || '')) : (dex.Type2 || ''),
       type3: _effTypes && _tyOv.add ? _tyOv.add : '',   // tipo adicionado (Forest's Curse / Trick-or-Treat)
@@ -5109,7 +5145,7 @@ function prepareBattleSide(pokeIdx, env){
       speFinal: pr.speFinalClean,
       atkFinalClean: pr.atkFinalClean, spaFinalClean: pr.spaFinalClean,
       resFisica: pr.resFisica, resEspecial: pr.resEspecial,
-      item: poke.item || '', itemReal: _itemReal, magicRoom: _mrHide,
+      item: _gemGone ? 'Normal Gem' : (poke.item || ''), itemReal: _itemReal, magicRoom: _mrHide,
       evs: poke.evs || {}, nature: poke.nature || '',
       ability: poke.abilityUsed || '',
       moveResults: _sortRandomMoves(poke, pr.moveResults.filter(m => m.moveKey && m.pd && !m.moveKey.endsWith('Spr') && !/#RF[1-9]/.test(m.moveKey)
@@ -5503,7 +5539,7 @@ function hungerSwitchLines(){
   const out = [];
   ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
     const p = battle.sharedPrepared[i]; if(!isMorpeko(p) || abOf(sd, i) !== 'hunger switch') return;
-    const v = volOf(sd, i); v.hangry = !v.hangry; out.push(LF.hungerSwitch(p.name, v.hangry));
+    const v = volOf(sd, i); v.hangry = !v.hangry; out.push(LF.hungerSwitch(p.name.replace(/-Hangry$/, ''), v.hangry));
   }));
   if(out.length) refreshBattlePrepared();
   return out;
@@ -7216,6 +7252,7 @@ function _executeAction(action, ordered, actionIdx){
   }
 
   let overrideBP = moveOverrideBP(action.side, action.move.moveKey);
+  { const _gm = gemConsume(action.side, attackerActiveIdx, (action.move.detail && action.move.detail.moveType) || (moveInfo && moveInfo.Type) || ''); if(_gm) preNote += ' ' + _gm; }   // Normal Gem
 
   // ---- Hits independentes (cada um com roll e crítico próprios)
   const s = battle.sides[defSide];
@@ -7441,7 +7478,8 @@ function _executeAction(action, ordered, actionIdx){
   if(ITEM_STEAL_MOVES.has(moveNameKey) && dealt > 0 && !subbed) thiefLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx, action.move.moveName).forEach(t => { hitNote += ' ' + t; });
   if(dealt > 0 && !subbed) magicianLines(action.side, attackerActiveIdx, [{ sd: defSide, idx: s.activePokeIdx }]).forEach(t => { hitNote += ' ' + t; });   // Magician
   { const _lo = lifeOrbRecoil(action.side, attackerActiveIdx, dealt, moveInfo); if(_lo){ _aft(_lo); if(attackerSideState.hp[attackerActiveIdx] <= 0){ attackerFainted = true; _loKO = true; _aft(LF.faint(attacker.name)); faintFirst(_defKO() ? defSide : action.side); } } }   // Life Orb: depois do dano (e do nocaute) do alvo
-  { const _sb = shellBellHeal(action.side, attackerActiveIdx, dealt, moveInfo); if(_sb) _aft(_sb); }   // Shell Bell: depois do dano (e de drenagem, recuo, Rough Skin, Thief, Magician, Life Orb)
+  { const _sb = shellBellHeal(action.side, attackerActiveIdx, dealt, moveInfo); if(_sb) _aft(_sb); }
+  gemRefreshIfUsed();   // Normal Gem consumida: o próximo golpe já sem o ×1,3   // Shell Bell: depois do dano (e de drenagem, recuo, Rough Skin, Thief, Magician, Life Orb)
   if(moveNameKey === 'plasma fists' && dealt > 0 && !subbed && battle.plasmaTurn !== battle.turn){ battle.plasmaTurn = battle.turn; refreshBattlePrepared(); hitNote += ' ' + LF.plasma(); }
   // Fell Stinger: nocauteou o alvo => Atk +3
   if(moveNameKey === 'fell stinger' && !subbed && s.hp[s.activePokeIdx] <= 0 && attackerSideState.hp[attackerActiveIdx] > 0) _aft(LF.fellStinger(attacker.name, fmtStageChange(changeStage(action.side, 'Atk', 3))));   // linha própria, depois do nocaute
@@ -8236,6 +8274,11 @@ function runTurn(ctx, startIdx){
       const tSt = battle.sides[tSideK];
       if(tSt.hp[tSt.activePokeIdx] <= 0){ turnLog.actions.push({ side: action.side, type: 'skip', reason: 'target fainted', name: getSidePrepared(action.side).name }); continue; }
     }
+    if(action.type === 'move' || action.type === 'status-move'){   // Stance Change: troca de forma antes do golpe (stats da forma nova)
+      const _ai = battle.sides[action.side].activePokeIdx, _st = action.type === 'status-move';
+      const _sc = stanceChangeLine(action.side, _ai, normKey(_st ? (action.move.Name || '') : baseMoveNameFromKey(action.move.moveKey || '')), !_st);
+      if(_sc){ turnLog.actions.push({ side: action.side, type: 'note', text: _sc }); if(!_st && !action.move.isStruggle){ const _fm = getBattleMoveByKey(getSidePrepared(action.side), action.move.moveKey); if(_fm) action.move = _fm; } }
+    }
     const _preSnap = snapView();
     battle._preLines = null;
     const _chIdx = battle.sides[action.side].activePokeIdx;
@@ -9016,6 +9059,7 @@ const LF = {
   poisonTouch: (n, a) => `<b>${n}</b> foi envenenado pelo Poison Touch de <b>${a}</b>!`,
   noRetreatTrap: n => `<b>${n}</b> não pode mais fugir (No Retreat)!`,
   clangCost: (n, c, hp, max) => `<b>${n}</b> perdeu ${c} HP (${hp}/${max}).`,
+  stanceChange: (n, blade) => `<b>${n.replace(/-Blade$/, '')}</b> mudou para a <b>${blade ? 'Blade Forme' : 'Shield Forme'}</b>! (Stance Change)`,
   hungerSwitch: (n, h) => `<b>${n}</b> mudou para o <b>${h ? 'Hangry Mode' : 'Full Belly Mode'}</b> (Hunger Switch)!`,
   psyTerrainBlock: n => `o Psychic Terrain protegeu ${n}`,
   moxie: (n, t) => `Moxie de <b>${n}</b>: ${t}.`,
@@ -9058,6 +9102,7 @@ const LF = {
   healAmt: (h, max) => battleShowDamageAsPercent ? `+${max > 0 ? Math.round(h / max * 100) : 0}%` : `+${h} HP`,
   healMove: (n, h, hpA, max) => `<b>${n}</b> recuperou <span style="color:var(--mint);">${LF.healAmt(h, max)}</span>. ${hpA}/${max} HP.`,
   moveHead: (n, mv) => `<b>${n}</b> usou <b>${mv}</b>!`,
+  gem: (n) => `A <b>Normal Gem</b> fortaleceu o golpe de <b>${n}</b>!`,
   lifeOrb: (n, d, hpA, max) => `<b>${n}</b> perdeu <span class="dmg">${d} HP</span> pelo Life Orb (${hpA}/${max})!`,   // o nocaute vem na linha seguinte (LF.faint)
   // Passos do golpe depois do dano no alvo (Singles e Doubles): cada um com a sua animação de HP e a sua linha de log.
   //  Dreno: 1) dano no alvo, 2) % e HP do alvo, 3) animação da cura, 4) esta linha. · Recuo / Life Orb: depois do nocaute do alvo.
@@ -11204,7 +11249,7 @@ function generateRandomPokemonForInfinite(ctx){
   ctx = ctx || {}; const R = rndOpts();
   const _ex = ctx.exclude || null;   // Beta 77: espécies que já estão na equipe (sem Pokémon repetido na mesma equipe aleatória)
   const _md = battleSetup && battleSetup.format === 'doubles' && battleSetup.tier === 'vgc-md';   // Beta 79: VGC Reg M-D sem as espécies fora do Champions
-  const allDex = ctx.species ? Object.values(DEX).filter(p => p.Name === ctx.species) : Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !(_md && notInChampions(p.Name)) && !(ctx.noMega && megaEntryOfForm(p.Name)) && !(_ex && _ex.has(baseNameOf(p.Name))));
+  const allDex = ctx.species ? Object.values(DEX).filter(p => p.Name === ctx.species) : Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !BATTLE_ONLY_FORMS.has(normKey(p.Name)) && !(_md && notInChampions(p.Name)) && !(ctx.noMega && megaEntryOfForm(p.Name)) && !(_ex && _ex.has(baseNameOf(p.Name))));
   if(allDex.length === 0) return null;
   const chosen = allDex[Math.floor(Math.random() * allDex.length)];
   const natureKeys = Object.keys(NATURES);
@@ -12939,6 +12984,7 @@ function _dExec(a, order){
     else if(cc && cc.confused) dLog(LF.confused(dP(idx).name));
     else if(cc && cc.hit){ battle._curAtt = { sd, slot: a.slot }; battle._tl.actions.push(Object.assign({ _dblCalc: true }, cc.hit)); dLog(LF.confusionHit(cc.hit)); battle._curAtt = null; S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } }
   battle._curAtt = { sd, slot: a.slot };
+  { const _st = a.type === 'status-move', _sc = stanceChangeLine(sd, idx, normKey(_st ? (a.move.Name || '') : baseMoveNameFromKey(a.move.moveKey || '')), !_st); if(_sc) dLog(_sc); }   // Stance Change
   const _L0 = battle._tl ? battle._tl.lines.length : 0; battle._upDone = false; battle._mvOk = false; battle._hadTarget = false;
   let _r;
   try { _r = a.type === 'status-move' ? dStatusAct(a) : dMoveAct(a, order); }
@@ -13022,6 +13068,7 @@ function _dMoveAct(a, order){
   for(const t of tg.list){
     if(battle.finished) break;
     const r = dHit(a, t.sd, t.idx, ho);
+    if(r.hit && !(t.sd === sd && t.idx === idx)){ const _gm = gemConsume(sd, idx, (m.detail && m.detail.moveType) || (info && info.Type) || ''); if(_gm) dLog(_gm); }   // Normal Gem (os outros alvos do golpe em área já foram calculados com o ×1,3)
     total += r.dealt || 0; totalAll += r.dealtAll || 0; if(r.hit) anyHit = true; if(r.hit && r.eff > 0) fgHit = true;
     if(r.hit && r.sd && r.sd !== sd && !(dS(r.sd).hp[r.idx] > 0)) foeKO = true;
     if(mk === 'glaive rush' && r.hit && r.eff > 0) volOf(sd, idx).wideOpen = battle.turn;   // vale logo após o uso (Showdown: volatile glaiverush) até a próxima ação do usuário   // Glaive Rush acertou: usuário fica Wide Open
@@ -13067,7 +13114,8 @@ function _dMoveAct(a, order){
   { const byS = hitMons.slice().sort((p, q) => dSpeed(q.sd, q.idx) - dSpeed(p.sd, p.idx));   // o mais rápido primeiro
     magicianLines(sd, idx, byS.filter(x => dS(x.sd).active.includes(x.idx))).forEach(t => dLog(t));   // Magician
     const lo = lifeOrbRecoil(sd, idx, totalAll, info); if(lo){ dLog(lo); if(S.hp[idx] <= 0){ dLog(LF.faint(att.name)); faintFirst(foeKO ? dOpp(sd) : sd); } }   // Life Orb: depois do dano (e do nocaute) do alvo
-    const sb = shellBellHeal(sd, idx, totalAll, info); if(sb) dLog(sb);   // Shell Bell: dano total do golpe (todos os alvos), depois do recuo, do Magician e do Life Orb
+    const sb = shellBellHeal(sd, idx, totalAll, info); if(sb) dLog(sb);
+    gemRefreshIfUsed();   // Shell Bell: dano total do golpe (todos os alvos), depois do recuo, do Magician e do Life Orb
     if(info && info.Contact && !PIVOT_DAMAGE_MOVES.has(mk)) pickpocketLines(sd, idx, byS.filter(x => !x.dragged && dS(x.sd).active.includes(x.idx))).forEach(t => dLog(t)); }   // Pickpocket
   // Mudanças de stage do usuário (Close Combat, Draco Meteor...)
   if(total > 0 && S.hp[idx] > 0 && SELF_STAT_CHANGES[mk]){
