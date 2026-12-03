@@ -242,6 +242,15 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
   .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
+  /* Beta 96: a escolha de alvo ocupa todo o bloco dos golpes (mesmo tamanho do bloco; só os cards crescem) */
+  #tabBattle .bt-moves-slot > .dbl-tgt-wrap{ flex:1 1 auto; min-height:0; gap:6px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 8px; border-radius:10px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-head{ font-size:12px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:15px; gap:4px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-hp{ font-size:12px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-dmg{ font-size:13px; }
+  .dbl-confirmed .dbl-cancel{ width:auto !important; padding:8px 18px !important; font-size:14px !important; }   /* Beta 96: Cancelar dentro do bloco dos golpes */
   .dbl-confirmed{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 6px; border:1px dashed var(--line); border-radius:10px; }
   .dbl-confirmed-what{ font-family:var(--font-mono); font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:center; }
   .dbl-confirmed .battle-lutar-inline{ margin-top:0 !important; }
@@ -790,7 +799,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .paste-h2{ position:relative; padding-right:40px; }
   .paste-gear-btn{ position:absolute; right:0; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:999px; border:1px solid var(--line); background:var(--panel-2); color:var(--text-dim); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
   .paste-gear-btn.on, .paste-gear-btn:hover{ color:var(--mint); border-color:var(--mint); }
-  .paste-gear-panel{ margin:10px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); display:flex; flex-direction:column; gap:8px; }
+  .paste-gear-panel{ position:absolute; z-index:40; right:0; top:calc(100% + 6px); width:max-content; max-width:min(420px, calc(100vw - 32px)); box-shadow:0 10px 28px rgba(0,0,0,.45); text-align:left; font-size:initial; font-weight:normal; letter-spacing:normal; text-transform:none; margin:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); display:flex; flex-direction:column; gap:8px; }
   .paste-gear-panel[hidden]{ display:none; }
   .paste-gear-panel .sort-toggle{ margin:0; }
   .paste-gear-opt{ display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); cursor:pointer; }
@@ -969,7 +978,22 @@ button.primary.battle-lutar-inline{display:block;margin-left:auto;margin-right:a
     </div>
 
     <div class="panel">
-      <h2 class="paste-h2"><span class="n">02</span> Paste do Showdown<button type="button" class="paste-gear-btn" id="pasteGearBtn" title="Opções" aria-label="Opções"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></h2>
+      <h2 class="paste-h2"><span class="n">02</span> Paste do Showdown<button type="button" class="paste-gear-btn" id="pasteGearBtn" title="Opções" aria-label="Opções"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div class="paste-gear-panel" id="pasteGearPanel" hidden>
+      <div class="sort-toggle">
+        <span class="sort-label">Ordem dos golpes:</span>
+        <button type="button" class="sort-btn active" data-sort="desc">Decrescente</button>
+        <button type="button" class="sort-btn" data-sort="asc">Crescente</button>
+      </div>
+      <div class="sort-toggle">
+        <span class="sort-label">Valores PD:</span>
+        <button type="button" class="sort-btn pdv-btn" data-pdv="asc">Crescente</button>
+        <button type="button" class="sort-btn pdv-btn active" data-pdv="desc">Decrescente</button>
+      </div>
+        <label class="paste-gear-opt"><input type="checkbox" id="calcTypeColorChk"> Colorir golpes pelo tipo</label>
+        <label class="paste-gear-opt"><input type="checkbox" id="calcMpLockChk"> Trava de movepool (só golpes do movepool da espécie)</label>
+      </div>
+      </h2>
       <textarea id="pasteInput" placeholder="Incineroar @ Safety Goggles
 Ability: Intimidate
 Level: 50
@@ -997,20 +1021,6 @@ Adamant Nature
           <option value="psychic">Psychic Terrain</option>
           <option value="misty">Misty Terrain</option>
         </select>
-      </div>
-      <div class="paste-gear-panel" id="pasteGearPanel" hidden>
-      <div class="sort-toggle">
-        <span class="sort-label">Ordem PD:</span>
-        <button type="button" class="sort-btn active" data-sort="desc">Decrescente</button>
-        <button type="button" class="sort-btn" data-sort="asc">Crescente</button>
-      </div>
-      <div class="sort-toggle">
-        <span class="sort-label">Valores PD-/PD+:</span>
-        <button type="button" class="sort-btn pdv-btn active" data-pdv="asc">Crescente</button>
-        <button type="button" class="sort-btn pdv-btn" data-pdv="desc">Decrescente</button>
-      </div>
-        <label class="paste-gear-opt"><input type="checkbox" id="calcTypeColorChk"> Colorir golpes pelo tipo</label>
-        <label class="paste-gear-opt"><input type="checkbox" id="calcMpLockChk"> Trava de movepool (só golpes do movepool da espécie)</label>
       </div>
       <div class="mode-toggle" id="modeToggle">
       <button class="mode-btn" data-mode="pd" title="Potencial de Dano Simplificado">PDS</button>
@@ -1081,7 +1091,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 95; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 96; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1889,7 +1899,7 @@ let displayMode = 'dr', resRankFiltro = 'all', rankFiltro = 'all', openEVPanels 
 let openMoveRows = new Set(), openDmodSelect = new Set(), openBuilds = new Set(), openRollsPanels = new Set();
 let moveOrderState = {};
 let sortOrder = 'desc';
-let pdValueOrder = 'asc';
+let pdValueOrder = 'desc';   // Beta 96: "Valores PD" decrescente por padrão
 let _computeDebounce = null;
 let battle = null;
 let battleShowRolls = false;
@@ -2035,7 +2045,7 @@ function htmlPainelEVs(pr){
       <div class="ev-final">${finais[s.key]}</div>
     </div>`;
   }).join('');
-  return `<div class="ev-toggle-row${aberto?' open':''}" data-poke="${pr.pokeIdx}"><span class="ev-arrow">▸</span><span>Stat Points</span></div>
+  return `<div class="ev-toggle-row${aberto?' open':''}" data-poke="${pr.pokeIdx}"><span>Stat Points</span></div>
     <div class="ev-panel${aberto?' open':''}" id="evpanel-${pr.pokeIdx}">
       <div class="ev-header"><div></div><div class="ev-h-base">Base</div><div class="ev-h-points">Points</div></div>
       ${linhas}
@@ -3418,7 +3428,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3564,6 +3574,7 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
     if(old.trapped) nv.trapped = old.trapped;   // Can't Escape passa pelo Baton Pass (texto do usuário)
     if(old.bound) nv.bound = old.bound;         // amarrar e Octolock passam (Showdown: não são noCopy)
     if(old.octolock) nv.octolock = old.octolock;
+    if(old.taunt > 0) nv.taunt = old.taunt;   // Taunt passa (Showdown: não é noCopy); Torment não (noCopy)
   }
   const changed = !!(old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
   if(oldIdx != null && oldIdx !== newIdx) delete S.vol[oldIdx];
@@ -4448,6 +4459,8 @@ function condList(side, idx){
   add(v.magnetRise > 0, '🧲', 'Magnet Rise', 'flutuando: imune a golpes Ground', v.magnetRise > 0 ? v.magnetRise + 't' : '');
   add(v.tele > 0, '🪶', 'Telekinesis', 'no ar: imune a Ground e todo golpe contra ele acerta', v.tele > 0 ? v.tele + 't' : '');
   add(v.smacked, '🛬', 'Derrubado (Smack Down)', 'fica no chão até sair de campo');
+  add(v.taunt > 0, '⚔', 'Taunt', 'não pode usar golpes de status', v.taunt > 0 ? v.taunt + 't' : '');
+  add(!!v.torment, '🟰', 'Torment', 'não pode usar o mesmo golpe duas vezes seguidas', '');
   add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
   add(sub > 0, COND_ICON_SUB, 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
@@ -4548,6 +4561,8 @@ function volBadgesHtml(side, idx){
   if(v.smacked) b.push(['🛬', 'Derrubado ao chão (Smack Down / Thousand Arrows)']);
   if(v.confused > 0) b.push(['💫', 'Confuso']);
   if(v.perish > 0) b.push(['🎵', `Perish Song — contagem ${v.perish}`]);
+  if(v.taunt > 0) b.push(['⚔', `Taunt: sem golpes de status — ${v.taunt}t`]);
+  if(v.torment) b.push(['🟰', 'Torment: não repete o último golpe']);
   if(v.encore && v.encore.turns > 0) b.push(['👏', `Encore: só ${v.encore.name} — ${v.encore.turns}t`]);
   if(v.wideOpen) b.push(['🎯', 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
@@ -4608,8 +4623,8 @@ function fakeOutBlocks(side, idx, name){
   return battle.turn !== ent + 1;
 }
 // Golpe que não pode ser escolhido agora (item Choice ou Fake Out fora do 1º turno).
-function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name); }
-function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
+function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name); }
+function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
 function choiceLockSet(side, idx, name){ if(CHOICE_ITEMS.has(heldItem(side, idx)) && !volPeek(side, idx).choice) volOf(side, idx).choice = normKey(baseMoveNameFromKey(name || '')); }
 // ===== Rest / Sleep Talk / Yawn =====
 // Rest: HP cheio e dorme exatamente 2 turnos (Early Bird: 1). Cura outros status não voláteis. side.restSleep[idx] = turnos.
@@ -5084,7 +5099,13 @@ function buildStruggleMove(poke, pr){
 
 function _sortRandomMoves(poke, arr){
   if(!poke || !poke.battleOnly || poke.preset) return arr;
-  return arr.slice().sort((a, b) => (b.pd.plus - a.pd.plus) || ((b.dr && b.dr.plus ? b.dr.plus.total : 0) - (a.dr && a.dr.plus ? a.dr.plus.total : 0)));
+  // Beta 96: a ordem por PD é decidida UMA vez (primeiro cálculo) e fica fixa — boosts, clima, mega etc. mudam o PD,
+  // mas os golpes não mudam de lugar. Golpe novo (sem lugar guardado) vai para o fim.
+  const byPd = (a, b) => (b.pd.plus - a.pd.plus) || ((b.dr && b.dr.plus ? b.dr.plus.total : 0) - (a.dr && a.dr.plus ? a.dr.plus.total : 0));
+  const kOf = m => normKey(baseMoveNameFromKey(m.moveKey || ''));
+  if(!poke._btlMoveOrder) poke._btlMoveOrder = arr.slice().sort(byPd).map(kOf);
+  const ord = poke._btlMoveOrder, pos = m => { const i = ord.indexOf(kOf(m)); return i < 0 ? 1e6 : i; };
+  return arr.slice().sort((a, b) => (pos(a) - pos(b)) || byPd(a, b));
 }
 // Coluna P "Past" da aba Moves: golpe ainda não disponível no jogo. Fica fora da BATALHA (Singles e Doubles); a Calculadora não muda.
 // Stalwart (Champions): ignora o substituto dos alvos nos golpes do usuário (dano e status) e ignora o que atrai golpes
@@ -5342,6 +5363,30 @@ function abilityTypeImmunity(attacker, defender, moveType, moveKey){
 //   · Evasão do alvo −1 (não se o alvo estiver atrás de um substituto); sempre acerta (exceto semi-invulnerável); refletível.
 //   · Remove Spikes, Toxic Spikes, Stealth Rock e Sticky Web dos DOIS lados; Reflect, Light Screen, Aurora Veil, Safeguard e Mist
 //     só do lado do alvo; e remove o TERRENO ativo.
+//
+//  Psychic Terrain (Showdown data/moves.ts psychicterrain — Geração VIII em diante):
+//   · 5 turnos (8 com Terrain Extender); substitui qualquer outro terreno. Vale para Pokémon no chão e fora do turno semi-invulnerável.
+//   · Golpes Psychic de quem está no chão: ×1,3 (BP Mod) — vale qualquer que seja o alvo.
+//   · Quem está no chão fica imune a golpes dos OPONENTES com prioridade aumentada (inclusive por Prankster, Gale Wings, Triage).
+//     Golpes que miram todos os Pokémon (exceto Perish Song, Flower Shield e Rototiller) não são bloqueados.
+//   · Expanding Force (usuário no chão): BP ×1,5 (BP Mod) e acerta os dois oponentes no Doubles.
+//     Terrain Pulse: vira Psychic e BP 50 → 100 (BP Mod ×2). Mimicry: o Pokémon vira Psychic.
+//   · Psychic Seed: consumida com o terreno ativo → SpD +1 (mesmo sem estar no chão). Psychic Surge cria o terreno ao entrar.
+//   · Removido por Defog, Steel Roller, Ice Spinner (Steel Roller falha sem terreno). (Max Mindstorm / G-Max Wind Rage / Genesis
+//     Supernova / Splintered Stormshards / Z-Psychic Terrain fora do Champions.)
+//   · (Geração VII: ×1,5. Nature Power → Psychic; Secret Power pode baixar Spe; Camouflage → Psychic — não existem no Champions.)
+//
+//  Taunt (Showdown data/moves.ts taunt — Geração VI em diante; Gen V+ para a duração):
+//   · O alvo não pode usar golpes de status. Dura 3 turnos se quem usou Taunt agiu antes do alvo; 4 se o alvo já tinha agido.
+//   · Se o alvo escolheu um golpe de status e o Taunt veio antes, o golpe dele falha neste turno.
+//   · Sai ao trocar. Passa pelo substituto. Refletível (Magic Coat / Magic Bounce). Oblivious e Aroma Veil impedem.
+//   · Só golpes de status conhecidos e preso pelo item Choice num golpe de status => Struggle.
+//
+//  Torment (Showdown data/moves.ts torment — Geração V em diante):
+//   · O alvo não pode usar o mesmo golpe duas vezes seguidas, até sair de campo. Se ele já tinha escolhido o golpe do turno
+//     anterior e o Torment veio antes, ainda usa neste turno.
+//   · Só um golpe possível (item Choice, um só golpe com PP, Encore...) => Struggle a cada dois turnos (Struggle não conta).
+//   · Passa pelo substituto. Refletível (Magic Coat / Magic Bounce). Aroma Veil impede. Instruct pode repetir o último golpe.
 // ===== BP BASE DINÂMICO NA BATALHA (Singles e Doubles; Showdown data/moves.ts basePowerCallback) =====
 //  · Low Kick / Grass Knot: o BP vem do peso do ALVO — a mesma tabela da Calculadora (WEIGHT_RANGES, peso da aba Dex).
 //    Na batalha existe UM golpe só (a variante #w2; a #w3 é descartada em prepareBattleSide).
@@ -5908,7 +5953,7 @@ function refreshBattlePrepared(){
 // Sem nenhum golpe usável (sem PP ou bloqueado pela Gravity): só resta Struggle.
 function sideHasNoPP(side){
   const s = battle.sides[side];
-  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx)) return false;
+  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx) && !tauntOf(side, s.activePokeIdx) && !tormentOf(side, s.activePokeIdx)) return false;
   const pool = s.pp[s.activePokeIdx] || {};
   const keys = Object.keys(pool);
   if(keys.length === 0) return false;
@@ -6189,6 +6234,54 @@ function encoreTickLines(){
     const pk = encorePoolKey(sd, i, v.encore.mk);
     v.encore.turns--;
     if(v.encore.turns <= 0 || !pk || (battlePPEnabled && (battle.sides[sd].pp[i][pk] || 0) <= 0)){ delete v.encore; if(p) out.push(LF.encoreEnd(p.name)); }
+  }));
+  return out;
+}
+// ===== Taunt / Torment (Showdown Gen 9 data/moves.ts — o mod Champions não muda; Singles e Doubles) =====
+//  Taunt: vol.taunt = turnos que faltam (contagem no fim do turno). Dura 3; se o alvo já agiu neste turno (e não entrou
+//   em campo agora) dura 4 (onStart: activeTurns && !willMove => duration++). Não escolhe golpes de status (onDisableMove) e,
+//   se já tinha escolhido, o golpe de status falha na hora (onBeforeMove, sem gastar PP). Só golpes de categoria Status.
+//   Passa pelo substituto (bypasssub); Protect bloqueia; Magic Bounce reflete; Oblivious é imune; Aroma Veil (do alvo
+//   ou do aliado) protege. Já provocado => falha. Sai ao trocar; o Baton Pass passa o Taunt (no Showdown ele não é noCopy).
+//  Torment: vol.torment = true até sair de campo (noCopy: o Baton Pass não passa). Não escolhe o último golpe usado
+//   (onDisableMove; Struggle não conta). Quem já escolheu o mesmo golpe neste turno ainda usa. Sem outra opção => Struggle
+//   (no turno seguinte o último golpe é o Struggle e o golpe volta). bypasssub; Protect bloqueia; Magic Bounce reflete;
+//   Aroma Veil protege. Já atormentado => falha.
+const TAUNT_TURNS = 3;
+function tauntOf(sd, idx){ return (volPeek(sd, idx).taunt || 0) > 0; }
+function tormentOf(sd, idx){ return !!volPeek(sd, idx).torment; }
+function isStatusMoveName(name){ const mi = findMoveInfo(baseMoveNameFromKey(name || '')); return !!mi && (!!mi.IsStatus || mi.Category === 'Status'); }
+function tauntBlocks(sd, idx, name){ return !!battle && tauntOf(sd, idx) && isStatusMoveName(name); }
+function tormentBlocks(sd, idx, name){
+  if(!battle || !tormentOf(sd, idx)) return false;
+  const lm = lastMoveOf(sd, idx); return !!lm && lm !== 'struggle' && normKey(baseMoveNameFromKey(name || '')) === lm;
+}
+function enteredThisTurn(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? ((S.entry || {})[idx] || 0) === battle.turn : (S.activePokeIdx === idx && (S.currentEntryTurn || 0) === battle.turn); }
+// willMove(sd, idx): o alvo ainda vai usar golpe neste turno. Devolve { text, sd, idx } ou { fail }.
+function tauntTormentApply(kind, aSd, aIdx, tSd, tIdx, attIgnores, willMove){
+  const nm = kind === 'taunt' ? 'Taunt' : 'Torment';
+  let sd = tSd, i = tIdx, pre = '', ign = attIgnores;
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, nm) + ' '; ign = false; }
+  const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  if(kind === 'taunt' && !ign && normKey(p.ability || '') === 'oblivious') return { fail: pre + p.name + ' não é afetado (Oblivious)' };
+  if(!ign){ const av = fieldMons(sd).map(j => battle.sharedPrepared[j]).find(q => q && normKey(q.ability || '') === 'aroma veil');
+    if(av) return { fail: pre + 'o Aroma Veil de ' + av.name + ' protegeu ' + p.name }; }
+  if(kind === 'taunt'){
+    if(tauntOf(sd, i)) return { fail: pre + p.name + ' já está provocado (Taunt)' };
+    volOf(sd, i).taunt = TAUNT_TURNS + (!enteredThisTurn(sd, i) && !willMove(sd, i) ? 1 : 0);
+    return { text: pre + LF.tauntStart(p.name), sd, idx: i };
+  }
+  if(tormentOf(sd, i)) return { fail: pre + p.name + ' já está sob Torment' };
+  volOf(sd, i).torment = true;
+  return { text: pre + LF.tormentStart(p.name), sd, idx: i };
+}
+// Fim do turno: contagem do Taunt.
+function tauntTickLines(){
+  const out = [];
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
+    const v = volPeek(sd, i), p = battle.sharedPrepared[i]; if(!(v.taunt > 0)) return;
+    v.taunt--; if(v.taunt <= 0){ delete v.taunt; if(p) out.push(LF.tauntEnd(p.name)); }
   }));
   return out;
 }
@@ -6914,6 +7007,7 @@ function _executeAction(action, ordered, actionIdx){
 
   if(action.type === 'status-move'){
     if(gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
+    if(tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
     if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name)){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
@@ -7013,7 +7107,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'encore' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -7032,6 +7126,11 @@ function _executeAction(action, ordered, actionIdx){
           if(_na && normKey(baseMoveNameFromKey(_cur.move.moveKey || _cur.move.Name || '')) !== normKey(baseMoveNameFromKey(_na.move.moveKey || _na.move.Name || ''))){
             _cur.type = _na.type; _cur.move = _na.move; _cur.pranksterBoosted = _na.pranksterBoosted; } }
         return _txtS(_en.text);
+      }
+      if(moveNameKey === 'taunt' || moveNameKey === 'torment'){   // ignoram o substituto (bypasssub)
+        const _tt = tauntTormentApply(moveNameKey, action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker),
+          (sd2) => !!ordered && ordered.some((x, k) => k > actionIdx && x.side === sd2 && (x.type === 'move' || x.type === 'status-move')));
+        return _tt.fail ? _failS(_tt.fail) : _txtS(_tt.text);
       }
       if(moveNameKey === 'after you'){
         const _op = ordered ? ordered.findIndex(a => a.side === defSide) : -1, _oa = _op >= 0 ? ordered[_op] : null;
@@ -8490,6 +8589,7 @@ function runTurn(ctx, startIdx){
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Uproar / Throat Chop
   encoreTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Encore
+  tauntTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Taunt
   hungerSwitchLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Hunger Switch (Morpeko)
   tickEnvironment(turnLog);
   trackFaints();
@@ -9185,6 +9285,10 @@ function moveDelX(side, kind, value){
 const LF = {
   encoreStart: (n, mv) => `<b>${n}</b> recebeu um Encore! (só pode usar <b>${mv}</b> por ${ENCORE_TURNS} turnos)`,
   encoreEnd: (n) => `O Encore de <b>${n}</b> acabou!`,
+  tauntStart: (n) => `<b>${n}</b> caiu na provocação! (Taunt: sem golpes de status)`,
+  tauntEnd: (n) => `O Taunt de <b>${n}</b> acabou!`,
+  tauntBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Taunt!`,
+  tormentStart: (n) => `<b>${n}</b> está sob Torment! (não pode repetir o mesmo golpe seguido)`,
   fickle: (n) => `<b>${n}</b> está dando tudo de si neste ataque! (Fickle Beam ×2)`,
   who: sd => sd === 'A' ? (battle.mode === 'pvc' ? 'Você' : 'Player 1') : (battle.mode === 'pvc' ? 'Oponente' : 'Player 2'),
   switchMsg: (sd, from, to, via) => `${LF.who(sd)} trocou <b>${from}</b> por <b>${to}</b>${via ? ' (' + via + ')' : ''}.`,
@@ -9565,7 +9669,7 @@ function topCardMovesHtml(side, c){
   const attackerStatus = getStatusOf(side, s.activePokeIdx);
   const showHpMode = openHpDamage.has(skey(side));
   const _tHp = battle.sides[oppSide].hp[battle.sides[oppSide].activePokeIdx], tgtCurHP = _tI ? Math.round(_tHp / Math.max(1, _tR.hpMax) * target.hpMax) : _tHp;
-  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || ((gravityOn() || !!encoreOf(side, s.activePokeIdx)) && !!active.struggle && sideHasNoPP(side));
+  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || ((gravityOn() || !!encoreOf(side, s.activePokeIdx) || tauntOf(side, s.activePokeIdx) || tormentOf(side, s.activePokeIdx)) && !!active.struggle && sideHasNoPP(side));
   const hideMoves = isCpu && battleHideCpuMoves;
   const rev = (s.revealed || {})[s.activePokeIdx] || [];
   const dmgList = noDmgPP ? [active.struggle] : (hideMoves ? active.moveResults.filter(mm => rev.includes(normKey(baseMoveNameFromKey(mm.moveKey)))) : active.moveResults);
@@ -10659,6 +10763,8 @@ function showMoveDetail(side, moveKey){
 }
 // Descrições dos golpes de status (mostradas ao segurar o golpe). Golpes sem descrição aqui usam o texto da planilha / os stages.
 const STATUS_MOVE_DESC = {
+  'taunt': 'O alvo não pode usar golpes de status por 3 turnos (4 se ele já agiu neste turno). Passa pelo substituto. Oblivious e Aroma Veil impedem.',
+  'torment': 'O alvo não pode usar o mesmo golpe duas vezes seguidas até sair de campo. Passa pelo substituto. Aroma Veil impede.',
   'protect': 'Protege o usuário de todos os golpes neste turno. Prioridade +4. Usar em turnos seguidos: chance de sucesso ÷3 a cada uso.',
   'detect': 'Protege o usuário de todos os golpes neste turno. Prioridade +4. Usar em turnos seguidos: chance de sucesso ÷3 a cada uso.',
   'baneful bunker': 'Protege de todos os golpes (+4). Golpes de contato envenenam o atacante.',
@@ -11633,7 +11739,7 @@ function renderResults(teamResults){
         <div class="control"><label>Stage SpD</label><select class="pokemon-stagespd-select" data-poke="${pr.pokeIdx}">${stageSpDOptsHtml}</select></div>
       </div>
 
-      <div class="hp-toggle-row${openHPPanels.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}"><span class="hp-arrow">▸</span><span>HP Percentage</span></div>
+      <div class="hp-toggle-row${openHPPanels.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}"><span>HP Percentage</span></div>
       <div class="hp-panel${openHPPanels.has(pr.pokeIdx)?' open':''}" id="hppanel-${pr.pokeIdx}">
         <div class="hp-slider-row">
           <span class="hp-label">HP</span>
@@ -13160,7 +13266,7 @@ function dContinue(start){
       D.ctx.megaDone = true;
       const mg = megaStepRun(order.slice(i), (sd, idx) => dSpeed(sd, idx));
       if(mg.length){
-        mg.forEach(m => { battle._curAtt = null; dLog(m.text); dLogChanges(m.changes, m.idx); });
+        mg.forEach(m => { const _ms = dS(m.side).active.indexOf(m.idx); battle._curAtt = _ms >= 0 ? { sd: m.side, slot: _ms } : null; dLog(m.text); dLogChanges(m.changes, m.idx); battle._curAtt = null; });   // Beta 96: a Mega também desliza o card (celular) até quem evoluiu
         const rest = order.slice(i), trR = battle.trickRoom > 0;
         rest.forEach(x => { if(dS(x.side).active[x.slot] === x.idx) x.speed = dSpeed(x.side, x.idx); });
         const tbs = rest.map(() => battleRandom());
@@ -13674,6 +13780,7 @@ function dHit(a, tSd, tIdx, o){
 function dStatusAct(a){
   const sd = a.side, S = dS(sd), idx = a.idx, att = dP(idx), m = a.move, mk = normKey(m.Name), nm = dNm(sd, idx), o = dOpp(sd);
   if(gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
+  if(tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
   markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk;
   choiceLockSet(sd, idx, m.Name);
@@ -13773,7 +13880,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -13801,6 +13908,15 @@ function dStatusAct(a){
         if(f && _k(f.move) !== _k(x.move)){ x.type = f.type; x.move = f.move; x.priority = effMovePriority(dP(en.idx), f.move.moveKey || f.move.Name);
           if(f.type === 'move' && x.tgt && x.tgt.sd === en.sd){ const fo = dActives(dOpp(en.sd)); x.tgt = fo.length ? { sd: dOpp(en.sd), slot: fo[Math.floor(battleRandom() * fo.length)].slot } : null; } } }
       dLog(LF.moveText(att.name, m.Name, en.text)); return null;
+    }
+    if(mk === 'taunt' || mk === 'torment'){   // ignoram o substituto (bypasssub)
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
+      const tt = tauntTormentApply(mk, sd, idx, t.sd, tIdx, attackerIgnoresAbility(att),
+        (s2, i2) => order.some((x, k) => k > cur && x.side === s2 && x.idx === i2 && !x.done && (x.type === 'move' || x.type === 'status-move')));
+      if(tt.fail) return fail(tt.fail);
+      dLog(LF.moveText(att.name, m.Name, tt.text)); return null;
     }
     if(mk === 'after you'){
       const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
@@ -14111,6 +14227,7 @@ function dEndTurn(){
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => dLog(t));   // Uproar / Throat Chop
   encoreTickLines().forEach(t => dLog(t));   // Encore
+  tauntTickLines().forEach(t => dLog(t));   // Taunt
   hungerSwitchLines().forEach(t => dLog(t));   // Hunger Switch (Morpeko)
   dTickEnv();
   postStepEffects();
@@ -14488,7 +14605,8 @@ function dConfirmedBlockHtml(sd, slot){
     const ti = ch.tgt ? dS(ch.tgt.sd).active[ch.tgt.slot] : null, spr = ch.type === 'move' && m && dMoveKind(m, false) === 'spread';
     what = `<b>${mn}</b>${spr ? ` ${monoIcon('arrowRight')} todos os alvos` : (ti != null ? ` ${monoIcon('arrowRight')} <b>${dP(ti).name}</b>` : '')}`;
   }
-  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div></div>`;   // Beta 89: o Cancelar fica no lugar do Confirmar (lutarInline)
+  // Beta 96: Cancelar de volta no bloco dos golpes (como antes da Beta 89) — o do lugar do Confirmar continua; os dois fazem o mesmo
+  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div><button class="primary battle-lutar-inline dbl-cancel" data-battle-lutar="1" data-dbl-lutar="${sd}" title="Confirmado (${cnt.have}/${cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button></div>`;
 }
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
