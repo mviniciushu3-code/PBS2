@@ -605,6 +605,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .hz-badge sub{ font-size:9px; font-family:var(--font-mono); }
   /* Símbolo da Mega Evolução (imagem oficial enviada pelo usuário, 64px, recorte redondo) */
   .mega-ico{ display:inline-block; width:16px; height:16px; vertical-align:-3px; background:url(data:image/png;base64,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) center/contain no-repeat; border-radius:50%; }
+  .mega-ico.mega-mono{ filter:grayscale(1) brightness(1.35) contrast(1.1); }
   .cond-badges{ display:inline-flex; gap:3px; align-items:center; font-size:12px; }
   .cond-badge.off{ opacity:.3; }
   .cond-more{ border:1px solid var(--line); border-radius:6px; padding:0 5px; background:var(--panel); color:var(--text-dim); font-family:var(--font-mono); font-size:10px; line-height:18px; cursor:pointer; }
@@ -895,7 +896,16 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-dbl-layout:not(.is-singles) .battle-action-title{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .battle-dbl-layout:not(.is-singles) .battle-action-sub{font-size:10px;white-space:nowrap;}
   .battle-dbl-layout:not(.is-singles) .battle-meta-info{font-size:10px;white-space:nowrap;}
-  .battle-dbl-layout:not(.is-singles) .bt-meta-col .battle-meta-info{white-space:normal;}   /* Beta 87: item/habilidade quebram linha em vez de cobrir o Stats */
+  .battle-dbl-layout:not(.is-singles) .bt-meta-col .battle-meta-info{white-space:normal;}
+  .battle-dbl-layout:not(.is-singles) .battle-preview-box{min-height:104px;box-sizing:border-box;}   /* Beta 89: o bloco nunca encolhe */
+  .bs-panel{ display:flex; flex-direction:column; gap:3px; margin:6px 0 8px; font-family:var(--font-mono); font-size:11px; }
+  .bs-row{ display:grid; grid-template-columns:30px 30px 1fr; align-items:center; gap:6px; }
+  .bs-l{ color:var(--text-dim); } .bs-n{ color:var(--text); font-weight:700; text-align:right; }
+  .bs-track{ height:8px; position:relative; } .bs-bar{ height:8px; border-radius:2px; }
+  .bs-row:last-child{ margin-top:2px; padding-top:3px; border-top:1px dashed var(--line); }
+  .battle-preview-box.st-prev{display:flex;flex-direction:column;justify-content:center;gap:4px;}
+  .battle-preview-box .st-prev-desc{font-size:11px;line-height:1.45;color:var(--text-dim);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .battle-lutar-inline.dbl-cancel{background:var(--panel-2) !important;color:var(--text) !important;border:1px solid var(--line) !important;}   /* Beta 87: item/habilidade quebram linha em vez de cobrir o Stats */
   .battle-dbl-layout:not(.is-singles) .bt-meta-col .battle-res-display{font-size:12px;gap:10px;}
   .battle-dbl-layout:not(.is-singles) .battle-status-row{gap:4px;}
   .battle-dbl-layout:not(.is-singles) .battle-status-row label{font-size:9px;}
@@ -1050,7 +1060,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 88; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 89; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1167,6 +1177,13 @@ function fsZoomReset(){
 //  Tudo fica salvo neste navegador (localStorage 'pd_menuLayout'); "Copiar menu" copia o texto para virar o padrão (MENU_LAYOUT_DEFAULT).
 const MENU_LAYOUT_DEFAULT = { order: {}, cats: [], names: {} };
 let openBuildPanels = new Set();   // Beta 77: Stats → Exibir build
+const openBaseStats = new Set();   // Beta 89: painel Stats → "Base Stats" (barras horizontais como na Calculadora, BST no fim)
+function baseStatsBarsHtml(p){
+  const d = p ? (findDexEntry(p.realName || p.name) || findDexEntry(p.name)) : null; if(!d) return '';
+  const ks = ['HP','Atk','Def','SpA','SpD','Spe'], bst = ks.reduce((a, k) => a + (Number(d[k]) || 0), 0);
+  const row = (l, v, w, c) => `<div class="bs-row"><span class="bs-l">${l}</span><span class="bs-n">${v}</span><div class="bs-track">${w === null ? '' : `<div class="bs-bar" style="width:${w}%;background:${c};"></div>`}</div></div>`;
+  return `<div class="bs-panel">${ks.map(k => row(k, d[k], Math.min(100, (Number(d[k]) / 200) * 100), corBaseStat(Number(d[k])))).join('')}${row('BST', bst, null)}</div>`;
+}
 let menuEditMode = false, menuOpenPath = [];   // Beta 75: pastas abertas (pasta > subpasta > ...)
 function menuLayoutLoad(){ try { const o = JSON.parse(localStorage.getItem('pd_menuLayout') || 'null'); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
 function menuLayout(){ const sv = menuLayoutLoad(), d = JSON.parse(JSON.stringify(MENU_LAYOUT_DEFAULT)); if(!sv) return d; return { order: Object.assign({}, d.order, sv.order || {}), cats: sv.cats || d.cats, names: Object.assign({}, d.names, sv.names || {}) }; }
@@ -1354,6 +1371,7 @@ const MONO_ICONS = {
   iceCube: '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M4 7l8 4.5L20 7M12 11.5v10"/><path d="M7 9.5v3"/>',
   skullFill: '<path fill="currentColor" stroke="none" d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.4 3 5.6V20h10v-3.4c1.7-1.2 3-3 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><circle cx="15" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><path d="M10 20v-2.5M14 20v-2.5" stroke="#1b1f2a"/>',
   boltFill: '<path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  boltPar: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/><path d="M11.4 6.6 8.2 11.6"/>',   // Beta 89: paralisia — contorno + traço interno (mesmo estilo do flame da queimadura)
   scarf: "<path d='M4 6c3-2 13-2 16 0l-1.5 3c-3-1.5-10-1.5-13 0z'/><path d='M14 8.6l1.2 11.4 3-1.5-1.8-10.3'/><path d='M15 13l2.5-.8M15.4 16.4l2.5-.8'/>",
   wand: "<path d='M4 20 15 9'/><path d='m13.5 7.5 3 3'/><path d='M18 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM21 9l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4zM10 3l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z' fill='currentColor' stroke='none'/>",
   smacked: "<path d='M3 21h18'/><path d='M12 4v11M8 11.5l4 4 4-4'/><path d='M4 8c1.5-2.5 3.5-3.5 6-3.4M20 8c-1.5-2.5-3.5-3.5-6-3.4'/><path d='M3.5 11.5c1-1.5 2.4-2.2 4-2.2M20.5 11.5c-1-1.5-2.4-2.2-4-2.2'/>",
@@ -1403,8 +1421,10 @@ const MONO_ICONS = {
   bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
   auraFairy: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M12 6.5l1.4 3.6 3.6 1.4-3.6 1.4L12 16.5l-1.4-3.6L7 11.5l3.6-1.4z"/>',
   auraDark: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M15.5 14.2A4.6 4.6 0 1 1 10 7.3a3.7 3.7 0 0 0 5.5 6.9z"/>',
-  auraBreak: '<path d="M12 3a9 9 0 0 0-6.4 15.4M12 21a9 9 0 0 0 6.4-15.4"/><path d="m13 6-2.5 5h3L11 18"/>',
-  auraBoth: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13 3.25 3.25 0 0 1 0-6.5 3.25 3.25 0 0 0 0-6.5z" fill="currentColor"/>',
+  auraBreak: '<path d="M12 2.5 9.6 5.2 6 8.2l.9 7L12 21.5l5.1-6.3.9-7-3.6-3z"/><path d="M12 6.5v9"/><path d="m15.3 9.3 1.4.8v1.6l-1.4.8-1.4-.8v-1.6z"/><path d="m8.7 9.3 1.4.8v1.6l-1.4.8-1.4-.8v-1.6z"/>',   // Beta 89: cabeça do Zygarde (minimalista, a partir da imagem do usuário)
+  auraBoth: '<circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/><path d="M12 6.5 10.6 10.1 7 11.5l3.6 1.4L12 16.5z"/><path d="M12 6.5a5 5 0 0 1 0 10 10 10 0 0 0 0-10z"/>',   // Beta 89: metade Fairy (estrela) + metade Dark (lua)
+  substitute: '<path d="M8.6 6.4 7.8 3l2.9 1.6M15.4 6.4l.8-3.4-2.9 1.6"/><circle cx="12" cy="9" r="4.3"/><path d="M10.4 8.8h.01M13.6 8.8h.01"/><path d="M8.4 13.4C7 14.8 6.4 17 6.6 20.5h10.8c.2-3.5-.4-5.7-1.8-7.1"/><path d="M7.4 15.6 5 16.8M16.6 15.6l2.4 1.2"/>',   // Beta 89: boneco do Substitute (inspirado no sprite)
+  choiceScarf: '<path d="M4.5 9.5c2.6-3.2 8.4-5.6 14.8-5-.6 2.8-3.2 5-6.8 6.3-3 1-5.9.6-8-1.3z"/><path d="M12.4 10.9c-2.3 2.6-3.2 5.8-2.8 9.4 3.6-1.6 6.1-4.8 6.8-8.9"/><path d="M11 16.1l3.6-1.6M10.4 18.8l2.6-1.3"/>',   // Beta 89: cachecol dobrado (inspirado no sprite do item)
   auraNone: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z"/>',
   octopus: '<path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.2L5 20M19 20l-3-6.8c1-.8 2-2.2 2-4.2a6 6 0 0 0-6-6M9.5 15l-1 6M14.5 15l1 6M12 15v6"/><circle cx="10" cy="9" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/>',
@@ -1447,7 +1467,7 @@ const EMOJI_MONO = {
   '💤':'sleep','😪':'sleep','🧊':'iceCube','❄':'snow','🔥':'flame','♨':'flame','🟣':'drop','💜':'dropFill','☣':'dropFill','🟡':'bolt','⚡':'bolt','🔌':'plug',
   '⏭':'skip','🛡':'shield','📋':'clipboard','🔎':'search','🔍':'search','💫':'dizzy','🌀':'spiral','🎵':'music','🎶':'music','👻':'ghost','🎃':'ghost',
   '🌱':'sprout','🌿':'leaf','🧲':'magnet','🪶':'feather','⬇':'arrowDown','⬍':'arrowUpDown','➡':'arrowRight','⬅':'arrowLeft','👏':'clap','🔁':'repeat','🔄':'repeat',
-  '🧸':'doll','↩':'undoArrow','⏱':'timer','📏':'ruler','👁':'eye','🙈':'eyeOff','🕵':'eyeOff','🗑':'trash','📍':'spikes','☠':'skull','🪨':'rock',
+  '🧸':'substitute','↩':'undoArrow','⏱':'timer','📏':'ruler','👁':'eye','🙈':'eyeOff','🕵':'eyeOff','🗑':'trash','📍':'spikes','☠':'skull','🪨':'rock',
   '🕸':'web','🔩':'nut','🪞':'mirror','💡':'bulb','🌌':'sparkles','✨':'sparkles','🐙':'octopus','🧚':'wand','🧣':'choiceLock','🦠':'toxicSpikes','🛬':'smacked','⛓':'chain','😠':'angry','🚫':'ban','🎭':'mask',
   '🔹':'diamond','🔸':'diamond','💎':'gem','🤝':'handshake','🟰':'equals','🕒':'clock','⏩':'ff','📦':'box','📊':'chart','🧠':'brain','✏':'pencil',
   '🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
@@ -2248,8 +2268,8 @@ function pkIconIdx(name){
 // Beta 77: ícones de condição feitos dos SPRITES (monocromáticos via CSS .cond-img): boneco do Substitute e o item Choice Scarf
 const SUB_SPRITE_URL = 'https://play.pokemonshowdown.com/sprites/substitutes/gen5/substitute.png';
 const CHOICE_SCARF_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///9KUlpCc2tKnN4xc5yc3v9SrfeEvf97xe9jtd7O7/86jL0xMTHvURzhAAAAAXRSTlMAQObYZgAAANJJREFUGNNjYKAOYFISFFRA4ipnNBshCYikVxq7lRvBuIyuZZYuimmFcOmIZBPnDiUbmLR7h7FKeaihDky6rNPIqyzCWQCmO22myqqybucDED5LRPIk91XJLR1QvliEsUv5UmOPJqjy9E5jjfJQkzSo8WJlM528yiO806F8nTNnDnWVhWwrt4E7F2i6R9dShPMPr0oOXRVxAO4791Xp5WXJcD6P+arysjQjhPbyVUtDI3rgyo+Wh4ZGdCCUh6alJRvrwJUrhwYbI3GZzgCBEpXiBQBdiT5bx95pKwAAAABJRU5ErkJggg==';   // sprite do item (PokeAPI sprites, items/choice-scarf.png)
-const COND_ICON_SUB = `<img class="cond-img cond-img-sub" src="${SUB_SPRITE_URL}" alt="Substitute">`;
-const COND_ICON_SCARF = `<img class="cond-img" src="${CHOICE_SCARF_URL}" alt="Choice">`;
+const COND_ICON_SUB = monoIcon('substitute');   // Beta 89: ícone monocromático próprio (não é mais o sprite)
+const COND_ICON_SCARF = monoIcon('choiceScarf');   // Beta 89: ícone monocromático próprio (não é mais o sprite)
 const SUB_SPRITE_HTML = '<img class="sub-sprite" src="https://play.pokemonshowdown.com/sprites/substitutes/gen5/substitute.png" alt="Substitute" title="Substitute">';
 function pkIcon(name, extraClass){
   const n = pkIconIdx(name);
@@ -4373,7 +4393,7 @@ function beastBoostStat(p){
 // Paralisia total (Champions, Showdown data/mods/champions/conditions.ts: par onBeforeMove randomChance(1, 8)): 1/8 de não agir.
 const PARA_SKIP_CHANCE = 1 / 8;
 // Ícones dos status NÃO voláteis: os ÚNICOS ícones coloridos permitidos (decisão do usuário, Beta 73)
-const NV_STATUS_ICON = { 'Burned': ['flame', '#FF6B5C'], 'Poisoned': ['skull', '#B46CF5'], 'Badly Poisoned': ['skullFill', '#9D4EDD'], 'Paralyzed': ['boltFill', '#F5C542'], 'Asleep': ['sleep', '#A5ADBF'], 'Frozen': ['iceCube', '#6BB8FF'] };
+const NV_STATUS_ICON = { 'Burned': ['flame', '#FF6B5C'], 'Poisoned': ['skull', '#B46CF5'], 'Badly Poisoned': ['skullFill', '#9D4EDD'], 'Paralyzed': ['boltPar', '#F5C542'], 'Asleep': ['sleep', '#A5ADBF'], 'Frozen': ['iceCube', '#6BB8FF'] };
 function nvIcon(st){ const x = NV_STATUS_ICON[st]; return x ? `<span class="nv-ic" data-cond-info="${(() => { const i = (typeof NV_STATUS_INFO !== 'undefined') && NV_STATUS_INFO[st]; return i ? i[1] + ': ' + i[2] : st; })()}" style="color:${x[1]}">${monoIcon(x[0])}</span>` : ''; }
 const NV_STATUS_INFO = {
   'Burned': ['🔥', 'Queimado', 'perde 1/16 do HP no fim do turno; dano físico ×0,5'],
@@ -4810,6 +4830,7 @@ function postStepEffects(turnLog){
 
 // Símbolo da Mega Evolução: a imagem do emblema (CSS .mega-ico, embutida uma vez só no <style>).
 const MEGA_ICON = `<span class="mega-ico" role="img" aria-label="Mega Evolução"></span>`;
+const MEGA_ICON_MONO = `<span class="mega-ico mega-mono" role="img" aria-label="Reverter Mega"></span>`;   // Beta 89: Reverter Mega — o mesmo emblema, monocromático
 // ===== MEGA EVOLUÇÃO NA BATALHA (Singles e Doubles) =====
 //  battle.megaOv[idx] = forma Mega atual · battle.megaUsed[lado] = já usou a Mega desta batalha ·
 //  battle.megaPend[lado][idx] = 'mega' | 'revert' (acontece no início do turno: depois das trocas, antes dos golpes).
@@ -4823,6 +4844,7 @@ function megaUnlimited(side){ return !!battleManual.mega || (battle.mode === 'pv
 //   usado (sono, congelamento, paralisia, flinch, confusão), não muda. Sempre entra em campo na Shield Forme e volta a ela ao sair
 //   (vol.blade some com os voláteis). "Aegislash-Blade" e "Aegislash-All" (simplificação da Calculadora) viram Aegislash na batalha.
 //  Hunger Switch (onResidualOrder 29): vol.hangry => Morpeko-Hangry; sempre entra em campo como Morpeko (Full Belly).
+const ADD_LIST_HIDDEN = new Set(['aegislash-blade','aegislash-all']);   // Beta 89: fora da lista de adicionar (Calculadora e batalha); a Forma do card continua alternando
 const BATTLE_ONLY_FORMS = new Set(['aegislash-blade','aegislash-all','morpeko-hangry']);   // nunca sorteadas (a forma muda só durante a batalha)
 function battleAltFormName(pokeIdx){
   const poke = currentPokemons[pokeIdx]; if(!poke) return null;
@@ -4966,10 +4988,10 @@ function megaBarHtml(side){
     if(unl || !other) mode = 'mega';
   }
   if(!mode) return '';
-  const on = P[idx] === mode, lbl = mode === 'mega' ? `${MEGA_ICON} Mega Evoluir` : `${MEGA_ICON} Reverter Mega`;
+  const on = P[idx] === mode, _ic = mode === 'mega' ? MEGA_ICON : MEGA_ICON_MONO, lbl = mode === 'mega' ? `${MEGA_ICON} Mega Evoluir` : `${MEGA_ICON_MONO} Reverter Mega`;
   const tStyle = on ? 'border-color:var(--amber);color:var(--amber);' : '';
   const turnBtn = human ? `<button type="button" class="battle-toolbar-btn mega-btn" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="turn" style="${tStyle}" title="${mode === 'mega' ? 'Mega Evolui no início do turno (depois das trocas, antes dos golpes)' : 'Volta à forma normal no início do turno'}">${lbl}${on ? ' ✓' : ''}</button>` : '';
-  const nowBtn = arc ? `<button type="button" class="battle-toolbar-btn mega-btn" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="now" title="Modo Arceus: ${mode === 'mega' ? 'Mega Evolui' : 'reverte'} AGORA, sem esperar o turno">${MEGA_ICON} ${mode === 'mega' ? 'Mega Agora' : 'Reverter Agora'}</button>` : '';
+  const nowBtn = arc ? `<button type="button" class="battle-toolbar-btn mega-btn" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="now" title="Modo Arceus: ${mode === 'mega' ? 'Mega Evolui' : 'reverte'} AGORA, sem esperar o turno">${_ic} ${mode === 'mega' ? 'Mega Agora' : 'Reverter Agora'}</button>` : '';
   return `<div class="mega-bar" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0;">${turnBtn}${nowBtn}</div>`;
 }
 // ⏱️ Agora (modo Arceus): Mega / reversão na hora, fora do turno.
@@ -7370,8 +7392,10 @@ function _executeAction(action, ordered, actionIdx){
   const _defKO0 = () => !(subAbsorbed > 0 && hpDamageDone === 0) && s.hp[s.activePokeIdx] <= 0;
   if(_contactKO) faintFirst(_defKO0() ? defSide : action.side);   // Showdown: o alvo entra na fila de nocaute antes (onDamagingHit) => o atacante vence
   if(focusBandHits) hitNote += ` ${defender.name} aguentou com 1 HP (Focus Band)!`;
-  if(contactHurt > 0) hitNote += ' ' + LF.contactHurt(attacker.name, _cRA, contactHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax);
-  if(helmetHurt > 0) hitNote += ' ' + LF.contactHurt(attacker.name, 'Rocky Helmet', helmetHurt, attackerSideState.hp[attackerActiveIdx], attacker.hpMax);
+  // Beta 89: Rough Skin / Iron Barbs / Rocky Helmet em linhas próprias, DEPOIS do dano no alvo (a barra do atacante anima depois)
+  const _cLines = [];
+  if(contactHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, _cRA, contactHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });
+  if(helmetHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Rocky Helmet', helmetHurt, attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: 0 });
   if(abilNotes.length) hitNote += ' ' + abilNotes.join(' ');
   if((hpDamageDone > 0 || subAbsorbed > 0) && heldItem(defSide, s.activePokeIdx) === 'air balloon'){   // o Pokémon ou o substituto levou dano
     useItem(defSide, s.activePokeIdx); refreshBattlePrepared(); hitNote += ` O Air Balloon de ${defender.name} estourou!`;
@@ -7382,8 +7406,10 @@ function _executeAction(action, ordered, actionIdx){
   if(moveNameKey === 'jaw lock' && hpDamageDone > 0 && !subbed) jawLockLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx).forEach(t => { hitNote += ' ' + t; });
   if(HAZARD_CLEAR_USER.has(moveNameKey) && dealt > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !sheerForceOn(attacker, moveInfo)){ const _rf = rapidSpinFree(action.side, attackerActiveIdx); if(_rf) hitNote += ' ' + _rf; }   // Rapid Spin / Mortal Spin soltam o usuário
   const _midSnap = snapView();
+  if(contactHurt + helmetHurt > 0 && _midSnap[action.side]) _midSnap[action.side].hp += contactHurt + helmetHurt;   // a linha do dano: o atacante ainda sem o dano de contato
   // Passos depois do dano no alvo: cada um vira uma linha própria do log, com a sua animação de HP (LF.drain / recoil / selfKO / lifeOrb / faint)
   const _after = [], _aft = t => _after.push({ side: action.side, type: 'note', text: t, _snap: snapView() });
+  _cLines.forEach(c => { const sn = snapView(); if(sn[action.side]) sn[action.side].hp += c.back; _after.push({ side: action.side, type: 'note', text: c.t, _snap: sn }); });
   const _defKO = () => !subbed && s.hp[s.activePokeIdx] <= 0;
   // Destiny Bond: o alvo caiu pelo golpe => o atacante cai também (ignora Focus Sash / Sturdy / Magic Guard); quem usou o Destiny Bond perde
   if(_defKO() && volPeek(defSide, s.activePokeIdx).destinyBond && attackerSideState.hp[attackerActiveIdx] > 0){
@@ -7730,7 +7756,7 @@ function battleUndo(){
     return;
   } else if(battle.pausedTurn){ battle.pausedTurn = null; }
   else {
-    if(battle.historyIdx <= 0) return;
+    if(battle.historyIdx <= 0){ tpBackToPreview(); return; }   // Beta 89: antes do turno 1 = tela de seleção de lead
     battle.historyIdx--;
   }
   restoreSnapshot(battle.history[battle.historyIdx]);
@@ -9433,7 +9459,8 @@ function topCardMovesHtml(side, c){
     if(action && action.type === 'switch') prev = benchInfoHtml(action.targetIdx);
     else if(battleShowEstimate){
       if(action && action.type === 'move' && !action.noTgt) prev = battlePreviewForAction(side, action, oppSwitchTgt);
-      else if(!(action && action.type === 'status-move')) prev = `<div class="battle-preview-box"><div>Dano estimado:</div><div style="opacity:.6;">${action && action.noTgt ? 'escolha o alvo' : '—'}</div></div>`;   // golpe de status: sem quadro
+      else if(action && action.type === 'status-move'){ if(battle.format === 'doubles') prev = statusPreviewBoxHtml(action.move); }
+      else prev = `<div class="battle-preview-box"><div>Dano estimado:</div><div style="opacity:.6;">${action && action.noTgt ? 'escolha o alvo' : '—'}</div></div>`;   // golpe de status: sem quadro
     }
   } else {
     const sel = [active.struggle].concat(active.moveResults).find(x => x && x.moveKey === cpuPreviewMove[side]);
@@ -9444,7 +9471,7 @@ function topCardMovesHtml(side, c){
     ${label ? `<div class="battle-actions-label">${label.replace(/^ — /, '')}</div>` : ''}
     ${prev}
     ${DBL_CUR && battle.dp[side] && battle.dp[side][DBL_CUR.slot] && (side === 'A' || battle.mode === 'pvp') ? dConfirmedBlockHtml(side, DBL_CUR.slot) : DBL_CUR && dTgtModeOn(side, DBL_CUR.slot) ? dTargetGridHtml(side, DBL_CUR.slot) : `<div class="battle-actions-grid moves-grid">${(dmgBtns.join('') + stBtns.join('') + hidden) || '<div style="color:var(--text-dim);font-size:11px;">Sem golpes</div>'}</div>`}
-    ${battleMoveEditAreaHtml(side)}
+    ${DBL_CUR && dTgtModeOn(side, DBL_CUR.slot) ? '' : battleMoveEditAreaHtml(side)}
   </div>`;
 }
 
@@ -9611,11 +9638,11 @@ function battleSideCardInner(side){
         <div class="btn-foot"><span>${battleShowAccInfo && _sAcc < 101 ? 'Acc ' + _sAcc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
       </button>`);
     });
-    const previewHtml = (action && action.type === 'switch') ? benchInfoHtml(action.targetIdx) : (!battleShowEstimate ? '' : ((action && action.type === 'move' && !action.noTgt) ? battlePreviewForAction(side, action) : (action && action.type === 'status-move') ? '' : `<div class="battle-preview-box"><div>Dano estimado:</div><div style="opacity:.6;">${action && action.noTgt ? 'escolha o alvo' : '—'}</div></div>`));
+    const previewHtml = (action && action.type === 'switch') ? benchInfoHtml(action.targetIdx) : (!battleShowEstimate ? '' : ((action && action.type === 'move' && !action.noTgt) ? battlePreviewForAction(side, action) : (action && action.type === 'status-move') ? (battle.format === 'doubles' ? statusPreviewBoxHtml(action.move) : '') : `<div class="battle-preview-box"><div>Dano estimado:</div><div style="opacity:.6;">${action && action.noTgt ? 'escolha o alvo' : '—'}</div></div>`));
     movesHtml = `<div class="battle-actions-group">
       ${forcedStruggle ? '<div class="battle-actions-label">sem PP: Struggle ou trocar</div>' : ''}
       ${_dc && battle.dp[side] && battle.dp[side][_dc.slot] ? dConfirmedBlockHtml(side, _dc.slot) : _dc && dTgtModeOn(side, _dc.slot) ? dTargetGridHtml(side, _dc.slot) : `<div class="battle-actions-grid moves-grid">${allMoveBtns.join('') || '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem golpes</div>'}</div>`}
-      ${battleMoveEditAreaHtml(side)}
+      ${_dc && dTgtModeOn(side, _dc.slot) ? '' : battleMoveEditAreaHtml(side)}
     </div>
     <!--MEGA-->
     ${previewHtml}`;
@@ -9627,7 +9654,7 @@ function battleSideCardInner(side){
       const _cnt = dChosenCount(), _conf = battle.dp[side][_dc.slot], _dd = battle.dd && battle.dd[side][_dc.slot];
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
-      else if(_conf) lutarInline = '';   // confirmado: o aviso fica no lugar dos golpes (dConfirmedBlockHtml)
+      else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
       else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
     } else if(isAwaiting){
@@ -9711,7 +9738,10 @@ function battleSideCardInner(side){
       if(side === 'B' && battle.mode === 'pvc' && battleHideCpuMoves) return '';
       const k = skey(side), cp = currentPokemons[s.activePokeIdx]; if(!cp) return '';
       const open = openBuildPanels.has(k);
-      return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
+      const bsOpen = openBaseStats.has(k);
+      return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-bs-toggle="${k}">${monoIcon('chart')} ${bsOpen ? 'Ocultar Base Stats' : 'Mostrar Base Stats'}</button></div>
+        ${bsOpen ? baseStatsBarsHtml(active) : ''}
+        <div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
         <button type="button" class="battle-toolbar-btn" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>
         ${open ? `<pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : ''}`;
     })()}
@@ -9958,9 +9988,9 @@ function renderSetup(){
           ${chk('rndLeadChk', R.randomLead, 'Lead aleatória', false, 'Ligado: a lead da primeira equipe aleatória é sorteada e a tela de escolha de leads é pulada')}
           ${chk('rndMovesChk', R.moves, 'Golpes aleatórios', false, 'Desligado = só golpes do movepool da espécie')}
           ${chk('rndAbChk', R.abilities, 'Habilidades aleatórias', false, 'Desligado = só as habilidades originais da espécie')}
-          ${chk('rndMegaUnlChk', R.megaUnlimited, 'Mega ilimitada', false, 'Desligado = no máximo uma Mega por equipe')}
+          ${chk('rndMegaOneChk', !R.megaUnlimited, 'Apenas uma mega por equipe', false, 'Ligado: depois da primeira Mega sorteada, qualquer outra Mega sorteada é descartada')}
           ${chk('rndMegaItemChk', R.megaItem, 'Mega com item', false, 'Desligado = a Mega só segura a própria Mega Stone')}
-          ${chk('rndMegaEvoChk', R.megaEvolve && !R.megaItem, 'Mega evoluir necessário', R.megaItem, 'Só com "Mega com item" desligado: a Mega vem na forma base e precisa Mega Evoluir')}
+          ${chk('rndMegaEvoChk', R.megaEvolve && !R.megaItem, 'Mega pedra necessária', R.megaItem, 'Só com "Mega com item" desligado: a Mega vem na forma base, segurando a própria Mega Stone, e precisa Mega Evoluir')}
         </div>` : ''}</div>`; })()}
     </div>
     <div style="margin-top:14px;">
@@ -9993,7 +10023,7 @@ function renderSetup(){
   document.getElementById('randomAChk')?.addEventListener('change', (e) => { battleSetup.randomA = e.target.checked; renderBattle(); });
   document.getElementById('randomBChk')?.addEventListener('change', (e) => { battleSetup.randomB = e.target.checked; renderBattle(); });
   const _rnd = (id, k) => document.getElementById(id)?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { [k]: e.target.checked }); if(k === 'megaItem' && e.target.checked) battleSetup.rnd.megaEvolve = false; renderBattle(); });
-  _rnd('rndLeadChk', 'randomLead'); _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); _rnd('rndMegaUnlChk', 'megaUnlimited'); _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');
+  _rnd('rndLeadChk', 'randomLead'); _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); document.getElementById('rndMegaOneChk')?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { megaUnlimited: !e.target.checked }); renderBattle(); });   // Beta 89: "Apenas uma mega por equipe" (= Mega ilimitada desligada) _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');
   cont.querySelectorAll('.battle-setup-check input').forEach(inp => {
     inp.addEventListener('change', (e) => {
       const side = e.target.dataset.side;
@@ -10318,7 +10348,7 @@ function rosterAskAdd(side){
   if(!rosterCanEdit()) return;
   const S = battle.sides[side];
   if(S.roster.length >= ROSTER_MAX){ rosterModal(`<div class="ros-modal-title">A equipe já tem 12 Pokémon.</div><div class="ros-modal-row"><button type="button" class="secondary" data-ros-cancel="1">Fechar</button></div>`, (b, c) => b.querySelector('[data-ros-cancel]').addEventListener('click', c)); return; }
-  const names = [...new Set(Object.values(DEX).map(d => d.Name).filter(n => n && normKey(n) !== 'ex.'))].sort((a, b) => a.localeCompare(b));
+  const names = [...new Set(Object.values(DEX).map(d => d.Name).filter(n => n && normKey(n) !== 'ex.' && !ADD_LIST_HIDDEN.has(normKey(n))))].sort((a, b) => a.localeCompare(b));
   rosterModal(`<div class="ros-modal-title">Adicionar Pokémon — ${rosterWho(side)} <span class="ros-modal-count">${S.roster.length}/${ROSTER_MAX}</span></div>
     <input type="search" class="ros-search" placeholder="Buscar espécie (build aleatória)" autocomplete="off">
     <div class="ros-list"></div>
@@ -10547,6 +10577,18 @@ function freezeBattleView(tl){
     presFrozenMap.set(tl, c);
   }catch(e){ console.error('[freeze]', e); }
 }
+// Beta 89: forma alternativa (Stance Change / Hunger Switch) na vista congelada segue os voláteis mostrados (pres.stView)
+function presAltFormSwap(F, real, i, vol){
+  const poke = currentPokemons[i]; if(!poke || !F || !real) return;
+  const n = normKey(limparNomeParaBusca(poke.name || '')); let want = null;
+  if(/^aegislash/.test(n)) want = (vol && vol.blade) ? 'Aegislash-Blade' : 'Aegislash';
+  else if(/^morpeko/.test(n)) want = (vol && vol.hangry) ? 'Morpeko-Hangry' : 'Morpeko';
+  if(!want) return;
+  const cur = F.sharedPrepared[i], rp = real.sharedPrepared[i];
+  if(cur && cur.name === want) return;
+  if(rp && rp.name === want){ F.sharedPrepared = Object.assign({}, F.sharedPrepared, { [i]: rp }); return; }
+  if(cur){ try { const sv = battle; battle = F; const _p = prepareBattleSide(i, { weather: fieldWeather(), terrain: F.terrain }); battle = sv; if(_p && _p.name === want) F.sharedPrepared = Object.assign({}, F.sharedPrepared, { [i]: _p }); } catch(e){} }
+}
 function presFrozenFor(tl, real){
   const F = tl && presFrozenMap.get(tl); if(!F) return null;
   Object.keys(real.sharedPrepared || {}).forEach(k => { if(!(k in F.sharedPrepared)) F.sharedPrepared[k] = real.sharedPrepared[k]; });
@@ -10699,7 +10741,8 @@ function renderBattle(){
     // Status e voláteis: só depois da linha do log que os anuncia (presStatusLater)
     { const sv = pres.stView; if(sv) ['A','B'].forEach(sd => { const S = _F.sides[sd], w = sv[sd]; if(!w || w.i !== S.activePokeIdx) return;
       if(w.st !== undefined){ S.status = Object.assign({}, S.status, { [w.i]: w.st }); S.sleepCounter = Object.assign({}, S.sleepCounter, { [w.i]: w.slc }); S.frozenCounter = Object.assign({}, S.frozenCounter, { [w.i]: w.frc }); S.toxicCounter = Object.assign({}, S.toxicCounter, { [w.i]: w.txc }); }
-      if(w.vol) S.vol = Object.assign({}, S.vol || {}, { [w.i]: w.vol }); }); }
+      if(w.vol) S.vol = Object.assign({}, S.vol || {}, { [w.i]: w.vol });
+      presAltFormSwap(_F, _real, w.i, w.vol); }); }   // Beta 89: Aegislash/Morpeko trocam de forma só depois da linha do log
     battle = _F;
     try { renderBattleInner(); } finally { battle = _real; }
     const c2 = document.getElementById('battleContent'); if(c2) c2.classList.add('pres-lock');
@@ -11102,6 +11145,7 @@ function renderBattleInner(){
 
   cont.querySelectorAll('[data-bench-view]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); showBenchInfo(Number(b.dataset.benchView)); }));
   cont.querySelectorAll('[data-cond-toggle]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.condToggle; if(openCondPanels.has(k)) openCondPanels.delete(k); else openCondPanels.add(k); renderBattle(); }));
+  cont.querySelectorAll('[data-bs-toggle]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.bsToggle; if(openBaseStats.has(k)) openBaseStats.delete(k); else openBaseStats.add(k); renderBattle(); }));
   cont.querySelectorAll('[data-build-toggle]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.buildToggle; if(openBuildPanels.has(k)) openBuildPanels.delete(k); else openBuildPanels.add(k); renderBattle(); }));
   cont.querySelectorAll('[data-build-copy]').forEach(b => b.addEventListener('click', async e => { e.stopPropagation();
     const cp = currentPokemons[Number(b.dataset.buildCopy)]; if(!cp) return; const txt = serializePoke(cp);
@@ -12057,7 +12101,7 @@ function renderResults(teamResults){
 
   const addWrap = document.createElement('div');
   addWrap.className = 'add-poke-wrap';
-  const nomesDex = Object.values(DEX).map(p=>p.Name).filter(n=>normKey(n)!==normKey('Ex.')).sort();
+  const nomesDex = Object.values(DEX).map(p=>p.Name).filter(n=>normKey(n)!==normKey('Ex.') && !ADD_LIST_HIDDEN.has(normKey(n))).sort();   // Beta 89: só "Aegislash" para adicionar (Blade / All continuam no seletor de Forma)
   addWrap.innerHTML = `
     <button class="add-poke-btn" id="addPokeBtn" title="Adicionar Pokémon">+</button>
     <div class="add-poke-form" id="addPokeForm" style="display:none;">
@@ -12653,7 +12697,7 @@ function dRenderPres(){
       { const sv = dpres.stView; if(sv) ['A','B'].forEach(sd => { const S = _F.sides[sd], w = sv[sd]; if(!w) return;
         if(w.st) S.status = Object.assign({}, S.status, w.st);
         ['slc','frc','txc'].forEach(k => { const key = { slc: 'sleepCounter', frc: 'frozenCounter', txc: 'toxicCounter' }[k]; if(w[k]) S[key] = Object.assign({}, S[key] || {}, w[k]); });
-        if(w.vol){ S.vol = Object.assign({}, S.vol || {}); Object.keys(w.vol).forEach(i => { S.vol[i] = w.vol[i]; }); } }); }
+        if(w.vol){ S.vol = Object.assign({}, S.vol || {}); Object.keys(w.vol).forEach(i => { S.vol[i] = w.vol[i]; presAltFormSwap(_F, _real, Number(i), w.vol[i]); }); } }); }   // Beta 89: Aegislash/Morpeko trocam de forma depois da linha do log
       if(v && v.mg){ Object.keys(v.mg).forEach(k => { _F.sharedPrepared[k] = _real.sharedPrepared[k]; }); _F.megaOv = Object.assign({}, v.mg); }   // Mega muda o card na hora
       if(v && v.env && v.env.tw) _F.tailwind = Object.assign({}, v.env.tw);
       renderBattleInner();
@@ -13293,7 +13337,7 @@ function dHit(a, tSd, tIdx, o){
     if(!hitSub && !ifb && r.typeEff > 0){ const pt = poisonTouchLine(sd, idx, tSd, tIdx, info); if(pt) abilN.push(pt); }   // Poison Touch (cada hit)
     hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: S.hp[idx] });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
-    if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && tSd !== sd && !csPend){
+    if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && !(tSd === sd && tIdx === idx) && !csPend){   // Beta 89: também quando o ALIADO acerta (Showdown onDamagingHit não olha o lado)
       const cs = contactStatusRoll(def, att, info, sd, idx);
       if(cs){ if(nHits > 1 || tripleBP){ S.status[idx] = cs.status; if(cs.status === 'Asleep') S.sleepCounter[idx] = 0; S.toxicCounter[idx] = 0; const hr = hitRecs[hitRecs.length - 1]; (hr.notes || (hr.notes = [])).push(LF.statusGain({ name: att.name, newStatus: cs.status, oldStatus: 'Healthy' }) + ` (${cs.by})`); } else csPend = cs; }
     }
@@ -13331,6 +13375,7 @@ function dHit(a, tSd, tIdx, o){
   // Autodestruição (Self-Destruct, Explosion... / Final Gambit que acertou): o nocaute do alvo vem depois do nocaute do usuário
   if(_rec.fainted && S.hp[idx] > 0 && (SELF_KO_MOVES.has(mk) || (mk === 'final gambit' && eff > 0))){ _rec._faintLater = true; (o.lateFaints || (o.lateFaints = [])).push(def.name); }
   if(nHits > 1 || tripleBP){ _rec.hits = hitRecs.map(h => ({ damage: h.damage, isCrit: h.isCrit, rollIdx: h.rollIdx, notes: h.notes })); _rec.multiStrike = true; _rec.missAt = missAt; }
+  const _ls0 = battle._tl ? battle._tl.snaps.length : 0;   // Beta 89: linhas do dano (o HP do atacante só cai nas linhas de Rough Skin / Rocky Helmet)
   { const _fo = { nohead: sp || !!o.headDone };
     if(_rec.multiStrike && hitRecs.length > 1){
       // Beta 77: multistrike — uma linha do log por hit, cada uma com a sua animação de HP (como no Singles); o "Total" vem por último
@@ -13347,12 +13392,13 @@ function dHit(a, tSd, tIdx, o){
       dLog(full.startsWith(prev) ? full.slice(prev.length) : full);
     } else dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
   } o.headDone = true;   // MESMO formatador do Singles
+  if(cHurt + hHurt > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
   if(hpDone > 0 && !subbed){ const ie = illusionEnd(tIdx); if(ie) dLog(ie); }   // Illusion: dano de golpe de dano quebra a ilusão
   if(T.hp[tIdx] <= 0 && !subbed && tSd !== sd && volPeek(tSd, tIdx).destinyBond && S.hp[idx] > 0){   // Destiny Bond (aliado não ativa)
     S.hp[idx] = 0; dLog(LF.destinyBond(def.name, att.name)); dLog(LF.faint(att.name)); faintFirst(tSd);
   }
   if(fband) dLog(`${dn} aguentou com 1 HP (Focus Band)!`);
-  if(cHurt > 0) dLog(LF.contactHurt(att.name, cRA, cHurt, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax));
+  if(cHurt > 0){ dLog(LF.contactHurt(att.name, cRA, cHurt, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }
   if(hHurt > 0) dLog(LF.contactHurt(att.name, 'Rocky Helmet', hHurt, S.hp[idx], att.hpMax));
   if((cHurt > 0 || hHurt > 0) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
   abilN.forEach(t => dLog(t));
@@ -13991,14 +14037,14 @@ function dblPush(){
   b.history.push(dSer()); b.historyIdx = b.history.length - 1;
 }
 function dRestore(i){
-  const b = battle, o = JSON.parse(b.history[i]), keep = { sharedPrepared: b.sharedPrepared, history: b.history, historyIdx: i };
+  const b = battle, o = JSON.parse(b.history[i]), keep = { sharedPrepared: b.sharedPrepared, history: b.history, historyIdx: i, _tpBack: b._tpBack };
   Object.keys(b).forEach(k => delete b[k]); Object.assign(b, o, keep);
   if(battleUndoReroll){ b.rngSeed = Math.floor(Math.random() * 0xFFFFFFFF) >>> 0; b.rngCounter = 0; }
   auraSelBattle = b._aura !== undefined ? b._aura : null;   // Beta 77: aura manual volta no Undo
   hpAnimReset();
   b._tl = null; D.ui.pick = null; refreshBattlePrepared(); renderBattle();
 }
-const dUndo = () => { if(battle && battle.historyIdx > 0) dRestore(battle.historyIdx - 1); };
+const dUndo = () => { if(battle && battle.historyIdx > 0) dRestore(battle.historyIdx - 1); else if(battle) tpBackToPreview(); };   // Beta 89: antes do turno 1 = tela de seleção de lead
 const dRedo = () => { if(battle && battle.historyIdx < battle.history.length - 1) dRestore(battle.historyIdx + 1); };
 
 /* ---------- CPU ---------- */
@@ -14227,6 +14273,11 @@ function dTargetGridHtml(sd, slot){
 }
 // Toque no alvo: seleciona (prévia de dano). Toque duplo no mesmo alvo — ou o botão Confirmar — confirma a ação.
 // Ação já confirmada: no lugar da grade de golpes mostra o que foi escolhido + "Confirmado · n/m — toque para alterar"
+// Beta 89 (Doubles): golpe de status escolhido => o bloco de dano estimado continua no lugar (mesmo tamanho), com a descrição do golpe
+function statusPreviewBoxHtml(m){
+  const d = m ? (statusMoveDescription(m) || '') : '';
+  return `<div class="battle-preview-box st-prev"><div><b>${m ? m.Name : ''}</b></div><div class="st-prev-desc">${d || '—'}</div></div>`;
+}
 function dConfirmedBlockHtml(sd, slot){
   const ch = battle.dp[sd][slot]; if(!ch) return '';
   const S = dS(sd), idx = S.active[slot], cnt = dChosenCount();
@@ -14237,8 +14288,7 @@ function dConfirmedBlockHtml(sd, slot){
     const ti = ch.tgt ? dS(ch.tgt.sd).active[ch.tgt.slot] : null, spr = ch.type === 'move' && m && dMoveKind(m, false) === 'spread';
     what = `<b>${mn}</b>${spr ? ` ${monoIcon('arrowRight')} todos os alvos` : (ti != null ? ` ${monoIcon('arrowRight')} <b>${dP(ti).name}</b>` : '')}`;
   }
-  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div>
-    <button class="primary battle-lutar-inline" data-battle-lutar="1" data-dbl-lutar="${sd}" style="background:var(--panel-2);color:var(--text);border:1px solid var(--line);" title="Confirmado (${cnt.have}/${cnt.need}) — cancelar para alterar">Cancelar</button></div>`;
+  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div></div>`;   // Beta 89: o Cancelar fica no lugar do Confirmar (lutarInline)
 }
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
@@ -14470,8 +14520,17 @@ function tpBind(cont){
     resetBattle();
   });
 }
+// Beta 89: Desfazer no começo do turno 1 volta à tela de seleção de lead (mesmas equipes; as escolhas ficam marcadas).
+function tpBackToPreview(){
+  const P = battle && battle._tpBack; if(!P) return false;
+  const Q = JSON.parse(JSON.stringify(P)); Q.stage = 'A';
+  battleSetup.A = Q.team.A.slice(); battleSetup.B = Q.team.B.slice();
+  cancelPresentation(); presClearDeferred(); hpAnimPrev = {};
+  battle = null; battlePreview = Q; renderBattle(); return true;
+}
 function tpConfirm(){
   const P = battlePreview; if(!P) return;
+  const _tpBack = P.wave ? null : (() => { const c = JSON.parse(JSON.stringify(P)); delete c.auto; return c; })();
   const sd = P.stage, team = P.team[sd], nd = P.need || tpNeed(sd, team), picks = (P.picks[sd] || []).slice();
   if(picks.length !== nd.pick) return;
   if(P.wave){ battlePreview = null; dWaveApply(sd, picks, nd); return; }
@@ -14487,6 +14546,7 @@ function tpConfirm(){
   battlePreview = null;
   try { initBattle(); } catch(e){ console.error(e); }
   if(!battle){ if(typeof btCloseCurrent === 'function' && btCloseCurrent()) return; }
+  else if(_tpBack) battle._tpBack = _tpBack;
   renderBattle();
 }
 // Doubles, Modo Infinito: aplica a nova equipe do jogador (VGC: só os escolhidos ficam) e põe as leads em campo; o turno segue.
