@@ -993,7 +993,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 81; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 82; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -10166,15 +10166,15 @@ function showMoveDetail(side, moveKey){
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;';
   ov.innerHTML = `<div style="${m.isStruggle ? 'background:var(--panel);border:1px solid var(--line);' : typeCardBg(moveTypeOf(m))}border-radius:12px;padding:16px;max-width:380px;width:100%;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);line-height:1.75;max-height:85vh;overflow:auto;">
-    <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px;">${m.moveName}${L.mega ? ` <span style="font-size:11px;color:var(--amber);">(${act.name}: Mega marcada)</span>` : ''}</div>
+    <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px;">${m.moveName}${moveBpTag(m.isStruggle ? 50 : (mi && mi.BasePower))}${L.mega ? ` <span style="font-size:11px;color:var(--amber);">(${act.name}: Mega marcada)</span>` : ''}</div>
     <div style="margin-bottom:8px;">${tagsCatIcons(m.tags)}${accV ? ' · Acc ' + (accV >= 101 ? '—' : accV) : ''}${_hits}</div>
     Efeito secundário: ${b(_secTxt)}<br>
     ${d.statName || 'Atk'} Final: ${b(m.atkFinal)}${stg ? ` → estágio ${stg > 0 ? '+' : ''}${stg}` : ''}${atk !== m.atkFinal ? ` → ${b(atk)}` : ''}${lbls(atkLabels.map(l => (l && typeof l === 'object') ? l.name + ' ×' + fmt2(l.mult) : l))}<br>
     BP Final: ${b(bp)}${ob !== undefined ? ` (dinâmico; base ${m.bpFinal})` : ''}${lbls(bpLabels)}<br>
     DMod: ${b(fmt2(dm, 3))}${dmodParts.length ? ' = ' + dmodParts.join(' × ') : ''}<br>
     <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);">
-      PDR: ${b(Math.round(pdrPlus))} (PD+) · ${b(Math.round(pdrMinus))} (PD-)<br>
-      PDS: ${b(fmt2(pdsP.plus))} (PD+) · ${b(fmt2(pdsP.minus))} (PD-)
+      PDR: ${b(Math.round(pdrPlus))} PD+ · ${b(Math.round(pdrMinus))} PD-<br>
+      PDS: ${b(fmt2(pdsP.plus))} PD+ · ${b(fmt2(pdsP.minus))} PD-
     </div>
     <div style="margin-top:10px;text-align:center;opacity:.6;">toque para fechar</div></div>`;
   ov.addEventListener('click', () => ov.remove());
@@ -10232,13 +10232,15 @@ function anchorDetail(ov){
   const y = Math.max(8, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - h / 2));
   card.style.left = x + 'px'; card.style.top = y + 'px';
 }
+// Beta 82: BP original do golpe ao lado do nome no card de informações (sem BP inicial: —)
+function moveBpTag(bp){ const v = Number(bp) > 0 ? Number(bp) : '—'; return ` <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-dim);margin-left:6px;">BP ${v}</span>`; }
 function showStatusMoveDetail(name){
   const m = dStatusMove(name); if(!m) return;
   const acc = m.Accuracy ?? 101, desc = statusMoveDescription(m);
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;';
   ov.innerHTML = `<div style="${typeCardBg(m.Type || '')}border-radius:12px;padding:16px;max-width:380px;width:100%;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);line-height:1.75;max-height:85vh;overflow:auto;">
-    <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px;">${m.Name}</div>
+    <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px;">${m.Name}${moveBpTag(null)}</div>
     <div style="margin-bottom:${desc ? 8 : 0}px;">${catIco('Status')}${m.Type ? ' · ' + m.Type : ''} · Acc ${acc >= 101 ? '—' : acc}</div>
     ${desc ? `<div style="color:var(--text);">${desc}</div>` : ''}
     <div style="margin-top:10px;text-align:center;opacity:.6;">toque para fechar</div></div>`;
