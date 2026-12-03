@@ -65,9 +65,10 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
    Exceção do usuário (Beta 73): só os ícones de status NÃO volátil podem ser coloridos (NV_STATUS_ICON).
 19) SITE RESPONSIVO: REGRA ABSOLUTA — celular e desktop. Nenhum botão/barra/menu esticado sem necessidade: no desktop tudo tem
    o tamanho do conteúdo (ex.: Iniciar Batalha, Confirmar, menus). Teste sempre nas duas larguras antes de entregar.
-20) ÍCONES ÚNICOS: REGRA ABSOLUTA (Beta 98) — dois ícones que representam funções distintas NÃO podem ser iguais. Cada
-   função/estado/botão novo ganha um desenho PRÓPRIO em MONO_ICONS (nunca reaproveitar o desenho de outra função, nem trocar
-   só a cor). Antes de entregar, confira que nenhum ícone novo repete o path de outro.
+20) ÍCONES DE STATUS ÚNICOS: REGRA ABSOLUTA (Beta 98/99) — dois ícones de STATUS / CONDIÇÃO (badges ao lado do Pokémon:
+   status não volátil, voláteis, efeitos de campo do Pokémon) NÃO podem ser iguais entre si (nem só trocar a cor). Cada status
+   novo ganha desenho próprio em MONO_ICONS. Botões e menus podem repetir ícone quando a função é praticamente a mesma (ex.: o x
+   de excluir Pokémon / golpe). O raio ⚡︎ de speed (Mais rápido) é insubstituível e inalterável.
 =====================================================================
 -->
 <meta charset="UTF-8">
@@ -1094,7 +1095,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 98; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 99; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1270,14 +1271,14 @@ function applyMenuLayout(root){
   if(menuEditMode){
     tb.classList.add('menu-editing');
     const add = document.createElement('button'); add.type = 'button'; add.className = 'battle-toolbar-btn menu-add-cat'; add.dataset.nodrag = '1';
-    add.innerHTML = monoIcon('folderPlus') + ' Nova pasta';
+    add.innerHTML = monoIcon('plus') + ' Nova pasta';
     add.addEventListener('click', e => { e.stopPropagation(); const n = (prompt('Nome da nova categoria:', 'Categoria') || '').trim(); if(!n) return;
       const L2 = menuLayout(); L2.cats.push({ id: 'c' + Date.now().toString(36), name: n }); menuLayoutSave(L2); renderBattle(); });
     tb.insertBefore(add, anchorIn(tb));
     // + Subpasta: dentro da última pasta aberta
     const last = menuOpenPath[menuOpenPath.length - 1], box = last && conts['cat-' + last];
     if(box){ const sub = document.createElement('button'); sub.type = 'button'; sub.className = 'battle-toolbar-btn menu-add-cat'; sub.dataset.nodrag = '1';
-      sub.innerHTML = monoIcon('folderPlus') + ' Subpasta';
+      sub.innerHTML = monoIcon('plus') + ' Subpasta';
       sub.addEventListener('click', e => { e.stopPropagation(); const n = (prompt('Nome da subpasta:', 'Subpasta') || '').trim(); if(!n) return;
         const L2 = menuLayoutFromDom(menuLayout()), id = 'c' + Date.now().toString(36); L2.cats.push({ id, name: n }); (L2.order['cat-' + last] = L2.order['cat-' + last] || []).push('cat:' + id); menuLayoutSave(L2); renderBattle(); });
       box.appendChild(sub); }
@@ -1484,49 +1485,21 @@ const MONO_ICONS = {
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
-  // Beta 98 — REGRA 20: cada função tem o SEU desenho (nenhum reaproveitado de outra função)
+  // Beta 98/99 — REGRA 20: cada ícone de STATUS tem o SEU desenho (botões e menus podem repetir quando a função é a mesma)
   taunt: '<path d="M4 4h16v11H9l-5 4z"/><path d="M12 7v4M12 13.5h.01"/>',
   torment: '<rect x="2" y="7" width="7.5" height="10" rx="1.5"/><rect x="14.5" y="7" width="7.5" height="10" rx="1.5"/><path d="m10.5 10 3 4M13.5 10l-3 4"/>',
   disable: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M4 21 20 3"/>',
-  fireBoost: '<path d="M8 21a5 5 0 0 1-5-5c0-2.5 2-4 2.5-6 1.5 1 2.5 2.5 2.5 4 .8-1 1-2.5.5-4.5 3 1.5 4.5 4.3 4.5 6.5a5 5 0 0 1-5 5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
+  fireBoost: '<path d="M9 22a5.6 5.6 0 0 1-5.6-5.6c0-2.6 1.6-4.2 2.6-6.1.5 1.3 1.4 2.3 2.5 2.8-.4-3 .9-5.8 3.5-7.8-.2 2.7 1 4.6 2.4 6.2 1.2 1.4 2.2 2.9 2.2 4.9A5.6 5.6 0 0 1 9 22z"/><path d="M9 22c-1.6 0-2.7-1.2-2.7-2.7 0-1.5 1.2-2.4 2.1-3.8.9 1.4 2.3 2.3 2.3 3.8 0 1.5-.8 2.7-1.7 2.7z"/><path d="M19 13V4M16 7l3-3 3 3"/>',
   elecBoost: '<path d="M10 3 3.5 12.5H9L8 21l7-10.5H9.5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
-  noiceFace: '<circle cx="12" cy="12" r="9"/><path d="M8.5 10.5h.01M15.5 10.5h.01M9 16h6"/><path d="m12 3-1.6 3.2 2.2 1.4-1.6 2.6"/>',
+  noiceFace: '<path d="M12 5c-5.1 0-8.6 3.7-8.6 8.3 0 4.6 3.7 7.7 8.6 7.7s8.6-3.1 8.6-7.7C20.6 8.7 17.1 5 12 5z"/><path d="M12 5c-.3-1.6.6-2.9 2-3"/><path d="M6.6 13.2c0-2.6 2.4-4.3 5.4-4.3s5.4 1.7 5.4 4.3c0 2.7-2.4 5-5.4 5s-5.4-2.3-5.4-5z"/><circle cx="9.8" cy="12.4" r=".9" fill="currentColor"/><circle cx="14.2" cy="12.4" r=".9" fill="currentColor"/><path d="M11 14.6h2l-1 1.4z" fill="currentColor"/>',
   yawn: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5q1.5 1.3 3 0M13.5 9.5q1.5 1.3 3 0"/><ellipse cx="12" cy="15.5" rx="2" ry="2.5"/>',
   pumpkin: '<path d="M12 7.5c-5 0-8.5 2.8-8.5 6.8S7 21 12 21s8.5-2.7 8.5-6.7S17 7.5 12 7.5z"/><path d="M12 7.5c-2.2 2.6-2.2 10.9 0 13.5M12 7.5c2.2 2.6 2.2 10.9 0 13.5"/><path d="M12 7.5V4.5l2.5-1.5"/>',
   forestCurse: '<path d="M12 2 5 11.5h4L5.5 17h13L15 11.5h4z"/><path d="M12 17v5"/>',
   typePlus: '<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.5" cy="8" r="1.2"/><path d="M13 10.5v6M10 13.5h6"/>',
   wideOpen: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 2-2 6 4 3-3 5 1 6"/>',
-  accuracy: '<circle cx="10" cy="14" r="7"/><circle cx="10" cy="14" r="2.5"/><path d="M10 14 20 4M16 4h4v4"/>',
-  faster: '<path d="M13 6l6 6-6 6"/><path d="M3 8h7M2 12h10M3 16h7"/>',
-  crit: '<path d="m12 2 2 6 6-3-3 6 5 1-5 3 3 6-6-3-2 6-2-6-6 3 3-6-5-3 5-1-3-6 6 3z"/>',
-  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
-  reroll: '<rect x="7.5" y="9" width="9" height="9" rx="2"/><circle cx="12" cy="13.5" r="1" fill="currentColor"/><path d="M3.5 12A8.5 8.5 0 0 1 18 5.5L21 8M21 3v5h-5"/>',
-  percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
-  gauge: '<path d="M3 18a9 9 0 1 1 18 0z"/><path d="m12 18 4.5-6.5"/>',
-  idCard: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.7-1.5 1.8-2 3-2s2.3.5 3 2M14 10h5M14 14h4"/>',
-  binoculars: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M10 16h4M2.5 13.5 5 4h3.5l1.5 9M21.5 13.5 19 4h-3.5L14 13"/>',
-  spy: '<path d="M2 11h20M5 11l2-6.5h10l2 6.5"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M10 16.5h4"/>',
-  hideMoves: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/><path d="M2 2l20 20"/>',
-  switchWait: '<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',
-  pauseAnim: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
-  brush: '<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 9.4 12z"/><path d="M9 13c-2 0-4 1.5-4 4 0 1.5-1 2.5-3 3 2.5 1.5 7 1.5 8.5-1 .8-1.3.8-2.8 0-3.5z"/>',
-  editList: '<path d="M3 6h10M3 12h7M3 18h5"/><path d="M18 9a2 2 0 1 1 3 3l-7 7-3 1 1-3z"/>',
-  shieldHalf: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path fill="currentColor" stroke="none" d="M12 3 5 5.6V12c0 5 5.8 8.5 7 9.1z"/>',
-  removeMon: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
-  folderPlus: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
-  addMon: '<circle cx="10" cy="13" r="7.5"/><path d="M2.5 13h4.5M13 13h4.5"/><circle cx="10" cy="13" r="2"/><path d="M20 2v6M17 5h6"/>',
-  logSide: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M17.5 8h1M17.5 11h1M17.5 14h1"/>',
-  logMid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M8 9.5h8M8 14.5h8"/>',
-  undo: '<path d="M3.5 12A8.5 8.5 0 1 0 6 6L3 8.5"/><path d="M3 3.5v5h5"/>',
-  redo: '<path d="M20.5 12A8.5 8.5 0 1 1 18 6l3 2.5"/><path d="M21 3.5v5h-5"/>',
-  potionMax: '<path d="M7 3h6M8 3v5l-4.5 8.5A2.4 2.4 0 0 0 5.6 20h8.8a2.4 2.4 0 0 0 2.1-3.5L12 8V3"/><path d="M5.5 14h9"/><path d="M20 2v6M17 5h6"/>',
-  reviveMax: '<path d="M10 3 17 12l-7 9-7-9z"/><path d="M10 8v8M7 12h6"/><path d="M20 2v6M17 5h6"/>',
-  stepsAll: '<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/><path d="M20 1.5v5M17.5 4h5"/>',
-  dmgEst: '<path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11.5c-2 5-9 9.5-9 9.5z"/><path d="M8.5 12h7"/>',
   gastro: '<path d="M5 20 12 4l7 16M8 14h8"/><path d="M3 3l18 18"/>',
   truant: '<path d="M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 17v2M19 17v2"/>',
-  rampage: '<path d="M9 3c0 3-1 5-3 6M15 3c0 3 1 5 3 6M9 21c0-3-1-5-3-6M15 21c0-3 1-5 3-6"/><path d="M3 9c3 0 5 1 6 3M21 9c-3 0-5 1-6 3"/>',
-  themeLight: '<circle cx="12" cy="12" r="5"/><path d="M12 7a5 5 0 0 1 0 10z" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>',
+  rampage: '<path d="M10 3v3.5A3.5 3.5 0 0 1 6.5 10H3M14 3v3.5a3.5 3.5 0 0 0 3.5 3.5H21M10 21v-3.5A3.5 3.5 0 0 0 6.5 14H3M14 21v-3.5a3.5 3.5 0 0 1 3.5-3.5H21"/>',
 };
 // Ícones copiados de sprites (item Potion e o ícone do Arceus), convertidos para UMA cor (currentColor) com tons de opacidade
 const SPRITE_ICONS = {
@@ -1545,7 +1518,7 @@ const EMOJI_MONO = {
   '🧸':'substitute','↩':'undoArrow','⏱':'timer','📏':'ruler','👁':'eye','🙈':'eyeOff','🕵':'eyeOff','🗑':'trash','📍':'spikes','☠':'skull','🪨':'rock',
   '🕸':'web','🔩':'nut','🪞':'mirror','💡':'bulb','🌌':'sparkles','✨':'sparkles','🐙':'octopus','🧚':'wand','🧣':'choiceLock','🦠':'toxicSpikes','🛬':'smacked','⛓':'chain','😠':'angry','🚫':'gastro','🎭':'mask',
   '🔹':'diamond','🔸':'diamond','💎':'gem','🤝':'handshake','🟰':'equals','🕒':'clock','⏩':'ff','📦':'box','📊':'chart','🧠':'brain','✏':'pencil',
-  '⏸':'pauseAnim','🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
+  '🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
   '🌧':'rain','🏜':'sand','💧':'drop','💨':'wind','🔮':'psychic','🌫':'mist','🖥':'laptop','📐':'ruler','🔧':'gear','🎮':'gear',
 };
 const EMOJI_RE = new RegExp('(' + Object.keys(EMOJI_MONO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\uFE0E)\uFE0F?|\uFE0F', 'gu');   // com U+FE0E (texto, ex.: ⚡︎) fica como está
@@ -1728,8 +1701,9 @@ const TERRAIN_ABILITY_MAP = {'Electric Surge':'electric','Grassy Surge':'grassy'
 const STATUS_OPTIONS = ['Healthy','Poisoned','Badly Poisoned','Burned','Paralyzed','Asleep','Frozen'];
 
 // Golpes de proteção acrescentados só para a BATALHA: não entram na contagem mostrada na aba Calculadora ("N golpes de status").
-const BATTLE_ONLY_STATUS = new Set(['baneful bunker','burning bulwark',"king's shield",'obstruct','silk trap','spiky shield','crafty shield','mat block','quick guard','wide guard','endure','heal order','soft-boiled','floral healing']);   // fora da contagem da Calculadora
+const BATTLE_ONLY_STATUS = new Set(['doodle','baneful bunker','burning bulwark',"king's shield",'obstruct','silk trap','spiky shield','crafty shield','mat block','quick guard','wide guard','endure','heal order','soft-boiled','floral healing']);   // fora da contagem da Calculadora
 const HARDCODED_STATUS_MOVES = {
+  'doodle': { Name:'Doodle', Type:'Normal', Category:'Status', Accuracy:100, PP:10, IsStatus:true },   // Beta 99: ainda não está na planilha
   'baneful bunker': { Name:'Baneful Bunker', Type:'Poison', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
   'burning bulwark': { Name:'Burning Bulwark', Type:'Fire', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
   "king's shield": { Name:"King's Shield", Type:'Steel', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
@@ -2299,6 +2273,7 @@ function parseBlock(block){
     else if(line.startsWith('-')) poke.moves.push(line.replace(/^-/,'').trim());
   }
   if(!poke.nature || !NATURES[poke.nature]) poke.nature = 'Serious';
+  ensureGender(poke);   // Beta 99
   return poke;
 }
 function parseEVs(str){
@@ -2332,10 +2307,44 @@ function mergeMovesFromBuild(parsed, cur){
 function natureMult(nature, stat){ const m = NATURES[nature]||{}; return m[stat]!==undefined?m[stat]:1.0; }
 function baseNameOf(name){ return normKey(String(name).split('-')[0]); }
 function limparNomeParaBusca(name){ return String(name).replace(/\s*\([MFmf]\)\s*$/,'').trim(); }
+// ===== Beta 99: atributo OCULTO Gender (Male / Female / Genderless) — ainda não aparece nem muda nada (batalha e Calculadora) =====
+//  Tabela do usuário (+ formas do Showdown). Valor = M (só macho), F (só fêmea), N (sem gênero) ou a chance de ser FÊMEA
+//  (0.125 = 1♀:7♂ · 0.25 = 1♀:3♂ · 0.75 = 3♀:1♂ · 0.875 = 7♀:1♂). Não listado = 1:1. Megas e formas herdam da espécie base
+//  (a busca tira os sufixos "-Forma" do fim até achar). Pikachu comum 1:1 · Pikachu de boné = M · Pikachu Cosplay = F ·
+//  Greninja 1♀:7♂ · Greninja-Bond / Ash = M · Ursaluna-Bloodmoon = M · Meowstic / Indeedee / Basculegion / Oinkologne = M e a forma -F = F.
+const GENDER_GROUPS = {
+  'M': 'basculegion basculegionm braviary fezandipiti gallade greninjaash greninjabond grimmsnarl hitmonchan hitmonlee hitmontop impidimp indeedee indeedeem landorus latios meowstic meowsticm morgrem mothim munkidori nidoking nidoranm nidorino oinkologne oinkolognem okidogi pikachualola pikachuhoenn pikachukalos pikachuoriginal pikachupartner pikachusinnoh pikachuunova pikachuworld rufflet sawk tauros throh thundurus tornadus tyrogue ursalunabloodmoon volbeat',
+  '0.125': 'aerodactyl amaura anorith archen archeops armaldo aurorus bastiodon bayleef blastoise blaziken braixen brionne bulbasaur carracosta charizard charmander charmeleon chesnaught chespin chikorita chimchar cinderace combee combusken cradily cranidos crocalor croconaw cyndaquil dartrix decidueye delphox dewott drizzile eevee emboar empoleon espeon fennekin feraligatr flareon floragato froakie frogadier fuecoco glaceon greninja grookey grotle grovyle incineroar infernape inteleon ivysaur jolteon kabuto kabutops leafeon lileep litten lucario marshtomp meganium meowscarada monferno mudkip omanyte omastar oshawott panpour pansage pansear pignite piplup popplio primarina prinplup quaquaval quaxly quaxwell quilava quilladin raboot rampardos relicanth rillaboom rowlet salandit samurott sceptile scorbunny serperior servine shieldon simipour simisage simisear skeledirge snivy snorlax sobble sprigatito squirtle swampert sylveon tepig thwackey tirtouga togekiss togetic torchic torracat torterra totodile treecko turtwig typhlosion tyrantrum tyrunt umbreon vaporeon venusaur wartortle zoroark zorua',
+  '0.5': 'pikachu',
+  '0.25': 'abra alakazam arcanine conkeldurr electabuzz electivire elekid growlithe gurdurr hariyama kadabra machamp machoke machop magby magmar magmortar makuhita timburr',
+  '0.75': 'azurill cinccino clefable clefairy cleffa comfey corsola cursola delcatty glameow gothita gothitelle gothorita granbull igglybuff jigglypuff luvdisc minccino ninetales oricorio purugly skitty snubbull vulpix wigglytuff',
+  '0.875': 'litleo pyroar',
+  'F': 'alcremie basculegionf blissey bounsweet chansey cresselia enamorus flabebe floette florges froslass happiny hatenna hatterene hattrem illumise indeedeef jynx kangaskhan latias lilligant mandibuzz meowsticf milcery miltank nidoqueen nidoranf nidorina ogerpon oinkolognef petilil pichu pichuspikyeared pikachubelle pikachucosplay pikachulibre pikachuphd pikachupopstar pikachurockstar salazzle smoochum steenee tinkatink tinkaton tinkatuff tsareena vespiquen vullaby wormadam',
+  'N': 'arceus arctovish arctozolt articuno azelf baltoy beldum blacephalon brutebonnet buzzwole calyrex carbink celebi celesteela chienpao chiyu claydol cobalion cosmoem cosmog cryogonal darkrai deoxys dhelmise dialga diancie ditto dracovish dracozolt electrode entei eternatus falinks fluttermane genesect gholdengo gimmighoul giratina glastrier golett golurk gougingfire greattusk guzzlord hooh hoopa ironboulder ironbundle ironcrown ironhands ironjugulis ironleaves ironmoth ironthorns irontreads ironvaliant jirachi kartana keldeo klang klink klinklang koraidon kyurem lugia lunala lunatone magearna magnemite magneton manaphy marshadow maushold melmetal meloetta meltan mesprit metagross metang mew mewtwo miraidon moltres naganadel necrozma nihilego palkia pecharunt pheromosa phione poipole poltchageist polteageist porygon porygon2 porygonz ragingbolt raikou regidrago regieleki regigigas reshiram roaringmoon sandyshocks screamtail shaymin shedinja silvally sinistcha sinistea slitherwing solgaleo solrock spectrier stakataka starmie staryu suicune tandemaus tapubulu tapufini tapukoko tapulele terrakion tinglu typenull unown uxie victini virizion volcanion voltorb walkingwake wochien xerneas xurkitree yveltal zacian zamazenta zapdos zarude zekrom zeraora zygarde',
+};
+const GENDER_RULE = (() => { const o = {}; Object.entries(GENDER_GROUPS).forEach(([v, ids]) => ids.split(' ').forEach(id => { o[id] = v === 'M' ? 0 : v === 'F' ? 1 : v === 'N' ? 'N' : Number(v); })); return o; })();
+function genderId(s){ return String(s || '').replace(/♂/g, 'm').replace(/♀/g, 'f').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+// Regra de gênero da espécie: 0..1 (chance de fêmea) ou 'N'.
+function genderRuleOf(name){
+  const segs = limparNomeParaBusca(name || '').split('-');
+  for(let k = segs.length; k > 0; k--){ const id = genderId(segs.slice(0, k).join('-')); if(id in GENDER_RULE) return GENDER_RULE[id]; }
+  return 0.5;
+}
+function genderValid(name, g){ const r = genderRuleOf(name); return r === 'N' ? g === 'N' : (g === 'M' ? r < 1 : g === 'F' ? r > 0 : false); }
+function rollGender(name){ const r = genderRuleOf(name); return r === 'N' ? 'N' : (Math.random() < r ? 'F' : 'M'); }   // Math.random: não mexe no RNG da batalha
+// Garante poke.gender: "(M)" / "(F)" do paste quando vale para a espécie; senão mantém o atual se ainda vale; senão sorteia pela proporção.
+function ensureGender(poke){
+  if(!poke || !poke.name) return poke;
+  const tag = (String(poke.name).match(/\(([MF])\)\s*$/i) || [])[1];
+  if(tag && genderValid(poke.name, tag.toUpperCase())) poke.gender = tag.toUpperCase();
+  else if(!genderValid(poke.name, poke.gender)) poke.gender = rollGender(poke.name);
+  return poke;
+}
 // Ícones pixelados do Pokémon Showdown (sprite sheet 40×30, 12 por linha). Tabela: id do Showdown → posição na sheet.
 const PK_ICON_IDX = {"bulbasaur":1,"ivysaur":2,"venusaur":3,"venusaurmega":1320,"venusaurgmax":1397,"charmander":4,"charmeleon":5,"charizard":6,"charizardmegax":1321,"charizardmegay":1322,"charizardgmax":1370,"squirtle":7,"wartortle":8,"blastoise":9,"blastoisemega":1323,"blastoisegmax":1398,"caterpie":10,"metapod":11,"butterfree":12,"butterfreegmax":1371,"weedle":13,"kakuna":14,"beedrill":15,"beedrillmega":1324,"pidgey":16,"pidgeotto":17,"pidgeot":18,"pidgeotmega":1325,"rattata":19,"rattataalola":1151,"raticate":20,"raticatealola":1152,"raticatealolatotem":1152,"spearow":21,"fearow":22,"ekans":23,"arbok":24,"pikachu":25,"pikachucosplay":1039,"pikachurockstar":1038,"pikachubelle":1034,"pikachupopstar":1037,"pikachuphd":1036,"pikachulibre":1035,"pikachuoriginal":1185,"pikachuhoenn":1186,"pikachusinnoh":1187,"pikachuunova":1188,"pikachukalos":1189,"pikachualola":1190,"pikachupartner":1191,"pikachustarter":1196,"pikachugmax":1372,"pikachuworld":1231,"raichu":26,"raichualola":1153,"raichumegax":1430,"raichumegay":1431,"sandshrew":27,"sandshrewalola":1154,"sandslash":28,"sandslashalola":1155,"nidoranf":29,"nidorina":30,"nidoqueen":31,"nidoranm":32,"nidorino":33,"nidoking":34,"clefairy":35,"clefable":36,"clefablemega":1404,"vulpix":37,"vulpixalola":1156,"ninetales":38,"ninetalesalola":1157,"jigglypuff":39,"wigglytuff":40,"zubat":41,"golbat":42,"oddish":43,"gloom":44,"vileplume":45,"paras":46,"parasect":47,"venonat":48,"venomoth":49,"diglett":50,"diglettalola":1158,"dugtrio":51,"dugtrioalola":1159,"meowth":52,"meowthalola":1160,"meowthgalar":1198,"meowthgmax":1373,"persian":53,"persianalola":1161,"psyduck":54,"golduck":55,"mankey":56,"primeape":57,"growlithe":58,"growlithehisui":1238,"arcanine":59,"arcaninehisui":1239,"poliwag":60,"poliwhirl":61,"poliwrath":62,"abra":63,"kadabra":64,"alakazam":65,"alakazammega":1326,"machop":66,"machoke":67,"machamp":68,"machampgmax":1374,"bellsprout":69,"weepinbell":70,"victreebel":71,"victreebelmega":1405,"tentacool":72,"tentacruel":73,"geodude":74,"geodudealola":1162,"graveler":75,"graveleralola":1163,"golem":76,"golemalola":1164,"ponyta":77,"ponytagalar":1199,"rapidash":78,"rapidashgalar":1200,"slowpoke":79,"slowpokegalar":1228,"slowbro":80,"slowbromega":1327,"slowbrogalar":1229,"magnemite":81,"magneton":82,"farfetchd":83,"farfetchdgalar":1201,"doduo":84,"dodrio":85,"seel":86,"dewgong":87,"grimer":88,"grimeralola":1165,"muk":89,"mukalola":1166,"shellder":90,"cloyster":91,"gastly":92,"haunter":93,"gengar":94,"gengarmega":1328,"gengargmax":1375,"onix":95,"drowzee":96,"hypno":97,"krabby":98,"kingler":99,"kinglergmax":1376,"voltorb":100,"voltorbhisui":1240,"electrode":101,"electrodehisui":1241,"exeggcute":102,"exeggutor":103,"exeggutoralola":1167,"cubone":104,"marowak":105,"marowakalola":1168,"marowakalolatotem":1168,"hitmonlee":106,"hitmonchan":107,"lickitung":108,"koffing":109,"weezing":110,"weezinggalar":1202,"rhyhorn":111,"rhydon":112,"chansey":113,"tangela":114,"kangaskhan":115,"kangaskhanmega":1329,"horsea":116,"seadra":117,"goldeen":118,"seaking":119,"staryu":120,"starmie":121,"starmiemega":1406,"mrmime":122,"mrmimegalar":1203,"scyther":123,"jynx":124,"electabuzz":125,"magmar":126,"pinsir":127,"pinsirmega":1330,"tauros":128,"taurospaldeacombat":1256,"taurospaldeablaze":1257,"taurospaldeaaqua":1258,"magikarp":129,"gyarados":130,"gyaradosmega":1331,"lapras":131,"laprasgmax":1377,"ditto":132,"eevee":133,"eeveestarter":1197,"eeveegmax":1378,"vaporeon":134,"jolteon":135,"flareon":136,"porygon":137,"omanyte":138,"omastar":139,"kabuto":140,"kabutops":141,"aerodactyl":142,"aerodactylmega":1332,"snorlax":143,"snorlaxgmax":1379,"articuno":144,"articunogalar":1232,"zapdos":145,"zapdosgalar":1233,"moltres":146,"moltresgalar":1234,"dratini":147,"dragonair":148,"dragonite":149,"dragonitemega":1407,"mewtwo":150,"mewtwomegax":1333,"mewtwomegay":1334,"mew":151,"chikorita":152,"bayleef":153,"meganium":154,"meganiummega":1408,"cyndaquil":155,"quilava":156,"typhlosion":157,"typhlosionhisui":1242,"totodile":158,"croconaw":159,"feraligatr":160,"feraligatrmega":1409,"sentret":161,"furret":162,"hoothoot":163,"noctowl":164,"ledyba":165,"ledian":166,"spinarak":167,"ariados":168,"crobat":169,"chinchou":170,"lanturn":171,"pichu":172,"pichuspikyeared":172,"cleffa":173,"igglybuff":174,"togepi":175,"togetic":176,"natu":177,"xatu":178,"mareep":179,"flaaffy":180,"ampharos":181,"ampharosmega":1335,"bellossom":182,"marill":183,"azumarill":184,"sudowoodo":185,"politoed":186,"hoppip":187,"skiploom":188,"jumpluff":189,"aipom":190,"sunkern":191,"sunflora":192,"yanma":193,"wooper":194,"wooperpaldea":1259,"quagsire":195,"espeon":196,"umbreon":197,"murkrow":198,"slowking":199,"slowkinggalar":1235,"misdreavus":200,"unown":201,"unownb":1042,"unownc":1043,"unownd":1044,"unowne":1045,"unownf":1046,"unowng":1047,"unownh":1048,"unowni":1049,"unownj":1050,"unownk":1051,"unownl":1052,"unownm":1053,"unownn":1054,"unowno":1055,"unownp":1056,"unownq":1057,"unownr":1058,"unowns":1059,"unownt":1060,"unownu":1061,"unownv":1062,"unownw":1063,"unownx":1064,"unowny":1065,"unownz":1066,"unownexclamation":1040,"unownquestion":1041,"wobbuffet":202,"girafarig":203,"pineco":204,"forretress":205,"dunsparce":206,"gligar":207,"steelix":208,"steelixmega":1336,"snubbull":209,"granbull":210,"qwilfish":211,"qwilfishhisui":1243,"scizor":212,"scizormega":1337,"shuckle":213,"heracross":214,"heracrossmega":1338,"sneasel":215,"sneaselhisui":1244,"teddiursa":216,"ursaring":217,"slugma":218,"magcargo":219,"swinub":220,"piloswine":221,"corsola":222,"corsolagalar":1204,"remoraid":223,"octillery":224,"delibird":225,"mantine":226,"skarmory":227,"skarmorymega":1410,"houndour":228,"houndoom":229,"houndoommega":1339,"kingdra":230,"phanpy":231,"donphan":232,"porygon2":233,"stantler":234,"smeargle":235,"tyrogue":236,"hitmontop":237,"smoochum":238,"elekid":239,"magby":240,"miltank":241,"blissey":242,"raikou":243,"entei":244,"suicune":245,"larvitar":246,"pupitar":247,"tyranitar":248,"tyranitarmega":1340,"lugia":249,"hooh":250,"celebi":251,"treecko":252,"grovyle":253,"sceptile":254,"sceptilemega":1341,"torchic":255,"combusken":256,"blaziken":257,"blazikenmega":1342,"mudkip":258,"marshtomp":259,"swampert":260,"swampertmega":1343,"poochyena":261,"mightyena":262,"zigzagoon":263,"zigzagoongalar":1205,"linoone":264,"linoonegalar":1206,"wurmple":265,"silcoon":266,"beautifly":267,"cascoon":268,"dustox":269,"lotad":270,"lombre":271,"ludicolo":272,"seedot":273,"nuzleaf":274,"shiftry":275,"taillow":276,"swellow":277,"wingull":278,"pelipper":279,"ralts":280,"kirlia":281,"gardevoir":282,"gardevoirmega":1344,"surskit":283,"masquerain":284,"shroomish":285,"breloom":286,"slakoth":287,"vigoroth":288,"slaking":289,"nincada":290,"ninjask":291,"shedinja":292,"whismur":293,"loudred":294,"exploud":295,"makuhita":296,"hariyama":297,"azurill":298,"nosepass":299,"skitty":300,"delcatty":301,"sableye":302,"sableyemega":1345,"mawile":303,"mawilemega":1346,"aron":304,"lairon":305,"aggron":306,"aggronmega":1347,"meditite":307,"medicham":308,"medichammega":1348,"electrike":309,"manectric":310,"manectricmega":1349,"plusle":311,"minun":312,"volbeat":313,"illumise":314,"roselia":315,"gulpin":316,"swalot":317,"carvanha":318,"sharpedo":319,"sharpedomega":1350,"wailmer":320,"wailord":321,"numel":322,"camerupt":323,"cameruptmega":1351,"torkoal":324,"spoink":325,"grumpig":326,"spinda":327,"trapinch":328,"vibrava":329,"flygon":330,"cacnea":331,"cacturne":332,"swablu":333,"altaria":334,"altariamega":1352,"zangoose":335,"seviper":336,"lunatone":337,"solrock":338,"barboach":339,"whiscash":340,"corphish":341,"crawdaunt":342,"baltoy":343,"claydol":344,"lileep":345,"cradily":346,"anorith":347,"armaldo":348,"feebas":349,"milotic":350,"castform":351,"castformsunny":1069,"castformrainy":1067,"castformsnowy":1068,"kecleon":352,"shuppet":353,"banette":354,"banettemega":1353,"duskull":355,"dusclops":356,"tropius":357,"chimecho":358,"chimechomega":1432,"absol":359,"absolmega":1354,"absolmegaz":1433,"wynaut":360,"snorunt":361,"glalie":362,"glaliemega":1355,"spheal":363,"sealeo":364,"walrein":365,"clamperl":366,"huntail":367,"gorebyss":368,"relicanth":369,"luvdisc":370,"bagon":371,"shelgon":372,"salamence":373,"salamencemega":1356,"beldum":374,"metang":375,"metagross":376,"metagrossmega":1357,"regirock":377,"regice":378,"registeel":379,"latias":380,"latiasmega":1358,"latios":381,"latiosmega":1359,"kyogre":382,"kyogreprimal":1360,"groudon":383,"groudonprimal":1361,"rayquaza":384,"rayquazamega":1362,"jirachi":385,"deoxys":386,"deoxysattack":1070,"deoxysdefense":1071,"deoxysspeed":1072,"turtwig":387,"grotle":388,"torterra":389,"chimchar":390,"monferno":391,"infernape":392,"piplup":393,"prinplup":394,"empoleon":395,"starly":396,"staravia":397,"staraptor":398,"staraptormega":1434,"bidoof":399,"bibarel":400,"kricketot":401,"kricketune":402,"shinx":403,"luxio":404,"luxray":405,"budew":406,"roserade":407,"cranidos":408,"rampardos":409,"shieldon":410,"bastiodon":411,"burmy":412,"burmysandy":1073,"burmytrash":1074,"wormadam":413,"wormadamsandy":1075,"wormadamtrash":1076,"mothim":414,"combee":415,"vespiquen":416,"pachirisu":417,"buizel":418,"floatzel":419,"cherubi":420,"cherrim":421,"cherrimsunshine":1077,"shellos":422,"shelloseast":1078,"gastrodon":423,"gastrodoneast":1079,"ambipom":424,"drifloon":425,"drifblim":426,"buneary":427,"lopunny":428,"lopunnymega":1363,"mismagius":429,"honchkrow":430,"glameow":431,"purugly":432,"chingling":433,"stunky":434,"skuntank":435,"bronzor":436,"bronzong":437,"bonsly":438,"mimejr":439,"happiny":440,"chatot":441,"spiritomb":442,"gible":443,"gabite":444,"garchomp":445,"garchompmega":1364,"garchompmegaz":1435,"munchlax":446,"riolu":447,"lucario":448,"lucariomega":1365,"lucariomegaz":1436,"hippopotas":449,"hippowdon":450,"skorupi":451,"drapion":452,"croagunk":453,"toxicroak":454,"carnivine":455,"finneon":456,"lumineon":457,"mantyke":458,"snover":459,"abomasnow":460,"abomasnowmega":1366,"weavile":461,"magnezone":462,"lickilicky":463,"rhyperior":464,"tangrowth":465,"electivire":466,"magmortar":467,"togekiss":468,"yanmega":469,"leafeon":470,"glaceon":471,"gliscor":472,"mamoswine":473,"porygonz":474,"gallade":475,"gallademega":1367,"probopass":476,"dusknoir":477,"froslass":478,"froslassmega":1411,"rotom":479,"rotomheat":1082,"rotomwash":1084,"rotomfrost":1081,"rotomfan":1080,"rotommow":1083,"uxie":480,"mesprit":481,"azelf":482,"dialga":483,"dialgaorigin":1269,"palkia":484,"palkiaorigin":1270,"heatran":485,"heatranmega":1437,"regigigas":486,"giratina":487,"giratinaorigin":1085,"cresselia":488,"phione":489,"manaphy":490,"darkrai":491,"darkraimega":1438,"shaymin":492,"shayminsky":1086,"arceus":493,"arceusbug":1278,"arceusdark":1279,"arceusdragon":1280,"arceuselectric":1281,"arceusfairy":1282,"arceusfighting":1283,"arceusfire":1284,"arceusflying":1285,"arceusghost":1286,"arceusgrass":1287,"arceusground":1288,"arceusice":1289,"arceuspoison":1290,"arceuspsychic":1291,"arceusrock":1292,"arceussteel":1293,"arceuswater":1294,"victini":494,"snivy":495,"servine":496,"serperior":497,"tepig":498,"pignite":499,"emboar":500,"emboarmega":1412,"oshawott":501,"dewott":502,"samurott":503,"samurotthisui":1245,"patrat":504,"watchog":505,"lillipup":506,"herdier":507,"stoutland":508,"purrloin":509,"liepard":510,"pansage":511,"simisage":512,"pansear":513,"simisear":514,"panpour":515,"simipour":516,"munna":517,"musharna":518,"pidove":519,"tranquill":520,"unfezant":521,"blitzle":522,"zebstrika":523,"roggenrola":524,"boldore":525,"gigalith":526,"woobat":527,"swoobat":528,"drilbur":529,"excadrill":530,"excadrillmega":1413,"audino":531,"audinomega":1368,"timburr":532,"gurdurr":533,"conkeldurr":534,"tympole":535,"palpitoad":536,"seismitoad":537,"throh":538,"sawk":539,"sewaddle":540,"swadloon":541,"leavanny":542,"venipede":543,"whirlipede":544,"scolipede":545,"scolipedemega":1414,"cottonee":546,"whimsicott":547,"petilil":548,"lilligant":549,"lilliganthisui":1246,"basculin":550,"basculinbluestriped":1088,"basculinwhitestriped":1271,"sandile":551,"krokorok":552,"krookodile":553,"darumaka":554,"darumakagalar":1207,"darmanitan":555,"darmanitanzen":1089,"darmanitangalar":1208,"darmanitangalarzen":1209,"maractus":556,"dwebble":557,"crustle":558,"scraggy":559,"scrafty":560,"scraftymega":1415,"sigilyph":561,"yamask":562,"yamaskgalar":1210,"cofagrigus":563,"tirtouga":564,"carracosta":565,"archen":566,"archeops":567,"trubbish":568,"garbodor":569,"garbodorgmax":1380,"zorua":570,"zoruahisui":1247,"zoroark":571,"zoroarkhisui":1248,"minccino":572,"cinccino":573,"gothita":574,"gothorita":575,"gothitelle":576,"solosis":577,"duosion":578,"reuniclus":579,"ducklett":580,"swanna":581,"vanillite":582,"vanillish":583,"vanilluxe":584,"deerling":585,"deerlingsummer":1091,"deerlingautumn":1090,"deerlingwinter":1092,"sawsbuck":586,"sawsbucksummer":1094,"sawsbuckautumn":1093,"sawsbuckwinter":1095,"emolga":587,"karrablast":588,"escavalier":589,"foongus":590,"amoonguss":591,"frillish":592,"jellicent":593,"alomomola":594,"joltik":595,"galvantula":596,"ferroseed":597,"ferrothorn":598,"klink":599,"klang":600,"klinklang":601,"tynamo":602,"eelektrik":603,"eelektross":604,"eelektrossmega":1416,"elgyem":605,"beheeyem":606,"litwick":607,"lampent":608,"chandelure":609,"chandeluremega":1417,"axew":610,"fraxure":611,"haxorus":612,"cubchoo":613,"beartic":614,"cryogonal":615,"shelmet":616,"accelgor":617,"stunfisk":618,"stunfiskgalar":1211,"mienfoo":619,"mienshao":620,"druddigon":621,"golett":622,"golurk":623,"golurkmega":1439,"pawniard":624,"bisharp":625,"bouffalant":626,"rufflet":627,"braviary":628,"braviaryhisui":1249,"vullaby":629,"mandibuzz":630,"heatmor":631,"durant":632,"deino":633,"zweilous":634,"hydreigon":635,"larvesta":636,"volcarona":637,"cobalion":638,"terrakion":639,"virizion":640,"tornadus":641,"tornadustherian":1098,"thundurus":642,"thundurustherian":1099,"reshiram":643,"zekrom":644,"landorus":645,"landorustherian":1100,"kyurem":646,"kyuremblack":1101,"kyuremwhite":1102,"keldeo":647,"keldeoresolute":1103,"meloetta":648,"meloettapirouette":1104,"genesect":649,"genesectdouse":1295,"genesectshock":1296,"genesectburn":1297,"genesectchill":1298,"chespin":650,"quilladin":651,"chesnaught":652,"chesnaughtmega":1418,"fennekin":653,"braixen":654,"delphox":655,"delphoxmega":1419,"froakie":656,"frogadier":657,"greninja":658,"greninjabond":658,"greninjaash":1169,"greninjamega":1420,"bunnelby":659,"diggersby":660,"fletchling":661,"fletchinder":662,"talonflame":663,"scatterbug":664,"spewpa":665,"vivillon":666,"vivillonarchipelago":1105,"vivilloncontinental":1106,"vivillonelegant":1107,"vivillongarden":1109,"vivillonhighplains":1110,"vivillonicysnow":1111,"vivillonjungle":1112,"vivillonmarine":1113,"vivillonmodern":1114,"vivillonmonsoon":1115,"vivillonocean":1116,"vivillonpolar":1118,"vivillonriver":1119,"vivillonsandstorm":1120,"vivillonsavanna":1121,"vivillonsun":1122,"vivillontundra":1123,"vivillonfancy":1108,"vivillonpokeball":1117,"litleo":667,"pyroar":668,"pyroarmega":1421,"flabebe":669,"flabebeblue":1125,"flabebeorange":1126,"flabebewhite":1127,"flabebeyellow":1128,"floette":670,"floetteblue":1129,"floetteorange":1131,"floettewhite":1132,"floetteyellow":1133,"floetteeternal":1130,"floettemega":1422,"florges":671,"florgesblue":1134,"florgesorange":1135,"florgeswhite":1136,"florgesyellow":1137,"skiddo":672,"gogoat":673,"pancham":674,"pangoro":675,"furfrou":676,"furfroudandy":1138,"furfroudebutante":1139,"furfroudiamond":1140,"furfrouheart":1141,"furfroukabuki":1142,"furfroulareine":1143,"furfroumatron":1144,"furfroupharaoh":1145,"furfroustar":1146,"espurr":677,"meowstic":678,"meowsticf":1147,"meowsticmmega":1440,"meowsticfmega":1440,"honedge":679,"doublade":680,"aegislash":681,"aegislashblade":1148,"spritzee":682,"aromatisse":683,"swirlix":684,"slurpuff":685,"inkay":686,"malamar":687,"malamarmega":1423,"binacle":688,"barbaracle":689,"barbaraclemega":1424,"skrelp":690,"dragalge":691,"dragalgemega":1425,"clauncher":692,"clawitzer":693,"helioptile":694,"heliolisk":695,"tyrunt":696,"tyrantrum":697,"amaura":698,"aurorus":699,"sylveon":700,"hawlucha":701,"hawluchamega":1426,"dedenne":702,"carbink":703,"goomy":704,"sliggoo":705,"sliggoohisui":1250,"goodra":706,"goodrahisui":1251,"klefki":707,"phantump":708,"trevenant":709,"pumpkaboo":710,"pumpkaboosmall":710,"pumpkaboolarge":710,"pumpkaboosuper":710,"gourgeist":711,"gourgeistsmall":711,"gourgeistlarge":711,"gourgeistsuper":711,"bergmite":712,"avalugg":713,"avalugghisui":1252,"noibat":714,"noivern":715,"xerneas":716,"xerneasneutral":1149,"yveltal":717,"zygarde":718,"zygarde10":1170,"zygardecomplete":1171,"zygardemega":1427,"diancie":719,"dianciemega":1369,"hoopa":720,"hoopaunbound":1150,"volcanion":721,"rowlet":722,"dartrix":723,"decidueye":724,"decidueyehisui":1253,"litten":725,"torracat":726,"incineroar":727,"popplio":728,"brionne":729,"primarina":730,"pikipek":731,"trumbeak":732,"toucannon":733,"yungoos":734,"gumshoos":735,"gumshoostotem":735,"grubbin":736,"charjabug":737,"vikavolt":738,"vikavolttotem":738,"crabrawler":739,"crabominable":740,"crabominablemega":1441,"oricorio":741,"oricoriopompom":1172,"oricoriopau":1173,"oricoriosensu":1174,"cutiefly":742,"ribombee":743,"ribombeetotem":743,"rockruff":744,"rockruffdusk":744,"lycanroc":745,"lycanrocmidnight":1175,"lycanrocdusk":1192,"wishiwashi":746,"wishiwashischool":1176,"mareanie":747,"toxapex":748,"mudbray":749,"mudsdale":750,"dewpider":751,"araquanid":752,"araquanidtotem":752,"fomantis":753,"lurantis":754,"lurantistotem":754,"morelull":755,"shiinotic":756,"salandit":757,"salazzle":758,"salazzletotem":758,"stufful":759,"bewear":760,"bounsweet":761,"steenee":762,"tsareena":763,"comfey":764,"oranguru":765,"passimian":766,"wimpod":767,"golisopod":768,"golisopodmega":1442,"sandygast":769,"palossand":770,"pyukumuku":771,"typenull":772,"silvally":773,"silvallybug":1299,"silvallydark":1300,"silvallydragon":1301,"silvallyelectric":1302,"silvallyfairy":1303,"silvallyfighting":1304,"silvallyfire":1305,"silvallyflying":1306,"silvallyghost":1307,"silvallygrass":1308,"silvallyground":1309,"silvallyice":1310,"silvallypoison":1311,"silvallypsychic":1312,"silvallyrock":1313,"silvallysteel":1314,"silvallywater":1315,"minior":774,"miniororange":1178,"minioryellow":1179,"miniorgreen":1180,"miniorblue":1181,"miniorindigo":1182,"miniorviolet":1183,"miniormeteor":1177,"komala":775,"turtonator":776,"togedemaru":777,"togedemarutotem":777,"mimikyu":778,"mimikyubusted":778,"mimikyutotem":778,"mimikyubustedtotem":778,"bruxish":779,"drampa":780,"drampamega":1428,"dhelmise":781,"jangmoo":782,"hakamoo":783,"kommoo":784,"kommoototem":784,"tapukoko":785,"tapulele":786,"tapubulu":787,"tapufini":788,"cosmog":789,"cosmoem":790,"solgaleo":791,"lunala":792,"nihilego":793,"buzzwole":794,"pheromosa":795,"xurkitree":796,"celesteela":797,"kartana":798,"guzzlord":799,"necrozma":800,"necrozmaduskmane":1193,"necrozmadawnwings":1194,"necrozmaultra":1195,"magearna":801,"magearnaoriginal":1184,"magearnamega":1443,"magearnaoriginalmega":1444,"marshadow":802,"poipole":803,"naganadel":804,"stakataka":805,"blacephalon":806,"zeraora":807,"zeraoramega":1445,"meltan":808,"melmetal":809,"melmetalgmax":1381,"grookey":810,"thwackey":811,"rillaboom":812,"rillaboomgmax":1399,"scorbunny":813,"raboot":814,"cinderace":815,"cinderacegmax":1400,"sobble":816,"drizzile":817,"inteleon":818,"inteleongmax":1401,"skwovet":819,"greedent":820,"rookidee":821,"corvisquire":822,"corviknight":823,"corviknightgmax":1382,"blipbug":824,"dottler":825,"orbeetle":826,"orbeetlegmax":1383,"nickit":827,"thievul":828,"gossifleur":829,"eldegoss":830,"wooloo":831,"dubwool":832,"chewtle":833,"drednaw":834,"drednawgmax":1384,"yamper":835,"boltund":836,"rolycoly":837,"carkol":838,"coalossal":839,"coalossalgmax":1385,"applin":840,"flapple":841,"flapplegmax":1386,"appletun":842,"appletungmax":1387,"silicobra":843,"sandaconda":844,"sandacondagmax":1388,"cramorant":845,"cramorantgulping":1212,"cramorantgorging":1213,"arrokuda":846,"barraskewda":847,"toxel":848,"toxtricity":849,"toxtricitylowkey":1214,"toxtricitygmax":1389,"toxtricitylowkeygmax":1389,"sizzlipede":850,"centiskorch":851,"centiskorchgmax":1390,"clobbopus":852,"grapploct":853,"sinistea":854,"sinisteaantique":854,"polteageist":855,"polteageistantique":855,"hatenna":856,"hattrem":857,"hatterene":858,"hatterenegmax":1391,"impidimp":859,"morgrem":860,"grimmsnarl":861,"grimmsnarlgmax":1392,"obstagoon":862,"perrserker":863,"cursola":864,"sirfetchd":865,"mrrime":866,"runerigus":867,"milcery":868,"alcremie":869,"alcremierubycream":1215,"alcremiematchacream":1216,"alcremiemintcream":1217,"alcremielemoncream":1218,"alcremiesaltedcream":1219,"alcremierubyswirl":1220,"alcremiecaramelswirl":1221,"alcremierainbowswirl":1222,"alcremiegmax":1393,"falinks":870,"falinksmega":1429,"pincurchin":871,"snom":872,"frosmoth":873,"stonjourner":874,"eiscue":875,"eiscuenoice":1223,"indeedee":876,"indeedeef":1224,"morpeko":877,"morpekohangry":1225,"cufant":878,"copperajah":879,"copperajahgmax":1394,"dracozolt":880,"arctozolt":881,"dracovish":882,"arctovish":883,"duraludon":884,"duraludongmax":1395,"dreepy":885,"drakloak":886,"dragapult":887,"zacian":888,"zaciancrowned":1226,"zamazenta":889,"zamazentacrowned":1227,"eternatus":890,"eternatuseternamax":1396,"kubfu":891,"urshifu":892,"urshifurapidstrike":892,"urshifugmax":1402,"urshifurapidstrikegmax":1403,"zarude":893,"zarudedada":1230,"regieleki":894,"regidrago":895,"glastrier":896,"spectrier":897,"calyrex":898,"calyrexice":1236,"calyrexshadow":1237,"wyrdeer":899,"kleavor":900,"ursaluna":901,"ursalunabloodmoon":1272,"basculegion":902,"basculegionf":1254,"sneasler":903,"overqwil":904,"enamorus":905,"enamorustherian":1255,"sprigatito":906,"floragato":907,"meowscarada":908,"fuecoco":909,"crocalor":910,"skeledirge":911,"quaxly":912,"quaxwell":913,"quaquaval":914,"lechonk":915,"oinkologne":916,"oinkolognef":1260,"tarountula":917,"spidops":918,"nymble":919,"lokix":920,"pawmi":921,"pawmo":922,"pawmot":923,"tandemaus":924,"maushold":925,"mausholdfour":1262,"fidough":926,"dachsbun":927,"smoliv":928,"dolliv":929,"arboliva":930,"squawkabilly":931,"squawkabillyblue":1265,"squawkabillyyellow":1266,"squawkabillywhite":1267,"nacli":932,"naclstack":933,"garganacl":934,"charcadet":935,"armarouge":936,"ceruledge":937,"tadbulb":938,"bellibolt":939,"wattrel":940,"kilowattrel":941,"maschiff":942,"mabosstiff":943,"shroodle":944,"grafaiai":945,"bramblin":946,"brambleghast":947,"toedscool":948,"toedscruel":949,"klawf":950,"capsakid":951,"scovillain":952,"scovillainmega":1446,"rellor":953,"rabsca":954,"flittle":955,"espathra":956,"tinkatink":957,"tinkatuff":958,"tinkaton":959,"wiglett":960,"wugtrio":961,"bombirdier":962,"finizen":963,"palafin":964,"palafinhero":1261,"varoom":965,"revavroom":966,"cyclizar":967,"orthworm":968,"glimmet":969,"glimmora":970,"glimmoramega":1447,"greavard":971,"houndstone":972,"flamigo":973,"cetoddle":974,"cetitan":975,"veluza":976,"dondozo":977,"tatsugiri":978,"tatsugiridroopy":1263,"tatsugiristretchy":1264,"tatsugiricurlymega":1448,"tatsugiridroopymega":1449,"tatsugiristretchymega":1450,"annihilape":979,"clodsire":980,"farigiraf":981,"dudunsparce":982,"dudunsparcethreesegment":982,"kingambit":983,"greattusk":984,"screamtail":985,"brutebonnet":986,"fluttermane":987,"slitherwing":988,"sandyshocks":989,"irontreads":990,"ironbundle":991,"ironhands":992,"ironjugulis":993,"ironmoth":994,"ironthorns":995,"frigibax":996,"arctibax":997,"baxcalibur":998,"baxcaliburmega":1451,"gimmighoul":999,"gimmighoulroaming":1268,"gholdengo":1000,"wochien":1001,"chienpao":1002,"tinglu":1003,"chiyu":1004,"roaringmoon":1005,"ironvaliant":1006,"koraidon":1007,"miraidon":1008,"walkingwake":1009,"ironleaves":1010,"dipplin":1011,"poltchageist":1012,"poltchageistartisan":1012,"sinistcha":1013,"sinistchamasterpiece":1013,"okidogi":1014,"munkidori":1015,"fezandipiti":1016,"ogerpon":1017,"ogerponwellspring":1273,"ogerponhearthflame":1274,"ogerponcornerstone":1275,"ogerpontealtera":1017,"ogerponwellspringtera":1273,"ogerponhearthflametera":1274,"ogerponcornerstonetera":1275,"archaludon":1018,"hydrapple":1019,"gougingfire":1020,"ragingbolt":1021,"ironboulder":1022,"ironcrown":1023,"terapagos":1024,"terapagosterastal":1276,"terapagosstellar":1277,"pecharunt":1025,"missingno":0,"syclar":1596,"syclant":1560,"revenankh":1561,"embirch":1597,"flarelm":1598,"pyroak":1562,"breezi":1599,"fidgit":1563,"rebble":1611,"tactite":1612,"stratagem":1564,"privatyke":1613,"arghonaut":1565,"kitsunoh":1566,"cyclohm":1567,"colossoil":1568,"krilowatt":1569,"voodoll":1618,"voodoom":1570,"scratchet":1600,"tomohawk":1571,"necturine":1601,"necturna":1572,"mollux":1573,"cupra":1602,"argalis":1603,"aurumoth":1574,"brattler":1604,"malaconda":1575,"cawdet":1605,"cawmodore":1576,"volkritter":1606,"volkraken":1577,"snugglow":1607,"plasmanta":1578,"floatoy":1608,"caimanoe":1609,"naviathan":1579,"crucibelle":1580,"crucibellemega":1581,"pluffle":1610,"kerfluffle":1582,"pajantom":1583,"mumbao":1619,"jumbao":1584,"fawnifer":1620,"electrelk":1621,"caribolt":1585,"smogecko":1622,"smoguana":1623,"smokomodo":1586,"swirlpool":1624,"coribalis":1625,"snaelstrom":1587,"justyke":1626,"equilibra":1588,"solotl":1627,"astrolotl":1589,"miasmite":1628,"miasmaw":1590,"chromera":1591,"nohface":1614,"monohm":1615,"duohm":1616,"dorsoil":1629,"protowatt":1617,"venomicon":1592,"venomiconepilogue":1593,"saharascal":1630,"saharaja":1594,"ababo":1631,"scattervein":1632,"hemogoblin":1595,"cresceidon":1633,"chuggon":1636,"draggalong":1637,"chuggalong":1634,"flox":1640,"shox":1635,"ramnarok":1638,"ramnarokradiant":1639,"scraptor":-79,"obliteryx":1641,"pokestarsmeargle":-5,"pokestarufo":-5001,"pokestarufopropu1":-5001,"pokestarufo2":-5001,"pokestarbrycenman":-5002,"pokestarbrycenmanprop":-5002,"pokestarmt":-5003,"pokestarmtprop":-5003,"pokestarmt2":-5004,"pokestarmt2prop":-5004,"pokestartransport":-5005,"pokestartransportprop":-5005,"pokestargiant":-5006,"pokestargiant2":-5006,"pokestargiantpropo1":-5006,"pokestargiantpropo2":-5006,"pokestarhumanoid":-5007,"pokestarhumanoidprop":-5007,"pokestarmonster":-5008,"pokestarmonsterprop":-5008,"pokestarf00":-5009,"pokestarf00prop":-5009,"pokestarf002":-5010,"pokestarf002prop":-5010,"pokestarspirit":-5011,"pokestarspiritprop":-5011,"pokestarblackdoor":-5012,"pokestarblackdoorprop":-5012,"pokestarwhitedoor":-5013,"pokestarwhitedoorprop":-5013,"pokestarblackbelt":-5014,"pokestarblackbeltprop":-5014,"pokestarufopropu2":-5001};
 function pkIconIdx(name){
   let id = limparNomeParaBusca(name || '').toLowerCase().replace(/[^a-z0-9-]/g,'');
+  if(id === 'tatsugiri-mega') id = 'tatsugiri-curly-mega';   // Beta 99: sem a forma, a Mega usa o sprite da Curly (forma padrão)
   while(id){
     const k = id.replace(/-/g,'');
     if(PK_ICON_IDX[k] != null) return PK_ICON_IDX[k];
@@ -2351,6 +2360,17 @@ const CHOICE_SCARF_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAe
 const COND_ICON_SUB = monoIcon('substitute');   // Beta 89: ícone monocromático próprio (não é mais o sprite)
 const COND_ICON_SCARF = monoIcon('choiceScarf');   // Beta 89: ícone monocromático próprio (não é mais o sprite)
 const SUB_SPRITE_HTML = '<img class="sub-sprite" src="https://play.pokemonshowdown.com/sprites/substitutes/gen5/substitute.png" alt="Substitute" title="Substitute">';
+// Beta 99: Mega Tatsugiri — a Mega é uma só ("Tatsugiri-Mega"), mas o sprite depende da forma de origem (Curly / Droopy / Stretchy).
+function iconNameOf(p){
+  if(!p) return '';
+  const nm = p.name || '';
+  if(/^Tatsugiri-Mega\b/i.test(nm)){
+    const base = String(((typeof currentPokemons !== 'undefined' && p.pokeIdx != null && currentPokemons[p.pokeIdx]) || {}).name || '');
+    const f = (base.match(/Tatsugiri-(Curly|Droopy|Stretchy)/i) || [])[1] || 'Curly';
+    return 'Tatsugiri-' + f + '-Mega';
+  }
+  return nm;
+}
 function pkIcon(name, extraClass){
   const n = pkIconIdx(name);
   if(n == null) return '';
@@ -3246,7 +3266,7 @@ const PROTECT_MOVES = {
 //  Protegem o lado do usuário: wide (golpes em área, +3) · quick (golpes de prioridade, +3) · crafty (golpes de status dos oponentes, +3) · mat (golpes de dano, prioridade 0, 1º turno em campo)
 const PROTECT_SIDE_FLAG = { 'wide guard': 'wide', 'quick guard': 'quick', 'crafty shield': 'crafty', 'mat block': 'mat' };
 // Golpes que NÃO são afetados pela maioria das proteções
-const PROTECT_IGNORING = new Set(['Acupressure','Aromatic Mist','Block','Confide','Conversion 2','Curse','Decorate','Doom Desire','Feint','Flower Shield','Future Sight','Hold Hands','Hyper Drill','Hyperspace Fury','Hyperspace Hole','Mean Look','Mighty Cleave','Perish Song','Phantom Force','Play Nice','Psych Up','Roar','Role Play','Shadow Force','Sketch','Tearful Look','Teatime','Transform','Whirlwind'].map(normKey));
+const PROTECT_IGNORING = new Set(['Acupressure','Doodle','Aromatic Mist','Block','Confide','Conversion 2','Curse','Decorate','Doom Desire','Feint','Flower Shield','Future Sight','Hold Hands','Hyper Drill','Hyperspace Fury','Hyperspace Hole','Mean Look','Mighty Cleave','Perish Song','Phantom Force','Play Nice','Psych Up','Roar','Role Play','Shadow Force','Sketch','Tearful Look','Teatime','Transform','Whirlwind'].map(normKey));
 // Golpes que atravessam qualquer proteção E a levantam (sem sofrer o efeito de contato)
 const PROTECT_BREAKING = new Set(['Feint','Hyperspace Fury','Hyperspace Hole','Phantom Force','Shadow Force'].map(normKey));
 const PROTECT_HAZARDS = new Set(['stealth rock','spikes','toxic spikes','sticky web']);   // Crafty Shield não protege contra hazards
@@ -3476,7 +3496,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3685,9 +3705,26 @@ function abilityOverrideFor(pokeIdx){
   const sd = fieldSideOf(pokeIdx); if(!sd) return null;
   const v = volPeek(sd, pokeIdx);
   if(v.gastro) return '';
+  if(neutralizingGasSuppresses(pokeIdx)) return '';   // Beta 99: Neutralizing Gas
   if(v.abil) return v.abil;   // Entrainment / Mummy / Wandering Spirit / Power of Alchemy
   if(v.traced) return v.traced;
   return null;
+}
+// ===== Neutralizing Gas (Showdown abilities.ts neutralizinggas + sim/pokemon.ts ignoringAbility — Beta 99) =====
+//  Enquanto um Pokémon com Neutralizing Gas (não suprimido por Gastro Acid) está em campo, as habilidades de TODOS os outros
+//  ficam sem efeito (Truant incluído), exceto as 'cantsuppress' e quem segura Ability Shield. Ao sair, as habilidades voltam.
+const ABIL_CANT_SUPPRESS = new Set(['as one','battle bond','comatose','disguise','gulp missile','ice face','multitype','power construct','rks system','schooling','shields down','stance change','tera shift','zen mode','zero to hero']);
+function baseAbilityOfIdx(j){ const c = (typeof currentPokemons !== 'undefined' && currentPokemons[j]) || {}; return c.abilityUsed || c.ability || ''; }
+function neutralizingGasSuppresses(pokeIdx){
+  if(!battle || !battle.sides) return false;
+  const own = normKey(baseAbilityOfIdx(pokeIdx)), ov = volPeek(fieldSideOf(pokeIdx), pokeIdx), ownNow = normKey(ov.abil || ov.traced || own);
+  if(ownNow === 'neutralizing gas' || ABIL_CANT_SUPPRESS.has(ownNow)) return false;
+  if(normKey((typeof currentPokemons !== 'undefined' && currentPokemons[pokeIdx] || {}).item || '') === 'ability shield') return false;
+  return ['A','B'].some(sd2 => (battle.format === 'doubles' ? (battle.sides[sd2].active || []) : [battle.sides[sd2].activePokeIdx]).some(j => {
+    if(j == null || j === pokeIdx || !(battle.sides[sd2].hp[j] > 0)) return false;
+    const w = volPeek(sd2, j); if(w.gastro) return false;
+    return normKey(w.abil || w.traced || baseAbilityOfIdx(j)) === 'neutralizing gas';
+  }));
 }
 const TRACE_UNCOPYABLE = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','gulp missile','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','teraform zero','tera shell','tera shift','trace','zen mode','zero to hero']);
 const GASTRO_FAIL = new Set(['multitype','stance change','schooling','comatose','shields down','disguise','rks system','battle bond','power construct','ice face','gulp missile','as one','zero to hero','commander']);
@@ -3740,6 +3777,7 @@ function abilityStartChanges(sd, idx, afterFaint){
   v.started = p.ability;
   const ab = p.ability, startTurn = battle.turn + (afterFaint ? 1 : 0);
   let env = false;
+  if(normKey(ab || '') === 'neutralizing gas') out.push({ type: 'note', text: `<b>${p.name}</b>: o Neutralizing Gas tomou o campo! As habilidades dos outros Pokémon ficam sem efeito.` });
   withMon(sd, idx, () => {
     // Só ativa (e só aparece no log) se o clima/terreno ainda não estiver ativo: a habilidade não estende a duração.
     if(ENTRY_WEATHER_AB[ab] && setBattleWeather(ENTRY_WEATHER_AB[ab], sd, startTurn)){ out.push({ type: 'weather-change', weather: ENTRY_WEATHER_AB[ab], name: p.name }); env = true; }
@@ -3885,6 +3923,57 @@ function entrainmentCore(aSd, aIdx, tSd, tIdx){
   const ab = up.ability;
   setFieldAbility(tSd, tIdx, ab, 'Entrainment');
   return { text: LF.abilityChanged(tp.name, ab, 'Entrainment'), extra: abilityGainLines(tSd, tIdx) };
+}
+// ===== Skill Swap / Role Play / Worry Seed / Doodle (Showdown data/moves.ts + battle.ts skillSwap — Beta 99) =====
+//  · Skill Swap: troca as habilidades (falha se alguma for 'failskillswap'). Ignora o substituto; Protect bloqueia. Truant pode ser trocado.
+//  · Role Play: o usuário copia a habilidade do alvo (falha se iguais, alvo 'failroleplay' ou usuário 'cantsuppress'). Ignora
+//    substituto e Protect. Pode copiar Truant.
+//  · Worry Seed: a habilidade do alvo vira Insomnia e ele acorda. Falha em Truant / Insomnia / 'cantsuppress'. Magic Bounce reflete;
+//    substituto e Protect bloqueiam.
+//  · Doodle: o usuário E o aliado copiam a habilidade do alvo (oponente). Falha se o alvo for 'failroleplay'. Protect não bloqueia.
+//  Ganhar Truant por qualquer um deles segue o onStart do Truant (setFieldAbility).
+const ABIL_FAIL_SKILLSWAP = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','hunger switch','ice face','illusion','multitype','neutralizing gas','poison puppeteer','power construct','protosynthesis','quark drive','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','wonder guard','zen mode','zero to hero']);
+const ABIL_FAIL_ROLEPLAY = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','trace','wonder guard','zen mode','zero to hero']);
+const abKeyBase = a => normKey(a || '').replace(/ \(.*\)$/, '');
+function skillSwapApply(aSd, aIdx, tSd, tIdx){
+  const up = battle.sharedPrepared[aIdx], tp = battle.sharedPrepared[tIdx];
+  const ua = up.ability || '', ta = tp.ability || '';
+  if(!ua || !ta) return { fail: (!ua ? up.name : tp.name) + ' está sem habilidade' };
+  if(ABIL_FAIL_SKILLSWAP.has(abKeyBase(ua))) return { fail: up.name + ' tem ' + ua };
+  if(ABIL_FAIL_SKILLSWAP.has(abKeyBase(ta))) return { fail: tp.name + ' tem ' + ta };
+  setFieldAbility(aSd, aIdx, ta, 'Skill Swap'); setFieldAbility(tSd, tIdx, ua, 'Skill Swap');
+  const ally = aSd === tSd;
+  return { text: ally ? `<b>${up.name}</b> trocou de habilidade com <b>${tp.name}</b>!` : `<b>${up.name}</b> trocou de habilidade com <b>${tp.name}</b>! ${up.name} agora tem <b>${ta}</b> e ${tp.name} tem <b>${ua}</b>.`,
+    extra: abilityGainLines(aSd, aIdx).concat(abilityGainLines(tSd, tIdx)) };
+}
+function rolePlayApply(aSd, aIdx, tSd, tIdx){
+  const up = battle.sharedPrepared[aIdx], tp = battle.sharedPrepared[tIdx], ta = tp.ability || '';
+  if(!ta) return { fail: tp.name + ' está sem habilidade' };
+  if(normKey(ta) === normKey(up.ability || '')) return { fail: 'as duas habilidades são iguais' };
+  if(ABIL_FAIL_ROLEPLAY.has(abKeyBase(ta))) return { fail: tp.name + ' tem ' + ta };
+  if(ABIL_CANT_SUPPRESS.has(abKeyBase(up.ability))) return { fail: up.name + ' tem ' + up.ability };
+  setFieldAbility(aSd, aIdx, ta, 'Role Play');
+  return { text: LF.abilityChanged(up.name, ta, 'Role Play de ' + tp.name), extra: abilityGainLines(aSd, aIdx) };
+}
+function worrySeedApply(aSd, aIdx, tSd, tIdx){
+  const ap = battle.sharedPrepared[aIdx], tp0 = battle.sharedPrepared[tIdx];
+  let sd = tSd, i = tIdx, pre = '';
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attackerIgnoresAbility(ap)){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, 'Worry Seed') + ' '; }
+  const p = battle.sharedPrepared[i], ab = normKey(p.ability || '');
+  if(ab === 'truant' || ab === 'insomnia' || ABIL_CANT_SUPPRESS.has(abKeyBase(ab))) return { fail: pre + p.name + ' tem ' + p.ability };
+  setFieldAbility(sd, i, 'Insomnia', 'Worry Seed');
+  let wake = '';
+  if(getStatusOf(sd, i) === 'Asleep'){ const S = battle.sides[sd]; S.status[i] = 'Healthy'; S.sleepCounter[i] = 0; if(S.restSleep) delete S.restSleep[i]; wake = ' ' + LF.wake(p.name); }
+  return { text: pre + LF.abilityChanged(p.name, 'Insomnia', 'Worry Seed') + wake };
+}
+function doodleApply(aSd, aIdx, tSd, tIdx){
+  const tp = battle.sharedPrepared[tIdx], ta = tp.ability || '';
+  if(!ta || ABIL_FAIL_ROLEPLAY.has(abKeyBase(ta))) return { fail: ta ? tp.name + ' tem ' + ta : tp.name + ' está sem habilidade' };
+  const mons = [aIdx].concat(fieldMons(aSd).filter(j => j !== aIdx)), txt = [], extra = [];
+  mons.forEach(j => { const q = battle.sharedPrepared[j]; if(!q || normKey(q.ability || '') === normKey(ta) || ABIL_CANT_SUPPRESS.has(abKeyBase(q.ability))) return;
+    setFieldAbility(aSd, j, ta, 'Doodle'); txt.push(LF.abilityChanged(q.name, ta, 'Doodle')); abilityGainLines(aSd, j).forEach(x => extra.push(x)); });
+  if(!txt.length) return { fail: 'ninguém mudou de habilidade' };
+  return { text: txt.join(' '), extra };
 }
 // Golpe de contato que atingiu o Pokémon (não o substituto e com efeito — imune não conta): Mummy e Wandering Spirit do alvo. Ativa mesmo se o alvo caiu.
 // Devolve as linhas de log (vazio = nada aconteceu). Quem chama deve pegar de novo o atacante/alvo preparados.
@@ -5099,20 +5188,25 @@ function cpuMegaDecide(side, cands){
   P[best] = 'mega';
 }
 // Executa os pedidos de Mega/reversão do turno (por velocidade). acts = ações do turno. Devolve [{ side, idx, text, changes }].
-function megaStepRun(acts, speedOf){
+// Beta 99: uma Mega por vez, na ordem de velocidade de um golpe comum (mais rápido primeiro; Trick Room inverte; Tailwind / paralisia
+//  etc. já estão em speedOf; empate = 50/50). emit(m) escreve o log da Mega ANTES da próxima acontecer — assim a foto de cada linha
+//  (sprite / animação) mostra só aquela Mega, e a do oponente vem depois, na linha dela.
+function megaStepRun(acts, speedOf, emit){
   const pend = battle.megaPend || {}, reqs = [];
   ['A','B'].forEach(sd => Object.keys(pend[sd] || {}).forEach(k => {
     const idx = Number(k), act = acts.find(a => a.side === sd && (battle.format === 'doubles' ? a.idx === idx : true) && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack);
     if(act) reqs.push({ side: sd, idx, revert: pend[sd][k] === 'revert' });
   }));
-  reqs.sort((x, y) => speedOf(y.side, y.idx) - speedOf(x.side, x.idx));
+  const _tr = battle.trickRoom > 0;
+  reqs.forEach(r => { r.sp = speedOf(r.side, r.idx); r.tb = battleRandom(); });
+  reqs.sort((x, y) => x.sp !== y.sp ? (_tr ? x.sp - y.sp : y.sp - x.sp) : (x.tb < y.tb ? -1 : 1));
   const out = [];
   for(const r of reqs){
     const S = battle.sides[r.side];
     const onField = battle.format === 'doubles' ? S.active.includes(r.idx) : S.activePokeIdx === r.idx;
     if(!onField || !(S.hp[r.idx] > 0)) continue;
     const res = megaApply(r.side, r.idx, r.revert);
-    if(res) out.push(Object.assign({ side: r.side, idx: r.idx }, res));
+    if(res){ const m = Object.assign({ side: r.side, idx: r.idx }, res); out.push(m); if(emit) emit(m); }
   }
   battle.megaPend = { A: {}, B: {} };
   return out;
@@ -7387,7 +7481,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'encore' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -7488,6 +7582,12 @@ function _executeAction(action, ordered, actionIdx){
       if(moveNameKey === 'reflect type'){   // ignora o substituto
         const _rt = reflectTypeApply(action.side, attackerActiveIdx, defSide, _dIdx);
         return _rt.fail ? _failS(_rt.fail) : _txtS(_rt.text);
+      }
+      if(moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle'){   // Beta 99
+        if((moveNameKey === 'worry seed' || moveNameKey === 'doodle') && subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
+        const _ab = moveNameKey === 'skill swap' ? skillSwapApply(action.side, attackerActiveIdx, defSide, _dIdx) : moveNameKey === 'role play' ? rolePlayApply(action.side, attackerActiveIdx, defSide, _dIdx)
+          : moveNameKey === 'worry seed' ? worrySeedApply(action.side, attackerActiveIdx, defSide, _dIdx) : doodleApply(action.side, attackerActiveIdx, defSide, _dIdx);
+        return _ab.fail ? _failS(_ab.fail) : _txtS([_ab.text].concat(_ab.extra || []).join(' '));
       }
       if(moveNameKey === 'entrainment'){
         if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
@@ -8720,9 +8820,9 @@ function runTurn(ctx, startIdx){
     // Mega Evolução: depois das trocas, antes do 1º golpe. A nova velocidade já reordena o resto do turno.
     if(!ctx.megaDone && action.type !== 'switch'){
       ctx.megaDone = true;
-      const _mg = megaStepRun(ordered, (sd) => getEffectiveSpeed(sd, battle.sides[sd].activePokeIdx));
+      const _mg = megaStepRun(ordered, (sd) => getEffectiveSpeed(sd, battle.sides[sd].activePokeIdx),
+        m => { turnLog.actions.push({ side: m.side, type: 'note', text: m.text }); m.changes.forEach(c => turnLog.actions.push(Object.assign({ side: m.side }, c))); });
       if(_mg.length){
-        _mg.forEach(m => { turnLog.actions.push({ side: m.side, type: 'note', text: m.text }); m.changes.forEach(c => turnLog.actions.push(Object.assign({ side: m.side }, c))); });
         const _rest = ordered.slice(actIdx);
         _rest.forEach(a => { a.speed = getEffectiveSpeed(a.side, battle.sides[a.side].activePokeIdx); });
         ordered.splice(actIdx, _rest.length, ...determineActionOrder(_rest));
@@ -9152,6 +9252,7 @@ function infiniteAllowed(){ return battleSetup.mode === 'pvc' && !!(battleSetup.
 function effInfiniteMode(){ return infiniteAllowed() ? (Number(battleSetup.infiniteMode) || 0) : 0; }
 function initBattle(){
   auraSelBattle = null;
+  currentPokemons.forEach(ensureGender);   // Beta 99: Gender oculto (sorteado pela proporção da espécie quando falta)
   if(battleSetup.format === 'doubles'){ return dblInit(); }
   hpAnimPrev = {}; cancelPresentation(); presClearDeferred();
   if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i) && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
@@ -9411,7 +9512,7 @@ function otherStepHtml(key, st, od){
 function battleCalcLogHtml(){
   if(!battle.log.length) return '<div style="color:var(--text-dim);font-size:12px;font-family:var(--font-mono);">Nenhum turno resolvido ainda.</div>';
   const sg = n => (n > 0 ? '+' : '') + n;
-  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">${monoIcon('stepsAll')}</button></div>`;
+  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">${monoIcon('microscope')}</button></div>`;
   return globalIcon + battle.log.map(t => {
     const mkRow = (a, c, rollIdxV, hpB, hpA, hitTag, isLast) => {
       const okey = t.turn + '-' + a.attackerName + '-' + a.moveName + '-' + (hpB ?? '') + hitTag;
@@ -10126,23 +10227,23 @@ function battleSideCardInner(side){
     const btns = list.length ? list.map(i => {
       const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
       if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-ko" disabled tabindex="-1">
-        <div class="battle-action-title">${pkIcon(p.name)}${p.name}</div>
+        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}</div>
         <div class="battle-action-sub">Nocauteado</div>
       </button>`;
       const sel = can && action && action.type === 'switch' && action.targetIdx === i;
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
       return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>
-        <div class="battle-action-title">${pkIcon(p.name)}${p.name}</div>
+        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}</div>
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
     }) : [];
-    const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('removeMon')}</button>`;
+    const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>`;
     const _cells = _ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns;
     const _empty = '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     let gridHtml;
     if(_ros){   // Beta 86: Adição de Pokémon — 2 partes (setas) e o "+" na 2ª
       const pk = skey(side), pg = rosterPage[pk] ? 1 : 0, p1 = _cells.slice(0, 6), p2 = _cells.slice(6);
-      if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('addMon')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
+      if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('plus')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
       gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-page${pg ? '' : ' on'}"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page${pg ? ' on' : ''}"><div class="battle-actions-grid">${p2.join('')}</div></div>
         <button type="button" class="ros-arrow ros-r" data-ros-go="1" title="Mais Pokémon">${monoIcon('chevronDown')}</button><button type="button" class="ros-arrow ros-l" data-ros-go="0" title="Voltar">${monoIcon('chevronDown')}</button></div>`;
     } else gridHtml = `<div class="battle-actions-grid">${btns.join('') || _empty}</div>`;
@@ -10157,7 +10258,7 @@ function battleSideCardInner(side){
 
   let movesHtml = '';
   if(dblLock){
-    movesHtml = `<div class="dbl-note">${hp <= 0 ? 'Nocauteado' : icoE('switchWait') + ' Aguardando a troca…'}</div>`;
+    movesHtml = `<div class="dbl-note">${hp <= 0 ? 'Nocauteado' : '⏳ Aguardando a troca…'}</div>`;
   } else if(isAwaiting){
     const picks = getAvailableSwitchTargets(side);
     const picksHtml = picks.map(i => {
@@ -10166,8 +10267,8 @@ function battleSideCardInner(side){
       const pct = p.hpMax > 0 ? Math.floor((h/p.hpMax)*100) : 0;
       const isSel = battle.pendingReplacement && battle.pendingReplacement[side] === i;
       const _fast = benchFasterThanOpp(side, i);
-      return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">' + icoE('faster') + '</span>' : ''}
-        <div style="font-weight:600;">${pkIcon(p.name)}${p.name}</div>
+      return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">⚡︎</span>' : ''}
+        <div style="font-weight:600;">${pkIcon(iconNameOf(p))}${p.name}</div>
         <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
       </button>`;
     }).join('');
@@ -10254,7 +10355,7 @@ function battleSideCardInner(side){
     if(_dc && !isAwaiting){
       const _cnt = dChosenCount(), _conf = battle.dp[side][_dc.slot], _dd = battle.dd && battle.dd[side][_dc.slot];
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
-      if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>${isSemi ? '⏳' : '🔋'} ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
+      if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
       else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
@@ -10264,9 +10365,9 @@ function battleSideCardInner(side){
       const canConfirm = battle.pendingReplacement && battle.pendingReplacement[side] !== null && battle.pendingReplacement[side] !== undefined;
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-confirm="${side}" ${canConfirm ? '' : 'disabled'}>Confirmar</button>`;
     } else if(isSemi){
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏳ Continuar golpe (Turno ${battle.turn})</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Continuar golpe (Turno ${battle.turn})</button>`;
     } else if(isRecharging){
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">🔋 Pular turno (recarregando)</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Pular turno (recarregando)</button>`;
     } else {
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">${monoIcon('swords')} Confirmar</button>`;
     }
@@ -10277,9 +10378,9 @@ function battleSideCardInner(side){
     const hm = battle.healSide === side ? battle.healMode : null;
     const healBtns = `
       <button type="button" class="battle-action-btn${hm==='potion50'?' selected':''}" data-heal-mode="potion50" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potionMax')} Max Potion</div></button>
+      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Max Potion</div></button>
       <button type="button" class="battle-action-btn${hm==='revive'?' selected':''}" data-heal-mode="revive" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('reviveMax')} Max Revive</div></button>
+      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Max Revive</div></button>
     `;
     let targetGrid = '';
     if(hm){
@@ -10301,7 +10402,7 @@ function battleSideCardInner(side){
             const h = battle.sides[sd].hp[i];
             const pct = p.hpMax > 0 ? Math.floor((h / p.hpMax) * 100) : 0;
             return `<button class="battle-replacement-btn" data-heal-target="${i}" data-heal-side="${sd}">
-              <div>${sd !== side ? (battle.mode === 'pvc' ? 'CPU · ' : 'Player 2 · ') : ''}${pkIcon(p.name)}${p.name}</div>
+              <div>${sd !== side ? (battle.mode === 'pvc' ? 'CPU · ' : 'Player 2 · ') : ''}${pkIcon(iconNameOf(p))}${p.name}</div>
               <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
             </button>`;
           }).join('') || '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem alvos válidos</div>'}
@@ -10343,7 +10444,7 @@ function battleSideCardInner(side){
       const open = openBuildPanels.has(k);
       const bsOpen = openBaseStats.has(k);
       return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-bs-toggle="${k}">${monoIcon('chart')} ${bsOpen ? 'Ocultar Base Stats' : 'Mostrar Base Stats'}</button>
-        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('idCard')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
+        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
         <button type="button" class="battle-toolbar-btn" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>
         ${bsOpen ? baseStatsBarsHtml(active) : ''}
         ${open ? `<pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : ''}`;
@@ -10385,7 +10486,7 @@ function battleSideCardInner(side){
     speedTie = _isBest && _nBest > 1;
   }
   const speedInfoStyle = 'font-family:var(--font-mono);font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:4px;white-space:nowrap;';
-  const speedInfoHtml = `<span title="Speed efetiva">Spe <b style="color:var(--text);">${myEffSpeed}</b></span>${iAmFaster ? '<span style="font-size:15px;line-height:1;" title="Mais rápido">' + icoE('faster') + '</span>' : (speedTie ? '<span style="font-size:15px;line-height:1;" title="Speed tie">🟰</span>' : '')}`;
+  const speedInfoHtml = `<span title="Speed efetiva">Spe <b style="color:var(--text);">${myEffSpeed}</b></span>${iAmFaster ? '<span style="font-size:15px;line-height:1;" title="Mais rápido">⚡︎</span>' : (speedTie ? '<span style="font-size:15px;line-height:1;" title="Speed tie">🟰</span>' : '')}`;
 
   const statusColors = {Healthy:'#6FE3B4', Poisoned:'#A855F7', 'Badly Poisoned':'#7C3AED', Burned:'#FF6B5C', Paralyzed:'#FFB454', Asleep:'#9198AA', Frozen:'#60A5FA'};
   const statusVal = currentStatus;
@@ -10411,9 +10512,9 @@ function battleSideCardInner(side){
   // Beta 73: volta ao layout de antes — [condições] [SPRITE centralizado] [Spe] · nome embaixo do sprite · barra de HP
   const nameHpHtml = `<div class="bt-head-grid">
     <div class="bt-hg-l">${_cond.head}</div>
-    <div class="bt-sprite"${s.semi && s.semi.kind !== 'charge' ? ' style="visibility:hidden" title="Semi-invulnerável (fora de vista)"' : ''}>${(s.sub || 0) > 0 ? SUB_SPRITE_HTML : pkIcon(active.name, 'xl')}</div>
+    <div class="bt-sprite"${s.semi && s.semi.kind !== 'charge' ? ' style="visibility:hidden" title="Semi-invulnerável (fora de vista)"' : ''}>${(s.sub || 0) > 0 ? SUB_SPRITE_HTML : pkIcon(iconNameOf(active), 'xl')}</div>
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
-    ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('removeMon')}</button>` : ''}
+    ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>` : ''}
   </div>
   <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
   <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}"><div class="bt-hp-bar">${statusLeftHtml}${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>`;   // Beta 95: barra de HP colada no fundo do bloco; substituto e maldição ficam nos ícones de condição (canto do card)
@@ -10496,7 +10597,7 @@ function renderSetup(){
         const disabled = !checked && count >= 6;
         return `<label class="battle-setup-check${checked?' checked':''}${disabled?' disabled':''}">
           <input type="checkbox" data-side="${side}" data-idx="${m.idx}" ${checked?'checked':''} ${disabled?'disabled':''}>
-          ${pkIcon(m.poke.name, 'sm')}${m.poke.name}
+          ${pkIcon(iconNameOf(m.poke), 'sm')}${m.poke.name}
         </label>`;
       }).join('');
       return `<div class="battle-setup-team">
@@ -10558,8 +10659,8 @@ function renderSetup(){
       </select></div>
       <div class="control" style="justify-content:flex-end;"><label>&nbsp;</label>
         <div class="battle-setup-toolbar">
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia uma das equipes prontas para mim">${icoE('shuffle')} Meu time</button>
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia uma das equipes prontas para ${battleSetup.mode==='pvc'?'a CPU':'o P2'}">${icoE('shuffle')} Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia uma das equipes prontas para mim">🎲 Meu time</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia uma das equipes prontas para ${battleSetup.mode==='pvc'?'a CPU':'o P2'}">🎲 Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
         </div>
       </div>
     </div>
@@ -10570,11 +10671,11 @@ function renderSetup(){
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideMyLeadChk" ${battleSetup.hideMyLead?'checked':''}>
-        🧠 Ocultar minha lead da CPU
+        🔒 Ocultar minha lead da CPU
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideCpuLeadChk" ${battleSetup.hideCpuLead?'checked':''}>
-        ${icoE('binoculars')} Ocultar lead da CPU de mim
+        🔒 Ocultar lead da CPU de mim
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:#B98CFF;padding:6px 10px;border:1px solid #A855F7;border-radius:8px;background:rgba(168,85,247,.10);">
         Modo Infinito
@@ -11221,7 +11322,7 @@ function presToast(msg){
   if(!el){ el = document.createElement('div'); el.id = 'presToast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:var(--panel);border:1px solid var(--amber);color:var(--amber);font-family:var(--font-mono);font-size:12px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;'; document.body.appendChild(el); }
   el.textContent = msg; el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
 }
-function presGateBlock(){ if(!presActive()) return false; presToast('⏸ Aguarde o fim da animação do turno para escolher'); return true; }
+function presGateBlock(){ if(!presActive()) return false; presToast('⏳ Aguarde o fim da animação do turno para escolher'); return true; }
 function presGateDefer(fn){ if(!presActive()){ fn(); return false; } presDeferred.push(fn); presToast('🕒 Será aplicado ao fim da animação'); return true; }
 function presFlushDeferred(){ if(!presDeferred.length) return; const q = presDeferred; presDeferred = []; q.forEach(f => { try{ f(); }catch(e){ console.error(e); } }); }
 function presClearDeferred(){ presDeferred = []; }
@@ -11391,23 +11492,23 @@ function renderBattleInner(){
   const toolbarHtml = `<div class="battle-toolbar" data-reorder="toolbar">
     <datalist id="battleMovesList">${battleEditMoves ? battleAllMoveNames().map(n => `<option value="${n}">`).join('') : ''}</datalist>
     <button type="button" class="battle-toolbar-btn" id="battleFastBtn" style="${battleFastMode?'border-color:var(--mint);color:var(--mint);':''}" title="Desligado: o log e as barras de HP aparecem uma ação por vez. Ligado: o turno aparece de uma vez">⏩ Modo rápido ${battleFastMode?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">${icoE('crit')} Crítico ${battleCritEnabled?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleAccToggle" style="${battleAccuracyEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Rola precisão dos golpes">${icoE('accuracy')} Acc ${battleAccuracyEnabled?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">⚡︎ Crítico ${battleCritEnabled?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleAccToggle" style="${battleAccuracyEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Rola precisão dos golpes">🎯 Acc ${battleAccuracyEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battlePPToggle" style="${battlePPEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Consome PP dos golpes">📦 PP ${battlePPEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleDamageFormatToggle" title="Mostrar dano em HP ou em %">📏 ${battleShowDamageAsPercent ? 'Dano %' : 'Dano HP'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleResToggle" style="${battleResCurrentHP?'border-color:var(--mint);color:var(--mint);':''}" title="RES usa HP atual ou máximo">🛡 RES ${battleResCurrentHP?'Atual':'Máx'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleRollsToggle" style="${battleShowRolls?'border-color:var(--mint);color:var(--mint);':''}">🎲 Rolls ${battleShowRolls?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">${icoE('dmgEst')} Dano ${battleShowEstimate?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">${icoE('gauge')} PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">📊 Dano ${battleShowEstimate?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">👁 PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleSecToggle" style="${battleSecEffects?'border-color:var(--mint);color:var(--mint);':''}" title="Efeitos secundários dos golpes">Efeitos 2º ${battleSecEffects?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">${icoE('reroll')} Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">🎲 Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleAccInfoToggle" style="${battleShowAccInfo?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a precisão (Acc) nos botões de golpe">Acc nos golpes ${battleShowAccInfo?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleMenuEditBtn" data-nodrag="1" style="${menuEditMode?'border-color:var(--mint);color:var(--mint);':''}" title="Editar menu: clique num botão ou pasta para renomear; + Nova pasta / + Subpasta criam pastas; segure e arraste para mover (inclusive pasta dentro de pasta)">✏️ ${menuEditMode?'Editando':'Editar menu'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleGearBtn" data-drop="gear" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
-  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">${icoE('brush')} Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">${icoE('shieldHalf')} Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">${icoE('percent')} Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">${icoE('hideMoves')} Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">${icoE('spy')} Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">${icoE('binoculars')} Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">${icoE('editList')} Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
+  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
   const isAwaiting = _dbl ? !!(battle.need || battle.await) : (battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B));
@@ -11435,13 +11536,13 @@ function renderBattleInner(){
         return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
       ${_dbl ? dblFieldChips() : ''}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
-      <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? icoE('logSide') + ' Log à direita' : icoE('logMid') + ' Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
+      <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
     </div>
     <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
     <div class="battle-log-foot">
-      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('undo')}</button>
+      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('arrowLeft')}</button>
       <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="${battleCalcView ? 'Log' : 'Cálculo'}" aria-label="${battleCalcView ? 'Log' : 'Cálculo'}">${battleCalcView ? monoIcon('log') : monoIcon('calc')}</button>
-      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('redo')}</button>
+      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('arrowRight')}</button>
     </div>
   </div>`;
 
@@ -13081,7 +13182,7 @@ document.getElementById('fsToggle').addEventListener('click', () => togglePageFu
 fsSync();
 document.getElementById('themeToggle').addEventListener('click', ()=>{
   document.body.classList.toggle('light');
-  document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('themeLight') : monoIcon('moon');
+  document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('sun') : monoIcon('moon');
 });
 /* ===== Alternar layout Celular / PC sem recarregar a página =====
    Reescreve as media queries (min-width/max-width) para forçar um dos layouts e ajusta o viewport.
@@ -13396,6 +13497,7 @@ function dNewSide(valid, shared, active){
   return S;
 }
 function dblInit(){
+  currentPokemons.forEach(ensureGender);   // Beta 99: Gender oculto
   try{ hpAnimPrev = {}; cancelPresentation(); presClearDeferred(); }catch(e){}
   fixDoublesLeads();
   if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i) && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
@@ -13596,9 +13698,9 @@ function dContinue(start){
     // Mega Evolução: depois das trocas, antes do 1º golpe. A nova velocidade já reordena o resto do turno.
     if(!D.ctx.megaDone && a.type !== 'switch'){
       D.ctx.megaDone = true;
-      const mg = megaStepRun(order.slice(i), (sd, idx) => dSpeed(sd, idx));
-      if(mg.length){
-        mg.forEach(m => { const _ms = dS(m.side).active.indexOf(m.idx); battle._curAtt = _ms >= 0 ? { sd: m.side, slot: _ms } : null; dLog(m.text); dLogChanges(m.changes, m.idx); battle._curAtt = null; });   // Beta 96: a Mega também desliza o card (celular) até quem evoluiu
+      const mg = megaStepRun(order.slice(i), (sd, idx) => dSpeed(sd, idx),
+        m => { const _ms = dS(m.side).active.indexOf(m.idx); battle._curAtt = _ms >= 0 ? { sd: m.side, slot: _ms } : null; dLog(m.text); dLogChanges(m.changes, m.idx); battle._curAtt = null; });
+      if(mg.length){   // Beta 96: a Mega também desliza o card (celular) até quem evoluiu
         const rest = order.slice(i), trR = battle.trickRoom > 0;
         rest.forEach(x => { if(dS(x.side).active[x.slot] === x.idx) x.speed = dSpeed(x.side, x.idx); });
         const tbs = rest.map(() => battleRandom());
@@ -14226,7 +14328,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -14361,6 +14463,14 @@ function dStatusAct(a){
       if(!x || x.done || !(x.type === 'move' || x.type === 'status-move')) return fail(tp.name + ' já agiu ou não vai usar golpe');
       if(!battle.electrify) battle.electrify = {}; battle.electrify[tIdx] = battle.turn; refreshBattlePrepared();
       dLog(LF.moveText(att.name, m.Name, LF.electrify(tp.name))); return null;
+    }
+    if(mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle'){   // Beta 99
+      if(mk === 'doodle' && t.sd === sd) return fail('só mira um oponente');
+      if((mk === 'worry seed' || mk === 'doodle') && subUp(T.subs[tIdx], att) > 0 && t.sd !== sd) return fail('o substituto de ' + tp.name + ' bloqueou');
+      if(mk === 'worry seed' || mk === 'doodle'){ const acc = battleMoveAccuracy(mk, m, t.sd, tIdx); if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; } }
+      const ab = mk === 'skill swap' ? skillSwapApply(sd, idx, t.sd, tIdx) : mk === 'role play' ? rolePlayApply(sd, idx, t.sd, tIdx) : mk === 'worry seed' ? worrySeedApply(sd, idx, t.sd, tIdx) : doodleApply(sd, idx, t.sd, tIdx);
+      if(ab.fail) return fail(ab.fail);
+      dLog(LF.moveText(att.name, m.Name, ab.text)); (ab.extra || []).forEach(x => dLog(x)); return null;
     }
     if(mk === 'entrainment'){
       if(subUp(T.subs[tIdx], att) > 0 && t.sd !== sd) return fail('o substituto de ' + tp.name + ' bloqueou');
@@ -14941,7 +15051,7 @@ function dTargetGridHtml(sd, slot){
     const d = dmg(t);
     const sel = ok && dd.tgt && dd.tgt.sd === t.tsd && dd.tgt.slot === t.slot;
     return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${sel ? ' sel' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>
-      <div class="dbl-tgt-name">${pkIcon(pp.name, 'sm')}${pp.name}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
+      <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
   return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
 }
@@ -15166,7 +15276,7 @@ function tpInnerHtml(){
     const tag = on ? `<span class="tp-num">${k + 1}</span>${k < nd.leads ? '<span class="tp-lead">Lead</span>' : ''}` : '';
     const mv = (p.moves || []).filter(Boolean).slice(0, 4).join(' · ');
     return `<button type="button" class="tp-card${on ? ' on' : ''}" data-tp-idx="${i}">
-      <div class="tp-top">${pkIcon(p.name, 'lg')}<div class="tp-name">${p.name}</div>${tag}</div>
+      <div class="tp-top">${pkIcon(iconNameOf(p), 'lg')}<div class="tp-name">${p.name}</div>${tag}</div>
       <div class="tp-meta">${p.item || '—'} · ${p.abilityUsed || p.ability || '—'}</div>
       <div class="tp-moves">${mv}</div></button>`;
   };
