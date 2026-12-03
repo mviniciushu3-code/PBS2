@@ -149,7 +149,12 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .res-ico{ width:11px; height:11px; vertical-align:-1px; display:inline-block; }   /* ícones da RES (física / especial), bem pequenos */
   .res-ico.res-ico-w{ width:auto; height:11px; }   /* ícones brancos (64×48): mesma altura, proporção mantida */
   .battle-action-btn.bench-ko{ opacity:.38; cursor:default; pointer-events:none; filter:grayscale(1); }   /* banco: nocauteado esmaecido, sem clique */
-  .bench-ball{ width:14px; height:14px; }
+  .bench-ball, .battle-actions-label .mono-ic.bench-ball{ width:18px; height:18px; }
+  /* Beta 85: títulos "Pokémon" e "Cura" (clique recolhe/expande); pokébola e potion com a mesma altura */
+  .battle-actions-label.act-fold{ display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; text-transform:none; font-size:11px; letter-spacing:.02em; }
+  .battle-actions-label.act-fold:hover{ color:var(--mint); }
+  .act-fold .act-fold-chev{ width:12px; height:12px; transition:transform .15s; }
+  .act-fold.shut .act-fold-chev{ transform:rotate(-90deg); }
   [data-reorder] > button{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .ro-ghost{ opacity:.92; box-shadow:0 8px 22px rgba(0,0,0,.45); transform:scale(1.06); cursor:grabbing; }
   button.ro-src{ opacity:.3; outline:2px dashed var(--mint); outline-offset:2px; }
@@ -170,8 +175,8 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   body.ro-dragging-on .battle-gear-btns.gear-root:empty{ display:flex; min-height:34px; border:1px dashed var(--line); border-radius:8px; }   /* arrastando: área para soltar depois de Geral/Arceus/Cores */
   .log-head-btns{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; }   /* "Log à direita/no meio" logo antes do ícone de expandir */
   .battle-action-btn, [data-cpu-move], [data-cpu-status]{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }   /* segurar não seleciona texto (cancelava o toque) */
-  @media (min-width: 781px){ body:not(.force-mobile) .battle-actions-label:has(> .bench-ball), body:not(.force-mobile) .battle-actions-label:has(> .heal-title-ic){ text-align:center; margin-bottom:4px; } }   /* Poké Ball / Potion: centralizados só no desktop */
-  .battle-actions-label .heal-title-ic{ height:16px; }
+  @media (min-width: 781px){ body:not(.force-mobile) .battle-actions-label:has(> .bench-ball), body:not(.force-mobile) .battle-actions-label:has(> .heal-title-ic){ text-align:center; margin-bottom:4px; justify-content:center; } }   /* Poké Ball / Potion: centralizados só no desktop */
+  .battle-actions-label .heal-title-ic{ height:18px; width:auto; }
   #battleContent, #battleContent *{ overflow-anchor:none; }   /* Beta 76: sem reancoragem de rolagem no celular */
   .dbl-slot{ display:flex; flex-direction:column; }
   .dbl-slot > .bt-card{ flex:1 1 auto; }
@@ -1006,7 +1011,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 84; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 85; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1817,6 +1822,8 @@ let battleShowAccInfo = false;   // mostra "Acc NN" nos botões de golpe (deslig
 const battleUsePDR = true;
 let battleShowDamageAsPercent = true;
 let openStatsPanels = new Set();
+const collapsedActGroups = new Set();   // Beta 85: blocos "Pokémon" (banco) e "Cura" recolhidos (chave: lado:bench / lado:heal)
+function actGroupLabel(key, icon, text, title){ const shut = collapsedActGroups.has(key); return `<div class="battle-actions-label act-fold${shut ? ' shut' : ''}" title="${title}" data-act-fold="${key}">${icon}<span class="act-fold-txt">${text}</span>${monoIcon('chevronDown', 'act-fold-chev')}</div>`; }
 let openCondPanels = new Set();   // painéis de condições (hazards / status / voláteis) abertos: chave "lado:idx"
 let cpuPreviewMove = {};
 let battleGearOpen = false, battleGearSub = null;   // battleGearSub: 'geral' | 'arceus' | 'cores' | null (sanfona: só o grupo clicado fica aberto)
@@ -9405,9 +9412,10 @@ function battleSideCardInner(side){
       </button>`;
     }).join('') : '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
+    const _fk = skey(side) + ':bench', _shut = collapsedActGroups.has(_fk);
     return `<div class="battle-actions-group">
-      <div class="battle-actions-label" title="${labelTitle}">${label}</div>${lock}
-      <div class="battle-actions-grid">${btns}</div>
+      ${actGroupLabel(_fk, label, 'Pokémon', labelTitle)}${_shut ? '' : lock + `
+      <div class="battle-actions-grid">${btns}</div>`}
     </div>`;
   };
   let oppRosterHtml = '';
@@ -9563,10 +9571,11 @@ function battleSideCardInner(side){
         </div>
       </div>`;
     }
+    const _hk2 = skey(side) + ':heal', _hshut = collapsedActGroups.has(_hk2);
     healHtml = `<div class="battle-actions-group">
-      <div class="battle-actions-label" title="Cura">${spriteIcon('potion', 'heal-title-ic')}</div>
-      <div class="battle-actions-grid">${healBtns}</div>
-    </div>${targetGrid}`;
+      ${actGroupLabel(_hk2, spriteIcon('potion', 'heal-title-ic'), 'Cura', 'Cura')}${_hshut ? '' : `
+      <div class="battle-actions-grid">${healBtns}</div>`}
+    </div>${_hshut ? '' : targetGrid}`;
   }
 
   let switchHtml = '';
@@ -10714,6 +10723,9 @@ function renderBattleInner(){
   cont.querySelectorAll('[data-toggle-log]').forEach(el => { el.addEventListener('click', () => { battleLogCollapsed = !battleLogCollapsed; renderBattle(); }); });
   cont.querySelectorAll('[data-toggle-log-pos]').forEach(el => { el.addEventListener('click', () => { battleLogMid = !battleLogMid; renderBattle(); }); });
   cont.querySelectorAll('[data-toggle-log-size]').forEach(el => { el.addEventListener('click', () => { battleLogCompact = !battleLogCompact; battleLogCollapsed = false; renderBattle(); }); });
+  cont.querySelectorAll('[data-act-fold]').forEach(el => el.addEventListener('click', () => {   // Beta 85: recolher/expandir Pokémon e Cura
+    const k = el.dataset.actFold; if(collapsedActGroups.has(k)) collapsedActGroups.delete(k); else collapsedActGroups.add(k); renderBattle();
+  }));
   cont.querySelectorAll('[data-toggle-stats]').forEach(btn => {
     btn.addEventListener('click', () => {
       const side = btn.dataset.toggleStats;
