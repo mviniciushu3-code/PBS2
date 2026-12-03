@@ -993,7 +993,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 79; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 80; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -4935,7 +4935,7 @@ function buildStruggleMove(poke, pr){
 }
 
 function _sortRandomMoves(poke, arr){
-  if(!poke || !poke.battleOnly) return arr;
+  if(!poke || !poke.battleOnly || poke.preset) return arr;
   return arr.slice().sort((a, b) => (b.pd.plus - a.pd.plus) || ((b.dr && b.dr.plus ? b.dr.plus.total : 0) - (a.dr && a.dr.plus ? a.dr.plus.total : 0)));
 }
 // Coluna P "Past" da aba Moves: golpe ainda não disponível no jogo. Fica fora da BATALHA (Singles e Doubles); a Calculadora não muda.
@@ -8487,7 +8487,7 @@ function initBattle(){
   auraSelBattle = null;
   if(battleSetup.format === 'doubles'){ return dblInit(); }
   hpAnimPrev = {}; cancelPresentation(); presClearDeferred();
-  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i) && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
   const _N = effInfiniteMode();
   const _size = _N > 1 ? _N : 6;
   if(!battleSetup._teamsReady && (battleSetup.randomA || _N > 1)){ const t = genRandomTeamIdx(_size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; } }
@@ -9682,9 +9682,12 @@ function battleSideCardInner(side){
 }
 
 // Pokémon aleatórios são temporários: só existem na batalha que os criou. O Menu/Calculadora nunca guarda nenhum (apaga se sobrar).
+// Beta 80: equipe pronta sorteada pelo botão do jogador (PRESET_TEAMS) — fica fora da Calculadora (battleOnly) e só existe
+//  enquanto está no time de algum jogador no menu da batalha.
+function presetKept(i){ const p = currentPokemons[i]; return !!(p && p.preset && battleSetup && ((battleSetup.A || []).includes(i) || (battleSetup.B || []).includes(i))); }
 function purgeRandomHome(){
   if(typeof BT !== 'undefined' && BT.tabs.some(t => t.id === BT.view)) return;
-  let ch = false; currentPokemons.forEach((p, i) => { if(p && p.battleOnly){ currentPokemons[i] = null; ch = true; } });
+  let ch = false; currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i)){ currentPokemons[i] = null; ch = true; } });
   while(currentPokemons.length && currentPokemons[currentPokemons.length - 1] == null){ currentPokemons.pop(); ch = true; }
   ['A','B'].forEach(sd => { battleSetup[sd] = (battleSetup[sd] || []).filter(i => currentPokemons[i]); });
   ['leadA','leadA2','leadB','leadB2'].forEach(k => { if(battleSetup[k] != null && !currentPokemons[battleSetup[k]]) battleSetup[k] = null; });
@@ -9692,7 +9695,7 @@ function purgeRandomHome(){
 }
 function renderSetup(){
   purgeRandomHome();
-  const avail = currentPokemons.map((p, i) => p && !p.battleOnly ? i : -1).filter(i => i >= 0);
+  const avail = currentPokemons.map((p, i) => p && (!p.battleOnly || presetKept(i)) ? i : -1).filter(i => i >= 0);
   const cont = document.getElementById('battleContent');
   if(!Object.keys(DEX).length){
     cont.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;font-family:var(--font-mono);font-size:12px;">Importe a planilha para batalhar (os Pokémon podem ser gerados aleatoriamente aqui).</div>';
@@ -9714,8 +9717,8 @@ function renderSetup(){
   function teamChecksHtml(side){
     const teams = {};
     currentPokemons.forEach((p, i) => {
-      if(!p || p.battleOnly) return;
-      const teamNum = Math.floor(i / 6);
+      if(!p || (p.battleOnly && !presetKept(i)) || (p.preset && p.presetSide !== side)) return;   // Beta 80: a equipe pronta aparece só na lista do próprio jogador
+      const teamNum = p.preset ? 'P' + p.preset + '|' + p.presetSide : Math.floor(i / 6);   // Beta 80: equipe pronta em grupo próprio
       if(!teams[teamNum]) teams[teamNum] = [];
       teams[teamNum].push({ idx: i, poke: p });
     });
@@ -9730,7 +9733,7 @@ function renderSetup(){
         </label>`;
       }).join('');
       return `<div class="battle-setup-team">
-        <div class="battle-setup-team-label">Equipe ${Number(teamNum)+1}</div>
+        <div class="battle-setup-team-label">${String(teamNum).startsWith('P') ? String(teamNum).slice(1).split('|')[0] + ' (pronto)' : 'Equipe ' + (Number(teamNum)+1)}</div>
         <div class="battle-setup-grid">${checks}</div>
       </div>`;
     }).join('');
@@ -9788,8 +9791,8 @@ function renderSetup(){
       </select></div>
       <div class="control" style="justify-content:flex-end;"><label>&nbsp;</label>
         <div class="battle-setup-toolbar">
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia só o meu time">🎲 Meu time</button>
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia só o time ${battleSetup.mode==='pvc'?'da CPU':'do P2'}">🎲 Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia uma das equipes prontas para mim">🎲 Meu time</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia uma das equipes prontas para ${battleSetup.mode==='pvc'?'a CPU':'o P2'}">🎲 Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
         </div>
       </div>
     </div>
@@ -9873,11 +9876,15 @@ function renderSetup(){
   document.getElementById('leadSelectB2')?.addEventListener('change', (e) => { battleSetup.leadB2 = Number(e.target.value); fixDoublesLeads(); renderBattle(); });
   document.getElementById('leadSelectB')?.addEventListener('change', (e) => { battleSetup.leadB = Number(e.target.value); fixDoublesLeads(); renderBattle(); });
   // Beta 75: um botão de time aleatório por jogador (o outro time fica como está)
+  // Beta 80: o botão de cada jogador sorteia uma das equipes prontas (PRESET_TEAMS) só para aquele jogador
   document.querySelectorAll('[data-rnd-team]').forEach(b => b.addEventListener('click', () => {
-    const sd = b.dataset.rndTeam;
-    const shuffle = arr => { const a = [...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-    battleSetup[sd] = shuffle(avail).slice(0, Math.min(6, avail.length));
-    battleSetup['lead' + sd] = battleSetup[sd][0] ?? null;
+    const sd = b.dataset.rndTeam, other = sd === 'A' ? 'B' : 'A';
+    const t = PRESET_TEAMS[Math.floor(Math.random() * PRESET_TEAMS.length)];
+    const novos = parsePaste(t.paste); if(!novos.length) return;
+    (battleSetup[sd] || []).forEach(i => { const p = currentPokemons[i]; if(p && p.preset && !(battleSetup[other] || []).includes(i) && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });
+    battleSetup[sd] = novos.map(p => { Object.assign(p, { battleOnly: true, preset: t.name, presetSide: sd }); currentPokemons.push(p); return currentPokemons.length - 1; }).slice(0, 6);
+    battleSetup['random' + sd] = false;
+    battleSetup['lead' + sd] = battleSetup[sd][0] ?? null; battleSetup['lead' + sd + '2'] = null;
     if(typeof fixDoublesLeads === 'function') fixDoublesLeads();
     renderBattle();
   }));
@@ -12427,7 +12434,7 @@ function dNewSide(valid, shared, active){
 function dblInit(){
   try{ hpAnimPrev = {}; cancelPresentation(); presClearDeferred(); }catch(e){}
   fixDoublesLeads();
-  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
+  if(!battleSetup._teamsReady) currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i) && !(typeof btIdxInUse === 'function' && btIdxInUse(i))) currentPokemons[i] = null; });   // os de outras abas de batalha ficam
   const N = effInfiniteMode();
   const size = N > 1 ? Math.max(4, N) : 6;
   if(!battleSetup._teamsReady && (battleSetup.randomA || N > 1)){ const t = genRandomTeamIdx(size); if(t.length){ battleSetup.A = t; battleSetup.leadA = t[0]; battleSetup.leadA2 = t[1] ?? null; } }
@@ -14088,7 +14095,7 @@ function tpNeed(sd, team){ const vgc = battleSetup.tier === 'vgc-md' && battleSe
   return vgc ? { pick: Math.min(4, n), leads: Math.min(2, n) } : { pick: Math.min(battleSetup.format === 'doubles' ? 2 : 1, n), leads: Math.min(battleSetup.format === 'doubles' ? 2 : 1, n) }; }
 // Monta os times (aleatórios / Modo Infinito) e abre a tela de seleção. false = time inválido.
 function tpBegin(){
-  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !btIdxInUse(i)) currentPokemons[i] = null; });
+  currentPokemons.forEach((p, i) => { if(p && p.battleOnly && !presetKept(i) && !btIdxInUse(i)) currentPokemons[i] = null; });
   const N = effInfiniteMode(), dbl = battleSetup.format === 'doubles';
   const size = N > 1 ? (dbl ? Math.max(4, N) : N) : 6;
   if(battleSetup.randomA || N > 1){ const t = genRandomTeamIdx(size); if(t.length) battleSetup.A = t; }
