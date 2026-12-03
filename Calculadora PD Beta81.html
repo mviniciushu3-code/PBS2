@@ -993,7 +993,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 80; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 81; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -9821,6 +9821,7 @@ function renderSetup(){
       ${(() => { const on = !!battleSetup.randomOn, R = rndOpts(), chk = (id, v, l, dis, tip) => `<label class="rnd-opt${dis ? ' dis' : ''}"${tip ? ` title="${tip}"` : ''}><input type="checkbox" id="${id}" ${v ? 'checked' : ''} ${dis ? 'disabled' : ''}> ${l}</label>`;
         return `<div class="rnd-box${on ? ' on' : ''}"><label class="rnd-master"><input type="checkbox" id="randomOnChk" ${on ? 'checked' : ''}> Modo aleatório</label>${on ? `<div class="rnd-subs">
           ${chk('randomAChk', battleSetup.randomA, 'Minha equipe aleatória')}${chk('randomBChk', battleSetup.randomB, 'Equipe aleatória da CPU')}
+          ${chk('rndLeadChk', R.randomLead, 'Lead aleatória', false, 'Ligado: a lead da primeira equipe aleatória é sorteada e a tela de escolha de leads é pulada')}
           ${chk('rndMovesChk', R.moves, 'Golpes aleatórios', false, 'Desligado = só golpes do movepool da espécie')}
           ${chk('rndAbChk', R.abilities, 'Habilidades aleatórias', false, 'Desligado = só as habilidades originais da espécie')}
           ${chk('rndMegaUnlChk', R.megaUnlimited, 'Mega ilimitada', false, 'Desligado = no máximo uma Mega por equipe')}
@@ -9858,7 +9859,7 @@ function renderSetup(){
   document.getElementById('randomAChk')?.addEventListener('change', (e) => { battleSetup.randomA = e.target.checked; renderBattle(); });
   document.getElementById('randomBChk')?.addEventListener('change', (e) => { battleSetup.randomB = e.target.checked; renderBattle(); });
   const _rnd = (id, k) => document.getElementById(id)?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { [k]: e.target.checked }); if(k === 'megaItem' && e.target.checked) battleSetup.rnd.megaEvolve = false; renderBattle(); });
-  _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); _rnd('rndMegaUnlChk', 'megaUnlimited'); _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');
+  _rnd('rndLeadChk', 'randomLead'); _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); _rnd('rndMegaUnlChk', 'megaUnlimited'); _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');
   cont.querySelectorAll('.battle-setup-check input').forEach(inp => {
     inp.addEventListener('change', (e) => {
       const side = e.target.dataset.side;
@@ -10940,7 +10941,7 @@ function moveInMovepool(species, move){ const s = movepoolOf(species); return !s
 //  abilities: habilidades aleatórias (ON = qualquer habilidade do jogo; OFF = só as habilidades originais da espécie)
 //  megaUnlimited: várias Megas por equipe (OFF = no máximo uma) · megaItem: a Mega pode segurar qualquer item (OFF = só a própria
 //  Mega Stone) · megaEvolve (só com megaItem OFF): a Mega vem na forma base com a pedra e precisa Mega Evoluir na batalha.
-const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: true, megaItem: false, megaEvolve: true };   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
+const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: true, megaItem: false, megaEvolve: true, randomLead: false };   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
 function rndOpts(){ return Object.assign({}, RND_DEFAULT, (battleSetup && battleSetup.rnd) || {}); }
 // Sorteio: com "Golpes aleatórios" desligado, só entram golpes do movepool da espécie (sem movepool: qualquer golpe)
 function randomMoveInPool(name, species){ return rndOpts().moves || moveInMovepool(species, name); }
@@ -14105,7 +14106,19 @@ function tpBegin(){
   if(!A.length || !B.length){ alert('Selecione pelo menos 1 Pokémon para cada lado.'); return false; }
   battleSetup.A = A; battleSetup.B = B;
   battlePreview = { stage: 'A', team: { A: A.slice(), B: B.slice() }, picks: { A: [], B: [] } };
+  // Beta 81: Lead aleatória (modo aleatório) — só na primeira equipe aleatória de cada jogador: a escolha é sorteada e a tela é pulada
+  if(battleSetup.randomOn && rndOpts().randomLead){
+    const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const auto = {};
+    ['A', 'B'].forEach(sd => { if(battleSetup['random' + sd] || N > 1){ const T = battlePreview.team[sd]; battlePreview.picks[sd] = shuf(T).slice(0, tpNeed(sd, T).pick); auto[sd] = true; } });
+    battlePreview.auto = auto;
+  }
   return true;
+}
+// Beta 81: confirma sozinho as escolhas sorteadas (Lead aleatória). O jogador sem equipe aleatória ainda escolhe na tela.
+function tpAutoAdvance(){
+  const P = battlePreview; if(!P || !P.auto || P.wave) return;
+  if(P.auto[P.stage]) tpConfirm();
 }
 function tpTitle(sd, nd, wave){
   const who = battleSetup.mode === 'pvp' ? (sd === 'A' ? 'Player 1 — ' : 'Player 2 — ') : '';
@@ -14169,7 +14182,7 @@ function tpConfirm(){
   const sd = P.stage, team = P.team[sd], nd = P.need || tpNeed(sd, team), picks = (P.picks[sd] || []).slice();
   if(picks.length !== nd.pick) return;
   if(P.wave){ battlePreview = null; dWaveApply(sd, picks, nd); return; }
-  if(sd === 'A' && battleSetup.mode === 'pvp'){ P.stage = 'B'; renderTeamPreview(); return; }
+  if(sd === 'A' && battleSetup.mode === 'pvp'){ P.stage = 'B'; if(P.auto && P.auto.B) return tpConfirm(); renderTeamPreview(); return; }   // Beta 81: P2 com Lead aleatória não escolhe
   const apply = (s, pk) => {
     const T = P.team[s], n2 = tpNeed(s, T);
     if(n2.pick > n2.leads) battleSetup[s] = pk.slice();                 // VGC: só os 4 escolhidos (as leads primeiro)
@@ -14269,6 +14282,7 @@ function btStart(){
   tab.fmt = battleSetup.format === 'doubles' ? 'Doubles' : 'Singles';
   BT.tabs.sort((a, b) => a.num - b.num);
   btShow(tab.id);
+  tpAutoAdvance();   // Beta 81: Lead aleatória
 }
 function btClose(id){
   const t = btTabOf(id); if(!t) return;
