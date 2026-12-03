@@ -65,6 +65,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
    Exceção do usuário (Beta 73): só os ícones de status NÃO volátil podem ser coloridos (NV_STATUS_ICON).
 19) SITE RESPONSIVO: REGRA ABSOLUTA — celular e desktop. Nenhum botão/barra/menu esticado sem necessidade: no desktop tudo tem
    o tamanho do conteúdo (ex.: Iniciar Batalha, Confirmar, menus). Teste sempre nas duas larguras antes de entregar.
+20) ÍCONES ÚNICOS: REGRA ABSOLUTA (Beta 98) — dois ícones que representam funções distintas NÃO podem ser iguais. Cada
+   função/estado/botão novo ganha um desenho PRÓPRIO em MONO_ICONS (nunca reaproveitar o desenho de outra função, nem trocar
+   só a cor). Antes de entregar, confira que nenhum ícone novo repete o path de outro.
 =====================================================================
 -->
 <meta charset="UTF-8">
@@ -1091,7 +1094,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 97; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 98; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1267,14 +1270,14 @@ function applyMenuLayout(root){
   if(menuEditMode){
     tb.classList.add('menu-editing');
     const add = document.createElement('button'); add.type = 'button'; add.className = 'battle-toolbar-btn menu-add-cat'; add.dataset.nodrag = '1';
-    add.innerHTML = monoIcon('plus') + ' Nova pasta';
+    add.innerHTML = monoIcon('folderPlus') + ' Nova pasta';
     add.addEventListener('click', e => { e.stopPropagation(); const n = (prompt('Nome da nova categoria:', 'Categoria') || '').trim(); if(!n) return;
       const L2 = menuLayout(); L2.cats.push({ id: 'c' + Date.now().toString(36), name: n }); menuLayoutSave(L2); renderBattle(); });
     tb.insertBefore(add, anchorIn(tb));
     // + Subpasta: dentro da última pasta aberta
     const last = menuOpenPath[menuOpenPath.length - 1], box = last && conts['cat-' + last];
     if(box){ const sub = document.createElement('button'); sub.type = 'button'; sub.className = 'battle-toolbar-btn menu-add-cat'; sub.dataset.nodrag = '1';
-      sub.innerHTML = monoIcon('plus') + ' Subpasta';
+      sub.innerHTML = monoIcon('folderPlus') + ' Subpasta';
       sub.addEventListener('click', e => { e.stopPropagation(); const n = (prompt('Nome da subpasta:', 'Subpasta') || '').trim(); if(!n) return;
         const L2 = menuLayoutFromDom(menuLayout()), id = 'c' + Date.now().toString(36); L2.cats.push({ id, name: n }); (L2.order['cat-' + last] = L2.order['cat-' + last] || []).push('cat:' + id); menuLayoutSave(L2); renderBattle(); });
       box.appendChild(sub); }
@@ -1390,9 +1393,8 @@ const MONO_ICONS = {
   expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
   wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
-  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
-  psychic: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+  psychic: '<circle cx="12" cy="10" r="7"/><path d="M6 21h12M8.5 16 7 21M15.5 16 17 21"/><path d="M9 8.5a3.2 3.2 0 0 1 3-2.5"/>',   // Beta 98: bola de cristal (antes era igual ao olho)
   mist: '<path d="M4 8h12M2 12h18M6 16h14M4 20h10"/>',
   laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -1461,7 +1463,6 @@ const MONO_ICONS = {
   octopus: '<path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.2L5 20M19 20l-3-6.8c1-.8 2-2.2 2-4.2a6 6 0 0 0-6-6M9.5 15l-1 6M14.5 15l1 6M12 15v6"/><circle cx="10" cy="9" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/>',
   chain: '<path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/>',
   angry: '<circle cx="12" cy="12" r="9"/><path d="M8 16c1.2-1.3 2.5-2 4-2s2.8.7 4 2M7.5 8.5l3 1.5M16.5 8.5l-3 1.5"/>',
-  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   mask: '<path d="M2 6c3 1 6 1 10 0 4 1 7 1 10 0v5c0 5-4 9-10 9S2 16 2 11z"/><path d="M7 11h2M15 11h2M9 16c2 1 4 1 6 0"/>',
   diamond: '<path d="M12 3 21 12 12 21 3 12z"/>',
   plug: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z"/>',
@@ -1483,6 +1484,49 @@ const MONO_ICONS = {
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+  // Beta 98 — REGRA 20: cada função tem o SEU desenho (nenhum reaproveitado de outra função)
+  taunt: '<path d="M4 4h16v11H9l-5 4z"/><path d="M12 7v4M12 13.5h.01"/>',
+  torment: '<rect x="2" y="7" width="7.5" height="10" rx="1.5"/><rect x="14.5" y="7" width="7.5" height="10" rx="1.5"/><path d="m10.5 10 3 4M13.5 10l-3 4"/>',
+  disable: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M4 21 20 3"/>',
+  fireBoost: '<path d="M8 21a5 5 0 0 1-5-5c0-2.5 2-4 2.5-6 1.5 1 2.5 2.5 2.5 4 .8-1 1-2.5.5-4.5 3 1.5 4.5 4.3 4.5 6.5a5 5 0 0 1-5 5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
+  elecBoost: '<path d="M10 3 3.5 12.5H9L8 21l7-10.5H9.5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
+  noiceFace: '<circle cx="12" cy="12" r="9"/><path d="M8.5 10.5h.01M15.5 10.5h.01M9 16h6"/><path d="m12 3-1.6 3.2 2.2 1.4-1.6 2.6"/>',
+  yawn: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5q1.5 1.3 3 0M13.5 9.5q1.5 1.3 3 0"/><ellipse cx="12" cy="15.5" rx="2" ry="2.5"/>',
+  pumpkin: '<path d="M12 7.5c-5 0-8.5 2.8-8.5 6.8S7 21 12 21s8.5-2.7 8.5-6.7S17 7.5 12 7.5z"/><path d="M12 7.5c-2.2 2.6-2.2 10.9 0 13.5M12 7.5c2.2 2.6 2.2 10.9 0 13.5"/><path d="M12 7.5V4.5l2.5-1.5"/>',
+  forestCurse: '<path d="M12 2 5 11.5h4L5.5 17h13L15 11.5h4z"/><path d="M12 17v5"/>',
+  typePlus: '<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.5" cy="8" r="1.2"/><path d="M13 10.5v6M10 13.5h6"/>',
+  wideOpen: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 2-2 6 4 3-3 5 1 6"/>',
+  accuracy: '<circle cx="10" cy="14" r="7"/><circle cx="10" cy="14" r="2.5"/><path d="M10 14 20 4M16 4h4v4"/>',
+  faster: '<path d="M13 6l6 6-6 6"/><path d="M3 8h7M2 12h10M3 16h7"/>',
+  crit: '<path d="m12 2 2 6 6-3-3 6 5 1-5 3 3 6-6-3-2 6-2-6-6 3 3-6-5-3 5-1-3-6 6 3z"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  reroll: '<rect x="7.5" y="9" width="9" height="9" rx="2"/><circle cx="12" cy="13.5" r="1" fill="currentColor"/><path d="M3.5 12A8.5 8.5 0 0 1 18 5.5L21 8M21 3v5h-5"/>',
+  percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  gauge: '<path d="M3 18a9 9 0 1 1 18 0z"/><path d="m12 18 4.5-6.5"/>',
+  idCard: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.7-1.5 1.8-2 3-2s2.3.5 3 2M14 10h5M14 14h4"/>',
+  binoculars: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M10 16h4M2.5 13.5 5 4h3.5l1.5 9M21.5 13.5 19 4h-3.5L14 13"/>',
+  spy: '<path d="M2 11h20M5 11l2-6.5h10l2 6.5"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M10 16.5h4"/>',
+  hideMoves: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/><path d="M2 2l20 20"/>',
+  switchWait: '<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',
+  pauseAnim: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+  brush: '<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 9.4 12z"/><path d="M9 13c-2 0-4 1.5-4 4 0 1.5-1 2.5-3 3 2.5 1.5 7 1.5 8.5-1 .8-1.3.8-2.8 0-3.5z"/>',
+  editList: '<path d="M3 6h10M3 12h7M3 18h5"/><path d="M18 9a2 2 0 1 1 3 3l-7 7-3 1 1-3z"/>',
+  shieldHalf: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path fill="currentColor" stroke="none" d="M12 3 5 5.6V12c0 5 5.8 8.5 7 9.1z"/>',
+  removeMon: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  folderPlus: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
+  addMon: '<circle cx="10" cy="13" r="7.5"/><path d="M2.5 13h4.5M13 13h4.5"/><circle cx="10" cy="13" r="2"/><path d="M20 2v6M17 5h6"/>',
+  logSide: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M17.5 8h1M17.5 11h1M17.5 14h1"/>',
+  logMid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M8 9.5h8M8 14.5h8"/>',
+  undo: '<path d="M3.5 12A8.5 8.5 0 1 0 6 6L3 8.5"/><path d="M3 3.5v5h5"/>',
+  redo: '<path d="M20.5 12A8.5 8.5 0 1 1 18 6l3 2.5"/><path d="M21 3.5v5h-5"/>',
+  potionMax: '<path d="M7 3h6M8 3v5l-4.5 8.5A2.4 2.4 0 0 0 5.6 20h8.8a2.4 2.4 0 0 0 2.1-3.5L12 8V3"/><path d="M5.5 14h9"/><path d="M20 2v6M17 5h6"/>',
+  reviveMax: '<path d="M10 3 17 12l-7 9-7-9z"/><path d="M10 8v8M7 12h6"/><path d="M20 2v6M17 5h6"/>',
+  stepsAll: '<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/><path d="M20 1.5v5M17.5 4h5"/>',
+  dmgEst: '<path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11.5c-2 5-9 9.5-9 9.5z"/><path d="M8.5 12h7"/>',
+  gastro: '<path d="M5 20 12 4l7 16M8 14h8"/><path d="M3 3l18 18"/>',
+  truant: '<path d="M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 17v2M19 17v2"/>',
+  rampage: '<path d="M9 3c0 3-1 5-3 6M15 3c0 3 1 5 3 6M9 21c0-3-1-5-3-6M15 21c0-3 1-5 3-6"/><path d="M3 9c3 0 5 1 6 3M21 9c-3 0-5 1-6 3"/>',
+  themeLight: '<circle cx="12" cy="12" r="5"/><path d="M12 7a5 5 0 0 1 0 10z" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>',
 };
 // Ícones copiados de sprites (item Potion e o ícone do Arceus), convertidos para UMA cor (currentColor) com tons de opacidade
 const SPRITE_ICONS = {
@@ -1495,13 +1539,13 @@ function spriteIcon(name, cls){ const s = SPRITE_ICONS[name]; if(!s) return ''; 
 //  dica (title) o emoji é apenas retirado. Emoji novo: acrescente-o em EMOJI_MONO (sem ícone mapeado ele fica em cinza).
 const EMOJI_MONO = {
   '⚙':'gear','🔒':'lock','🔓':'lock','🎯':'target','🔋':'battery','🎲':'dice','🎨':'palette','⏳':'hourglass','⌛':'hourglass','➕':'plus','🔱':'@arceus',
-  '💤':'sleep','😪':'sleep','🧊':'iceCube','❄':'snow','🔥':'flame','♨':'flame','🟣':'drop','💜':'dropFill','☣':'dropFill','🟡':'bolt','⚡':'bolt','🔌':'plug',
+  '💤':'sleep','😪':'sleep','🧊':'iceCube','❄':'snow','🔥':'flame','♨':'flame','🟣':'drop','💜':'dropFill','☣':'dropFill','🟡':'boltPar','⚡':'boltPar','🔌':'plug',
   '⏭':'skip','🛡':'shield','📋':'clipboard','🔎':'search','🔍':'search','💫':'dizzy','🌀':'spiral','🎵':'music','🎶':'music','👻':'ghost','🎃':'ghost',
   '🌱':'sprout','🌿':'leaf','🧲':'magnet','🪶':'feather','⬇':'arrowDown','⬍':'arrowUpDown','➡':'arrowRight','⬅':'arrowLeft','👏':'clap','🔁':'repeat','🔄':'repeat',
   '🧸':'substitute','↩':'undoArrow','⏱':'timer','📏':'ruler','👁':'eye','🙈':'eyeOff','🕵':'eyeOff','🗑':'trash','📍':'spikes','☠':'skull','🪨':'rock',
-  '🕸':'web','🔩':'nut','🪞':'mirror','💡':'bulb','🌌':'sparkles','✨':'sparkles','🐙':'octopus','🧚':'wand','🧣':'choiceLock','🦠':'toxicSpikes','🛬':'smacked','⛓':'chain','😠':'angry','🚫':'ban','🎭':'mask',
+  '🕸':'web','🔩':'nut','🪞':'mirror','💡':'bulb','🌌':'sparkles','✨':'sparkles','🐙':'octopus','🧚':'wand','🧣':'choiceLock','🦠':'toxicSpikes','🛬':'smacked','⛓':'chain','😠':'angry','🚫':'gastro','🎭':'mask',
   '🔹':'diamond','🔸':'diamond','💎':'gem','🤝':'handshake','🟰':'equals','🕒':'clock','⏩':'ff','📦':'box','📊':'chart','🧠':'brain','✏':'pencil',
-  '🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
+  '⏸':'pauseAnim','🌟':'star','⭐':'star','📜':'log','🔬':'microscope','🧪':'potion','💀':'skull','⚔':'swords','💻':'laptop','📱':'phone','🌙':'moon','☀':'sun',
   '🌧':'rain','🏜':'sand','💧':'drop','💨':'wind','🔮':'psychic','🌫':'mist','🖥':'laptop','📐':'ruler','🔧':'gear','🎮':'gear',
 };
 const EMOJI_RE = new RegExp('(' + Object.keys(EMOJI_MONO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\uFE0E)\uFE0F?|\uFE0F', 'gu');   // com U+FE0E (texto, ex.: ⚡︎) fica como está
@@ -1548,6 +1592,7 @@ function monoEmojiScan(root){
   };
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+function icoE(name){ return `<span class="emo-wrap">${monoIcon(name, 'emo-ic')}</span>`; }   // Beta 98: ícone próprio inline (mesmo formato do emoji convertido)
 function monoIcon(name, cls){ const b = MONO_ICONS[name]; if(!b) return ''; return `<svg class="mono-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`; }
 const ICON_DICE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>`;
 
@@ -1652,6 +1697,9 @@ const HP_SCALING_MOVES = new Set(["Eruption","Water Spout"].map(normKey));
 const HARD_PRESS_MOVES = new Set(["Hard Press"].map(normKey));
 const RAGE_FIST_MOVES = new Set(["Rage Fist"].map(normKey));
 const FOUL_PLAY_MOVES = new Set(["Foul Play"].map(normKey));
+// Beta 98: golpes ESPECIAIS que usam a Def do alvo (Showdown overrideDefensiveStat: 'def'). Em todo o resto são especiais:
+//  Light Screen (não Reflect), Mirror Coat (não Counter), não ativam Toxic Debris (só Physical). Fur Coat / stages de Def / Protosynthesis-Def valem.
+const PSY_DEF_MOVES = new Set(["Psyshock", "Psystrike", "Secret Sword"].map(normKey));
 const HEAVY_SLAM_MOVES = new Set(["Heavy Slam","Heat Crash"].map(normKey));
 const FLING_MOVES = new Set(["Fling"].map(normKey));
 const RECHARGE_MOVES = new Set(['hyper beam','giga impact','blast burn','hydro cannon','frenzy plant','rock wrecker','roar of time','prismatic laser','eternabeam','meteor assault'].map(normKey));
@@ -3808,7 +3856,9 @@ const ENTRAINMENT_USER_FAIL = new Set(['trace','forecast','flower gift','zen mod
 const MUMMY_IMMUNE = new Set(['as one','battle bond','comatose','commander','disguise','gulp missile','ice face','lingering aroma','multitype','power construct','rks system','schooling','shields down','stance change','zen mode','zero to hero','mummy']);
 const WANDERING_SPIRIT_FAIL = new Set(['as one','battle bond','comatose','commander','disguise','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','power of alchemy','receiver','rks system','schooling','shields down','stance change','wonder guard','zen mode','zero to hero','gulp missile']);
 const ALCHEMY_FAIL = new Set(['power of alchemy','receiver','trace','forecast','flower gift','multitype','ice face','illusion','wonder guard','zen mode','imposter','stance change','power construct','schooling','comatose','shields down','disguise','rks system','battle bond','wandering spirit','hunger switch','as one','zero to hero','commander','protosynthesis','quark drive','poison puppeteer']);
-function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.traced; v.abil = ab; v.abilSrc = src; refreshBattlePrepared(); }
+function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.traced; v.abil = ab; v.abilSrc = src;
+  if(normKey(ab || '') === 'truant'){ if(v.lastActTurn === battle.turn) v.truant = true; else delete v.truant; }   // Beta 98: Truant onStart (já agiu neste turno => vadia na próxima)
+  refreshBattlePrepared(); }
 // Efeito de entrada da habilidade recebida (clima, terreno, Intimidate), como no Trace. Devolve linhas de log.
 function abilityGainLines(sd, idx){
   return abilityStartChanges(sd, idx, false).map(c => c.type === 'weather-change' ? LF.weatherChange(c.name, c.weather) : c.type === 'terrain-change' ? LF.terrainChange(c.name, c.terrain) : c.text).filter(Boolean);
@@ -4494,7 +4544,7 @@ function condList(side, idx){
   add(hz.tspikes > 0, HAZARD_ICON.tspikes, 'Toxic Spikes', 'ao entrar (no chão) fica envenenado; 2 camadas = veneno grave', hz.tspikes > 0 ? hz.tspikes + '/2' : '');
   add(hz.web > 0, HAZARD_ICON.web, 'Sticky Web', 'ao entrar (no chão) perde 1 de Spe');
   add(v.confused > 0, '💫', 'Confuso', '1/3 de chance de se ferir em vez de agir; some ao sair de campo');
-  add(v.yawn > 0, '😪', 'Sonolento (Yawn)', 'adormece no fim do próximo turno');
+  add(v.yawn > 0, icoE('yawn'), 'Sonolento (Yawn)', 'adormece no fim do próximo turno');
   add(v.perish > 0, '🎵', 'Perish Song', 'a contagem cai 1 no fim de cada turno; em 0 é nocauteado. Sair de campo remove a contagem (Baton Pass transfere)', v.perish > 0 ? String(v.perish) : '');
   add(v.trapped && trapSourceOn(v.trapped), '🔒', "Can't Escape", v.trapped ? `${v.trapped.move}: não pode trocar enquanto ${battle.sharedPrepared[v.trapped.idx] ? battle.sharedPrepared[v.trapped.idx].name : 'quem prendeu'} estiver em campo` : '');
   add(v.bound && trapSourceOn(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? (v.bound.turns - 1) + 't' : '');
@@ -4502,29 +4552,31 @@ function condList(side, idx){
   add(battle.fairyLock === battle.turn, '🧚', 'Fairy Lock', 'ninguém pode trocar neste turno');
   add(v.noRetreat, '⛓️', 'No Retreat', 'não pode trocar por escolha (Shed Shell solta; Ghost troca); não usa No Retreat de novo');
   add(v.hangry, '😠', 'Hangry Mode (Hunger Switch)', 'Aura Wheel vira Dark; alterna no fim de cada turno');
-  add(v.wideOpen, '🎯', 'Wide Open (Glaive Rush)', v.wideOpen ? 'golpes contra ele causam dano ×2 e sempre acertam (até ele agir de novo)' : 'no próximo turno, golpes contra ele causarão dano ×2 e sempre acertarão');
+  add(v.wideOpen, icoE('wideOpen'), 'Wide Open (Glaive Rush)', v.wideOpen ? 'golpes contra ele causam dano ×2 e sempre acertam (até ele agir de novo)' : 'no próximo turno, golpes contra ele causarão dano ×2 e sempre acertarão');
   add(isCursed(S, idx), '👻', 'Amaldiçoado (Curse)', 'perde 1/4 do HP no fim de cada turno');
   add(v.ingrain, '🌱', 'Ingrain', 'recupera 1/16 do HP por turno, fica no chão e não pode trocar');
   add(v.magnetRise > 0, '🧲', 'Magnet Rise', 'flutuando: imune a golpes Ground', v.magnetRise > 0 ? v.magnetRise + 't' : '');
   add(v.tele > 0, '🪶', 'Telekinesis', 'no ar: imune a Ground e todo golpe contra ele acerta', v.tele > 0 ? v.tele + 't' : '');
   add(v.smacked, '🛬', 'Derrubado (Smack Down)', 'fica no chão até sair de campo');
-  add(v.taunt > 0, '⚔', 'Taunt', 'não pode usar golpes de status', v.taunt > 0 ? v.taunt + 't' : '');
-  add(v.disable && v.disable.turns > 0, '🔒', 'Disable', v.disable ? v.disable.name + ' desativado' : '', v.disable && v.disable.turns > 0 ? v.disable.turns + 't' : '');
-  add(!!v.torment, '🟰', 'Torment', 'não pode usar o mesmo golpe duas vezes seguidas', '');
+  add(v.taunt > 0, icoE('taunt'), 'Taunt', 'não pode usar golpes de status', v.taunt > 0 ? v.taunt + 't' : '');
+  add(v.disable && v.disable.turns > 0, icoE('disable'), 'Disable', v.disable ? v.disable.name + ' desativado' : '', v.disable && v.disable.turns > 0 ? v.disable.turns + 't' : '');
+  add(!!v.torment, icoE('torment'), 'Torment', 'não pode usar o mesmo golpe duas vezes seguidas', '');
   add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
   add(sub > 0, COND_ICON_SUB, 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
-  add(v.gastro, '🚫', 'Gastro Acid', 'habilidade suprimida');
+  add(v.gastro, icoE('gastro'), 'Gastro Acid', 'habilidade suprimida');
+  add(v.truant && truantOn(side, idx), icoE('truant'), 'Truant', 'vai vadiar na próxima tentativa de golpe');
+  add(!!v.ramp, icoE('rampage'), 'Rampaging', v.ramp ? 'preso em ' + baseMoveNameFromKey(v.ramp.key) + '; no fim fica confuso de cansaço' : '');
   add(v.traced, '🔁', 'Trace', v.traced ? 'copiou ' + v.traced : 'habilidade copiada de um oponente');
   add(v.abil, '🎭', 'Habilidade trocada', v.abil ? 'agora tem ' + v.abil + ' (' + v.abilSrc + '); volta ao sair de campo' : 'Entrainment, Mummy, Wandering Spirit ou Power of Alchemy');
   const cl = choiceLockOf(side, idx);
   add(cl, COND_ICON_SCARF, 'Preso pelo item Choice', cl ? 'só pode usar ' + ((findMoveInfo(cl) || {}).Name || cl) : 'só pode usar o primeiro golpe escolhido');
   { const sc = screensOf(side); Object.keys(SCREEN_INFO).forEach(k => add(sc[k] > 0, SCREEN_INFO[k][1], SCREEN_INFO[k][0], k === 'reflect' ? 'reduz o dano físico recebido' : k === 'lightscreen' ? 'reduz o dano especial recebido' : 'reduz o dano físico e especial recebido', sc[k] > 0 ? sc[k] + 't' : '')); }
   add(v.minimize, '🔹', 'Minimize', 'Flying Press contra ele: dano ×2 e sempre acerta');
-  add(fireBoostOn(side, idx), '♨️', 'Fire Boost (Flash Fire)', 'golpes Fire com poder ×1,5; continua depois da Mega Evolução; some ao sair de campo');
-  add(v.charge, '⚡︎', 'Electric Boost', 'o próximo golpe Electric tem poder ×2; some quando ele usar (ou tentar usar) um golpe Electric, ou sair de campo');
+  add(fireBoostOn(side, idx), icoE('fireBoost'), 'Fire Boost (Flash Fire)', 'golpes Fire com poder ×1,5; continua depois da Mega Evolução; some ao sair de campo');
+  add(v.charge, icoE('elecBoost'), 'Electric Boost', 'o próximo golpe Electric tem poder ×2; some quando ele usar (ou tentar usar) um golpe Electric, ou sair de campo');
   add(battle.electrify && battle.electrify[idx] === battle.turn, '🔌', 'Electrify', 'os golpes dele viram Electric neste turno');
-  add(battle.iceFace && battle.iceFace[idx] === 'noice', '🧊', 'Noice Face (Ice Face quebrado)', 'volta ao Ice Face quando a neve começa ou ao entrar na neve');
+  add(battle.iceFace && battle.iceFace[idx] === 'noice', icoE('noiceFace'), 'Noice Face (Ice Face quebrado)', 'volta ao Ice Face quando a neve começa ou ao entrar na neve');
   add(battle.megaOv && battle.megaOv[idx], MEGA_ICON, 'Mega Evoluído', p ? p.name : '');
   return out;
 }
@@ -4548,8 +4600,8 @@ function statusTurnBadgeHtml(side, idx){
   const add = volPeek(side, idx).addType, p = battle.sharedPrepared[idx];
   const esc = t => String(t).replace(/"/g, '&quot;');
   const tb = (icon, info) => `<span class="hz-badge status-turns" data-cond-info="${esc(info)}" title="${esc(info)}" style="margin-right:6px;font-size:13px;vertical-align:middle;">${icon}</span>`;
-  const extra = !p || !add ? '' : add === 'Grass' ? tb('🌿', `Forest's Curse: ${p.name} ganhou o tipo Grass (some ao sair de campo).`)
-    : add === 'Ghost' ? tb('🎃', `Trick-or-Treat: ${p.name} ganhou o tipo Ghost (some ao sair de campo).`) : tb('➕', `${p.name} ganhou o tipo ${add}.`);
+  const extra = !p || !add ? '' : add === 'Grass' ? tb(icoE('forestCurse'), `Forest's Curse: ${p.name} ganhou o tipo Grass (some ao sair de campo).`)
+    : add === 'Ghost' ? tb(icoE('pumpkin'), `Trick-or-Treat: ${p.name} ganhou o tipo Ghost (some ao sair de campo).`) : tb(icoE('typePlus'), `${p.name} ganhou o tipo ${add}.`);
   return _statusTurnBadgeHtml(side, idx) + extra;
 }
 function _statusTurnBadgeHtml(side, idx){
@@ -4611,11 +4663,12 @@ function volBadgesHtml(side, idx){
   if(v.smacked) b.push(['🛬', 'Derrubado ao chão (Smack Down / Thousand Arrows)']);
   if(v.confused > 0) b.push(['💫', 'Confuso']);
   if(v.perish > 0) b.push(['🎵', `Perish Song — contagem ${v.perish}`]);
-  if(v.taunt > 0) b.push(['⚔', `Taunt: sem golpes de status — ${v.taunt}t`]);
-  if(v.torment) b.push(['🟰', 'Torment: não repete o último golpe']);
-  if(v.disable && v.disable.turns > 0) b.push(['🔒', `Disable: ${v.disable.name} desativado — ${v.disable.turns}t`]);
+  if(v.taunt > 0) b.push([icoE('taunt'), `Taunt: sem golpes de status — ${v.taunt}t`]);
+  if(v.torment) b.push([icoE('torment'), 'Torment: não repete o último golpe']);
+  if(v.disable && v.disable.turns > 0) b.push([icoE('disable'), `Disable: ${v.disable.name} desativado — ${v.disable.turns}t`]);
   if(v.encore && v.encore.turns > 0) b.push(['👏', `Encore: só ${v.encore.name} — ${v.encore.turns}t`]);
-  if(v.wideOpen) b.push(['🎯', 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
+  if(v.ramp) b.push([icoE('rampage'), `Rampaging: preso em ${baseMoveNameFromKey(v.ramp.key)}`]);
+  if(v.wideOpen) b.push([icoE('wideOpen'), 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
 }
 // ===== Confusão (volátil: vol.confused = turnos que faltam) — Singles e Doubles =====
@@ -4974,6 +5027,7 @@ function megaTargetOf(side, idx){
 }
 // Mega Evolui (ou reverte). Devolve { text, changes } ou null.
 function megaApply(side, idx, revert){
+  if(battle && !revert){ const _fs = fieldSideOf(idx); if(_fs) volOf(_fs, idx).lastActTurn = battle.turn; }   // Beta 98: Mega conta como ação (Truant)
   const p0 = battle.sharedPrepared[idx]; if(!p0) return null;
   if(!battle.megaOv) battle.megaOv = {};
   if(!battle.megaUsed) battle.megaUsed = { A: false, B: false };
@@ -5463,6 +5517,15 @@ function abilityTypeImmunity(attacker, defender, moveType, moveKey){
 //   Showdown o King's Rock adiciona o flinch depois que o Sheer Force apaga os secundários). Inner Focus: imune.
 //
 //  Serene Grace: dobra a chance dos efeitos secundários (inclusive o flinch do King's Rock); não afeta golpes de status.
+//
+//  Beta 98 — Struggle: aparece quando nenhum golpe VISÍVEL tem PP / pode ser usado (sideHasNoPP olha os golpes do Pokémon, não
+//   chaves velhas do pool de PP — um golpe apagado no "Editar moves" deixava PP "fantasma" e escondia o Struggle). Rede de
+//   segurança ao montar o turno: escolha de golpe sem PP vira Struggle. Struggle: dano + recuo 1/4, pode dar crítico, não gasta
+//   PP; no Doubles vai num oponente aleatório (sem escolher alvo). Basta 1 golpe aprendido (dano ou status) para batalhar.
+//  Psyshock / Psystrike / Secret Sword (Showdown overrideDefensiveStat 'def'): usam a Def do alvo (stages de Def, Fur Coat,
+//   Protosynthesis-Def, Snow) mas são ESPECIAIS no resto: Light Screen, Mirror Coat, não ativam Toxic Debris (Showdown checa
+//   move.category === 'Physical' — Psystrike também não ativa). Kee / Maranga Berry: isNonstandard "Past" no Champions.
+//  Truant: ver truantLoafs. Rampaging (Thrash / Petal Dance / Outrage / Raging Fury): ver rampAfter / rampTickLines.
 // ===== BP BASE DINÂMICO NA BATALHA (Singles e Doubles; Showdown data/moves.ts basePowerCallback) =====
 //  · Low Kick / Grass Knot: o BP vem do peso do ALVO — a mesma tabela da Calculadora (WEIGHT_RANGES, peso da aba Dex).
 //    Na batalha existe UM golpe só (a variante #w2; a #w3 é descartada em prepareBattleSide).
@@ -5798,7 +5861,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   }
   const isPhysical = d.isPhysical !== undefined ? d.isPhysical : (d.statName === 'Atk' || d.statName === 'Def');
   let atkVal = moveResult.atkFinal;
-  let defVal = isPhysical ? defender.defFinal : defender.spdFinal;
+  const hitsDef = isPhysical || PSY_DEF_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')));   // Beta 98: Psyshock/Psystrike/Secret Sword
+  let defVal = hitsDef ? defender.defFinal : defender.spdFinal;
   // Foul Play: usa o Atk final do ALVO (com os stages de Atk do alvo); itens/habilidades do usuário (Choice Band etc.) continuam valendo.
   const _isFoulPlay = FOUL_PLAY_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')));
   if(_isFoulPlay && defender && defender.atkFinalClean){
@@ -5815,7 +5879,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if(stage !== 0) atkVal = Math.floor(atkVal * STAGE_MULT[stage]);
   }
   if(defStages){
-    const defStageKey = isPhysical ? 'Def' : 'SpD';
+    const defStageKey = hitsDef ? 'Def' : 'SpD';
     const stage = defStages[defStageKey] || 0;
     if(stage !== 0) defVal = Math.floor(defVal * STAGE_MULT[stage]);
   }
@@ -5834,12 +5898,12 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
       // Blaze / Torrent / Overgrow / Swarm (Gen 5+; Showdown onModifyAtk/onModifySpA chainModify(1.5)): HP <= 1/3 do máximo e golpe do tipo
       { const _pn = PINCH_ABILITIES[aAb]; if(_pn && aL && d.moveType === _pn.type && battle.sides[aL.side].hp[aL.idx] <= attacker.hpMax / 3) mulA(1.5, _pn.name); }
     }
-    if(!isPhysical && dL && flowerGiftOn(dL.side) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Flower Gift');
+    if(!hitsDef && dL && flowerGiftOn(dL.side) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Flower Gift');
     // Fur Coat (Showdown onModifyDef chainModify(2)): Def ×2 do Pokémon com a habilidade contra golpe físico. Mold Breaker ignora.
     //  Não vale no dano da confusão (cálculo próprio) nem aumenta o Body Press do próprio usuário (regra do usuário).
-    if(isPhysical && normKey(defender.ability || '') === 'fur coat' && !attackerIgnoresAbility(attacker)) mulD(2, 'Fur Coat');
+    if(hitsDef && normKey(defender.ability || '') === 'fur coat' && !attackerIgnoresAbility(attacker)) mulD(2, 'Fur Coat');
     const dp = dL && volPeek(dL.side, dL.idx).proto;
-    if(dp && dp.stat === (isPhysical ? 'Def' : 'SpD') && !attackerIgnoresAbility(attacker)) mulD(5325/4096, 'Protosynthesis');
+    if(dp && dp.stat === (hitsDef ? 'Def' : 'SpD') && !attackerIgnoresAbility(attacker)) mulD(5325/4096, 'Protosynthesis');
   }
   const chart = TYPE_CHART[d.moveType] || {};
   let t1 = defender.type1 ? (chart[defender.type1] !== undefined ? chart[defender.type1] : 1) : 1;
@@ -5969,8 +6033,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   if(d.zMult && d.zMult !== 1) ap('Z-Move', d.zMult); else sk('Z-Move'); // Z-Move ainda não existe no jogo, mas já está no algoritmo
   if(!noMulti && d.multiHits > 1){ val *= d.multiHits; steps.push({ label: 'Multi', mult: d.multiHits, result: val }); allSteps.push({ label: 'Multi', mult: d.multiHits, result: val }); }
   const calc = { atkBase: _isFoulPlay ? (defender.atkFinalClean || moveResult.atkFinal) : moveResult.atkFinal, atkStage: _isFoulPlay ? (defStages ? (defStages.Atk || 0) : 0) : (atkStages ? (atkStages[isPhysical?'Atk':'SpA']||0) : 0), atkVal, foulPlay: _isFoulPlay,
-    defBase: isPhysical ? defender.defFinal : defender.spdFinal, defStage: defStages ? (defStages[isPhysical?'Def':'SpD']||0) : 0, defVal,
-    statName: isPhysical ? 'Atk/Def' : 'SpA/SpD', bpBase: _bpBase, bpVal, bpLabels: _bpLabels, atkLabels: (d.attackChainLabels || []).concat(_xAtk), defLabels: _xDef,
+    defBase: hitsDef ? defender.defFinal : defender.spdFinal, defStage: defStages ? (defStages[hitsDef?'Def':'SpD']||0) : 0, defVal,
+    statName: isPhysical ? 'Atk/Def' : (hitsDef ? 'SpA/Def' : 'SpA/SpD'), bpBase: _bpBase, bpVal, bpLabels: _bpLabels, atkLabels: (d.attackChainLabels || []).concat(_xAtk), defLabels: _xDef,
     dmodReal: moveResult.dmodReal, otherMult: otherTotal, otherDetail, otherComps: otherAll.map(c => `${c.nome} ×${c.mult}`),
     baseVal, steps, allSteps, weatherMult: d.weatherMult, isCrit, roll, stab: d.stabMult, t1, t2, t3, burned, multi: d.multiHits, damage: Math.max(0, val) };
   return { damage: Math.max(0, val), typeEff: t1 * t2 * t3, calc };
@@ -6030,13 +6094,19 @@ function refreshBattlePrepared(){
   }
 }
 // Sem nenhum golpe usável (sem PP ou bloqueado pela Gravity): só resta Struggle.
+// Struggle: o Pokémon só pode usar Struggle quando TODOS os golpes que ele tem (os botões: golpes de dano + de status) estão
+//  sem PP ou bloqueados (Gravity, Choice, Encore, Taunt, Torment, Disable, Throat Chop, Gigaton Hammer seguido...). Beta 98: a
+//  conta usa os golpes do Pokémon, não as chaves da reserva de PP (um golpe excluído pelo "Editar moves" deixava a chave com PP
+//  na reserva e o Struggle nunca aparecia). Struggle não gasta PP.
 function sideHasNoPP(side){
-  const s = battle.sides[side];
-  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx) && !tauntOf(side, s.activePokeIdx) && !tormentOf(side, s.activePokeIdx) && !disableOf(side, s.activePokeIdx)) return false;
-  const pool = s.pp[s.activePokeIdx] || {};
-  const keys = Object.keys(pool);
-  if(keys.length === 0) return false;
-  return keys.every(k => (battlePPEnabled && pool[k] <= 0) || gravityBlocks(k) || moveLockBlocks(side, s.activePokeIdx, k));
+  const s = battle.sides[side], idx = s.activePokeIdx, p = battle.sharedPrepared[idx];
+  if(!p) return false;
+  const pool = s.pp[idx] || {};
+  const keys = [...new Set(p.moveResults.map(m => baseMoveNameFromKey(m.moveKey)).concat((p.statusMoves || []).map(m => m.Name)))];
+  if(!keys.length) return !!p.struggle;
+  const lm = lastMoveOf(side, idx);
+  return keys.every(k => (battlePPEnabled && pool[k] !== undefined && pool[k] <= 0) || gravityBlocks(k) || moveLockBlocks(side, idx, k)
+    || (normKey(k) === 'gigaton hammer' && lm === 'gigaton hammer'));
 }
 function getBattleMoveByKey(prepared, key){
   if(!prepared) return null;
@@ -6425,8 +6495,53 @@ function cursedBodyRoll(dSd, dIdx, aSd, aIdx, mk){
   return r.text || '';
 }
 // Uproar: 3 usos seguidos (preso no golpe, sem gastar PP nos seguintes); ao começar acorda todos; ninguém dorme enquanto durar.
+// ===== Truant (Showdown abilities.ts truant — Beta 98) =====
+//  onBeforeMove (prioridade 9: depois de recarga, sono e congelamento; antes de flinch, confusão e paralisia): se o volátil
+//  'truant' existe, some e o Pokémon VADIA (o golpe falha sem gastar PP); senão o volátil é criado (vadia na próxima tentativa).
+//  · A contagem começa ao entrar (volátil zerado ao sair). Recarga (Hyper Beam) remove o volátil: vadia e recarrega no mesmo turno.
+//  · Sono zera a contagem (regra Gen V+ pedida pelo usuário): sempre ataca no turno em que acorda.
+//  · Golpe de 2 turnos (Fly): carrega e, no turno seguinte, vadia (o golpe não sai); com Power Herb sai no 1º turno.
+//  · Ganhar Truant no meio do turno (Entrainment) depois de já ter agido (golpe ou Mega neste turno) => vadia na 1ª tentativa.
+//  · Gastro Acid suprime (a habilidade efetiva fica vazia). Simple Beam / Entrainment / Worry Seed não sobrescrevem Truant.
+function truantOn(sd, idx){ const p = battle && battle.sharedPrepared[idx]; return !!p && normKey(p.ability || '') === 'truant'; }
+function truantLoafs(sd, idx){
+  const v = volOf(sd, idx); v.lastActTurn = battle.turn;
+  if(!truantOn(sd, idx)){ delete v.truant; return false; }
+  if(v.truant){ delete v.truant; return true; }
+  v.truant = true; return false;
+}
+function truantReset(sd, idx){ const v = volPeek(sd, idx); if(v && v.truant) delete volOf(sd, idx).truant; }
+// ===== Rampaging (Thrash, Petal Dance, Outrage, Raging Fury — Showdown conditions.ts lockedmove; no Champions o estado se chama "Rampaging") =====
+//  Usou com sucesso => preso no golpe por 2 ou 3 turnos no total (random(2,4)); só o 1º uso gasta PP; sem escolher golpe nem trocar.
+//  Último uso => fim e confusão por cansaço (Own Tempo / Misty Terrain impedem). Golpe que falha/erra antes do último turno encerra
+//  sem confusão; no último turno, confunde. Turno impedido (paralisia, flinch, Truant, Disable...) encerra com confusão; dormindo, sem.
+const RAMPAGE_MOVES = new Set(['thrash', 'petal dance', 'outrage', 'raging fury']);
+function rampLockOf(sd, idx){ const v = volPeek(sd, idx); return v && v.ramp ? { name: (battle.sharedPrepared[idx] && getBattleMoveByKey(battle.sharedPrepared[idx], v.ramp.key) || {}).moveName || baseMoveNameFromKey(v.ramp.key), moveKey: v.ramp.key, kind: 'rampage' } : null; }
+function rampEnd(sd, idx, confuse){
+  const v = volOf(sd, idx), p = battle.sharedPrepared[idx], out = []; delete v.ramp;
+  if(confuse && p && battle.sides[sd].hp[idx] > 0 && getStatusOf(sd, idx) !== 'Asleep'){
+    const c = applyConfusion(sd, idx, true); out.push(c.ok ? LF.rampFatigue(p.name) : LF.rampEnd(p.name));
+  } else if(p && battle.sides[sd].hp[idx] > 0) out.push(LF.rampEnd(p.name));
+  return out;
+}
+function rampAfter(sd, idx, ok, key){
+  const v = volOf(sd, idx), p = battle.sharedPrepared[idx];
+  if(!v.ramp){
+    if(ok && battle.sides[sd].hp[idx] > 0){ v.ramp = { key, left: (battleRandom() < 0.5 ? 2 : 3) - 1, lastTurn: battle.turn }; return [LF.rampStart(p.name)]; }
+    return [];
+  }
+  v.ramp.lastTurn = battle.turn;
+  if(ok){ v.ramp.left--; return v.ramp.left <= 0 ? rampEnd(sd, idx, true) : []; }
+  return rampEnd(sd, idx, v.ramp.left <= 1);
+}
+// Fim do turno: quem estava em fúria e não conseguiu usar o golpe neste turno sai da fúria (confuso, a menos que esteja dormindo).
+function rampTickLines(){
+  const out = [];
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => { const v = volPeek(sd, i); if(v && v.ramp && v.ramp.lastTurn !== battle.turn) rampEnd(sd, i, true).forEach(t => out.push(t)); }));
+  return out;
+}
 function uproarActive(){ return !!battle && ['A','B'].some(sd => fieldMons(sd).some(i => volPeek(sd, i).uproar > 0)); }
-function uproarLockOf(sd, idx){ const v = volPeek(sd, idx); return v.uproar > 0 ? { name: 'Uproar', moveKey: v.uproarKey, kind: 'uproar' } : null; }
+function uproarLockOf(sd, idx){ const v = volPeek(sd, idx); return v.uproar > 0 ? { name: 'Uproar', moveKey: v.uproarKey, kind: 'uproar' } : rampLockOf(sd, idx); }   // Beta 98: também a fúria (Rampaging)
 // Depois do golpe Uproar: começa (acordando quem dorme) ou, se falhou, o usuário se acalma. Devolve linhas de log.
 function uproarAfter(sd, idx, ok, key){
   const out = [], v = volOf(sd, idx), p = battle.sharedPrepared[idx];
@@ -6728,10 +6843,14 @@ function cpuChooseAction(side){
     return cur === undefined || cur > 0;
   });
   const movesToConsider = availableMoves.length > 0 ? availableMoves : active.moveResults;
-  
-  if(movesToConsider.length === 0) return null;
+  if(!availableMoves.length && !sideHasNoPP(side)){   // Beta 98: só golpes de status utilizáveis (ou só tem golpes de status)
+    const _pool = battle.sides[side].pp[battle.sides[side].activePokeIdx] || {};
+    const _sms = (active.statusMoves || []).filter(sm => (!battlePPEnabled || _pool[sm.Name] === undefined || _pool[sm.Name] > 0) && !gravityBlocks(sm.Name) && !moveLockBlocks(side, battle.sides[side].activePokeIdx, sm.Name));
+    if(_sms.length) return buildAction(side, 'status-move', _sms[Math.floor(battleRandom() * _sms.length)].Name);
+  }
+  if(movesToConsider.length === 0 && !(sideHasNoPP(side) && active.struggle)) return null;
 
-  if((battlePPEnabled || gravityOn() || choiceLockOf(side, battle.sides[side].activePokeIdx)) && availableMoves.length === 0 && active.struggle){
+  if(sideHasNoPP(side) && active.struggle){
     const swNP = getVoluntarySwitchTargets(side);
     if(logic === 'random'){
       if(swNP.length && battleRandom() < 0.5) return buildAction(side, 'switch', swNP[Math.floor(battleRandom() * swNP.length)]);
@@ -8579,6 +8698,9 @@ function resolveBattleTurn(){
   { const _mkOf = x => normKey(baseMoveNameFromKey((x.move && (x.move.moveKey || x.move.Name)) || ''));
     actions.forEach((a, k) => { if((a.type !== 'move' && a.type !== 'status-move') || a.semiAttack || a.noPP) return;
       const f = encoreForcedAction(a.side); if(f && _mkOf(f) !== _mkOf(a)) actions[k] = Object.assign({}, a, { type: f.type, move: f.move, priority: f.priority, pranksterBoosted: f.pranksterBoosted }); }); }
+  // Beta 98: rede de segurança — golpe escolhido sem PP/bloqueado e nenhum outro golpe utilizável => Struggle
+  actions.forEach((a, k) => { if((a.type !== 'move' && a.type !== 'status-move') || a.semiAttack || a.noPP || (a.move && a.move.isStruggle)) return;
+    const p = getSidePrepared(a.side); if(p && p.struggle && sideHasNoPP(a.side)){ const st = buildAction(a.side, 'move', p.struggle.moveKey); if(st) actions[k] = st; } });
   if(battle.mode === 'pvc'){ const _ba = actions.find(a => a.side === 'B'); if(_ba && (_ba.type === 'move' || _ba.type === 'status-move') && !_ba.semiAttack) cpuMegaDecide('B', [sB.activePokeIdx]); }
   const ordered = determineActionOrder(actions);
   const turnLog = newTurnLog(battle.turn);
@@ -8623,11 +8745,12 @@ function runTurn(ctx, startIdx){
     glaiveRushClear(action.side, s.activePokeIdx, action);   // Glaive Rush: Wide Open some na próxima ação do usuário (antes de recarga, flinch, sono...)
 
     if(action.type === 'recharge'){
-      s.recharge = false;
+      s.recharge = false; truantReset(action.side, s.activePokeIdx);   // Truant: vadia e recarrega no mesmo turno
       turnLog.actions.push({ side: action.side, type: 'recharge', name: getSidePrepared(action.side).name });
       continue;
     }
 
+    if(s.flinched && (action.type === 'move' || action.type === 'status-move') && getStatusOf(action.side, s.activePokeIdx) !== 'Asleep' && truantLoafs(action.side, s.activePokeIdx)){ s.flinched = false; s.semi = null; turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(getSidePrepared(action.side).name) }); continue; }   // Truant vem antes do flinch
     if(s.flinched){ s.flinched = false; s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, s.activePokeIdx, action.move); turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
 
     if (action.type === 'move' || action.type === 'status-move') {
@@ -8636,6 +8759,7 @@ function runTurn(ctx, startIdx){
       const activePoke = getSidePrepared(action.side);
 
       if (status === 'Asleep') {
+        truantReset(action.side, activeIdx);   // Truant: sono zera a contagem
         s.sleepCounter[activeIdx] = (s.sleepCounter[activeIdx] || 0) + 1;
         const cnt = s.sleepCounter[activeIdx];
         const awake = sleepWakes(s, activeIdx);   // Rest: tempo fixo · sono comum: 25% por turno, no máximo no 3º
@@ -8677,7 +8801,14 @@ function runTurn(ctx, startIdx){
           s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
           continue;
         }
-      } else if (status === 'Paralyzed') {
+      }
+      if (getStatusOf(action.side, activeIdx) !== 'Asleep' && truantLoafs(action.side, activeIdx)) {   // Truant: falha sem gastar PP
+        turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(activePoke.name) });
+        chargeAfterAction(action.side, activeIdx, action, false);
+        s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
+        continue;
+      }
+      if (status === 'Paralyzed') {
         if (battleRandom() < PARA_SKIP_CHANCE) {
           turnLog.actions.push({ side: action.side, type: 'paralyzed-skip', name: activePoke.name });
           chargeAfterAction(action.side, activeIdx, action, false);
@@ -8723,6 +8854,7 @@ function runTurn(ctx, startIdx){
       if(action.type === 'move' && CRASH_MOVES.has(normKey(baseMoveNameFromKey(_mn))) && (['move-miss','blocked','move-absorb'].includes(res.type) || (res.type === 'move' && !(res.typeEff > 0))))
         crashLines(action.side, _ai).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // dano de queda
       if(normKey(baseMoveNameFromKey(_mn)) === 'uproar') uproarAfter(action.side, _ai, _ok, _mn).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));
+      if(action.type === 'move' && !action.viaSleepTalk && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(_mn)))) rampAfter(action.side, _ai, _ok, _mn).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // Rampaging
       if(_ok){ const _ts = throatSprayLine(action.side, _ai, _mn); if(_ts) turnLog.actions.push({ side: action.side, type: 'note', text: _ts }); }
     }
     trackFaints();
@@ -8762,6 +8894,7 @@ function runTurn(ctx, startIdx){
   perishTick((sd, idx, text) => turnLog.actions.push({ side: sd, type: 'note', text, _snap: snapView() }));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Uproar / Throat Chop
+  rampTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Rampaging: turno impedido encerra a fúria
   encoreTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Encore
   tauntTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Taunt
   disableTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Disable
@@ -9034,7 +9167,7 @@ function initBattle(){
   __battleInitPrep = true;
   try { for(const idx of new Set([...rosterA, ...rosterB])){
     const p = prepareBattleSide(idx);
-    if(p && p.moveResults.length > 0) shared[idx] = p;
+    if(p && (p.moveResults.length + (p.statusMoves || []).length) > 0) shared[idx] = p;   // Beta 98: basta ter 1 golpe aprendido (de dano ou de status)
   } } finally { __battleInitPrep = false; }
   const validA = rosterA.filter(i => shared[i]);
   const validB = rosterB.filter(i => shared[i]);
@@ -9278,7 +9411,7 @@ function otherStepHtml(key, st, od){
 function battleCalcLogHtml(){
   if(!battle.log.length) return '<div style="color:var(--text-dim);font-size:12px;font-family:var(--font-mono);">Nenhum turno resolvido ainda.</div>';
   const sg = n => (n > 0 ? '+' : '') + n;
-  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">${monoIcon('microscope')}</button></div>`;
+  const globalIcon = `<div class="calc-all-top"><button type="button" class="calc-all-icon${battleCalcAll ? ' on' : ''}" data-calc-all="*" title="Todas as etapas (todos os golpes)">${monoIcon('stepsAll')}</button></div>`;
   return globalIcon + battle.log.map(t => {
     const mkRow = (a, c, rollIdxV, hpB, hpA, hitTag, isLast) => {
       const okey = t.turn + '-' + a.attackerName + '-' + a.moveName + '-' + (hpB ?? '') + hitTag;
@@ -9369,8 +9502,8 @@ function battleDeleteMove(side, kind, value){
   const poke = currentPokemons[idx], prep = battle.sharedPrepared[idx];
   if(!poke || !prep || !poke.moves) return;
   const base = normKey(kind === 'status' ? value : baseMoveNameFromKey(value));
-  if(kind !== 'status' && prep.moveResults.filter(m => normKey(baseMoveNameFromKey(m.moveKey)) !== base).length === 0){
-    alert('O Pokémon precisa ter pelo menos 1 golpe de dano.'); return;
+  if(prep.moveResults.length + (prep.statusMoves || []).length <= 1){
+    alert('O Pokémon precisa ter pelo menos 1 golpe.'); return;
   }
   let pos = poke.moves.findIndex(n => n && normKey(n) === base);
   if(pos === -1) pos = poke.moves.findIndex(n => n && base.startsWith(normKey(n)));
@@ -9564,6 +9697,10 @@ const LF = {
   uproarStart: n => `<b>${n}</b> começou um alvoroço (Uproar)!`,
   uproarUpkeep: n => `<b>${n}</b> continua fazendo alvoroço!`,
   uproarEnd: n => `<b>${n}</b> se acalmou.`,
+  truantLoaf: n => `<b>${n}</b> está vadiando! (Truant)`,
+  rampStart: n => `<b>${n}</b> entrou em fúria (Rampaging)!`,
+  rampFatigue: n => `<b>${n}</b> ficou confuso de cansaço!`,
+  rampEnd: n => `<b>${n}</b> saiu da fúria.`,
   illusionEnd: (disg, real) => `A ilusão de <b>${disg}</b> acabou: era <b>${real}</b>!`,
   flashFireAbsorb: (n, had) => `<b>${n}</b> absorveu o golpe com Flash Fire!${had ? ' (boost já ativo)' : ' Seus golpes de Fire ficam ×1,5.'}`,
   thief: (n, t, item, mv) => `<b>${n}</b> roubou o item <b>${item}</b> de <b>${t}</b> (${mv})!`,
@@ -9999,13 +10136,13 @@ function battleSideCardInner(side){
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
     }) : [];
-    const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>`;
+    const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('removeMon')}</button>`;
     const _cells = _ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns;
     const _empty = '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     let gridHtml;
     if(_ros){   // Beta 86: Adição de Pokémon — 2 partes (setas) e o "+" na 2ª
       const pk = skey(side), pg = rosterPage[pk] ? 1 : 0, p1 = _cells.slice(0, 6), p2 = _cells.slice(6);
-      if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('plus')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
+      if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('addMon')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
       gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-page${pg ? '' : ' on'}"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page${pg ? ' on' : ''}"><div class="battle-actions-grid">${p2.join('')}</div></div>
         <button type="button" class="ros-arrow ros-r" data-ros-go="1" title="Mais Pokémon">${monoIcon('chevronDown')}</button><button type="button" class="ros-arrow ros-l" data-ros-go="0" title="Voltar">${monoIcon('chevronDown')}</button></div>`;
     } else gridHtml = `<div class="battle-actions-grid">${btns.join('') || _empty}</div>`;
@@ -10020,7 +10157,7 @@ function battleSideCardInner(side){
 
   let movesHtml = '';
   if(dblLock){
-    movesHtml = `<div class="dbl-note">${hp <= 0 ? 'Nocauteado' : '⏳ Aguardando a troca…'}</div>`;
+    movesHtml = `<div class="dbl-note">${hp <= 0 ? 'Nocauteado' : icoE('switchWait') + ' Aguardando a troca…'}</div>`;
   } else if(isAwaiting){
     const picks = getAvailableSwitchTargets(side);
     const picksHtml = picks.map(i => {
@@ -10029,7 +10166,7 @@ function battleSideCardInner(side){
       const pct = p.hpMax > 0 ? Math.floor((h/p.hpMax)*100) : 0;
       const isSel = battle.pendingReplacement && battle.pendingReplacement[side] === i;
       const _fast = benchFasterThanOpp(side, i);
-      return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">⚡︎</span>' : ''}
+      return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">' + icoE('faster') + '</span>' : ''}
         <div style="font-weight:600;">${pkIcon(p.name)}${p.name}</div>
         <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
       </button>`;
@@ -10117,7 +10254,7 @@ function battleSideCardInner(side){
     if(_dc && !isAwaiting){
       const _cnt = dChosenCount(), _conf = battle.dp[side][_dc.slot], _dd = battle.dd && battle.dd[side][_dc.slot];
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
-      if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
+      if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>${isSemi ? '⏳' : '🔋'} ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
       else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
@@ -10127,9 +10264,9 @@ function battleSideCardInner(side){
       const canConfirm = battle.pendingReplacement && battle.pendingReplacement[side] !== null && battle.pendingReplacement[side] !== undefined;
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-confirm="${side}" ${canConfirm ? '' : 'disabled'}>Confirmar</button>`;
     } else if(isSemi){
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Continuar golpe (Turno ${battle.turn})</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏳ Continuar golpe (Turno ${battle.turn})</button>`;
     } else if(isRecharging){
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Pular turno (recarregando)</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">🔋 Pular turno (recarregando)</button>`;
     } else {
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">${monoIcon('swords')} Confirmar</button>`;
     }
@@ -10140,9 +10277,9 @@ function battleSideCardInner(side){
     const hm = battle.healSide === side ? battle.healMode : null;
     const healBtns = `
       <button type="button" class="battle-action-btn${hm==='potion50'?' selected':''}" data-heal-mode="potion50" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Potion 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potion')} Max Potion</div></button>
+      <button type="button" class="battle-action-btn${hm==='potion100'?' selected':''}" data-heal-mode="potion100" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('potionMax')} Max Potion</div></button>
       <button type="button" class="battle-action-btn${hm==='revive'?' selected':''}" data-heal-mode="revive" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Revive 50%</div></button>
-      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('revive')} Max Revive</div></button>
+      <button type="button" class="battle-action-btn${hm==='revivemax'?' selected':''}" data-heal-mode="revivemax" data-heal-sd="${side}"><div class="battle-action-title">${monoIcon('reviveMax')} Max Revive</div></button>
     `;
     let targetGrid = '';
     if(hm){
@@ -10206,7 +10343,7 @@ function battleSideCardInner(side){
       const open = openBuildPanels.has(k);
       const bsOpen = openBaseStats.has(k);
       return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-bs-toggle="${k}">${monoIcon('chart')} ${bsOpen ? 'Ocultar Base Stats' : 'Mostrar Base Stats'}</button>
-        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
+        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('idCard')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
         <button type="button" class="battle-toolbar-btn" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>
         ${bsOpen ? baseStatsBarsHtml(active) : ''}
         ${open ? `<pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : ''}`;
@@ -10248,7 +10385,7 @@ function battleSideCardInner(side){
     speedTie = _isBest && _nBest > 1;
   }
   const speedInfoStyle = 'font-family:var(--font-mono);font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:4px;white-space:nowrap;';
-  const speedInfoHtml = `<span title="Speed efetiva">Spe <b style="color:var(--text);">${myEffSpeed}</b></span>${iAmFaster ? '<span style="font-size:15px;line-height:1;" title="Mais rápido">⚡︎</span>' : (speedTie ? '<span style="font-size:15px;line-height:1;" title="Speed tie">🟰</span>' : '')}`;
+  const speedInfoHtml = `<span title="Speed efetiva">Spe <b style="color:var(--text);">${myEffSpeed}</b></span>${iAmFaster ? '<span style="font-size:15px;line-height:1;" title="Mais rápido">' + icoE('faster') + '</span>' : (speedTie ? '<span style="font-size:15px;line-height:1;" title="Speed tie">🟰</span>' : '')}`;
 
   const statusColors = {Healthy:'#6FE3B4', Poisoned:'#A855F7', 'Badly Poisoned':'#7C3AED', Burned:'#FF6B5C', Paralyzed:'#FFB454', Asleep:'#9198AA', Frozen:'#60A5FA'};
   const statusVal = currentStatus;
@@ -10276,7 +10413,7 @@ function battleSideCardInner(side){
     <div class="bt-hg-l">${_cond.head}</div>
     <div class="bt-sprite"${s.semi && s.semi.kind !== 'charge' ? ' style="visibility:hidden" title="Semi-invulnerável (fora de vista)"' : ''}>${(s.sub || 0) > 0 ? SUB_SPRITE_HTML : pkIcon(active.name, 'xl')}</div>
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
-    ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>` : ''}
+    ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('removeMon')}</button>` : ''}
   </div>
   <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
   <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}"><div class="bt-hp-bar">${statusLeftHtml}${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>`;   // Beta 95: barra de HP colada no fundo do bloco; substituto e maldição ficam nos ícones de condição (canto do card)
@@ -10421,8 +10558,8 @@ function renderSetup(){
       </select></div>
       <div class="control" style="justify-content:flex-end;"><label>&nbsp;</label>
         <div class="battle-setup-toolbar">
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia uma das equipes prontas para mim">🎲 Meu time</button>
-          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia uma das equipes prontas para ${battleSetup.mode==='pvc'?'a CPU':'o P2'}">🎲 Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnA" data-rnd-team="A" title="Sorteia uma das equipes prontas para mim">${icoE('shuffle')} Meu time</button>
+          <button type="button" class="battle-toolbar-btn" id="battleRandomTeamBtnB" data-rnd-team="B" title="Sorteia uma das equipes prontas para ${battleSetup.mode==='pvc'?'a CPU':'o P2'}">${icoE('shuffle')} Time ${battleSetup.mode==='pvc'?'CPU':'P2'}</button>
         </div>
       </div>
     </div>
@@ -10433,11 +10570,11 @@ function renderSetup(){
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideMyLeadChk" ${battleSetup.hideMyLead?'checked':''}>
-        🔒 Ocultar minha lead da CPU
+        🧠 Ocultar minha lead da CPU
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideCpuLeadChk" ${battleSetup.hideCpuLead?'checked':''}>
-        🔒 Ocultar lead da CPU de mim
+        ${icoE('binoculars')} Ocultar lead da CPU de mim
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:#B98CFF;padding:6px 10px;border:1px solid #A855F7;border-radius:8px;background:rgba(168,85,247,.10);">
         Modo Infinito
@@ -11084,7 +11221,7 @@ function presToast(msg){
   if(!el){ el = document.createElement('div'); el.id = 'presToast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:var(--panel);border:1px solid var(--amber);color:var(--amber);font-family:var(--font-mono);font-size:12px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;'; document.body.appendChild(el); }
   el.textContent = msg; el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
 }
-function presGateBlock(){ if(!presActive()) return false; presToast('⏳ Aguarde o fim da animação do turno para escolher'); return true; }
+function presGateBlock(){ if(!presActive()) return false; presToast('⏸ Aguarde o fim da animação do turno para escolher'); return true; }
 function presGateDefer(fn){ if(!presActive()){ fn(); return false; } presDeferred.push(fn); presToast('🕒 Será aplicado ao fim da animação'); return true; }
 function presFlushDeferred(){ if(!presDeferred.length) return; const q = presDeferred; presDeferred = []; q.forEach(f => { try{ f(); }catch(e){ console.error(e); } }); }
 function presClearDeferred(){ presDeferred = []; }
@@ -11254,23 +11391,23 @@ function renderBattleInner(){
   const toolbarHtml = `<div class="battle-toolbar" data-reorder="toolbar">
     <datalist id="battleMovesList">${battleEditMoves ? battleAllMoveNames().map(n => `<option value="${n}">`).join('') : ''}</datalist>
     <button type="button" class="battle-toolbar-btn" id="battleFastBtn" style="${battleFastMode?'border-color:var(--mint);color:var(--mint);':''}" title="Desligado: o log e as barras de HP aparecem uma ação por vez. Ligado: o turno aparece de uma vez">⏩ Modo rápido ${battleFastMode?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">⚡︎ Crítico ${battleCritEnabled?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleAccToggle" style="${battleAccuracyEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Rola precisão dos golpes">🎯 Acc ${battleAccuracyEnabled?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">${icoE('crit')} Crítico ${battleCritEnabled?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleAccToggle" style="${battleAccuracyEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Rola precisão dos golpes">${icoE('accuracy')} Acc ${battleAccuracyEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battlePPToggle" style="${battlePPEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Consome PP dos golpes">📦 PP ${battlePPEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleDamageFormatToggle" title="Mostrar dano em HP ou em %">📏 ${battleShowDamageAsPercent ? 'Dano %' : 'Dano HP'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleResToggle" style="${battleResCurrentHP?'border-color:var(--mint);color:var(--mint);':''}" title="RES usa HP atual ou máximo">🛡 RES ${battleResCurrentHP?'Atual':'Máx'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleRollsToggle" style="${battleShowRolls?'border-color:var(--mint);color:var(--mint);':''}">🎲 Rolls ${battleShowRolls?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">📊 Dano ${battleShowEstimate?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">👁 PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">${icoE('dmgEst')} Dano ${battleShowEstimate?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">${icoE('gauge')} PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleSecToggle" style="${battleSecEffects?'border-color:var(--mint);color:var(--mint);':''}" title="Efeitos secundários dos golpes">Efeitos 2º ${battleSecEffects?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">🎲 Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">${icoE('reroll')} Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleAccInfoToggle" style="${battleShowAccInfo?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a precisão (Acc) nos botões de golpe">Acc nos golpes ${battleShowAccInfo?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleMenuEditBtn" data-nodrag="1" style="${menuEditMode?'border-color:var(--mint);color:var(--mint);':''}" title="Editar menu: clique num botão ou pasta para renomear; + Nova pasta / + Subpasta criam pastas; segure e arraste para mover (inclusive pasta dentro de pasta)">✏️ ${menuEditMode?'Editando':'Editar menu'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleGearBtn" data-drop="gear" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
-  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
+  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">${icoE('brush')} Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">${icoE('shieldHalf')} Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">${icoE('percent')} Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">${icoE('hideMoves')} Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">${icoE('spy')} Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">${icoE('binoculars')} Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">${icoE('editList')} Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
   const isAwaiting = _dbl ? !!(battle.need || battle.await) : (battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B));
@@ -11298,13 +11435,13 @@ function renderBattleInner(){
         return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
       ${_dbl ? dblFieldChips() : ''}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
-      <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
+      <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? icoE('logSide') + ' Log à direita' : icoE('logMid') + ' Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
     </div>
     <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
     <div class="battle-log-foot">
-      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('arrowLeft')}</button>
+      <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('undo')}</button>
       <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="${battleCalcView ? 'Log' : 'Cálculo'}" aria-label="${battleCalcView ? 'Log' : 'Cálculo'}">${battleCalcView ? monoIcon('log') : monoIcon('calc')}</button>
-      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('arrowRight')}</button>
+      <button type="button" class="battle-toolbar-btn" id="battleRedoBtn" ${battleCanRedo()?'':'disabled'} title="Redo (avançar turno)" aria-label="Redo">${monoIcon('redo')}</button>
     </div>
   </div>`;
 
@@ -12944,7 +13081,7 @@ document.getElementById('fsToggle').addEventListener('click', () => togglePageFu
 fsSync();
 document.getElementById('themeToggle').addEventListener('click', ()=>{
   document.body.classList.toggle('light');
-  document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('sun') : monoIcon('moon');
+  document.getElementById('themeToggle').innerHTML = document.body.classList.contains('light') ? monoIcon('themeLight') : monoIcon('moon');
 });
 /* ===== Alternar layout Celular / PC sem recarregar a página =====
    Reescreve as media queries (min-width/max-width) para forçar um dos layouts e ajusta o viewport.
@@ -13238,7 +13375,7 @@ function dCalc(aSd, aIdx, dSd, dIdx, move, roll, crit, obp, noMulti, extra){
 }
 function dMoveKind(m, isStatus){
   if(isStatus){ if(normKey(m.Name) === 'helping hand') return 'ally'; if(VOL_TARGET_STATUS.has(normKey(m.Name))) return 'single'; const _pl = statusMovePlan(m); return (_pl && _pl.target.length) ? 'single' : 'self'; }
-  if(m.isStruggle) return 'single';
+  if(m.isStruggle) return 'self';   // Beta 98: Struggle — sem escolha de alvo; oponente aleatório (definido ao montar o turno)
   if(m.counterKind) return 'self';   // Counter & cia.: o alvo é decidido na hora (último atacante)
   return (m.detail && m.detail.isSpreadCapable) ? 'spread' : 'single';
 }
@@ -13271,7 +13408,7 @@ function dblInit(){
   if(!rosterA.length || !rosterB.length){ alert('Selecione pelo menos 1 Pokémon para cada lado.'); return; }
   const shared = {};
   __battleInitPrep = true;
-  try { for(const idx of new Set([...rosterA, ...rosterB])){ const p = prepareBattleSide(idx); if(p && p.moveResults.length > 0) shared[idx] = p; } } finally { __battleInitPrep = false; }
+  try { for(const idx of new Set([...rosterA, ...rosterB])){ const p = prepareBattleSide(idx); if(p && (p.moveResults.length + (p.statusMoves || []).length) > 0) shared[idx] = p; } } finally { __battleInitPrep = false; }
   const validA = rosterA.filter(i => shared[i]);
   let validB = rosterB.filter(i => shared[i]);
   if(!validA.length || !validB.length){ alert('Erro ao preparar Pokémon (faltam golpes de dano).'); return; }
@@ -13410,7 +13547,7 @@ function dChosenCount(){
   ['A','B'].forEach(sd => { if(!dHuman(sd)) return; dS(sd).active.forEach((idx, slot) => { if(!dNeedsInput(sd, slot)) return; need++; if(battle.dp[sd][slot]) have++; }); });
   return { need, have };
 }
-function dNeedsInput(sd, slot){ const S = dS(sd), idx = S.active[slot]; return idx != null && S.hp[idx] > 0 && !S.rech[idx] && !S.semis[idx] && !(volPeek(sd, idx).uproar > 0); }
+function dNeedsInput(sd, slot){ const S = dS(sd), idx = S.active[slot]; return idx != null && S.hp[idx] > 0 && !S.rech[idx] && !S.semis[idx] && !uproarLockOf(sd, idx); }
 function dRunTurn(){
   if(battle.finished || battle.need || battle.await) return;
   const c = dChosenCount(); if(c.have < c.need) return;
@@ -13421,15 +13558,20 @@ function dRunTurn(){
     const S = dS(sd); let a = null;
     if(S.rech[idx]) a = { side: sd, slot, idx, type: 'recharge', priority: 0, speed: dSpeed(sd, idx) };
     else if(S.semis[idx]){ const sm = S.semis[idx], m = getBattleMoveByKey(dP(idx), sm.moveKey); a = m ? { side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true } : null; }
-    else if(volPeek(sd, idx).uproar > 0){   // Uproar: preso no golpe, alvo aleatório, sem gastar PP
-      const m = getBattleMoveByKey(dP(idx), volPeek(sd, idx).uproarKey), fo = dActives(dOpp(sd)), f = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
+    else if(uproarLockOf(sd, idx)){   // Uproar / Rampaging: preso no golpe, alvo aleatório, sem gastar PP
+      const m = getBattleMoveByKey(dP(idx), uproarLockOf(sd, idx).moveKey), fo = dActives(dOpp(sd)), f = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
       a = m ? { side: sd, slot, idx, type: 'move', priority: effMovePriority(dP(idx), m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: f ? { sd: dOpp(sd), slot: f.slot } : null, noPP: true } : null;
     }
     else a = dMkAct(sd, slot, dHuman(sd) ? battle.dp[sd][slot] : dCpuChoose(sd, slot));
     if(a && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack && !a.noPP){   // Encore: só o golpe do Encore (Struggle se bloqueado)
       const f = dEncoreForced(sd, idx), _k = x => normKey(baseMoveNameFromKey(x.moveKey || x.Name || ''));
       if(f && _k(f.move) !== _k(a.move)){ a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
+      // Beta 98: rede de segurança — nenhum golpe utilizável (sem PP / bloqueados) => Struggle (alvo: oponente aleatório)
+      if(!(a.move && a.move.isStruggle) && dP(idx).struggle){ const _sv = S.activePokeIdx; S.activePokeIdx = idx; const _np = sideHasNoPP(sd); S.activePokeIdx = _sv;
+        if(_np){ const fo = dActives(dOpp(sd)), fr = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
+          a.type = 'move'; a.move = dP(idx).struggle; a.priority = 0; a.pranksterBoosted = false; a.tgt = fr ? { sd: dOpp(sd), slot: fr.slot } : null; } }
     }
+    if(a && a.type === 'move' && a.move && a.move.isStruggle){ const fo = dActives(dOpp(sd)), fr = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null; a.tgt = fr ? { sd: dOpp(sd), slot: fr.slot } : null; }   // Struggle: oponente aleatório
     if(a) acts.push(a);
   }));
   ['A','B'].forEach(sd => { if(!dHuman(sd)) cpuMegaDecide(sd, acts.filter(a => a.side === sd && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack).map(a => a.idx)); });
@@ -13504,14 +13646,16 @@ function _dExec(a, order){
   if(S.active[a.slot] !== idx || S.hp[idx] <= 0) return null;
   if(a.type === 'switch') return dDoSwitch(sd, a.slot, a.to);
   glaiveRushClear(sd, idx, a);    // Glaive Rush: Wide Open some na próxima ação do usuário (antes de recarga, flinch, sono...)
-  if(a.type === 'recharge'){ S.rech[idx] = false; dLog(LF.recharge(dP(idx).name)); return null; }
+  if(a.type === 'recharge'){ S.rech[idx] = false; truantReset(sd, idx); dLog(LF.recharge(dP(idx).name)); return null; }   // Truant: vadia e recarrega no mesmo turno
   const _sp = () => { if(a.type === 'move' && !a.semiAttack) solarPrevented(sd, idx, a.move); };
   destinyBondClear(sd, idx, a);   // Destiny Bond acaba quando o usuário age de novo
+  if(S.flinch[idx] && (a.type === 'move' || a.type === 'status-move') && getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.truantLoaf(dP(idx).name)); battle._chAbort = true; return null; }   // Truant vem antes do flinch
   if(S.flinch[idx]){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }
   if((a.type === 'move' || a.type === 'status-move') && throatChopBlocks(sd, idx, a.type === 'move' ? a.move.moveKey : a.move.Name)){   // Throat Chop
     dLog(LF.throatChopBlock(dP(idx).name)); if(a.type === 'move' && normKey(baseMoveNameFromKey(a.move.moveKey)) === 'uproar') uproarAfter(sd, idx, false).forEach(t => dLog(t)); return null; }
   const st = getStatusOf(sd, idx);
   if(st === 'Asleep'){
+    truantReset(sd, idx);   // Truant: sono zera a contagem
     S.sleepCounter[idx] = (S.sleepCounter[idx] || 0) + 1;
     if(sleepWakes(S, idx)){ S.status[idx] = 'Healthy'; S.sleepCounter[idx] = 0; dLog(LF.wake(dP(idx).name)); }
     else { dLog(LF.stillAsleep(dP(idx).name)); S.semis[idx] = null; if(!(a.type === 'status-move' && normKey(a.move.Name) === 'sleep talk') && !(a.type === 'move' && normKey(baseMoveNameFromKey(a.move.moveKey || '')) === 'snore')){ _sp(); battle._chAbort = true; return null; } }   // Sleep Talk e Snore funcionam dormindo
@@ -13521,7 +13665,9 @@ function _dExec(a, order){
     const thawMove = ((mi && mi.Type === 'Fire') || THAW_MOVES.has(mn)) && !(mn === 'burn up' && !hasTypeP(dP(idx), 'Fire'));   // Burn Up sem ser Fire: falha e não descongela
     if(S.frozenCounter[idx] >= 3 || battleRandom() < 0.25 || thawMove){ S.status[idx] = 'Healthy'; S.frozenCounter[idx] = 0; dLog(LF.thaw(dP(idx).name)); }
     else { dLog(LF.stillFrozen(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
-  } else if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
+  }
+  if(getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ dLog(LF.truantLoaf(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }   // Truant: falha sem gastar PP
+  if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
   // Confusão: depois de sono, congelamento, paralisia e flinch (esses não gastam turno de confusão)
   { const cc = confusionCheck(sd, idx);
     if(cc && cc.snapped) dLog(LF.snapOut(dP(idx).name));
@@ -13537,6 +13683,7 @@ function _dExec(a, order){
     const mn = a.type === 'move' ? a.move.moveKey : a.move.Name, nl = battle._tl ? battle._tl.lines.slice(_L0) : [];
     const ok = a.type === 'move' ? !!battle._mvOk : (nl.length > 0 && !nl.some(l => MOVE_FAIL_RX.test(l)));
     if(a.type === 'move' && normKey(baseMoveNameFromKey(mn)) === 'uproar' && !battle._upDone) uproarAfter(sd, idx, false).forEach(t => dLog(t));
+    if(a.type === 'move' && !a.viaSleepTalk && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(mn))) && dS(sd).active.includes(idx)) rampAfter(sd, idx, !!battle._mvOk, mn).forEach(t => dLog(t));   // Rampaging
     if(a.type === 'move' && CRASH_MOVES.has(normKey(baseMoveNameFromKey(mn))) && battle._hadTarget && !battle._mvOk) crashLines(sd, idx).forEach(t => dLog(t));   // dano de queda
     if(ok && dS(sd).active.includes(idx)){ const ts = throatSprayLine(sd, idx, mn); if(ts) dLog(ts); }
   }
@@ -14434,6 +14581,7 @@ function dEndTurn(){
   perishTick((sd, idx, text) => dLog(text));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => dLog(t));   // Uproar / Throat Chop
+  rampTickLines().forEach(t => dLog(t));   // Rampaging: turno impedido encerra a fúria
   encoreTickLines().forEach(t => dLog(t));   // Encore
   tauntTickLines().forEach(t => dLog(t));   // Taunt
   disableTickLines().forEach(t => dLog(t));   // Disable
