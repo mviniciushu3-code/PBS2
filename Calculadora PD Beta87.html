@@ -156,22 +156,25 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .act-fold .act-fold-chev{ width:12px; height:12px; transition:transform .15s; }
   .act-fold.shut .act-fold-chev{ transform:rotate(-90deg); }
   /* Beta 86: Adição de Pokémon */
-  .ros-cell{ position:relative; min-width:0; }
-  .ros-cell > .battle-action-btn{ width:100%; }
+  /* Beta 87: o bloco de Pokémon fica IGUAL (mesma grade, mesmos mini cards); só aparecem o X no canto e a seta sobreposta */
+  .ros-cell{ position:relative; min-width:0; display:grid; }
+  .ros-cell > .battle-action-btn{ width:100%; min-width:0; }
   .ros-del-x{ position:absolute; top:3px; right:3px; width:18px; height:18px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--text-dim); cursor:pointer; z-index:2; }
   .ros-del-x:hover{ color:var(--coral); border-color:var(--coral); }
   .ros-del-x svg{ width:11px; height:11px; }
   .bt-head-grid{ position:relative; }
   .ros-del-field{ top:0; right:auto; left:50%; transform:translateX(34px); }
-  .ros-pager{ position:relative; overflow:hidden; padding:0 22px; }
-  .ros-track{ display:flex; width:200%; transition:transform .28s ease; }
-  .ros-pager[data-page="1"] .ros-track{ transform:translateX(-50%); }
-  .ros-page{ width:50%; flex:0 0 50%; min-width:0; padding:0 2px; box-sizing:border-box; }
-  .ros-arrow{ position:absolute; top:50%; width:20px; height:40px; margin-top:-20px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text-dim); cursor:pointer; }
+  .ros-pager{ position:relative; touch-action:pan-y; }
+  .ros-page{ display:none; }
+  .ros-page.on{ display:block; }
+  .ros-page.in-r{ animation:rosInR .25s ease; } .ros-page.in-l{ animation:rosInL .25s ease; }
+  @keyframes rosInR{ from{ transform:translateX(40px); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes rosInL{ from{ transform:translateX(-40px); opacity:0; } to{ transform:none; opacity:1; } }
+  .ros-arrow{ position:absolute; top:50%; width:18px; height:36px; margin-top:-18px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text-dim); cursor:pointer; z-index:3; opacity:.92; }
   .ros-arrow:hover{ color:var(--mint); border-color:var(--mint); }
-  .ros-arrow svg{ width:14px; height:14px; }
-  .ros-arrow.ros-r{ right:0; } .ros-arrow.ros-r svg{ transform:rotate(-90deg); }
-  .ros-arrow.ros-l{ left:0; } .ros-arrow.ros-l svg{ transform:rotate(90deg); }
+  .ros-arrow svg{ width:13px; height:13px; }
+  .ros-arrow.ros-r{ right:-10px; } .ros-arrow.ros-r svg{ transform:rotate(-90deg); }
+  .ros-arrow.ros-l{ left:-10px; } .ros-arrow.ros-l svg{ transform:rotate(90deg); }
   .ros-pager[data-page="0"] .ros-l, .ros-pager[data-page="1"] .ros-r{ display:none; }
   .ros-add{ border-style:dashed !important; }
   .ros-modal-ov{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:220; display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -685,9 +688,11 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
 .bt-st-edit svg{ width:14px; height:14px; }
 .bt-st-edit select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
 .bt-stats-slot{ margin:0 !important; }
+.battle-stats-toggle.bt-res-row{ justify-content:flex-end; }   /* Beta 87: RES no canto direito, abaixo de item / habilidade */
+.battle-stats-toggle.bt-res-row:empty, .battle-stats-toggle.bt-res-row:not(:has(*)){ display:none; }
 .bt-stats-slot{ flex:0 0 auto; }
 .bt-stats-slot .bt-stats-btn{ white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
-.bt-hp-row:has(.bt-st-left:not(:empty)) .bt-hp-bar{ max-width:calc(100% - 150px); }   /* bloco do sprite + HP um pouco mais alto */
+.bt-hp-bar > .bt-st-left{ position:absolute; left:0; bottom:calc(100% + 3px); }   /* Beta 87: status não volátil EM CIMA da barra de HP, no canto esquerdo */   /* bloco do sprite + HP um pouco mais alto */
   .bt-hg-l{ justify-self:start; position:relative; z-index:1; min-width:0; }
   .bt-hg-r{ justify-self:end; white-space:nowrap; }
   .bt-sprite{ display:flex; justify-content:center; align-items:center; min-height:30px; }
@@ -890,6 +895,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-dbl-layout:not(.is-singles) .battle-action-title{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .battle-dbl-layout:not(.is-singles) .battle-action-sub{font-size:10px;white-space:nowrap;}
   .battle-dbl-layout:not(.is-singles) .battle-meta-info{font-size:10px;white-space:nowrap;}
+  .battle-dbl-layout:not(.is-singles) .bt-meta-col .battle-meta-info{white-space:normal;}   /* Beta 87: item/habilidade quebram linha em vez de cobrir o Stats */
   .battle-dbl-layout:not(.is-singles) .bt-meta-col .battle-res-display{font-size:12px;gap:10px;}
   .battle-dbl-layout:not(.is-singles) .battle-status-row{gap:4px;}
   .battle-dbl-layout:not(.is-singles) .battle-status-row label{font-size:9px;}
@@ -1044,7 +1050,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 86; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 87; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1343,7 +1349,7 @@ const MONO_ICONS = {
   laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  clap: "<path d='M8.2 21.2c-2.6-1.6-3.9-4.3-3.6-7.2l.6-5.8a1.3 1.3 0 0 1 2.6.2l-.2 3.2 3.1-6.6a1.3 1.3 0 0 1 2.4 1l-2.3 5.2 3.6-7.2a1.3 1.3 0 0 1 2.4 1.1l-3.5 7.4 2.7-5.2a1.3 1.3 0 0 1 2.3 1.2l-3.6 7.3c-1.6 3.3-5.3 4.8-8.5 3.4z'/><path d='M14.5 20.6c2.4-.6 4.3-2.4 5.3-4.7l1.6-3.6a1.2 1.2 0 0 0-2.2-1'/><path d='M3 6.5 1.5 5M5.5 3.5 5 1.5M2 10H.5'/>",
+  clap: "<g transform='matrix(-1 0 0 1 24 0)'><path d='M8.2 21.2c-2.6-1.6-3.9-4.3-3.6-7.2l.6-5.8a1.3 1.3 0 0 1 2.6.2l-.2 3.2 3.1-6.6a1.3 1.3 0 0 1 2.4 1l-2.3 5.2 3.6-7.2a1.3 1.3 0 0 1 2.4 1.1l-3.5 7.4 2.7-5.2a1.3 1.3 0 0 1 2.3 1.2l-3.6 7.3c-1.6 3.3-5.3 4.8-8.5 3.4z'/><path d='M14.5 20.6c2.4-.6 4.3-2.4 5.3-4.7l1.6-3.6a1.2 1.2 0 0 0-2.2-1'/><path d='M3 6.5 1.5 5M5.5 3.5 5 1.5M2 10H.5'/></g>",   // Beta 87: espelhado
   dizzy: "<ellipse cx='12' cy='13' rx='9' ry='3.5'/><path d='M12 4.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z' fill='currentColor'/><path d='M5 9.6l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.1.6.2-1.3-.9-.9 1.3-.2zM19 14.6l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.1.6.2-1.3-.9-.9 1.3-.2z' fill='currentColor'/>",
   iceCube: '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M4 7l8 4.5L20 7M12 11.5v10"/><path d="M7 9.5v3"/>',
   skullFill: '<path fill="currentColor" stroke="none" d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.4 3 5.6V20h10v-3.4c1.7-1.2 3-3 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><circle cx="15" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><path d="M10 20v-2.5M14 20v-2.5" stroke="#1b1f2a"/>',
@@ -1857,7 +1863,7 @@ const battleUsePDR = true;
 let battleShowDamageAsPercent = true;
 let openStatsPanels = new Set();
 const collapsedActGroups = new Set();   // Beta 85: blocos "Pokémon" (banco) e "Cura" recolhidos (chave: lado:bench / lado:heal)
-function actGroupLabel(key, icon, text, title){ const shut = collapsedActGroups.has(key); return `<div class="battle-actions-label act-fold${shut ? ' shut' : ''}" title="${title}" data-act-fold="${key}">${icon}<span class="act-fold-txt">${text}</span>${monoIcon('chevronDown', 'act-fold-chev')}</div>`; }
+function actGroupLabel(key, icon, text, title){ const shut = collapsedActGroups.has(key); return `<div class="battle-actions-label act-fold${shut ? ' shut' : ''}" title="${title}" data-act-fold="${key}">${icon}<span class="act-fold-txt">${text}</span></div>`; }
 let openCondPanels = new Set();   // painéis de condições (hazards / status / voláteis) abertos: chave "lado:idx"
 let cpuPreviewMove = {};
 let battleGearOpen = false, battleGearSub = null;   // battleGearSub: 'geral' | 'arceus' | 'cores' | null (sanfona: só o grupo clicado fica aberto)
@@ -9192,8 +9198,20 @@ function battleLogHtml(){
   }).join('');
 }
 
+// Beta 87: Mega marcada para o turno => a prévia de dano já usa a forma Mega (como o PD dos golpes, battleLivePD)
 function battlePreviewForAction(side, action, targetIdx){
-  const active = getSidePrepared(side);
+  const _mp = (action && action.move && !action.move.isStruggle) ? megaPendPrepared(side) : null;
+  if(!_mp) return battlePreviewForActionBase(side, action, targetIdx, null);
+  const m0 = action.move, mk = normKey(baseMoveNameFromKey(m0.moveKey || ''));
+  const mm = getBattleMoveByKey(_mp, m0.moveKey) || (_mp.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === mk);
+  if(!mm) return battlePreviewForActionBase(side, action, targetIdx, null);
+  const _mi = battle.sides[side].activePokeIdx, _had = battle.megaOv ? battle.megaOv[_mi] : undefined;
+  if(!battle.megaOv) battle.megaOv = {}; battle.megaOv[_mi] = _mp.realName || _mp.name;   // conta como já Mega durante a conta
+  try { return battlePreviewForActionBase(side, Object.assign({}, action, { move: mm }), targetIdx, _mp); }
+  finally { if(_had) battle.megaOv[_mi] = _had; else delete battle.megaOv[_mi]; }
+}
+function battlePreviewForActionBase(side, action, targetIdx, megaPrep){
+  const active = megaPrep || getSidePrepared(side);
   const _os = side === 'A' ? 'B' : 'A';
   // Doubles: alvo aliado selecionado => prévia de dano contra o aliado
   let _allyIdx = null;
@@ -9453,7 +9471,7 @@ function battleSideCardInner(side){
     if(_ros){   // Beta 86: Adição de Pokémon — 2 partes (setas) e o "+" na 2ª
       const pk = skey(side), pg = rosterPage[pk] ? 1 : 0, p1 = _cells.slice(0, 6), p2 = _cells.slice(6);
       if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('plus')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
-      gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-track"><div class="ros-page"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page"><div class="battle-actions-grid">${p2.join('')}</div></div></div>
+      gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-page${pg ? '' : ' on'}"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page${pg ? ' on' : ''}"><div class="battle-actions-grid">${p2.join('')}</div></div>
         <button type="button" class="ros-arrow ros-r" data-ros-go="1" title="Mais Pokémon">${monoIcon('chevronDown')}</button><button type="button" class="ros-arrow ros-l" data-ros-go="0" title="Voltar">${monoIcon('chevronDown')}</button></div>`;
     } else gridHtml = `<div class="battle-actions-grid">${btns.join('') || _empty}</div>`;
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
@@ -9640,7 +9658,7 @@ function battleSideCardInner(side){
     ? `${k} <input type="number" min="0" max="32" step="1" value="${(active.evs||{})[k]||0}" data-manual-sp="${k}" data-idx="${s.activePokeIdx}" style="width:42px;font-family:var(--font-mono);font-size:11px;">`
     : `${k} <b style="color:var(--text);">${(active.evs||{})[k]||0}</b>`).join(_sp)}`;
   const statsBtnHtml = `<button type="button" class="bt-stats-btn" data-toggle-stats="${skey(side)}"><svg class="stats-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Stats</button>`;
-  const statsExpandableHtml = `<div class="battle-stats-toggle"><!--RES-->
+  const statsExpandableHtml = `<div class="battle-stats-toggle bt-res-row"><!--RES-->
   </div>
   <div class="battle-stats-panel${statsOpen ? ' open' : ''}" data-stats-panel="${skey(side)}">
     ${statsBody}${manualStagesHtml}<br>${spNatureHtml}
@@ -9720,7 +9738,7 @@ function battleSideCardInner(side){
     ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>` : ''}
   </div>
   <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
-  <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}">${statusLeftHtml}<div class="bt-hp-bar">${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
+  <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}"><div class="bt-hp-bar">${statusLeftHtml}${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
 
   let contentHtml;
   if (side === 'A') {
@@ -10901,10 +10919,24 @@ function renderBattleInner(){
   cont.querySelectorAll('[data-toggle-log-size]').forEach(el => { el.addEventListener('click', () => { battleLogCompact = !battleLogCompact; battleLogCollapsed = false; renderBattle(); }); });
   cont.querySelectorAll('[data-roster-del]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); rosterAskDelete(b.dataset.rosterDel, Number(b.dataset.idx)); }));
   cont.querySelectorAll('[data-roster-add]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); rosterAskAdd(b.dataset.rosterAdd); }));
-  cont.querySelectorAll('[data-ros-go]').forEach(b => b.addEventListener('click', e => {   // desliza entre as 2 partes da equipe (sem redesenhar)
-    e.stopPropagation(); const pgr = b.closest('.ros-pager'); if(!pgr) return; const v = Number(b.dataset.rosGo);
-    rosterPage[pgr.dataset.rosKey] = v; cont.querySelectorAll(`.ros-pager[data-ros-key="${pgr.dataset.rosKey}"]`).forEach(x => { x.dataset.page = String(v); });
-  }));
+  const _rosGo = (pgr, v) => {   // desliza entre as 2 partes da equipe (sem redesenhar): seta ou arrastar para o lado
+    if(!pgr || Number(pgr.dataset.page) === v) return; rosterPage[pgr.dataset.rosKey] = v;
+    cont.querySelectorAll(`.ros-pager[data-ros-key="${pgr.dataset.rosKey}"]`).forEach(x => {
+      x.dataset.page = String(v);
+      x.querySelectorAll(':scope > .ros-page').forEach((p, k) => { p.classList.remove('on', 'in-r', 'in-l'); if(k === v){ p.classList.add('on', v ? 'in-r' : 'in-l'); } });
+    });
+  };
+  cont.querySelectorAll('[data-ros-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); _rosGo(b.closest('.ros-pager'), Number(b.dataset.rosGo)); }));
+  cont.querySelectorAll('.ros-pager').forEach(pgr => {
+    let x0 = null, y0 = 0;
+    pgr.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }, true);
+    pgr.addEventListener('pointerup', e => {
+      if(x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if(Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      _rosGo(pgr, dx < 0 ? 1 : 0); pgr.dataset.swiped = '1'; setTimeout(() => { delete pgr.dataset.swiped; }, 350);
+    }, true);
+    pgr.addEventListener('click', e => { if(pgr.dataset.swiped){ e.stopPropagation(); e.preventDefault(); } }, true);   // arrastar não conta como clique no card
+  });
   cont.querySelectorAll('[data-act-fold]').forEach(el => el.addEventListener('click', () => {   // Beta 85: recolher/expandir Pokémon e Cura
     const k = el.dataset.actFold; if(collapsedActGroups.has(k)) collapsedActGroups.delete(k); else collapsedActGroups.add(k); renderBattle();
   }));
