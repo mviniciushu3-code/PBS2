@@ -1083,7 +1083,7 @@ Adamant Nature
   <option value="Choice Band"><option value="Choice Specs"><option value="Choice Scarf">
   <option value="Life Orb"><option value="Assault Vest"><option value="Leftovers">
   <option value="Focus Sash"><option value="Safety Goggles"><option value="Heavy-Duty Boots"><option value="Power Herb"><option value="Light Clay"><option value="Shell Bell"><option value="Big Root"><option value="Rocky Helmet"><option value="Lum Berry">
-  <option value="Throat Spray"><option value="Binding Band"><option value="Grip Claw"><option value="Scope Lens"><option value="Razor Claw"><option value="Leek"><option value="Lansat Berry"><option value="Ring Target"><option value="Air Balloon"><option value="Eject Button"><option value="Red Card"><option value="White Herb"><option value="Sitrus Berry">
+  <option value="Throat Spray"><option value="Binding Band"><option value="Grip Claw"><option value="Scope Lens"><option value="Razor Claw"><option value="King's Rock"><option value="Leek"><option value="Lansat Berry"><option value="Ring Target"><option value="Air Balloon"><option value="Eject Button"><option value="Red Card"><option value="White Herb"><option value="Sitrus Berry">
   <option value="Grassy Seed"><option value="Electric Seed"><option value="Psychic Seed"><option value="Misty Seed">
   <option value="Eviolite"><option value="Weakness Policy"><option value="Expert Belt">
   <option value="Wise Glasses"><option value="Muscle Band"><option value="Normal Gem">
@@ -1091,7 +1091,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 96; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 97; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -2760,13 +2760,13 @@ function calcularTime(pokemons, opts){
       let bpModifierLabels = [];
       const grounded = ehGrounded(dexEntry, poke.abilityUsed, poke.item);
       let isSpreadMove = moveInfo.IsSpread || SPREAD_MOVES_FALLBACK.has(moveNameKey);
-      if(moveNameKey === normKey('Expanding Force') && terrenoGolpe !== 'psychic') isSpreadMove = false;
+      if(moveNameKey === normKey('Expanding Force') && !(terrenoGolpe === 'psychic' && grounded)) isSpreadMove = false;   // Beta 97: só acerta os dois oponentes com o USUÁRIO no chão (Showdown onModifyMove: source.isGrounded())
 
       if(moveNameKey === normKey('Weather Ball') && climaGolpe !== 'none' && climaGolpe !== 'strongwinds'){
         const WBT = {sun:'Fire',harshsun:'Fire',rain:'Water',heavyrain:'Water',sand:'Rock',snow:'Ice'};
         if(WBT[climaGolpe]){ moveType = WBT[climaGolpe]; bpModifiers.push(2); bpModifierLabels.push(`Weather Ball (clima → ${moveType}, ×2)`); }
       }
-      if(moveNameKey === normKey('Terrain Pulse') && terrenoGolpe !== 'none'){
+      if(moveNameKey === normKey('Terrain Pulse') && terrenoGolpe !== 'none' && grounded){   // Beta 97: só com o USUÁRIO no chão (Showdown onModifyType/onModifyMove: pokemon.isGrounded())
         const TPT = {electric:'Electric',grassy:'Grass',misty:'Fairy',psychic:'Psychic'};
         if(TPT[terrenoGolpe]){ moveType = TPT[terrenoGolpe]; bpModifiers.push(2); bpModifierLabels.push(`Terrain Pulse (terreno → ${moveType}, ×2)`); }
       }
@@ -3428,7 +3428,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -4153,6 +4153,55 @@ function buildFinalGambitMove(pr){
       bpModifierLabels:[], attackChainLabels:[], rollsPDS: calcPDSRolls(pd.plus), rollsPDR:[] },
   };
 }
+// ===== Counter / Mirror Coat / Metal Burst / Comeuppance (Showdown Gen 9 data/moves.ts; o mod Champions não muda) =====
+//  Registro (vol.ctr, por Pokémon e por turno): a cada hit de golpe de dano de um ADVERSÁRIO que atinge o Pokémon (não o
+//   substituto) guarda o lado, a posição e o dano real (HP perdido) do hit: P = último hit físico, S = último especial,
+//   L = último hit de qualquer categoria. Multi-hit: vale o ÚLTIMO hit (cada hit é contado individualmente).
+//  Counter (Fighting, físico, prioridade -5): 2× o dano do último hit FÍSICO recebido no turno; Mirror Coat (Psychic,
+//   especial, -5): 2× o do último ESPECIAL. Metal Burst (Steel, 0) / Comeuppance (Dark, 0, contato): 1,5× (arredondado
+//   para baixo) o do último hit de qualquer categoria. Hit de 0 de dano => 1 de dano (damage || 1).
+//  Falha se não houve hit registrado neste turno (o PP é gasto). Aliado não conta. Alvo: quem está na posição do último
+//   atacante (Follow Me / Rage Powder ainda atraem); se ele desmaiou, Counter/Mirror Coat falham e Metal Burst/Comeuppance
+//   vão para outro adversário. Imunidade de tipo vale (Ghost × Counter, Dark × Mirror Coat; Scrappy ignora). Wonder Guard
+//   bloqueia se não for super efetivo. Sem crítico, sem STAB, sem roll. Fissure/Horn Drill que erraram NÃO contam
+//   (só nos jogos da série principal antigos; no Showdown um golpe que erra não causa dano).
+const COUNTER_FAMILY = { 'counter': { cat: 'P', mult: 2, type: 'Fighting', phys: true }, 'mirror coat': { cat: 'S', mult: 2, type: 'Psychic', phys: false },
+  'metal burst': { cat: 'L', mult: 1.5, type: 'Steel', phys: true }, 'comeuppance': { cat: 'L', mult: 1.5, type: 'Dark', phys: true } };
+function counterHitRecord(tSd, tIdx, aSd, aIdx, dmg, phys){
+  if(!battle || tSd === aSd) return;
+  const v = volOf(tSd, tIdx); if(!v.ctr || v.ctr.turn !== battle.turn) v.ctr = { turn: battle.turn };
+  const slot = battle.format === 'doubles' ? battle.sides[aSd].active.indexOf(aIdx) : 0, r = { sd: aSd, slot, idx: aIdx, dmg: Math.max(0, dmg) };
+  v.ctr[phys ? 'P' : 'S'] = r; v.ctr.L = r;
+}
+function counterRecFor(sd, idx, mk){
+  const f = COUNTER_FAMILY[mk], c = battle && volPeek(sd, idx).ctr; if(!f || !c || c.turn !== battle.turn) return null;
+  return c[f.cat] || null;
+}
+function counterAmount(rec, mk){ return Math.floor(rec.dmg * COUNTER_FAMILY[mk].mult) || 1; }
+function buildCounterMove(pr, name){
+  const mk = normKey(name), f = COUNTER_FAMILY[mk], pd = calcPDS(1, 1, 1, DEFESA_PADRAO_DR, 1);
+  return {
+    moveName: name, moveKey: name + ' #001', baseMoveName: name, tags: (f.mult === 2 ? '2× dano ' + (f.phys ? 'físico' : 'especial') : '1,5× dano') + ' recebido · ' + f.type, counterKind: mk,
+    atkFinal: 0, bpFinal: 0, dmod: 1, dmodReal: 1, pd, dr: { plus: { total: pd.plus }, minus: { total: pd.minus } },
+    detail: { statName: f.phys ? 'Atk' : 'SpA', isPhysical: f.phys, moveType: f.type, basePower:0, stabMult:1, weatherMult:1, critMult:1, burnMult:1, glaiveMult:1,
+      otherMult: 1, otherComps:[], dmodExibido: 1, dmodReal: 1, efetividadeMult:1, multiHits:1, isSpreadCapable:false,
+      bpModifierLabels:[], attackChainLabels:[], rollsPDS: calcPDSRolls(pd.plus), rollsPDR:[] },
+  };
+}
+function counterDamage(attacker, defender, moveResult){
+  const mk = moveResult.counterKind, f = COUNTER_FAMILY[mk], ch = TYPE_CHART[f.type] || {};
+  const scr = (f.type === 'Fighting') && ['scrappy',"mind's eye"].includes(normKey(attacker.ability || ''));
+  const t1 = t => !t ? 1 : (scr && t === 'Ghost' ? 1 : (ch[t] ?? 1));
+  let e = t1(defender.type1) * t1(defender.type2) * t1(defender.type3);
+  if(e > 0 && wonderGuardBlocks(attacker, defender, moveResult, e)) e = 0;
+  const aL = locOfPrepared(attacker), rec = aL ? counterRecFor(aL.side, aL.idx, mk) : null;
+  const dmg = e > 0 && rec ? counterAmount(rec, mk) : 0;
+  const lbl = moveResult.moveName + ': ' + (f.mult === 2 ? '2×' : '1,5×') + ' o dano recebido' + (rec ? ' (' + rec.dmg + ')' : '');
+  const st = { label: lbl, mult: 1, result: dmg };
+  return { damage: dmg, typeEff: e > 0 ? 1 : 0, calc: { atkBase: 0, atkStage: 0, atkVal: 0, defBase: 0, defStage: 0, defVal: 0, foulPlay: false, statName: 'HP', bpBase: 0, bpVal: 0,
+    bpLabels: [lbl], atkLabels: [], defLabels: [], dmodReal: 1, otherMult: 1, otherDetail: null, otherComps: [],
+    baseVal: dmg, steps: [st], allSteps: [st], isCrit: false, roll: 1, stab: 1, t1: e > 0 ? 1 : 0, t2: 1, burned: false, multi: 1, damage: dmg } };
+}
 function finalGambitDamage(attacker, defender, moveResult){
   const ch = TYPE_CHART['Fighting'] || {};
   let e = (defender.type1 ? (ch[defender.type1] ?? 1) : 1) * (defender.type2 ? (ch[defender.type2] ?? 1) : 1) * (defender.type3 ? (ch[defender.type3] ?? 1) : 1);
@@ -4460,6 +4509,7 @@ function condList(side, idx){
   add(v.tele > 0, '🪶', 'Telekinesis', 'no ar: imune a Ground e todo golpe contra ele acerta', v.tele > 0 ? v.tele + 't' : '');
   add(v.smacked, '🛬', 'Derrubado (Smack Down)', 'fica no chão até sair de campo');
   add(v.taunt > 0, '⚔', 'Taunt', 'não pode usar golpes de status', v.taunt > 0 ? v.taunt + 't' : '');
+  add(v.disable && v.disable.turns > 0, '🔒', 'Disable', v.disable ? v.disable.name + ' desativado' : '', v.disable && v.disable.turns > 0 ? v.disable.turns + 't' : '');
   add(!!v.torment, '🟰', 'Torment', 'não pode usar o mesmo golpe duas vezes seguidas', '');
   add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
@@ -4563,6 +4613,7 @@ function volBadgesHtml(side, idx){
   if(v.perish > 0) b.push(['🎵', `Perish Song — contagem ${v.perish}`]);
   if(v.taunt > 0) b.push(['⚔', `Taunt: sem golpes de status — ${v.taunt}t`]);
   if(v.torment) b.push(['🟰', 'Torment: não repete o último golpe']);
+  if(v.disable && v.disable.turns > 0) b.push(['🔒', `Disable: ${v.disable.name} desativado — ${v.disable.turns}t`]);
   if(v.encore && v.encore.turns > 0) b.push(['👏', `Encore: só ${v.encore.name} — ${v.encore.turns}t`]);
   if(v.wideOpen) b.push(['🎯', 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
@@ -4623,8 +4674,8 @@ function fakeOutBlocks(side, idx, name){
   return battle.turn !== ent + 1;
 }
 // Golpe que não pode ser escolhido agora (item Choice ou Fake Out fora do 1º turno).
-function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name); }
-function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
+function moveLockBlocks(side, idx, name){ return choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name) || disableBlocks(side, idx, name); }
+function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : disableBlocks(side, idx, name) ? 'Disable: golpe desativado' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
 function choiceLockSet(side, idx, name){ if(CHOICE_ITEMS.has(heldItem(side, idx)) && !volPeek(side, idx).choice) volOf(side, idx).choice = normKey(baseMoveNameFromKey(name || '')); }
 // ===== Rest / Sleep Talk / Yawn =====
 // Rest: HP cheio e dorme exatamente 2 turnos (Early Bird: 1). Cura outros status não voláteis. side.restSleep[idx] = turnos.
@@ -5202,7 +5253,7 @@ function prepareBattleSide(pokeIdx, env){
     const seenStatus = new Set();
     for(const moveName of (poke.moves||[])){
       const k = normKey(moveName);
-      if(seenStatus.has(k)) continue;
+      if(seenStatus.has(k) || COUNTER_FAMILY[k]) continue;   // Counter & cia.: golpes de dano (lista de golpes de dano)
       seenStatus.add(k);
       const sm = STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k] || (battleSetup.format === 'doubles' ? DBL_STATUS_MOVES[k] : null);
       if(sm) statusMoves.push(sm);
@@ -5226,7 +5277,8 @@ function prepareBattleSide(pokeIdx, env){
         && !isPastMove(m.moveKey)   // coluna "Past" da planilha: golpe ainda fora do jogo não entra na batalha
         && !(normKey(baseMoveNameFromKey(m.moveKey)) === 'knock off' && /#noitem/.test(m.moveKey))   // Knock Off: uma versão só (o ×1,5 é decidido na hora)
         && !(WEIGHT_BASED_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && /#w3/.test(m.moveKey)))   // Low Kick / Grass Knot: uma versão só (o BP vem do peso do alvo na hora)
-        .concat((poke.moves || []).some(x => normKey(x) === 'final gambit') ? [buildFinalGambitMove(pr)] : [])).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k)) ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
+        .concat((poke.moves || []).some(x => normKey(x) === 'final gambit') ? [buildFinalGambitMove(pr)] : [])
+        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k)) ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
       statusMoves,
       sprMap: Object.fromEntries(pr.moveResults.filter(m => m.moveKey && m.moveKey.endsWith('Spr')).map(m => [m.moveKey.slice(0, -3), m])),
       struggle: buildStruggleMove(poke, pr),
@@ -5387,6 +5439,30 @@ function abilityTypeImmunity(attacker, defender, moveType, moveKey){
 //     anterior e o Torment veio antes, ainda usa neste turno.
 //   · Só um golpe possível (item Choice, um só golpe com PP, Encore...) => Struggle a cada dois turnos (Struggle não conta).
 //   · Passa pelo substituto. Refletível (Magic Coat / Magic Bounce). Aroma Veil impede. Instruct pode repetir o último golpe.
+//
+//  Aroma Veil (Showdown abilities.ts aromaveil — Beta 97):
+//   · Protege o portador e os aliados de Taunt, Torment, Encore, Disable, Cursed Body, Heal Block, Psychic Noise (o dano
+//     vale, o efeito não) e atração. Imprison não é bloqueado. Mold Breaker / Teravolt / Turboblaze ignoram.
+//   · (Heal Block, Psychic Noise e atração ainda não existem na batalha: quando entrarem, já usam aromaVeilBlocker.)
+//
+//  Disable (Showdown data/moves.ts disable — Beta 97): ver o bloco "Disable" acima de disableApply.
+//   · Desativa o último golpe do alvo por 4 turnos; se o alvo ainda não agiu, o golpe escolhido falha já neste turno.
+//   · Falha: sem último golpe, último foi Struggle, golpe sem PP, já tem golpe desativado, Aroma Veil. Golpe desativado
+//     não é escolhido; sem outra opção => Struggle. Sleep Talk pode chamar o golpe desativado. Refletível (Magic Bounce).
+//   · Interrompe o 2º turno de Fly/Dig/etc. (o usuário volta). Sai ao trocar; Baton Pass não passa.
+//
+//  Cursed Body (Showdown abilities.ts cursedbody — Beta 97): 30% a cada hit que causa dano ao portador (não ao substituto;
+//   vale se ele desmaiar e com o atacante atrás de substituto). Disable de 4 turnos contando o atual. Struggle não. Os
+//   hits restantes de um multi-hit continuam.
+//
+//  Counter / Mirror Coat / Metal Burst / Comeuppance (Beta 97): ver COUNTER_FAMILY. Fissure / Horn Drill que ERRARAM não
+//   são contra-atacados no Showdown (regra só dos jogos antigos da série principal).
+//
+//  King's Rock (Showdown items.ts kingsrock — Beta 97): ver kingsRockChance. 10% de flinch POR HIT em golpes de dano sem
+//   flinch próprio (verdade: cada hit de um multi-hit sorteia separado). Serene Grace: 20%. Sheer Force NÃO remove (no
+//   Showdown o King's Rock adiciona o flinch depois que o Sheer Force apaga os secundários). Inner Focus: imune.
+//
+//  Serene Grace: dobra a chance dos efeitos secundários (inclusive o flinch do King's Rock); não afeta golpes de status.
 // ===== BP BASE DINÂMICO NA BATALHA (Singles e Doubles; Showdown data/moves.ts basePowerCallback) =====
 //  · Low Kick / Grass Knot: o BP vem do peso do ALVO — a mesma tabela da Calculadora (WEIGHT_RANGES, peso da aba Dex).
 //    Na batalha existe UM golpe só (a variante #w2; a #w3 é descartada em prepareBattleSide).
@@ -5504,6 +5580,8 @@ function cpuUpperHandUseless(m, tIdx){
 function battleMoveFailReason(sd, idx, m, tSd, tIdx){
   if(!m || m.isStruggle) return null;
   const k = normKey(baseMoveNameFromKey(m.moveKey || m.Name || '')), p = battle.sharedPrepared[idx];
+  if(COUNTER_FAMILY[k] && !counterRecFor(sd, idx, k)) return 'não recebeu ' + (COUNTER_FAMILY[k].cat === 'P' ? 'golpe físico' : COUNTER_FAMILY[k].cat === 'S' ? 'golpe especial' : 'dano') + ' de um adversário neste turno';   // Counter / Mirror Coat / Metal Burst / Comeuppance
+  if(COUNTER_FAMILY[k] && battle.format !== 'doubles' && !(battle.sides[tSd].hp[tIdx] > 0)) return 'não há alvo';
   if(k === 'snore' && !asleepLike(sd, idx)) return (p ? p.name : '') + ' não está dormindo';
   if(k === 'steel roller' && (!battle.terrain || battle.terrain === 'none')) return 'não há terreno ativo';
   if(k === 'aura wheel' && !isMorpeko(p)) return (p ? p.name : '') + ' não pode usar o golpe';
@@ -5710,6 +5788,7 @@ function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkSt
 }
 function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, noMulti, extra){
   if(moveResult && moveResult.isFinalGambit) return finalGambitDamage(attacker, defender, moveResult);
+  if(moveResult && moveResult.counterKind) return counterDamage(attacker, defender, moveResult);
   const d = moveResult.detail;
   // Triple Axel / Triple Kick (estimativa): soma dos hits, cada um com o seu BP (20/40/60 · 10/20/30).
   if(!noMulti && d && d.tripleHitsBP && d.tripleHitsBP.length && overrideBP === undefined){
@@ -5953,7 +6032,7 @@ function refreshBattlePrepared(){
 // Sem nenhum golpe usável (sem PP ou bloqueado pela Gravity): só resta Struggle.
 function sideHasNoPP(side){
   const s = battle.sides[side];
-  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx) && !tauntOf(side, s.activePokeIdx) && !tormentOf(side, s.activePokeIdx)) return false;
+  if(!battlePPEnabled && !gravityOn() && !choiceLockOf(side, s.activePokeIdx) && !throatChopped(side, s.activePokeIdx) && !encoreOf(side, s.activePokeIdx) && !tauntOf(side, s.activePokeIdx) && !tormentOf(side, s.activePokeIdx) && !disableOf(side, s.activePokeIdx)) return false;
   const pool = s.pp[s.activePokeIdx] || {};
   const keys = Object.keys(pool);
   if(keys.length === 0) return false;
@@ -6199,6 +6278,7 @@ function encoreApply(aSd, aIdx, tSd, tIdx, attIgnores){
   const tp0 = battle.sharedPrepared[tIdx];
   if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, 'Encore') + ' '; }
   const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  { const av = aromaVeilBlocker(sd, attIgnores && !pre); if(av) return { fail: pre + LF.aromaVeil(av.name, p.name) }; }   // Aroma Veil (do alvo ou do aliado)
   if(encoreOf(sd, i)) return { fail: pre + p.name + ' já está sob Encore' };
   const lm = lastMoveOf(sd, i);
   if(!lm) return { fail: pre + p.name + ' ainda não usou nenhum golpe' };
@@ -6265,8 +6345,7 @@ function tauntTormentApply(kind, aSd, aIdx, tSd, tIdx, attIgnores, willMove){
   if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, nm) + ' '; ign = false; }
   const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
   if(kind === 'taunt' && !ign && normKey(p.ability || '') === 'oblivious') return { fail: pre + p.name + ' não é afetado (Oblivious)' };
-  if(!ign){ const av = fieldMons(sd).map(j => battle.sharedPrepared[j]).find(q => q && normKey(q.ability || '') === 'aroma veil');
-    if(av) return { fail: pre + 'o Aroma Veil de ' + av.name + ' protegeu ' + p.name }; }
+  { const av = aromaVeilBlocker(sd, ign); if(av) return { fail: pre + LF.aromaVeil(av.name, p.name) }; }
   if(kind === 'taunt'){
     if(tauntOf(sd, i)) return { fail: pre + p.name + ' já está provocado (Taunt)' };
     volOf(sd, i).taunt = TAUNT_TURNS + (!enteredThisTurn(sd, i) && !willMove(sd, i) ? 1 : 0);
@@ -6284,6 +6363,66 @@ function tauntTickLines(){
     v.taunt--; if(v.taunt <= 0){ delete v.taunt; if(p) out.push(LF.tauntEnd(p.name)); }
   }));
   return out;
+}
+// ===== Aroma Veil (Showdown abilities.ts aromaveil: onAllyTryAddVolatile; breakable) =====
+//  O portador e os aliados não recebem attract, disable, encore, healblock, taunt nem torment — de golpe OU de habilidade
+//  (Cursed Body). Mold Breaker / Teravolt / Turboblaze (do usuário do golpe) ignoram. Imprison não é bloqueado.
+function aromaVeilBlocker(sd, ign){
+  if(ign || !battle) return null;
+  return fieldMons(sd).map(j => battle.sharedPrepared[j]).find(q => q && normKey(q.ability || '') === 'aroma veil') || null;
+}
+// ===== Disable (Showdown Gen 9 data/moves.ts disable — o mod Champions não muda; Singles e Doubles) =====
+//  vol.disable = { mk, name, turns }: o último golpe usado pelo alvo fica desativado. turns = contagens de fim de turno
+//   que faltam: 5 (duration 5) — se o alvo ainda vai agir neste turno, 4 (o golpe já escolhido falha agora). Assim o golpe
+//   fica bloqueado por 4 turnos. Via Cursed Body (durante o golpe do atacante): 4 contando o turno atual.
+//  Falha: alvo sem último golpe, último golpe = Struggle, golpe sem PP, já tem um golpe desativado, Aroma Veil.
+//  Escolha: o golpe desativado não pode ser escolhido (onDisableMove); sem outra opção => Struggle.
+//  Execução (onBeforeMove, prioridade 7, antes da Gravity e do Taunt): o golpe já escolhido falha sem gastar PP e não vira
+//   o último golpe; vale também para o 2º turno de Fly/Dig/etc. (o usuário volta ao chão) e para o golpe travado (Choice,
+//   Encore, Uproar). Golpes chamados por Sleep Talk/Metronome não são bloqueados.
+//  Golpe: precisão 100, passa pelo substituto (bypasssub), Protect bloqueia, Magic Bounce reflete. noCopy (Baton Pass não
+//   passa). Sai ao trocar. Termina ao fim da contagem (não acaba por falta de PP).
+const DISABLE_TURNS = 5;
+function disableOf(sd, idx){ const d = volPeek(sd, idx).disable; return d && d.turns > 0 ? d : null; }
+function disableBlocks(sd, idx, name){ const d = !!battle && disableOf(sd, idx); return !!d && normKey(baseMoveNameFromKey(name || '')) === d.mk; }
+// via = { by } quando vem do Cursed Body (by = dono da habilidade). willMove(sd, idx): o alvo ainda vai usar golpe neste turno.
+function disableApply(aSd, aIdx, tSd, tIdx, attIgnores, willMove, via){
+  let sd = tSd, i = tIdx, pre = '', ign = attIgnores;
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(!via && tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, 'Disable') + ' '; ign = false; }
+  const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  const lm = lastMoveOf(sd, i);
+  if(!lm) return { fail: pre + p.name + ' ainda não usou nenhum golpe' };
+  if(lm === 'struggle') return { fail: pre + 'Struggle não pode ser desativado' };
+  { const av = aromaVeilBlocker(sd, ign); if(av) return { fail: pre + LF.aromaVeil(av.name, p.name) }; }
+  if(disableOf(sd, i)) return { fail: pre + p.name + ' já tem um golpe desativado' };
+  const pk = encorePoolKey(sd, i, lm), nm = pk || (findMoveInfo(lm) || {}).Name || lm;
+  if(battlePPEnabled && pk && (battle.sides[sd].pp[i][pk] || 0) <= 0) return { fail: pre + nm + ' está sem PP' };
+  volOf(sd, i).disable = { mk: lm, name: nm, turns: DISABLE_TURNS - (via || willMove(sd, i) ? 1 : 0) };
+  return { text: pre + (via ? LF.cursedBody(via.by, p.name, nm) : LF.disableStart(p.name, nm)), sd, idx: i };
+}
+// Fim do turno: contagem do Disable.
+function disableTickLines(){
+  const out = [];
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
+    const v = volPeek(sd, i), p = battle.sharedPrepared[i]; if(!v.disable) return;
+    v.disable.turns--; if(v.disable.turns <= 0){ delete v.disable; if(p) out.push(LF.disableEnd(p.name)); }
+  }));
+  return out;
+}
+// ===== Cursed Body (Showdown abilities.ts cursedbody: onDamagingHit) =====
+//  A cada golpe que causa dano ao portador (no HP, não no substituto; vale também se ele desmaiar): 30% de desativar o
+//  golpe do atacante por 4 turnos (contando o atual). Não ativa se o atacante já tem golpe desativado ou se o golpe é
+//  Struggle. Funciona mesmo com o atacante atrás de um substituto. Não é "breakable" (Mold Breaker não impede).
+//  Aroma Veil do lado do atacante impede. Golpe multi-hit: os hits restantes continuam normalmente.
+//  Devolve a linha de log (ou '').
+function cursedBodyRoll(dSd, dIdx, aSd, aIdx, mk){
+  const dp = battle.sharedPrepared[dIdx], ap = battle.sharedPrepared[aIdx];
+  if(!dp || !ap || normKey(dp.ability || '') !== 'cursed body' || mk === 'struggle' || dSd === aSd && dIdx === aIdx) return '';
+  if(disableOf(aSd, aIdx) || battle.sides[aSd].hp[aIdx] <= 0) return '';
+  if(battleRandom() >= 0.3) return '';
+  const r = disableApply(dSd, dIdx, aSd, aIdx, false, () => false, { by: dp.name });
+  return r.text || '';
 }
 // Uproar: 3 usos seguidos (preso no golpe, sem gastar PP nos seguintes); ao começar acorda todos; ninguém dorme enquanto durar.
 function uproarActive(){ return !!battle && ['A','B'].some(sd => fieldMons(sd).some(i => volPeek(sd, i).uproar > 0)); }
@@ -6909,6 +7048,24 @@ function singlesFlinchOK(ordered, actionIdx, defSide){
   const a = ordered[pos]; if(!(a.type === 'move' || a.type === 'status-move')) return false;
   return a.pokeIdx === undefined || a.pokeIdx === battle.sides[defSide].activePokeIdx;
 }
+// Inner Focus (Showdown abilities.ts innerfocus: onTryAddVolatile flinch => null; breakable): não hesita.
+function flinchImmune(p, ign){ return !ign && !!p && normKey(p.ability || '') === 'inner focus'; }
+// ===== King's Rock (Showdown items.ts kingsrock; o mod Champions não muda) =====
+//  onModifyMove (prioridade -1): golpe de dano SEM flinch próprio ganha o secundário "10% flinch". Os secundários rodam a
+//  CADA hit (spreadMoveHit), então cada hit de um golpe multi-hit tem a sua chance independente. Serene Grace (prioridade -2)
+//  dobra para 20%. Sheer Force (prioridade 0) apaga os secundários do golpe ANTES, e o King's Rock adiciona o flinch depois:
+//  no Showdown o Sheer Force NÃO tira o flinch do King's Rock. Shield Dust / Covert Cloak bloqueiam; Inner Focus é imune;
+//  substituto: não (o hit no substituto não aplica secundários). Só hesita quem ainda vai agir no turno.
+//  Devolve a chance (%) por hit, ou 0.
+function kingsRockChance(att, sd, idx, info, mk, def){
+  if(!battleSecEffects || !info || !att || heldItem(sd, idx) !== "king's rock" || info.IsStatus || info.Category === 'Status') return 0;
+  const ov = SEC_OVERRIDES[mk], secs = ov || info.SecEffects || [];
+  if(mk === 'fake out' || secs.some(e => normKey(String(e.effect)) === 'flinch')) return 0;   // já tem flinch próprio
+  const ign = attackerIgnoresAbility(att);
+  if(def && ((normKey(def.ability || '') === 'shield dust' && !ign) || normKey(def.item || '') === 'covert cloak')) return 0;
+  if(flinchImmune(def, ign)) return 0;
+  return normKey(att.ability || '') === 'serene grace' ? 20 : 10;
+}
 function dFlinchOK(tSd, tIdx){
   const ord = (D.ctx && D.ctx.order) || [];
   return ord.some(z => z.side === tSd && z.idx === tIdx && !z.done && (z.type === 'move' || z.type === 'status-move') && dS(tSd).active[z.slot] === tIdx);
@@ -6947,7 +7104,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     }
     if(dS.hp[dIdx] <= 0) return;
     const key = normKey(effect);
-    if(key === 'flinch'){ if(battle._flinchOK){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
+    if(key === 'flinch'){ if(battle._flinchOK && !flinchImmune(defender, attackerIgnoresAbility(attacker))){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
     if(key === 'confusion'){ if(applyConfusion(dSide, dIdx, true).ok) out.push(`${defender.name} ficou confuso`); return; }
@@ -7005,6 +7162,10 @@ function _executeAction(action, ordered, actionIdx){
   const moveNameKey = normKey(baseMoveNameFromKey(action.move.Name || action.move.moveKey));
   const attackerStatus = getStatusOf(action.side, attackerActiveIdx);
 
+  if(!action.viaSleepTalk && disableBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   // Disable (onBeforeMove): falha sem gastar PP
+    if(action.semiAttack) attackerSideState.semi = null;   // 2º turno de Fly/Dig...: volta ao chão
+    return { side: action.side, type: 'note', text: LF.disableBlock(attacker.name, action.type === 'status-move' ? action.move.Name : action.move.moveName) };
+  }
   if(action.type === 'status-move'){
     if(gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
     if(tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
@@ -7107,7 +7268,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'encore' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -7126,6 +7287,11 @@ function _executeAction(action, ordered, actionIdx){
           if(_na && normKey(baseMoveNameFromKey(_cur.move.moveKey || _cur.move.Name || '')) !== normKey(baseMoveNameFromKey(_na.move.moveKey || _na.move.Name || ''))){
             _cur.type = _na.type; _cur.move = _na.move; _cur.pranksterBoosted = _na.pranksterBoosted; } }
         return _txtS(_en.text);
+      }
+      if(moveNameKey === 'disable'){   // ignora o substituto (bypasssub)
+        const _di = disableApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker),
+          (sd2) => !!ordered && ordered.some((x, k) => k > actionIdx && x.side === sd2 && (x.type === 'move' || x.type === 'status-move')));
+        return _di.fail ? _failS(_di.fail) : _txtS(_di.text);
       }
       if(moveNameKey === 'taunt' || moveNameKey === 'torment'){   // ignoram o substituto (bypasssub)
         const _tt = tauntTormentApply(moveNameKey, action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker),
@@ -7525,6 +7691,7 @@ function _executeAction(action, ordered, actionIdx){
   const abilNotes = [];
   let _csPending = null;   // Static / Flame Body / Spicy Spray de golpe de 1 hit: aplicado depois (como antes)
   const _fickle = fickleRoll(moveNameKey); __fickleAllOut = _fickle;
+  const _krOK = singlesFlinchOK(ordered, actionIdx, defSide); let _krFlinch = false;   // King's Rock: só se o alvo ainda vai agir
   try {
   for(let h = 0; h < nHits; h++){
     // Triple Axel/Kick e Population Bomb: checagem de precisão antes de cada hit. Skill Link: só a checagem inicial.
@@ -7550,6 +7717,7 @@ function _executeAction(action, ordered, actionIdx){
       else if(nh <= 0 && hpPre > 0 && focusBandSaves(defSide, s.activePokeIdx)){ nh = 1; focusBandHits++; }   // Focus Band: 10% a cada hit
       nh = Math.max(0, nh);
       toHp = hpPre - nh; s.hp[s.activePokeIdx] = nh; hpDamageDone += toHp;
+      if(r.typeEff > 0) counterHitRecord(defSide, s.activePokeIdx, action.side, attackerActiveIdx, toHp, !!(hitMove.detail && hitMove.detail.isPhysical));   // Counter / Mirror Coat / Metal Burst
       if(_debris && toHp > 0 && setHazard(action.side, 'tspikes')) debrisLayers++;   // Toxic Debris: cada hit físico (que não acerta o substituto) espalha Toxic Spikes no lado do atacante
     }
     totalDamage += _ifb ? 0 : r.damage;
@@ -7564,6 +7732,11 @@ function _executeAction(action, ordered, actionIdx){
       if(_rh){ const _b = attackerSideState.hp[attackerActiveIdx]; attackerSideState.hp[attackerActiveIdx] = Math.max(0, _b - _rh); helmetHurt += _b - attackerSideState.hp[attackerActiveIdx]; if(attackerSideState.hp[attackerActiveIdx] <= 0) _helmetKO = true; }
     }
     if(toSub === 0 && !_ifb && r.typeEff > 0){ const _pt = poisonTouchLine(action.side, attackerActiveIdx, defSide, s.activePokeIdx, moveInfo); if(_pt) abilNotes.push(_pt); }   // Poison Touch (cada hit)
+    if(toSub === 0 && r.typeEff > 0){ const _cbd = cursedBodyRoll(defSide, s.activePokeIdx, action.side, attackerActiveIdx, moveNameKey); if(_cbd) abilNotes.push(_cbd); }   // Cursed Body (cada hit que atinge o Pokémon)
+    if(toSub === 0 && r.typeEff > 0 && _krOK && !_krFlinch && s.hp[s.activePokeIdx] > 0){   // King's Rock: chance independente a cada hit
+      const _krc = kingsRockChance(attacker, action.side, attackerActiveIdx, moveInfo, moveNameKey, defender);
+      if(_krc && (battleSecAlways || battleRandom() * 100 < _krc)){ _krFlinch = true; battle.sides[defSide].flinched = true; }
+    }
     hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: snapView() });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon. Multistrike: o status vale já para o hit seguinte e a linha sai logo depois do hit.
     if(toSub === 0 && !_ifb && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !_csPending){
@@ -7716,10 +7889,11 @@ function _executeAction(action, ordered, actionIdx){
 
   // Fake Out: o flinch é efeito secundário — só se o golpe causou dano ao Pokémon (Ghost imune, substituto: não). Não vale se o alvo já agiu.
   if(moveNameKey === 'fake out' && dealt > 0 && !subbed && s.hp[s.activePokeIdx] > 0 && !sheerForceOn(attacker, moveInfo)){   // Sheer Force: sem flinch
-    if(singlesFlinchOK(ordered, actionIdx, defSide)) battle.sides[defSide].flinched = true;
+    if(singlesFlinchOK(ordered, actionIdx, defSide) && !flinchImmune(defender, attackerIgnoresAbility(attacker))) battle.sides[defSide].flinched = true;
   }
   battle._flinchOK = singlesFlinchOK(ordered, actionIdx, defSide);
   const secEffects = (dealt > 0 && !subbed ? applySecondaryEffects(action, attacker, defender, moveInfo) : []).concat(dealt > 0 ? applySelfStatChanges(action, attacker, moveNameKey) : []);
+  if(_krFlinch) secEffects.unshift(`${defender.name} hesitou (King's Rock)`);
   if(dealt > 0 && !subbed && normKey(defender.ability || '') === 'electromorphosis' && s.hp[s.activePokeIdx] > 0){ volOf(defSide, s.activePokeIdx).charge = true; _aft(LF.electricBoost(defender.name, 'Electromorphosis')); }
   if(dealt > 0 && !subbed && normKey(defender.ability || '') === 'stamina' && s.hp[s.activePokeIdx] > 0 && canChangeStage(defSide, 'Def', 1)){
     secEffects.push(`${defender.name} ${fmtStageChange(changeStage(defSide, 'Def', 1))} (Stamina)`);
@@ -8590,6 +8764,7 @@ function runTurn(ctx, startIdx){
   uproarThroatTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Uproar / Throat Chop
   encoreTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Encore
   tauntTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Taunt
+  disableTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Disable
   hungerSwitchLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Hunger Switch (Morpeko)
   tickEnvironment(turnLog);
   trackFaints();
@@ -9288,6 +9463,11 @@ const LF = {
   tauntStart: (n) => `<b>${n}</b> caiu na provocação! (Taunt: sem golpes de status)`,
   tauntEnd: (n) => `O Taunt de <b>${n}</b> acabou!`,
   tauntBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Taunt!`,
+  disableStart: (n, mv) => `<b>${mv}</b> de <b>${n}</b> foi desativado! (Disable)`,
+  disableEnd: (n) => `<b>${n}</b> não está mais sob Disable!`,
+  disableBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Disable!`,
+  cursedBody: (o, n, mv) => `Cursed Body de <b>${o}</b>: <b>${mv}</b> de <b>${n}</b> foi desativado!`,
+  aromaVeil: (h, n) => `o Aroma Veil de <b>${h}</b> protegeu <b>${n}</b>`,
   tormentStart: (n) => `<b>${n}</b> está sob Torment! (não pode repetir o mesmo golpe seguido)`,
   fickle: (n) => `<b>${n}</b> está dando tudo de si neste ataque! (Fickle Beam ×2)`,
   who: sd => sd === 'A' ? (battle.mode === 'pvc' ? 'Você' : 'Player 1') : (battle.mode === 'pvc' ? 'Oponente' : 'Player 2'),
@@ -9669,7 +9849,7 @@ function topCardMovesHtml(side, c){
   const attackerStatus = getStatusOf(side, s.activePokeIdx);
   const showHpMode = openHpDamage.has(skey(side));
   const _tHp = battle.sides[oppSide].hp[battle.sides[oppSide].activePokeIdx], tgtCurHP = _tI ? Math.round(_tHp / Math.max(1, _tR.hpMax) * target.hpMax) : _tHp;
-  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || ((gravityOn() || !!encoreOf(side, s.activePokeIdx) || tauntOf(side, s.activePokeIdx) || tormentOf(side, s.activePokeIdx)) && !!active.struggle && sideHasNoPP(side));
+  const noDmgPP = (battlePPEnabled && !!active.struggle && active.moveResults.every(mm => (ppPool[baseMoveNameFromKey(mm.moveKey)] ?? 1) <= 0)) || ((gravityOn() || !!encoreOf(side, s.activePokeIdx) || tauntOf(side, s.activePokeIdx) || tormentOf(side, s.activePokeIdx) || !!disableOf(side, s.activePokeIdx)) && !!active.struggle && sideHasNoPP(side));
   const hideMoves = isCpu && battleHideCpuMoves;
   const rev = (s.revealed || {})[s.activePokeIdx] || [];
   const dmgList = noDmgPP ? [active.struggle] : (hideMoves ? active.moveResults.filter(mm => rev.includes(normKey(baseMoveNameFromKey(mm.moveKey)))) : active.moveResults);
@@ -10451,7 +10631,7 @@ function envSelectHtml(kind){
   return `${_envIc ? `<span class="env-sel-ic">${_envIc.replace(/<\/svg>.*$/s, '</svg>')}</span>` : ''}<select data-manual-env="${kind}" style="font-family:var(--font-mono);font-size:11px;">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">${(kind === 'weather' ? battle.weather : battle.terrain) !== 'none' ? envTurnsText(kind === 'weather' ? battle.weatherInfo : battle.terrainInfo).replace(' · ', '') : ''}</span>`;
 }
 function getAllItemsList(cur){
-  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
+  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', "King's Rock", 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
   return [...set].sort();
 }
 function getAllAbilitiesList(cur){
@@ -10763,6 +10943,7 @@ function showMoveDetail(side, moveKey){
 }
 // Descrições dos golpes de status (mostradas ao segurar o golpe). Golpes sem descrição aqui usam o texto da planilha / os stages.
 const STATUS_MOVE_DESC = {
+  'disable': 'Desativa o último golpe usado pelo alvo por 4 turnos (se o alvo ainda não agiu, o golpe dele falha já neste turno). Falha se ele não usou golpe, se foi Struggle ou se já tem um golpe desativado. Passa pelo substituto. Aroma Veil impede.',
   'taunt': 'O alvo não pode usar golpes de status por 3 turnos (4 se ele já agiu neste turno). Passa pelo substituto. Oblivious e Aroma Veil impedem.',
   'torment': 'O alvo não pode usar o mesmo golpe duas vezes seguidas até sair de campo. Passa pelo substituto. Aroma Veil impede.',
   'protect': 'Protege o usuário de todos os golpes neste turno. Prioridade +4. Usar em turnos seguidos: chance de sucesso ÷3 a cada uso.',
@@ -13058,6 +13239,7 @@ function dCalc(aSd, aIdx, dSd, dIdx, move, roll, crit, obp, noMulti, extra){
 function dMoveKind(m, isStatus){
   if(isStatus){ if(normKey(m.Name) === 'helping hand') return 'ally'; if(VOL_TARGET_STATUS.has(normKey(m.Name))) return 'single'; const _pl = statusMovePlan(m); return (_pl && _pl.target.length) ? 'single' : 'self'; }
   if(m.isStruggle) return 'single';
+  if(m.counterKind) return 'self';   // Counter & cia.: o alvo é decidido na hora (último atacante)
   return (m.detail && m.detail.isSpreadCapable) ? 'spread' : 'single';
 }
 
@@ -13177,6 +13359,14 @@ function dResolveTargets(a, m, mk){
     const list = foes.map(x => ({ sd: o, idx: x.idx, slot: x.slot }));
     if(DBL_ALL_ADJ.has(mk)) ally.forEach(x => list.push({ sd, idx: x.idx, slot: x.slot }));
     return { list, spread: true };
+  }
+  if(COUNTER_FAMILY[mk]){   // Counter & cia.: alvo = quem está na posição do último atacante (Follow Me ainda atrai)
+    const rec = counterRecFor(sd, a.idx, mk); if(!rec) return { list: foes[0] ? [{ sd: o, idx: foes[0].idx }] : [] };   // falha depois (battleMoveFailReason)
+    const rd = dRedirFor(rec.sd, a.side, a.idx); if(rd != null && dAlive(rec.sd, rd)) return { list: [{ sd: rec.sd, idx: rd }], spread: false };
+    const ti = dS(rec.sd).active[rec.slot];
+    if(ti != null && dAlive(rec.sd, ti)) return { list: [{ sd: rec.sd, idx: ti }], spread: false };
+    if(COUNTER_FAMILY[mk].cat === 'L' && foes.length){ const f = foes[Math.floor(battleRandom() * foes.length)]; return { list: [{ sd: o, idx: f.idx }], spread: false }; }   // Metal Burst / Comeuppance: outro adversário
+    return { list: [] };
   }
   let tgt = a.tgt || { sd: o, slot: foes[0] ? foes[0].slot : 0 };
   let tIdx = dS(tgt.sd).active[tgt.slot];
@@ -13367,6 +13557,7 @@ function _dMoveAct(a, order){
   const mk = normKey(baseMoveNameFromKey(m.moveKey)), info = findMoveInfo(baseMoveNameFromKey(m.moveKey));
   const nm = dNm(sd, idx), mn = m.moveName;
   let note = '';
+  if(!a.viaSleepTalk && disableBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.disableBlock(att.name, mn)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
   if(!a.semiAttack && gravityBlocks(m.moveKey)){ dLog(LF.moveFail(att.name, mn, 'bloqueado pela Gravity')); return null; }
   if(a.semiAttack && !S.semis[idx]) return null;   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
   if(a.semiAttack){ S.semis[idx] = null; }
@@ -13530,7 +13721,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     }
     if(T.hp[tIdx] <= 0) return;
     const key = normKey(effect);
-    if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx)) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
+    if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true); if(c.ok) dLog(c.text); return; }
@@ -13614,7 +13805,7 @@ function dHit(a, tSd, tIdx, o){
   let subAbs = 0, hpDone = 0, totalDmg = 0, lastRes = null, sash = false, endured = false, crit = false, lastRoll = 1, hitsDone = 0, missAt = 0, debrisLayers = 0;
   const debris = dAb === 'toxic debris' && !attackerIgnoresAbility(att) && !!(m.detail && m.detail.isPhysical) && tSd !== sd;
   const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false; const abilN = [];
-  const hitRecs = []; let csPend = null;
+  const hitRecs = []; let csPend = null, krFlinch = false;
   const _fickle = fickleRoll(mk); __fickleAllOut = _fickle;
   try {
   for(let h = 0; h < nHits; h++){
@@ -13637,6 +13828,7 @@ function dHit(a, tSd, tIdx, o){
       else if(nh <= 0 && T.endure && T.endure[tIdx]){ nh = 1; endured = true; }
       else if(nh <= 0 && pre > 0 && focusBandSaves(tSd, tIdx)){ nh = 1; fband++; }   // Focus Band: 10% a cada hit
       nh = Math.max(0, nh); hpDone += pre - nh; T.hp[tIdx] = nh;
+      if(r.typeEff > 0) counterHitRecord(tSd, tIdx, sd, idx, pre - nh, !!(mv.detail && mv.detail.isPhysical));   // Counter / Mirror Coat / Metal Burst
       if(debris && pre - nh > 0 && setHazard(sd, 'tspikes')) debrisLayers++;   // Toxic Debris: cada hit físico (que não acerta o substituto) espalha Toxic Spikes no lado do atacante
     }
     totalDmg += ifb ? 0 : r.damage;
@@ -13645,6 +13837,11 @@ function dHit(a, tSd, tIdx, o){
     // Rocky Helmet do alvo: cada hit de contato que acerta o Pokémon tira 1/6 do HP máx. do atacante
     if(info && info.Contact && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && tIdx !== idx){ const rh = rockyHelmetDmg(att, tSd, tIdx); if(rh){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - rh); hHurt += b - S.hp[idx]; if(S.hp[idx] <= 0) helmetKO = true; } }
     if(!hitSub && !ifb && r.typeEff > 0){ const pt = poisonTouchLine(sd, idx, tSd, tIdx, info); if(pt) abilN.push(pt); }   // Poison Touch (cada hit)
+    if(!hitSub && r.typeEff > 0){ const cbd = cursedBodyRoll(tSd, tIdx, sd, idx, mk); if(cbd) abilN.push(cbd); }   // Cursed Body (cada hit que atinge o Pokémon; aliado também)
+    if(!hitSub && r.typeEff > 0 && !krFlinch && T.hp[tIdx] > 0 && tIdx !== idx && dFlinchOK(tSd, tIdx)){   // King's Rock: chance independente a cada hit
+      const krc = kingsRockChance(att, sd, idx, info, mk, def);
+      if(krc && (battleSecAlways || battleRandom() * 100 < krc)){ krFlinch = true; T.flinch[tIdx] = true; }
+    }
     hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: S.hp[idx] });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
     if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && !(tSd === sd && tIdx === idx) && !csPend){   // Beta 89: também quando o ALIADO acerta (Showdown onDamagingHit não olha o lado)
@@ -13756,7 +13953,8 @@ function dHit(a, tSd, tIdx, o){
     }
   }
   if(!subbed && getStatusOf(tSd, tIdx) === 'Frozen' && eff > 0 && ((info && info.Type === 'Fire') || THAW_MOVES.has(mk))){ T.status[tIdx] = 'Healthy'; T.frozenCounter[tIdx] = 0; dLog(`${dn} descongelou!`); }
-  if(mk === 'fake out' && dealt > 0 && !subbed && !sheerForceOn(att, info) && dFlinchOK(tSd, tIdx)) T.flinch[tIdx] = true;   // só se o alvo ainda vai agir
+  if(mk === 'fake out' && dealt > 0 && !subbed && !sheerForceOn(att, info) && dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true;   // só se o alvo ainda vai agir
+  if(krFlinch) dLog(`${dn} hesitou (King's Rock)`);
   if(dealt > 0 && !subbed) dSec(sd, idx, tSd, tIdx, info, mk);   // igual ao Singles: com o alvo nocauteado ainda vale o bônus no usuário (Ancient Power); efeitos no alvo exigem alvo vivo (dSec)
   if(dealt > 0 && !subbed && T.hp[tIdx] > 0){
     if(dAb === 'electromorphosis'){ volOf(tSd, tIdx).charge = true; dLog(LF.electricBoost(dn, 'Electromorphosis')); }
@@ -13779,6 +13977,7 @@ function dHit(a, tSd, tIdx, o){
 /* ---------- golpes de status ---------- */
 function dStatusAct(a){
   const sd = a.side, S = dS(sd), idx = a.idx, att = dP(idx), m = a.move, mk = normKey(m.Name), nm = dNm(sd, idx), o = dOpp(sd);
+  if(!a.viaSleepTalk && disableBlocks(sd, idx, m.Name)){ dLog(LF.disableBlock(att.name, m.Name)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
   if(gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
   if(tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
@@ -13880,7 +14079,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -13908,6 +14107,15 @@ function dStatusAct(a){
         if(f && _k(f.move) !== _k(x.move)){ x.type = f.type; x.move = f.move; x.priority = effMovePriority(dP(en.idx), f.move.moveKey || f.move.Name);
           if(f.type === 'move' && x.tgt && x.tgt.sd === en.sd){ const fo = dActives(dOpp(en.sd)); x.tgt = fo.length ? { sd: dOpp(en.sd), slot: fo[Math.floor(battleRandom() * fo.length)].slot } : null; } } }
       dLog(LF.moveText(att.name, m.Name, en.text)); return null;
+    }
+    if(mk === 'disable'){   // ignora o substituto (bypasssub)
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
+      const di = disableApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att),
+        (s2, i2) => order.some((x, k) => k > cur && x.side === s2 && x.idx === i2 && !x.done && (x.type === 'move' || x.type === 'status-move')));
+      if(di.fail) return fail(di.fail);
+      dLog(LF.moveText(att.name, m.Name, di.text)); return null;
     }
     if(mk === 'taunt' || mk === 'torment'){   // ignoram o substituto (bypasssub)
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
@@ -14228,6 +14436,7 @@ function dEndTurn(){
   uproarThroatTickLines().forEach(t => dLog(t));   // Uproar / Throat Chop
   encoreTickLines().forEach(t => dLog(t));   // Encore
   tauntTickLines().forEach(t => dLog(t));   // Taunt
+  disableTickLines().forEach(t => dLog(t));   // Disable
   hungerSwitchLines().forEach(t => dLog(t));   // Hunger Switch (Morpeko)
   dTickEnv();
   postStepEffects();
