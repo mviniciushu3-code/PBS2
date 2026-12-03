@@ -155,6 +155,39 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-actions-label.act-fold:hover{ color:var(--mint); }
   .act-fold .act-fold-chev{ width:12px; height:12px; transition:transform .15s; }
   .act-fold.shut .act-fold-chev{ transform:rotate(-90deg); }
+  /* Beta 86: Adição de Pokémon */
+  .ros-cell{ position:relative; min-width:0; }
+  .ros-cell > .battle-action-btn{ width:100%; }
+  .ros-del-x{ position:absolute; top:3px; right:3px; width:18px; height:18px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--text-dim); cursor:pointer; z-index:2; }
+  .ros-del-x:hover{ color:var(--coral); border-color:var(--coral); }
+  .ros-del-x svg{ width:11px; height:11px; }
+  .bt-head-grid{ position:relative; }
+  .ros-del-field{ top:0; right:auto; left:50%; transform:translateX(34px); }
+  .ros-pager{ position:relative; overflow:hidden; padding:0 22px; }
+  .ros-track{ display:flex; width:200%; transition:transform .28s ease; }
+  .ros-pager[data-page="1"] .ros-track{ transform:translateX(-50%); }
+  .ros-page{ width:50%; flex:0 0 50%; min-width:0; padding:0 2px; box-sizing:border-box; }
+  .ros-arrow{ position:absolute; top:50%; width:20px; height:40px; margin-top:-20px; padding:0; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text-dim); cursor:pointer; }
+  .ros-arrow:hover{ color:var(--mint); border-color:var(--mint); }
+  .ros-arrow svg{ width:14px; height:14px; }
+  .ros-arrow.ros-r{ right:0; } .ros-arrow.ros-r svg{ transform:rotate(-90deg); }
+  .ros-arrow.ros-l{ left:0; } .ros-arrow.ros-l svg{ transform:rotate(90deg); }
+  .ros-pager[data-page="0"] .ros-l, .ros-pager[data-page="1"] .ros-r{ display:none; }
+  .ros-add{ border-style:dashed !important; }
+  .ros-modal-ov{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:220; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .ros-modal{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; width:100%; max-width:420px; max-height:85vh; overflow:auto; font-family:var(--font-mono); font-size:12px; color:var(--text-dim); }
+  .ros-modal-title{ font-family:var(--font-display); font-size:15px; color:var(--text); margin-bottom:8px; }
+  .ros-modal-title b{ color:var(--text); }
+  .ros-modal-count{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-left:6px; }
+  .ros-modal-sub{ margin:6px 0; }
+  .ros-modal-err{ color:var(--coral); margin:8px 0; }
+  .ros-modal-row{ display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
+  .ros-modal .battle-replacement-grid{ margin-top:6px; }
+  .ros-modal-row > button{ flex:0 0 auto !important; width:auto !important; min-width:96px; margin:0 !important; padding:8px 16px !important; font-size:13px !important; }
+  .ros-search, .ros-paste{ width:100%; box-sizing:border-box; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; color:var(--text); font-family:var(--font-mono); font-size:12px; padding:7px 9px; }
+  .ros-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; max-height:220px; overflow:auto; margin-top:8px; }
+  .ros-sp{ display:flex; align-items:center; gap:4px; text-align:left; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; color:var(--text); font-family:var(--font-mono); font-size:11px; padding:6px 8px; cursor:pointer; }
+  .ros-sp:hover{ border-color:var(--mint); }
   [data-reorder] > button{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .ro-ghost{ opacity:.92; box-shadow:0 8px 22px rgba(0,0,0,.45); transform:scale(1.06); cursor:grabbing; }
   button.ro-src{ opacity:.3; outline:2px dashed var(--mint); outline-offset:2px; }
@@ -1011,7 +1044,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 85; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 86; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1346,6 +1379,7 @@ const MONO_ICONS = {
   feather: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8 2 22M17.5 15H9"/>',
   arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
   arrowUpDown: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   doll: '<circle cx="12" cy="8" r="4"/><circle cx="8" cy="4.5" r="1.6"/><circle cx="16" cy="4.5" r="1.6"/><path d="M6 21v-2a6 6 0 0 1 12 0v2z"/>',
@@ -1854,7 +1888,7 @@ function syncArceusBtn(){
 }
 let battleSecEffects = true;
 let battleSecAlways = false;   // ⚙️ Geral: efeitos secundários SEMPRE ativam (101%) — desligado por padrão
-let battleManual = { weather:false, terrain:false, item:false, ability:false, build:false, status:false, mega:false, conds:false, mpFree:false };   // mpFree (Beta 77) = Movepool irrestrita (destrava a trava de movepool; ON ao ligar o modo Arceus)   // conds = seta de condições sempre visível (o modo Arceus liga)   // mega = Mega ilimitada (o modo Arceus liga) // status manual: desligado por padrão
+let battleManual = { weather:false, terrain:false, item:false, ability:false, build:false, status:false, mega:false, conds:false, mpFree:false, roster:false };   // mpFree (Beta 77) = Movepool irrestrita (destrava a trava de movepool; ON ao ligar o modo Arceus)   // conds = seta de condições sempre visível (o modo Arceus liga)   // mega = Mega ilimitada (o modo Arceus liga) // status manual: desligado por padrão
 let battleCalcView = false, battleCalcAll = false, calcAllOverride = {};   // battleCalcAll: no log de cálculo mostra TODAS as etapas (inclusive as ×1)
 let openPreviewRolls = new Set();
 let openHpDamage = new Set();
@@ -9398,6 +9432,7 @@ function battleSideCardInner(side){
     // Banco: todos fora de campo, na ordem do time; os nocauteados continuam no lugar, esmaecidos e sem clique ("Nocauteado")
     const list = s.roster.filter(i => i !== s.activePokeIdx && !(s.active && s.active.includes(i))), can = _canSwitchNow && !_trapTxt;
     const label = monoIcon('pokeball', 'bench-ball'), labelTitle = (side === 'B' && battle.mode === 'pvc') ? 'Time do Oponente' : 'Trocar Pokémon';
+    const _ros = rosterCanEdit();
     const btns = list.length ? list.map(i => {
       const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
       if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-ko" disabled tabindex="-1">
@@ -9410,12 +9445,21 @@ function battleSideCardInner(side){
         <div class="battle-action-title">${pkIcon(p.name)}${p.name}</div>
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
-    }).join('') : '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
+    }) : [];
+    const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>`;
+    const _cells = _ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns;
+    const _empty = '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
+    let gridHtml;
+    if(_ros){   // Beta 86: Adição de Pokémon — 2 partes (setas) e o "+" na 2ª
+      const pk = skey(side), pg = rosterPage[pk] ? 1 : 0, p1 = _cells.slice(0, 6), p2 = _cells.slice(6);
+      if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('plus')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
+      gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-track"><div class="ros-page"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page"><div class="battle-actions-grid">${p2.join('')}</div></div></div>
+        <button type="button" class="ros-arrow ros-r" data-ros-go="1" title="Mais Pokémon">${monoIcon('chevronDown')}</button><button type="button" class="ros-arrow ros-l" data-ros-go="0" title="Voltar">${monoIcon('chevronDown')}</button></div>`;
+    } else gridHtml = `<div class="battle-actions-grid">${btns.join('') || _empty}</div>`;
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
     const _fk = skey(side) + ':bench', _shut = collapsedActGroups.has(_fk);
     return `<div class="battle-actions-group">
-      ${actGroupLabel(_fk, label, 'Pokémon', labelTitle)}${_shut ? '' : lock + `
-      <div class="battle-actions-grid">${btns}</div>`}
+      ${actGroupLabel(_fk, label, 'Pokémon', labelTitle)}${_shut ? '' : lock + gridHtml}
     </div>`;
   };
   let oppRosterHtml = '';
@@ -9673,6 +9717,7 @@ function battleSideCardInner(side){
     <div class="bt-hg-l">${_cond.head}</div>
     <div class="bt-sprite"${s.semi && s.semi.kind !== 'charge' ? ' style="visibility:hidden" title="Semi-invulnerável (fora de vista)"' : ''}>${(s.sub || 0) > 0 ? SUB_SPRITE_HTML : pkIcon(active.name, 'xl')}</div>
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
+    ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>` : ''}
   </div>
   <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
   <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}">${statusLeftHtml}<div class="bt-hp-bar">${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>${(s.sub || 0) > 0 ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-top:4px;">🧸 Substituto: ${s.sub} HP</div>` : ''}${isCursed(s, s.activePokeIdx) ? `<div style="text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--violet,#A855F7);margin-top:4px;">👻 Amaldiçoado (−¼ HP por turno)</div>` : ''}`;
@@ -10098,6 +10143,137 @@ function dropMon(side, idx){
   [S.hp, S.pp, S.status, S.sleepCounter, S.frozenCounter, S.toxicCounter].forEach(o => { delete o[idx]; });
   if(S.prevAlive) delete S.prevAlive[idx];
 }
+/* ===== Beta 86: ADIÇÃO DE POKÉMON (Modo Arceus → "Adição de Pokémon") — Singles e Doubles, todos os lados.
+   Cada equipe pode ter de 1 a 12 Pokémon. O banco vira 2 partes (setas para deslizar): a 2ª tem o "+" (espécie da planilha
+   com build aleatória, ou colar uma build do Showdown). O X exclui (com confirmação); excluir quem está em campo obriga a
+   escolher o substituto na hora. Cada adição/exclusão vai para o log e é um passo do Undo. */
+const ROSTER_MAX = 12;
+const rosterPage = {};   // skey(lado) -> 0 | 1 (parte do banco na tela)
+function rosterWho(side){ return side === 'A' ? (battle.mode === 'pvp' ? 'Player 1' : 'Você') : (battle.mode === 'pvp' ? 'Player 2' : 'Oponente'); }
+function rosterCanEdit(){
+  if(!battle || !battleManual.roster || battle.finished) return false;
+  if(battle.format === 'doubles') return !battle.need && !battle.await && !presActive();
+  return !battle.pausedTurn && !(battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B)) && !presActive();
+}
+function rosterLog(html){
+  if(battle.format === 'doubles'){
+    const tl = dNewTL(battle.turn); tl.lines.push(html); tl.heads.push(null); tl.snaps.push(dViewSnap()); tl.atts.push(null);
+    battle.log.push(tl); return;
+  }
+  const act = { type: 'note', text: html }, last = battle.log[battle.log.length - 1];
+  if(last && last.turn === battle.turn && last.actions) last.actions.push(act); else battle.log.push({ turn: battle.turn, actions: [act] });
+}
+function rosterCommit(){ if(battle.format === 'doubles'){ battle._tl = null; battle._dpend = null; dblPush(); } else pushSnapshot(); renderBattle(); }
+// Coloca um Pokémon pronto (currentPokemons[idx] já preparado) no fim da equipe
+function rosterPush(side, idx, prepared){
+  const S = battle.sides[side];
+  battle.sharedPrepared[idx] = prepared;
+  S.roster.push(idx); S.hp[idx] = prepared.hpMax; S.pp[idx] = {}; if(!S.prevAlive) S.prevAlive = {}; S.prevAlive[idx] = true;
+  for(const m of prepared.moveResults){ const k = baseMoveNameFromKey(m.moveKey); const info = findMoveInfo(k); S.pp[idx][k] = info ? (info.PP ?? 20) : 20; }
+  for(const sm of prepared.statusMoves){ if(!(sm.Name in S.pp[idx])) S.pp[idx][sm.Name] = sm.PP || 20; }
+  S.status[idx] = currentPokemons[idx].status || 'Healthy'; S.sleepCounter[idx] = 0; S.frozenCounter[idx] = 0; S.toxicCounter[idx] = 0;
+  rosterLog(`<b>${rosterWho(side)}</b> adicionou <b>${prepared.name}</b> à equipe (manual)`);
+  rosterCommit();
+}
+function rosterAddSpecies(side, species){
+  const S = battle.sides[side]; if(S.roster.length >= ROSTER_MAX) return 'A equipe já tem 12 Pokémon.';
+  const env = { weather: fieldWeather(), terrain: battle.terrain };
+  for(let t = 0; t < 12; t++){
+    const poke = generateRandomPokemonForInfinite({ species }); if(!poke) return 'Espécie não encontrada na planilha.';
+    poke.battleOnly = true;
+    const idx = currentPokemons.length; currentPokemons.push(poke);
+    const pr = ensureRandomMonMoves(idx, env);
+    if(pr && randomMonHas4Moves(pr)){ rosterPush(side, idx, pr); return null; }
+    currentPokemons.pop();
+  }
+  return 'Não foi possível montar uma build para essa espécie.';
+}
+function rosterAddPaste(side, text){
+  const S = battle.sides[side]; if(S.roster.length >= ROSTER_MAX) return 'A equipe já tem 12 Pokémon.';
+  const list = parsePaste(String(text || '')); if(!list.length) return 'Cole uma build no formato do Showdown.';
+  const poke = list[0]; if(!findDexEntry(poke.name)) return `"${poke.name}" não está na planilha.`;
+  poke.battleOnly = true; poke.preset = 'paste';   // build colada: mantém os golpes na ordem do paste
+  const idx = currentPokemons.length; currentPokemons.push(poke);
+  const pr = prepareBattleSide(idx, { weather: fieldWeather(), terrain: battle.terrain });
+  if(!pr || !(pr.moveResults || []).length){ currentPokemons.pop(); return 'A build precisa de pelo menos um golpe de dano válido.'; }
+  rosterPush(side, idx, pr); return list.length > 1 ? 'Só o primeiro Pokémon do paste foi adicionado.' : null;
+}
+// Exclui idx da equipe; se estiver em campo, repl (do banco, vivo) entra no lugar
+function rosterRemove(side, idx, repl){
+  const S = battle.sides[side], p = battle.sharedPrepared[idx], nm = p ? p.name : '?';
+  const dbl = battle.format === 'doubles';
+  const inField = dbl ? S.active.includes(idx) : S.activePokeIdx === idx;
+  rosterLog(`<b>${rosterWho(side)}</b> excluiu <b>${nm}</b> da equipe (manual)`);
+  if(inField){
+    if(dbl){
+      const slot = S.active.indexOf(idx);
+      dLogEntry(LF.autoSwitch(side, entryName(side, repl)));
+      dEnter(side, slot, repl, true);
+      if(battle.dp && battle.dp[side]) battle.dp[side][slot] = null; if(battle.dd && battle.dd[side]) battle.dd[side][slot] = null;
+      if(battle._tl && battle._tl.lines.length && !battle.log.includes(battle._tl)) battle.log.push(battle._tl);
+    } else {
+      const last = battle.log[battle.log.length - 1];
+      const tl = (last && last.turn === battle.turn && last.actions) ? last : (battle.log.push({ turn: battle.turn, actions: [] }), battle.log[battle.log.length - 1]);
+      activateInfinite(side, repl, tl);
+      battle.pendingAction[side] = (typeof defaultActionFor === 'function') ? defaultActionFor(side) : null;
+    }
+  } else if(!dbl && battle.pendingAction[side] && battle.pendingAction[side].type === 'switch' && battle.pendingAction[side].targetIdx === idx){
+    battle.pendingAction[side] = (typeof defaultActionFor === 'function') ? defaultActionFor(side) : null;
+  }
+  dropMon(side, idx);
+  if(dbl) dSyncActive(side);
+  rosterCommit();
+}
+// Caixas (confirmação, substituto, adicionar)
+function rosterModal(html, bind){
+  const ov = document.createElement('div'); ov.className = 'ros-modal-ov';
+  ov.innerHTML = `<div class="ros-modal">${html}</div>`;
+  ov.addEventListener('click', e => { if(e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); bind(ov.firstElementChild, () => ov.remove()); return ov;
+}
+function rosterAskDelete(side, idx){
+  if(!rosterCanEdit()) return;
+  const S = battle.sides[side], p = battle.sharedPrepared[idx]; if(!p) return;
+  const dbl = battle.format === 'doubles', inField = dbl ? S.active.includes(idx) : S.activePokeIdx === idx;
+  const aliveLeft = S.roster.filter(i => i !== idx && S.hp[i] > 0);
+  const repls = S.roster.filter(i => i !== idx && S.hp[i] > 0 && !(dbl ? S.active.includes(i) : i === S.activePokeIdx));
+  let err = '';
+  if(S.roster.length <= 1) err = 'A equipe precisa ter pelo menos 1 Pokémon.';
+  else if(!aliveLeft.length) err = 'A equipe precisa de pelo menos 1 Pokémon que ainda possa lutar.';
+  else if(inField && !repls.length) err = 'Não há Pokémon no banco para entrar no lugar dele.';
+  rosterModal(`<div class="ros-modal-title">Excluir <b>${p.name}</b> da equipe?</div>
+    ${err ? `<div class="ros-modal-err">${err}</div>` : (inField ? '<div class="ros-modal-sub">Ele está em campo: escolha quem entra no lugar.</div>' : '')}
+    ${!err && inField ? `<div class="battle-replacement-grid">${repls.map(i => { const q = battle.sharedPrepared[i]; return `<button type="button" class="battle-replacement-btn" data-ros-repl="${i}"><div>${pkIcon(q.name)}${q.name}</div><div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${S.hp[i]}/${q.hpMax}</div></button>`; }).join('')}</div>` : ''}
+    <div class="ros-modal-row">${!err && !inField ? '<button type="button" class="primary" data-ros-ok="1">Excluir</button>' : ''}<button type="button" class="secondary" data-ros-cancel="1">${err ? 'Fechar' : 'Cancelar'}</button></div>`,
+    (box, close) => {
+      box.querySelector('[data-ros-cancel]').addEventListener('click', close);
+      box.querySelector('[data-ros-ok]')?.addEventListener('click', () => { close(); rosterRemove(side, idx, null); });
+      box.querySelectorAll('[data-ros-repl]').forEach(b => b.addEventListener('click', () => { close(); rosterRemove(side, idx, Number(b.dataset.rosRepl)); }));
+    });
+}
+function rosterAskAdd(side){
+  if(!rosterCanEdit()) return;
+  const S = battle.sides[side];
+  if(S.roster.length >= ROSTER_MAX){ rosterModal(`<div class="ros-modal-title">A equipe já tem 12 Pokémon.</div><div class="ros-modal-row"><button type="button" class="secondary" data-ros-cancel="1">Fechar</button></div>`, (b, c) => b.querySelector('[data-ros-cancel]').addEventListener('click', c)); return; }
+  const names = [...new Set(Object.values(DEX).map(d => d.Name).filter(n => n && normKey(n) !== 'ex.'))].sort((a, b) => a.localeCompare(b));
+  rosterModal(`<div class="ros-modal-title">Adicionar Pokémon — ${rosterWho(side)} <span class="ros-modal-count">${S.roster.length}/${ROSTER_MAX}</span></div>
+    <input type="search" class="ros-search" placeholder="Buscar espécie (build aleatória)" autocomplete="off">
+    <div class="ros-list"></div>
+    <div class="ros-modal-sub" style="margin-top:10px;">Ou cole uma build (Showdown):</div>
+    <textarea class="ros-paste" rows="6" placeholder="Garchomp @ Choice Band&#10;Ability: Rough Skin&#10;..."></textarea>
+    <div class="ros-modal-err" hidden></div>
+    <div class="ros-modal-row"><button type="button" class="primary" data-ros-paste="1">Adicionar build</button><button type="button" class="secondary" data-ros-cancel="1">Cancelar</button></div>`,
+    (box, close) => {
+      const inp = box.querySelector('.ros-search'), list = box.querySelector('.ros-list'), errEl = box.querySelector('.ros-modal-err');
+      const showErr = m => { errEl.hidden = !m; errEl.textContent = m || ''; };
+      const draw = () => { const q = normKey(inp.value || ''); const hits = names.filter(n => !q || normKey(n).includes(q)).slice(0, 60);
+        list.innerHTML = hits.map(n => `<button type="button" class="ros-sp" data-ros-sp="${n.replace(/"/g, '&quot;')}">${pkIcon(n)}${n}</button>`).join('') || '<div class="ros-modal-sub">Nenhuma espécie encontrada.</div>';
+        list.querySelectorAll('[data-ros-sp]').forEach(b => b.addEventListener('click', () => { const e = rosterAddSpecies(side, b.dataset.rosSp); if(e) showErr(e); else close(); })); };
+      inp.addEventListener('input', draw); draw(); setTimeout(() => { try { inp.focus(); } catch(_){} }, 30);
+      box.querySelector('[data-ros-cancel]').addEventListener('click', close);
+      box.querySelector('[data-ros-paste]').addEventListener('click', () => { const e = rosterAddPaste(side, box.querySelector('.ros-paste').value); if(e && !/^Só o primeiro/.test(e)) showErr(e); else close(); });
+    });
+}
 function activateInfinite(side, idx, turnLog){
   const S = battle.sides[side];
   const _oldIdx = S.activePokeIdx;
@@ -10505,7 +10681,7 @@ function renderBattleInner(){
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
   <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
+    <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
   const isAwaiting = _dbl ? !!(battle.need || battle.await) : (battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B));
@@ -10723,6 +10899,12 @@ function renderBattleInner(){
   cont.querySelectorAll('[data-toggle-log]').forEach(el => { el.addEventListener('click', () => { battleLogCollapsed = !battleLogCollapsed; renderBattle(); }); });
   cont.querySelectorAll('[data-toggle-log-pos]').forEach(el => { el.addEventListener('click', () => { battleLogMid = !battleLogMid; renderBattle(); }); });
   cont.querySelectorAll('[data-toggle-log-size]').forEach(el => { el.addEventListener('click', () => { battleLogCompact = !battleLogCompact; battleLogCollapsed = false; renderBattle(); }); });
+  cont.querySelectorAll('[data-roster-del]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); rosterAskDelete(b.dataset.rosterDel, Number(b.dataset.idx)); }));
+  cont.querySelectorAll('[data-roster-add]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); rosterAskAdd(b.dataset.rosterAdd); }));
+  cont.querySelectorAll('[data-ros-go]').forEach(b => b.addEventListener('click', e => {   // desliza entre as 2 partes da equipe (sem redesenhar)
+    e.stopPropagation(); const pgr = b.closest('.ros-pager'); if(!pgr) return; const v = Number(b.dataset.rosGo);
+    rosterPage[pgr.dataset.rosKey] = v; cont.querySelectorAll(`.ros-pager[data-ros-key="${pgr.dataset.rosKey}"]`).forEach(x => { x.dataset.page = String(v); });
+  }));
   cont.querySelectorAll('[data-act-fold]').forEach(el => el.addEventListener('click', () => {   // Beta 85: recolher/expandir Pokémon e Cura
     const k = el.dataset.actFold; if(collapsedActGroups.has(k)) collapsedActGroups.delete(k); else collapsedActGroups.add(k); renderBattle();
   }));
@@ -10990,7 +11172,7 @@ function generateRandomPokemonForInfinite(ctx){
   ctx = ctx || {}; const R = rndOpts();
   const _ex = ctx.exclude || null;   // Beta 77: espécies que já estão na equipe (sem Pokémon repetido na mesma equipe aleatória)
   const _md = battleSetup && battleSetup.format === 'doubles' && battleSetup.tier === 'vgc-md';   // Beta 79: VGC Reg M-D sem as espécies fora do Champions
-  const allDex = Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !(_md && notInChampions(p.Name)) && !(ctx.noMega && megaEntryOfForm(p.Name)) && !(_ex && _ex.has(baseNameOf(p.Name))));
+  const allDex = ctx.species ? Object.values(DEX).filter(p => p.Name === ctx.species) : Object.values(DEX).filter(p => normKey(p.Name) !== 'ex.' && !(_md && notInChampions(p.Name)) && !(ctx.noMega && megaEntryOfForm(p.Name)) && !(_ex && _ex.has(baseNameOf(p.Name))));
   if(allDex.length === 0) return null;
   const chosen = allDex[Math.floor(Math.random() * allDex.length)];
   const natureKeys = Object.keys(NATURES);
