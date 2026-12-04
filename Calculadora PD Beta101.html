@@ -275,7 +275,9 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-status-row .nv-ic{ margin-right:4px; }
   .env-sel-ic{ display:inline-flex; margin-right:3px; color:var(--text); vertical-align:middle; }
   .battle-log-header select[data-manual-env], .battle-log-header select.aura-sel-battle{ -webkit-appearance:none; -moz-appearance:none; appearance:none; background-image:none !important; padding-right:8px !important; }   /* Beta 94: sem a setinha durante a edição (modo Arceus) */
-  .mono-ic{ width:1.05em; height:1.05em; vertical-align:-0.17em; flex:0 0 auto; }   /* ícones monocromáticos (MONO_ICONS) */
+  .mono-ic{ width:1.05em; height:1.05em; vertical-align:-0.17em; flex:0 0 auto; }
+  .shiny-ic{ display:inline-flex; margin-left:4px; vertical-align:-0.1em; }   /* Beta 101: Shiny depois do nome */
+  .shiny-ic .mono-ic{ width:.9em; height:.9em; vertical-align:0; }   /* ícones monocromáticos (MONO_ICONS) */
   .stats-ico{ width:12px; height:12px; vertical-align:-2px; margin-right:4px; color:var(--text-dim); }   /* ícone monocromático do botão Stats */
   /* Doubles: os dois cards de cada fileira com a mesma altura; no de cima o cabeçalho fica no fundo (cards alinhados) */
   .dbl-slot{ display:flex; flex-direction:column; }
@@ -1095,7 +1097,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 100; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 101; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1154,13 +1156,16 @@ function fsSync(){
 //  largura do aparelho e o layout PC ficava espremido. Ao entrar: reaplica a largura; se o navegador não obedecer, a página inteira
 //  é desenhada com 1280 px e REDUZIDA por escala até caber (e a pinça amplia a partir daí) — nada muda de forma.
 function fsIsPhone(){ return !!(window.screen && Math.min(window.screen.width, window.screen.height) < 900) || (navigator.maxTouchPoints > 0 && !!window.screen && window.screen.width < 1100); }
+function fsFitScale(){ let pad = 0; try { const cs = getComputedStyle(document.body); pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); } catch(e){} return Math.min(1, (window.innerWidth - pad - 2) / 1280); }   // Beta 101: desconta a margem da página (o botão da direita cortava)
 function fsDesktopFit(){
   let desk = false; try { desk = DeviceLayout.current() === 'desktop'; } catch(e){}
   // Beta 75: só em aparelho de tela física estreita (celular/tablet no layout PC). No computador a tela cheia não mexe na
   //  escala — antes, com zoom do navegador alto (janela < 1000 px), a página ficava presa numa escala e o zoom só ia para um lado.
   if(!fsIsPhone()){ if(document.body.classList.contains('fs-fit')) fsZoomReset(); return; }
-  if(!desk || !(document.fullscreenElement || document.webkitFullscreenElement) || window.innerWidth >= 1000) return;
-  const fit = Math.min(1, window.innerWidth / 1320);
+  if(!desk || !(document.fullscreenElement || document.webkitFullscreenElement)){ if(document.body.classList.contains('fs-fit')) fsZoomReset(); return; }
+  if(window.innerWidth >= 1000){ if(document.body.classList.contains('fs-fit')) fsZoomReset(); return; }   // Beta 101: o navegador obedeceu os 1280 px
+  if(document.body.classList.contains('fs-fit') && __fsBase && Math.abs(__fsMin - fsFitScale()) < 0.002) return;   // já ajustado nesta largura
+  const fit = fsFitScale();
   fsZoomReset(); document.body.classList.add('fs-fit'); __fsMin = fit; __fsZoom = 1; __fsBase = null;
   const wrap = document.querySelector('.wrap'); if(!wrap) return;
   __fsBase = { w: 1280, h: wrap.offsetHeight, left: 0 };
@@ -1172,7 +1177,8 @@ function fsDesktopFit(){
   try { const vp = document.querySelector('meta[name="viewport"]'); if(vp && DeviceLayout.current() === 'desktop' && window.screen && window.screen.width < 1100){ vp.setAttribute('content', 'width=device-width'); vp.setAttribute('content', 'width=1280'); } } catch(e){}
   setTimeout(fsDesktopFit, 350);
 }));
-window.addEventListener('resize', () => { if(pageFullscreenOn()){ fsSync(); if(!fsIsPhone() && document.body.classList.contains('fs-fit')) fsZoomReset(); } });   // Beta 75: zoom do navegador (Ctrl +/−) na tela cheia do PC: a escala nunca fica presa
+let __fsFitT = 0;
+window.addEventListener('resize', () => { if(pageFullscreenOn()){ fsSync(); if(!fsIsPhone() && document.body.classList.contains('fs-fit')) fsZoomReset(); else if(fsIsPhone()){ clearTimeout(__fsFitT); __fsFitT = setTimeout(fsDesktopFit, 150); } } });   // Beta 101: o Brave volta à largura do aparelho DEPOIS de entrar na tela cheia (o layout PC ficava espremido): reajusta a escala a cada mudança de tamanho   // Beta 75: zoom do navegador (Ctrl +/−) na tela cheia do PC: a escala nunca fica presa
 // Pinça na tela cheia (celular): o navegador desliga o zoom da página em tela cheia, então o site amplia o conteúdo com uma
 //  ESCALA (transform), sem mudar o layout: tudo cresce por igual e dá para rolar para os lados. Fora da tela cheia, vale o zoom
 //  normal do navegador.
@@ -1405,6 +1411,7 @@ const MONO_ICONS = {
   iceCube: '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M4 7l8 4.5L20 7M12 11.5v10"/><path d="M7 9.5v3"/>',
   skullFill: '<path fill="currentColor" stroke="none" d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.4 3 5.6V20h10v-3.4c1.7-1.2 3-3 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><circle cx="15" cy="11" r="1.7" fill="#1b1f2a" stroke="none"/><path d="M10 20v-2.5M14 20v-2.5" stroke="#1b1f2a"/>',
   boltFill: '<path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  shiny: '<path fill="currentColor" stroke="none" d="M9 6.5Q9.9 13.1 16.5 14Q9.9 14.9 9 21.5Q8.1 14.9 1.5 14Q8.1 13.1 9 6.5z"/><path fill="currentColor" stroke="none" d="M17.5 1.5Q18.1 5.4 22 6Q18.1 6.6 17.5 10.5Q16.9 6.6 13 6Q16.9 5.4 17.5 1.5z"/>',   // Beta 101: Shiny (duas estrelas de 4 pontas)
   boltPar: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',   // Beta 89: paralisia — só o contorno (interior vazio, como o flame da queimadura)
   scarf: "<path d='M4 6c3-2 13-2 16 0l-1.5 3c-3-1.5-10-1.5-13 0z'/><path d='M14 8.6l1.2 11.4 3-1.5-1.8-10.3'/><path d='M15 13l2.5-.8M15.4 16.4l2.5-.8'/>",
   wand: "<path d='M4 20 15 9'/><path d='m13.5 7.5 3 3'/><path d='M18 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM21 9l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4zM10 3l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z' fill='currentColor' stroke='none'/>",
@@ -1499,6 +1506,8 @@ const MONO_ICONS = {
   wideOpen: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 2-2 6 4 3-3 5 1 6"/>',
   gastro: '<path d="M5 20 12 4l7 16M8 14h8"/><path d="M3 3l18 18"/>',
   truant: '<path d="M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 17v2M19 17v2"/>',
+  attract: '<path d="M12 20.5s-8-4.7-8-10.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 8 2.6c0 5.5-8 10.2-8 10.2z"/><path d="M12 7.7v3.3"/>',
+  throatChop: '<path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path d="m15 9 6 6M21 9l-6 6"/>',
   rampage: '<path d="M10 3v3.5A3.5 3.5 0 0 1 6.5 10H3M14 3v3.5a3.5 3.5 0 0 0 3.5 3.5H21M10 21v-3.5A3.5 3.5 0 0 0 6.5 14H3M14 21v-3.5a3.5 3.5 0 0 1 3.5-3.5H21"/>',
 };
 // Ícones copiados de sprites (item Potion e o ícone do Arceus), convertidos para UMA cor (currentColor) com tons de opacidade
@@ -2268,6 +2277,7 @@ function parseBlock(block){
     const line = lines[i].trim();
     if(line.startsWith('Ability:')) poke.ability = line.replace('Ability:','').trim();
     else if(line.startsWith('Level:')) poke.level = parseInt(line.replace('Level:',''),10);
+    else if(/^Shiny:/i.test(line)) poke.shiny = /^shiny:\s*yes/i.test(line);   // Beta 101: sem a linha = não shiny
     else if(line.startsWith('EVs:')) poke.evs = parseEVs(line.replace('EVs:','').trim());
     else if(line.endsWith('Nature')) poke.nature = line.replace('Nature','').trim();
     else if(line.startsWith('-')) poke.moves.push(line.replace(/^-/,'').trim());
@@ -2284,10 +2294,12 @@ function parseEVs(str){
 function serializePoke(poke){
   if(!poke) poke = {};
   const linhas = [];
-  linhas.push(poke.item ? `${poke.name||'?'} @ ${poke.item}` : (poke.name||'?'));
+  const _nm = (poke.name||'?') + (poke.genderSet && (poke.gender === 'M' || poke.gender === 'F') && !/\([MF]\)\s*$/i.test(poke.name || '') ? ` (${poke.gender})` : '');   // Beta 101: gênero do paste volta no export
+  linhas.push(poke.item ? `${_nm} @ ${poke.item}` : _nm);
   const hab = poke.abilityUsed !== undefined && poke.abilityUsed !== null ? poke.abilityUsed : poke.ability;
   if(hab) linhas.push(`Ability: ${hab}`);
   linhas.push(`Level: ${poke.level||50}`);
+  if(poke.shiny) linhas.push('Shiny: Yes');
   const evs = poke.evs||{};
   const evParts = EV_ORDER.filter(k=>evs[k]).map(k=>`${evs[k]} ${k}`);
   linhas.push(`EVs: ${evParts.join(' / ')}`);
@@ -2311,16 +2323,16 @@ function limparNomeParaBusca(name){ return String(name).replace(/\s*\([MFmf]\)\s
 //  Tabela do usuário (+ formas do Showdown). Valor = M (só macho), F (só fêmea), N (sem gênero) ou a chance de ser FÊMEA
 //  (0.125 = 1♀:7♂ · 0.25 = 1♀:3♂ · 0.75 = 3♀:1♂ · 0.875 = 7♀:1♂). Não listado = 1:1. Megas e formas herdam da espécie base
 //  (a busca tira os sufixos "-Forma" do fim até achar). Pikachu comum 1:1 · Pikachu de boné = M · Pikachu Cosplay = F ·
-//  Greninja 1♀:7♂ · Greninja-Bond / Ash = M · Ursaluna-Bloodmoon = M · Beta 100: Regirock / Regice / Registeel / Kyogre / Groudon / Rayquaza = N · Meowstic / Indeedee / Basculegion / Oinkologne = M e a forma -F = F.
+//  Greninja 1♀:7♂ · Greninja-Bond / Ash = M · Ursaluna-Bloodmoon = M · Beta 100: Regirock / Regice / Registeel / Kyogre / Groudon / Rayquaza = N · Beta 101: Magnezone / Bronzor / Bronzong / Rotom / Minior = N · Togepi / Munchlax / Riolu / Kubfu / Urshifu = 1♀:7♂ · Pichu = 1:1 (Showdown) · Meowstic / Indeedee / Basculegion / Oinkologne = M e a forma -F = F.
 const GENDER_GROUPS = {
   'M': 'basculegion basculegionm braviary fezandipiti gallade greninjaash greninjabond grimmsnarl hitmonchan hitmonlee hitmontop impidimp indeedee indeedeem landorus latios meowstic meowsticm morgrem mothim munkidori nidoking nidoranm nidorino oinkologne oinkolognem okidogi pikachualola pikachuhoenn pikachukalos pikachuoriginal pikachupartner pikachusinnoh pikachuunova pikachuworld rufflet sawk tauros throh thundurus tornadus tyrogue ursalunabloodmoon volbeat',
-  '0.125': 'aerodactyl amaura anorith archen archeops armaldo aurorus bastiodon bayleef blastoise blaziken braixen brionne bulbasaur carracosta charizard charmander charmeleon chesnaught chespin chikorita chimchar cinderace combee combusken cradily cranidos crocalor croconaw cyndaquil dartrix decidueye delphox dewott drizzile eevee emboar empoleon espeon fennekin feraligatr flareon floragato froakie frogadier fuecoco glaceon greninja grookey grotle grovyle incineroar infernape inteleon ivysaur jolteon kabuto kabutops leafeon lileep litten lucario marshtomp meganium meowscarada monferno mudkip omanyte omastar oshawott panpour pansage pansear pignite piplup popplio primarina prinplup quaquaval quaxly quaxwell quilava quilladin raboot rampardos relicanth rillaboom rowlet salandit samurott sceptile scorbunny serperior servine shieldon simipour simisage simisear skeledirge snivy snorlax sobble sprigatito squirtle swampert sylveon tepig thwackey tirtouga togekiss togetic torchic torracat torterra totodile treecko turtwig typhlosion tyrantrum tyrunt umbreon vaporeon venusaur wartortle zoroark zorua',
+  '0.125': 'aerodactyl amaura anorith archen archeops armaldo aurorus bastiodon bayleef blastoise blaziken braixen brionne bulbasaur carracosta charizard charmander charmeleon chesnaught chespin chikorita chimchar cinderace combee combusken cradily cranidos crocalor croconaw cyndaquil dartrix decidueye delphox dewott drizzile eevee emboar empoleon espeon fennekin feraligatr flareon floragato froakie frogadier fuecoco glaceon greninja grookey grotle grovyle incineroar infernape inteleon ivysaur jolteon kabuto kabutops kubfu leafeon lileep litten lucario marshtomp meganium meowscarada monferno mudkip munchlax omanyte omastar oshawott panpour pansage pansear pignite piplup popplio primarina prinplup quaquaval quaxly quaxwell quilava quilladin raboot rampardos relicanth rillaboom riolu rowlet salandit samurott sceptile scorbunny serperior servine shieldon simipour simisage simisear skeledirge snivy snorlax sobble sprigatito squirtle swampert sylveon tepig thwackey tirtouga togekiss togepi togetic torchic torracat torterra totodile treecko turtwig typhlosion tyrantrum tyrunt umbreon urshifu vaporeon venusaur wartortle zoroark zorua',
   '0.5': 'pikachu',
   '0.25': 'abra alakazam arcanine conkeldurr electabuzz electivire elekid growlithe gurdurr hariyama kadabra machamp machoke machop magby magmar magmortar makuhita timburr',
   '0.75': 'azurill cinccino clefable clefairy cleffa comfey corsola cursola delcatty glameow gothita gothitelle gothorita granbull igglybuff jigglypuff luvdisc minccino ninetales oricorio purugly skitty snubbull vulpix wigglytuff',
   '0.875': 'litleo pyroar',
-  'F': 'alcremie basculegionf blissey bounsweet chansey cresselia enamorus flabebe floette florges froslass happiny hatenna hatterene hattrem illumise indeedeef jynx kangaskhan latias lilligant mandibuzz meowsticf milcery miltank nidoqueen nidoranf nidorina ogerpon oinkolognef petilil pichu pichuspikyeared pikachubelle pikachucosplay pikachulibre pikachuphd pikachupopstar pikachurockstar salazzle smoochum steenee tinkatink tinkaton tinkatuff tsareena vespiquen vullaby wormadam',
-  'N': 'arceus arctovish arctozolt articuno azelf baltoy beldum blacephalon brutebonnet buzzwole calyrex carbink celebi celesteela chienpao chiyu claydol cobalion cosmoem cosmog cryogonal darkrai deoxys dhelmise dialga diancie ditto dracovish dracozolt electrode entei eternatus falinks fluttermane genesect gholdengo gimmighoul giratina glastrier golett golurk gougingfire greattusk groudon guzzlord hooh hoopa ironboulder ironbundle ironcrown ironhands ironjugulis ironleaves ironmoth ironthorns irontreads ironvaliant jirachi kartana keldeo klang klink klinklang koraidon kyogre kyurem lugia lunala lunatone magearna magnemite magneton manaphy marshadow maushold melmetal meloetta meltan mesprit metagross metang mew mewtwo miraidon moltres naganadel necrozma nihilego palkia pecharunt pheromosa phione poipole poltchageist polteageist porygon porygon2 porygonz ragingbolt raikou rayquaza regice regidrago regieleki regigigas regirock registeel reshiram roaringmoon sandyshocks screamtail shaymin shedinja silvally sinistcha sinistea slitherwing solgaleo solrock spectrier stakataka starmie staryu suicune tandemaus tapubulu tapufini tapukoko tapulele terrakion tinglu typenull unown uxie victini virizion volcanion voltorb walkingwake wochien xerneas xurkitree yveltal zacian zamazenta zapdos zarude zekrom zeraora zygarde',
+  'F': 'alcremie basculegionf blissey bounsweet chansey cresselia enamorus flabebe floette florges froslass happiny hatenna hatterene hattrem illumise indeedeef jynx kangaskhan latias lilligant mandibuzz meowsticf milcery miltank nidoqueen nidoranf nidorina ogerpon oinkolognef petilil pikachubelle pikachucosplay pikachulibre pikachuphd pikachupopstar pikachurockstar salazzle smoochum steenee tinkatink tinkaton tinkatuff tsareena vespiquen vullaby wormadam',
+  'N': 'arceus arctovish arctozolt articuno azelf baltoy beldum blacephalon bronzong bronzor brutebonnet buzzwole calyrex carbink celebi celesteela chienpao chiyu claydol cobalion cosmoem cosmog cryogonal darkrai deoxys dhelmise dialga diancie ditto dracovish dracozolt electrode entei eternatus falinks fluttermane genesect gholdengo gimmighoul giratina glastrier golett golurk gougingfire greattusk groudon guzzlord hooh hoopa ironboulder ironbundle ironcrown ironhands ironjugulis ironleaves ironmoth ironthorns irontreads ironvaliant jirachi kartana keldeo klang klink klinklang koraidon kyogre kyurem lugia lunala lunatone magearna magnemite magneton magnezone manaphy marshadow maushold melmetal meloetta meltan mesprit metagross metang mew mewtwo minior miraidon moltres naganadel necrozma nihilego palkia pecharunt pheromosa phione poipole poltchageist polteageist porygon porygon2 porygonz ragingbolt raikou rayquaza regice regidrago regieleki regigigas regirock registeel reshiram roaringmoon rotom sandyshocks screamtail shaymin shedinja silvally sinistcha sinistea slitherwing solgaleo solrock spectrier stakataka starmie staryu suicune tandemaus tapubulu tapufini tapukoko tapulele terrakion tinglu typenull unown uxie victini virizion volcanion voltorb walkingwake wochien xerneas xurkitree yveltal zacian zamazenta zapdos zarude zekrom zeraora zygarde',
 };
 const GENDER_RULE = (() => { const o = {}; Object.entries(GENDER_GROUPS).forEach(([v, ids]) => ids.split(' ').forEach(id => { o[id] = v === 'M' ? 0 : v === 'F' ? 1 : v === 'N' ? 'N' : Number(v); })); return o; })();
 function genderId(s){ return String(s || '').replace(/♂/g, 'm').replace(/♀/g, 'f').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -2336,7 +2348,8 @@ function rollGender(name){ const r = genderRuleOf(name); return r === 'N' ? 'N' 
 function ensureGender(poke){
   if(!poke || !poke.name) return poke;
   const tag = (String(poke.name).match(/\(([MF])\)\s*$/i) || [])[1];
-  if(tag && genderValid(poke.name, tag.toUpperCase())) poke.gender = tag.toUpperCase();
+  if(tag){ poke.name = limparNomeParaBusca(poke.name); }   // Beta 101: o gênero é oculto — o "(M)" / "(F)" sai do nome mostrado
+  if(tag && genderValid(poke.name, tag.toUpperCase())){ poke.gender = tag.toUpperCase(); poke.genderSet = true; }
   else if(!genderValid(poke.name, poke.gender)) poke.gender = rollGender(poke.name);
   return poke;
 }
@@ -2370,6 +2383,11 @@ function iconNameOf(p){
     return 'Tatsugiri-' + f + '-Mega';
   }
   return nm;
+}
+// Beta 101: ícone Shiny depois do nome (batalha e Calculadora). x = Pokémon preparado (com pokeIdx), Pokémon do time ou índice.
+function shinyIco(x){
+  const c = typeof x === 'number' ? currentPokemons[x] : (x && x.pokeIdx != null && typeof currentPokemons !== 'undefined' && currentPokemons[x.pokeIdx]) ? currentPokemons[x.pokeIdx] : x;
+  return c && c.shiny ? `<span class="shiny-ic" title="Shiny">${monoIcon('shiny')}</span>` : '';
 }
 function pkIcon(name, extraClass){
   const n = pkIconIdx(name);
@@ -3339,7 +3357,21 @@ const AURA_BOOST = 5448 / 4096, AURA_BREAK = 3072 / 4096;
 const AURA_LABELS = { fairy: 'Fairy', dark: 'Dark', break: 'Break', both: 'Fairy/Dark', none: 'Sem aura' };   // Beta 94: voltou a "Sem aura" (com "—" não dava para saber qual seletor era qual)
 const AURA_ICON_KEY = { fairy: 'auraFairy', dark: 'auraDark', break: 'auraBreak', both: 'auraBoth', none: 'auraNone' };   // Beta 77: ícone de cada opção
 function auraIcon(mode){ return monoIcon(AURA_ICON_KEY[mode] || 'auraNone'); }
+// Beta 101: na animação do turno, a aura de quem caiu / saiu só some DEPOIS da animação do nocaute / da troca (só a exibição; o cálculo usa o campo real).
+const AURA_HOLD_MS = 1400;
+let __auraHold = null;
 function auraFieldAbilities(){
+  const live = auraFieldLive();
+  if(typeof presActive !== 'function' || !presActive()){ __auraHold = null; return live; }
+  const now = performance.now();
+  if(__auraHold && [...__auraHold.set].some(a => !live.has(a))){
+    if(!__auraHold.until){ __auraHold.until = now + AURA_HOLD_MS; btTimeout(() => { if(presActive()) renderBattle(); }, AURA_HOLD_MS + 30); }
+    if(now < __auraHold.until) return new Set([...__auraHold.set, ...live]);
+  }
+  __auraHold = { set: live, until: 0 };
+  return live;
+}
+function auraFieldLive(){
   const out = new Set();
   const add = ab => { if(ab) out.add(normKey(ab)); };
   if(battle && battle.sides){
@@ -3348,8 +3380,8 @@ function auraFieldAbilities(){
   }
   return out;
 }
-function auraResolve(){
-  const f = auraFieldAbilities();
+function auraResolve(live){
+  const f = live ? auraFieldLive() : auraFieldAbilities();   // live: cálculo de dano (nunca a aura segurada da animação)
   const fa = f.has('fairy aura'), da = f.has('dark aura'), ab = f.has('aura break');
   const sig = `${fa ? 1 : 0}${da ? 1 : 0}${ab ? 1 : 0}`;
   _auraSig = sig;
@@ -3365,7 +3397,7 @@ function auraResolve(){
 }
 function auraEffect(moveType){
   if(moveType !== 'Fairy' && moveType !== 'Dark') return null;
-  const r = auraResolve();
+  const r = auraResolve(true);
   if(r.inv){   // aura escolhida à mão + Aura Break em campo: invertida
     if(moveType === 'Fairy' && (r.mode === 'fairy' || r.mode === 'both')) return { mult: AURA_BREAK, label: 'Aura Break: Fairy (×3072/4096)' };
     if(moveType === 'Dark' && (r.mode === 'dark' || r.mode === 'both')) return { mult: AURA_BREAK, label: 'Aura Break: Dark (×3072/4096)' };
@@ -3496,7 +3528,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3645,7 +3677,7 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
     if(old.taunt > 0) nv.taunt = old.taunt;   // Taunt passa (Showdown: não é noCopy); Torment não (noCopy)
   }
   const changed = !!(old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
-  if(oldIdx != null && oldIdx !== newIdx) delete S.vol[oldIdx];
+  if(oldIdx != null && oldIdx !== newIdx){ delete S.vol[oldIdx]; attractClearBy(side, oldIdx); }   // Beta 101: a paixão por quem saiu acaba
   S.vol[newIdx] = nv;
   if(changed || _illCh) refreshBattlePrepared();
   return regen;
@@ -3899,7 +3931,7 @@ function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.t
   refreshBattlePrepared(); }
 // Efeito de entrada da habilidade recebida (clima, terreno, Intimidate), como no Trace. Devolve linhas de log.
 function abilityGainLines(sd, idx){
-  return abilityStartChanges(sd, idx, false).map(c => c.type === 'weather-change' ? LF.weatherChange(c.name, c.weather) : c.type === 'terrain-change' ? LF.terrainChange(c.name, c.terrain) : c.text).filter(Boolean);
+  return abilityStartChanges(sd, idx, false).map(c => c.type === 'weather-change' ? LF.weatherChange(c.name, c.weather) : c.type === 'terrain-change' ? LF.terrainChange(c.name, c.terrain) : c.text).filter(Boolean).concat(obliviousCureLines(sd, idx));   // Beta 101: Oblivious cura paixão / Taunt
 }
 // Entrainment: o alvo recebe a habilidade do usuário. Magic Bounce reflete (a menos que o usuário ignore habilidades,
 // ex. Mold Breaker): aí quem usou recebe a habilidade de quem refletiu. Devolve { text, extra } ou { fail }.
@@ -4650,6 +4682,8 @@ function condList(side, idx){
   add(v.taunt > 0, icoE('taunt'), 'Taunt', 'não pode usar golpes de status', v.taunt > 0 ? v.taunt + 't' : '');
   add(v.disable && v.disable.turns > 0, icoE('disable'), 'Disable', v.disable ? v.disable.name + ' desativado' : '', v.disable && v.disable.turns > 0 ? v.disable.turns + 't' : '');
   add(!!v.torment, icoE('torment'), 'Torment', 'não pode usar o mesmo golpe duas vezes seguidas', '');
+  { const _atr = attractOf(side, idx), _atq = _atr && battle.sharedPrepared[_atr.by]; add(!!_atr, icoE('attract'), 'Apaixonado (Attract)', _atq ? 'apaixonado por ' + _atq.name + ': 50% de não agir' : '50% de não agir'); }
+  add(v.throatChop > 0, icoE('throatChop'), 'Throat Chop', 'não pode usar golpes sonoros', v.throatChop > 0 ? v.throatChop + 't' : '');
   add(v.encore && v.encore.turns > 0, '👏', 'Encore', v.encore ? 'só pode usar ' + v.encore.name : '', v.encore && v.encore.turns > 0 ? v.encore.turns + 't' : '');
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
   add(sub > 0, COND_ICON_SUB, 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
@@ -4756,6 +4790,8 @@ function volBadgesHtml(side, idx){
   if(v.torment) b.push([icoE('torment'), 'Torment: não repete o último golpe']);
   if(v.disable && v.disable.turns > 0) b.push([icoE('disable'), `Disable: ${v.disable.name} desativado — ${v.disable.turns}t`]);
   if(v.encore && v.encore.turns > 0) b.push(['👏', `Encore: só ${v.encore.name} — ${v.encore.turns}t`]);
+  { const _atr = attractOf(side, idx), _atq = _atr && battle.sharedPrepared[_atr.by]; if(_atr) b.push([icoE('attract'), `Apaixonado${_atq ? ' por ' + _atq.name : ''}: 50% de não agir`]); }
+  if(v.throatChop > 0) b.push([icoE('throatChop'), `Throat Chop: sem golpes sonoros — ${v.throatChop}t`]);
   if(v.ramp) b.push([icoE('rampage'), `Rampaging: preso em ${baseMoveNameFromKey(v.ramp.key)}`]);
   if(v.wideOpen) b.push([icoE('wideOpen'), 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
@@ -6450,7 +6486,8 @@ function encoreApply(aSd, aIdx, tSd, tIdx, attIgnores){
   if(ENCORE_FAIL_MOVES.has(lm) || !pk) return { fail: pre + 'Encore não funciona com ' + ((findMoveInfo(lm) || {}).Name || pk || lm) };
   if(battlePPEnabled && (battle.sides[sd].pp[i][pk] || 0) <= 0) return { fail: pre + pk + ' está sem PP' };
   volOf(sd, i).encore = { mk: lm, name: pk, turns: ENCORE_TURNS };
-  return { text: pre + LF.encoreStart(p.name, pk), sd, idx: i };
+  const _mh = mentalHerbCure(sd, i);   // Beta 101: Mental Herb cura na hora
+  return { text: pre + LF.encoreStart(p.name, pk) + (_mh ? ' ' + _mh : ''), sd, idx: i, cured: !!_mh };
 }
 // Ação forçada pelo Encore (Singles): o golpe do Encore, ou Struggle se ele estiver bloqueado.
 function encoreForcedAction(sd){
@@ -6513,11 +6550,13 @@ function tauntTormentApply(kind, aSd, aIdx, tSd, tIdx, attIgnores, willMove){
   if(kind === 'taunt'){
     if(tauntOf(sd, i)) return { fail: pre + p.name + ' já está provocado (Taunt)' };
     volOf(sd, i).taunt = TAUNT_TURNS + (!enteredThisTurn(sd, i) && !willMove(sd, i) ? 1 : 0);
-    return { text: pre + LF.tauntStart(p.name), sd, idx: i };
+    const _mh = mentalHerbCure(sd, i);
+    return { text: pre + LF.tauntStart(p.name) + (_mh ? ' ' + _mh : ''), sd, idx: i };
   }
   if(tormentOf(sd, i)) return { fail: pre + p.name + ' já está sob Torment' };
   volOf(sd, i).torment = true;
-  return { text: pre + LF.tormentStart(p.name), sd, idx: i };
+  const _mh = mentalHerbCure(sd, i);
+  return { text: pre + LF.tormentStart(p.name) + (_mh ? ' ' + _mh : ''), sd, idx: i };
 }
 // Fim do turno: contagem do Taunt.
 function tauntTickLines(){
@@ -6563,7 +6602,8 @@ function disableApply(aSd, aIdx, tSd, tIdx, attIgnores, willMove, via){
   const pk = encorePoolKey(sd, i, lm), nm = pk || (findMoveInfo(lm) || {}).Name || lm;
   if(battlePPEnabled && pk && (battle.sides[sd].pp[i][pk] || 0) <= 0) return { fail: pre + nm + ' está sem PP' };
   volOf(sd, i).disable = { mk: lm, name: nm, turns: DISABLE_TURNS - (via || willMove(sd, i) ? 1 : 0) };
-  return { text: pre + (via ? LF.cursedBody(via.by, p.name, nm) : LF.disableStart(p.name, nm)), sd, idx: i };
+  const _mh = mentalHerbCure(sd, i);
+  return { text: pre + (via ? LF.cursedBody(via.by, p.name, nm) : LF.disableStart(p.name, nm)) + (_mh ? ' ' + _mh : ''), sd, idx: i };
 }
 // Fim do turno: contagem do Disable.
 function disableTickLines(){
@@ -6587,6 +6627,89 @@ function cursedBodyRoll(dSd, dIdx, aSd, aIdx, mk){
   if(battleRandom() >= 0.3) return '';
   const r = disableApply(dSd, dIdx, aSd, aIdx, false, () => false, { by: dp.name });
   return r.text || '';
+}
+// ===== Attract / paixão (Showdown data/moves.ts attract; items.ts destinyknot, mentalherb; abilities.ts cutecharm, oblivious — Beta 101) =====
+//  vol.attract = { sd, by }: apaixonado pelo Pokémon [sd, by]. Só gêneros opostos (M x F): mesmo gênero ou genderless => falha.
+//  O golpe funciona independentemente de imunidade de tipo; passa pelo substituto (bypasssub); Protect bloqueia; Magic Bounce reflete.
+//  Já apaixonado => falha. Oblivious (breakable: Mold Breaker ignora) e Aroma Veil (do alvo ou do aliado) impedem.
+//  Antes de cada golpe (depois da confusão): "X está apaixonado por Y!" e 50% de não agir (o golpe não sai e não gasta PP).
+//   Interrompe a fúria (Rampaging) sem confusão, a menos que aquele fosse o último turno dela.
+//  Acaba quando qualquer um dos dois sai de campo (ou desmaia). O Baton Pass não passa.
+//  Destiny Knot (de quem se apaixonou): quem causou também se apaixona (se puder) — antes da Mental Herb e da cura do Oblivious.
+//  Mental Herb: cura Attract, Taunt, Encore, Torment, Disable e Heal Block assim que aparecem (é consumida).
+//  Cute Charm: 30% a cada golpe de contato que atinge o portador. Oblivious ganho no meio da batalha cura paixão e Taunt
+//   (a Mental Herb, se houver, é consumida antes). Oblivious também bloqueia Taunt e Intimidate.
+//  O gênero continua oculto: as mensagens não dizem o gênero de ninguém.
+function genderOfIdx(idx){ const c = currentPokemons[idx]; return c && (c.gender === 'M' || c.gender === 'F') ? c.gender : 'N'; }
+function attractGenderOK(i1, i2){ const a = genderOfIdx(i1), b = genderOfIdx(i2); return a !== 'N' && b !== 'N' && a !== b; }
+function attractOf(sd, idx){ if(!battle) return null; const a = volPeek(sd, idx).attract; return a && fieldMons(a.sd).some(j => Number(j) === Number(a.by)) ? a : null; }
+// Quem sai de campo: ninguém continua apaixonado por ele.
+function attractClearBy(sd, idx){
+  ['A','B'].forEach(s2 => { const V = battle.sides[s2].vol || {}; Object.keys(V).forEach(k => { const a = V[k] && V[k].attract; if(a && a.sd === sd && Number(a.by) === Number(idx)) delete V[k].attract; }); });
+}
+const MENTAL_HERB_VOLS = [['attract', 'Attract'], ['taunt', 'Taunt'], ['encore', 'Encore'], ['torment', 'Torment'], ['disable', 'Disable'], ['healBlock', 'Heal Block']];
+function mentalHerbCure(sd, idx){
+  if(!battle || !(battle.sides[sd].hp[idx] > 0) || heldItem(sd, idx) !== 'mental herb') return '';
+  const v = volPeek(sd, idx), got = MENTAL_HERB_VOLS.filter(([k]) => (k === 'taunt' || k === 'healBlock') ? v[k] > 0 : !!v[k]);
+  if(!got.length) return '';
+  const w = volOf(sd, idx); got.forEach(([k]) => { delete w[k]; }); useItem(sd, idx);
+  const p = battle.sharedPrepared[idx]; return LF.mentalHerb(p ? p.name : '?', got.map(g => g[1]).join(', '));
+}
+// [tSd, tIdx] se apaixona por [sSd, sIdx]. ign: quem aplica ignora habilidades (Mold Breaker). knot: Destiny Knot pode devolver.
+function attractAdd(tSd, tIdx, sSd, sIdx, ign, knot){
+  const p = battle.sharedPrepared[tIdx], q = battle.sharedPrepared[sIdx];
+  if(!p || !q || !(battle.sides[tSd].hp[tIdx] > 0)) return { fail: 'sem alvo' };
+  if(!attractGenderOK(tIdx, sIdx)) return { fail: LF.attractImmune(p.name) };
+  if(attractOf(tSd, tIdx)) return { fail: p.name + ' já está apaixonado' };
+  if(!ign && normKey(p.ability || '') === 'oblivious') return { fail: p.name + ' não é afetado (Oblivious)' };
+  { const av = aromaVeilBlocker(tSd, ign); if(av) return { fail: LF.aromaVeil(av.name, p.name) }; }
+  volOf(tSd, tIdx).attract = { sd: sSd, by: sIdx };
+  const out = [LF.attractStart(p.name, q.name)];
+  let back = false;
+  if(knot && heldItem(tSd, tIdx) === 'destiny knot' && battle.sides[sSd].hp[sIdx] > 0){
+    const r2 = attractAdd(sSd, sIdx, tSd, tIdx, false, false);
+    if(r2.text){ out.push(LF.destinyKnot(p.name) + ' ' + r2.text); back = true; }
+  }
+  { const mh = mentalHerbCure(tSd, tIdx); if(mh) out.push(mh); }
+  if(back){ const mh2 = mentalHerbCure(sSd, sIdx); if(mh2) out.push(mh2); }
+  return { text: out.join(' ') };
+}
+// Golpe Attract: { text, sd, idx } ou { fail }.
+function attractApply(aSd, aIdx, tSd, tIdx, attIgnores){
+  let sd = tSd, i = tIdx, uSd = aSd, uIdx = aIdx, pre = '', ign = attIgnores;
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; uSd = tSd; uIdx = tIdx; pre = LF.bounced(tp0.name, 'Attract') + ' '; ign = false; }
+  const r = attractAdd(sd, i, uSd, uIdx, ign, true);
+  return r.fail ? { fail: pre + r.fail } : { text: pre + r.text, sd, idx: i };
+}
+// Cute Charm (onDamagingHit): golpe de contato que atinge o portador => 30% de o atacante se apaixonar. Devolve a linha (ou '').
+function cuteCharmRoll(dSd, dIdx, aSd, aIdx, contact){
+  const dp = battle.sharedPrepared[dIdx];
+  if(!contact || !dp || normKey(dp.ability || '') !== 'cute charm' || (dSd === aSd && dIdx === aIdx)) return '';
+  if(battleRandom() >= 0.3) return '';
+  if(!(battle.sides[aSd].hp[aIdx] > 0) || !(battle.sides[dSd].hp[dIdx] > 0)) return '';
+  const r = attractAdd(aSd, aIdx, dSd, dIdx, false, true);
+  return r.text ? LF.cuteCharm(dp.name) + ' ' + r.text : '';
+}
+// Antes do golpe (depois da confusão): null ou { lines, skip }.
+function attractBeforeMove(sd, idx){
+  const v0 = volPeek(sd, idx); if(!v0.attract) return null;
+  const a = attractOf(sd, idx); if(!a){ delete volOf(sd, idx).attract; return null; }
+  const p = battle.sharedPrepared[idx], q = battle.sharedPrepared[a.by];
+  const lines = [LF.attractMove(p ? p.name : '?', q ? q.name : '?')];
+  if(battleRandom() >= 0.5) return { lines, skip: false };
+  lines.push(LF.attractSkip(p ? p.name : '?'));
+  const v = volPeek(sd, idx); if(v.ramp) rampEnd(sd, idx, v.ramp.left <= 1).forEach(t => lines.push(t));   // fúria interrompida: confusão só se era o último turno
+  return { lines, skip: true };
+}
+// Oblivious ganho no meio da batalha: a Mental Herb (se houver) age primeiro; depois o Oblivious cura paixão e Taunt.
+function obliviousCureLines(sd, idx){
+  const p = battle.sharedPrepared[idx]; if(!p || normKey(p.ability || '') !== 'oblivious') return [];
+  const out = [], mh = mentalHerbCure(sd, idx); if(mh) out.push(mh);
+  const v = volPeek(sd, idx);
+  if(v.attract){ delete volOf(sd, idx).attract; out.push(LF.obliviousCure(p.name, 'a paixão')); }
+  if(v.taunt > 0){ delete volOf(sd, idx).taunt; out.push(LF.obliviousCure(p.name, 'o Taunt')); }
+  return out;
 }
 // Uproar: 3 usos seguidos (preso no golpe, sem gastar PP nos seguintes); ao começar acorda todos; ninguém dorme enquanto durar.
 // ===== Truant (Showdown abilities.ts truant — Beta 98) =====
@@ -7297,6 +7420,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
   const IMM = {
     Burned: () => dT.includes('Fire') || ['water veil','water bubble','thermal exchange','comatose'].includes(dAb),
     Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),
+    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
     Paralyzed: () => dT.includes('Electric') || ['limber','comatose'].includes(dAb),
     Frozen: () => dT.includes('Ice') || ['magma armor','comatose'].includes(dAb) || sunOnFor(dSide, dIdx),   // sol: não congela
     Asleep: () => ['insomnia','vital spirit','sweet veil','comatose'].includes(dAb)
@@ -7321,9 +7445,9 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
     if(key === 'confusion'){ if(applyConfusion(dSide, dIdx, true).ok) out.push(`${defender.name} ficou confuso`); return; }
-    const st = { burn:'Burned', poison:'Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
+    const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
     if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(dSide, dIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !attackerIgnoresAbility(attacker))))) return;
-    dS.status[dIdx] = st; if(st === 'Asleep'){ dS.sleepCounter[dIdx] = 0; if(dS.restSleep) delete dS.restSleep[dIdx]; }
+    dS.status[dIdx] = st; if(st === 'Badly Poisoned') dS.toxicCounter[dIdx] = 0; if(st === 'Asleep'){ dS.sleepCounter[dIdx] = 0; if(dS.restSleep) delete dS.restSleep[dIdx]; }
   });
   return out;
 }
@@ -7481,7 +7605,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'encore' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -7493,6 +7617,7 @@ function _executeAction(action, ordered, actionIdx){
       if(moveNameKey === 'encore'){   // ignora o substituto (bypasssub)
         const _en = encoreApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
         if(_en.fail) return _failS(_en.fail);
+        if(_en.cured) return _txtS(_en.text);   // Mental Herb curou: nada muda na ação do alvo
         // mod Champions: se o alvo ainda vai usar um golpe neste turno, a ação vira o golpe do Encore; senão conta a partir do próximo turno
         const _j = ordered ? ordered.findIndex((x, k) => k > actionIdx && x.side === _en.sd && (x.type === 'move' || x.type === 'status-move')) : -1;
         if(_j < 0) volOf(_en.sd, _en.idx).encore.turns++;
@@ -7510,6 +7635,10 @@ function _executeAction(action, ordered, actionIdx){
         const _tt = tauntTormentApply(moveNameKey, action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker),
           (sd2) => !!ordered && ordered.some((x, k) => k > actionIdx && x.side === sd2 && (x.type === 'move' || x.type === 'status-move')));
         return _tt.fail ? _failS(_tt.fail) : _txtS(_tt.text);
+      }
+      if(moveNameKey === 'attract'){   // Beta 101: passa pelo substituto; funciona independentemente de imunidade de tipo
+        const _ar = attractApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
+        return _ar.fail ? _failS(_ar.fail) : _txtS(_ar.text);
       }
       if(moveNameKey === 'after you'){
         const _op = ordered ? ordered.findIndex(a => a.side === defSide) : -1, _oa = _op >= 0 ? ordered[_op] : null;
@@ -7906,7 +8035,7 @@ function _executeAction(action, ordered, actionIdx){
   let subAbsorbed = 0, subBroken = false, focusSashConsumed = false, endureHeld = false, totalDamage = 0, hpDamageDone = 0, lastRes = null, missAt = 0, debrisLayers = 0;
   const _debris = normKey(defender.ability || '') === 'toxic debris' && !attackerIgnoresAbility(attacker) && !!(action.move.detail && action.move.detail.isPhysical);
   const _cRA = (moveInfo && moveInfo.Contact) ? contactRecoilAbility(defender) : null;
-  let contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false;
+  let contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false, _msCK = false;
   const abilNotes = [];
   let _csPending = null;   // Static / Flame Body / Spicy Spray de golpe de 1 hit: aplicado depois (como antes)
   const _fickle = fickleRoll(moveNameKey); __fickleAllOut = _fickle;
@@ -7940,23 +8069,30 @@ function _executeAction(action, ordered, actionIdx){
       if(_debris && toHp > 0 && setHazard(action.side, 'tspikes')) debrisLayers++;   // Toxic Debris: cada hit físico (que não acerta o substituto) espalha Toxic Spikes no lado do atacante
     }
     totalDamage += _ifb ? 0 : r.damage;
-    // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano
-    if(_cRA && toSub === 0 && attackerSideState.hp[attackerActiveIdx] > 0 && normKey(attacker.ability || '') !== 'magic guard'){
+    // Beta 101: multistrike — cada hit é um golpe próprio: Rough Skin, Rocky Helmet, Cute Charm etc. saem logo depois DESSE hit
+    const _ms = nHits > 1 || !!tripleBP, _hN = [], _hsnap = snapView();
+    // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano (imune: não ativa — Beta 101)
+    if(_cRA && toSub === 0 && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && normKey(attacker.ability || '') !== 'magic guard'){
       const _cb = attackerSideState.hp[attackerActiveIdx], _cd = Math.max(1, Math.floor(attacker.hpMax / 8));
-      attackerSideState.hp[attackerActiveIdx] = Math.max(0, _cb - _cd); contactHurt += _cb - attackerSideState.hp[attackerActiveIdx];
+      attackerSideState.hp[attackerActiveIdx] = Math.max(0, _cb - _cd);
+      if(_ms){ _hN.push(LF.contactHurt(attacker.name, _cRA, _cb - attackerSideState.hp[attackerActiveIdx], attackerSideState.hp[attackerActiveIdx], attacker.hpMax)); if(attackerSideState.hp[attackerActiveIdx] <= 0) _msCK = true; }
+      else contactHurt += _cb - attackerSideState.hp[attackerActiveIdx];
     }
     // Rocky Helmet do alvo: cada hit de contato que acerta o Pokémon tira 1/6 do HP máx. do atacante
     if(moveInfo && moveInfo.Contact && toSub === 0 && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0){
       const _rh = rockyHelmetDmg(attacker, defSide, s.activePokeIdx);
-      if(_rh){ const _b = attackerSideState.hp[attackerActiveIdx]; attackerSideState.hp[attackerActiveIdx] = Math.max(0, _b - _rh); helmetHurt += _b - attackerSideState.hp[attackerActiveIdx]; if(attackerSideState.hp[attackerActiveIdx] <= 0) _helmetKO = true; }
+      if(_rh){ const _b = attackerSideState.hp[attackerActiveIdx]; attackerSideState.hp[attackerActiveIdx] = Math.max(0, _b - _rh);
+        if(_ms){ _hN.push(LF.contactHurt(attacker.name, 'Rocky Helmet', _b - attackerSideState.hp[attackerActiveIdx], attackerSideState.hp[attackerActiveIdx], attacker.hpMax)); if(attackerSideState.hp[attackerActiveIdx] <= 0) _msCK = true; }
+        else helmetHurt += _b - attackerSideState.hp[attackerActiveIdx]; if(attackerSideState.hp[attackerActiveIdx] <= 0) _helmetKO = true; }
     }
-    if(toSub === 0 && !_ifb && r.typeEff > 0){ const _pt = poisonTouchLine(action.side, attackerActiveIdx, defSide, s.activePokeIdx, moveInfo); if(_pt) abilNotes.push(_pt); }   // Poison Touch (cada hit)
-    if(toSub === 0 && r.typeEff > 0){ const _cbd = cursedBodyRoll(defSide, s.activePokeIdx, action.side, attackerActiveIdx, moveNameKey); if(_cbd) abilNotes.push(_cbd); }   // Cursed Body (cada hit que atinge o Pokémon)
+    if(toSub === 0 && !_ifb && r.typeEff > 0){ const _pt = poisonTouchLine(action.side, attackerActiveIdx, defSide, s.activePokeIdx, moveInfo); if(_pt) (_ms ? _hN : abilNotes).push(_pt); }   // Poison Touch (cada hit)
+    if(toSub === 0 && r.typeEff > 0){ const _cbd = cursedBodyRoll(defSide, s.activePokeIdx, action.side, attackerActiveIdx, moveNameKey); if(_cbd) (_ms ? _hN : abilNotes).push(_cbd); }   // Cursed Body (cada hit que atinge o Pokémon)
+    if(toSub === 0 && !_ifb && r.typeEff > 0){ const _cch = cuteCharmRoll(defSide, s.activePokeIdx, action.side, attackerActiveIdx, !!(moveInfo && moveInfo.Contact)); if(_cch) (_ms ? _hN : abilNotes).push(_cch); }   // Beta 101: Cute Charm (cada hit de contato)
     if(toSub === 0 && r.typeEff > 0 && _krOK && !_krFlinch && s.hp[s.activePokeIdx] > 0){   // King's Rock: chance independente a cada hit
       const _krc = kingsRockChance(attacker, action.side, attackerActiveIdx, moveInfo, moveNameKey, defender);
       if(_krc && (battleSecAlways || battleRandom() * 100 < _krc)){ _krFlinch = true; battle.sides[defSide].flinched = true; }
     }
-    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: snapView() });
+    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: _hsnap });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon. Multistrike: o status vale já para o hit seguinte e a linha sai logo depois do hit.
     if(toSub === 0 && !_ifb && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !_csPending){
       const _cs = contactStatusRoll(defender, attacker, moveInfo, action.side, attackerActiveIdx);
@@ -7964,7 +8100,7 @@ function _executeAction(action, ordered, actionIdx){
         if(nHits > 1 || tripleBP){
           attackerSideState.status[attackerActiveIdx] = _cs.status;
           if(window._stSnap && window._stSnap[action.side]) window._stSnap[action.side][attackerActiveIdx] = _cs.status;   // a linha já sai junto do hit
-          const _hr = hits[hits.length - 1]; (_hr.notes || (_hr.notes = [])).push(LF.statusGain({ name: attacker.name, newStatus: _cs.status, oldStatus: 'Healthy' }) + ` (${_cs.by})`); _hr.snap2 = snapView();
+          _hN.push(LF.statusGain({ name: attacker.name, newStatus: _cs.status, oldStatus: 'Healthy' }) + ` (${_cs.by})`);
         } else _csPending = _cs;
       }
     }
@@ -7972,13 +8108,14 @@ function _executeAction(action, ordered, actionIdx){
     let _esSleep = false;
     if(moveInfo && moveInfo.Contact && toSub === 0 && r.typeEff > 0 && normKey(defender.ability || '') === 'effect spore'){
       const _es = effectSporeRoll(action.side, attackerActiveIdx);
-      if(_es){ abilNotes.push(LF.effectSpore(defender.name, attacker.name, _es)); if(window._stSnap && window._stSnap[action.side]) window._stSnap[action.side][attackerActiveIdx] = _es; _esSleep = _es === 'Asleep'; }
+      if(_es){ (_ms ? _hN : abilNotes).push(LF.effectSpore(defender.name, attacker.name, _es)); if(window._stSnap && window._stSnap[action.side]) window._stSnap[action.side][attackerActiveIdx] = _es; _esSleep = _es === 'Asleep'; }
     }
     // Mummy / Wandering Spirit: golpe de contato que atingiu o Pokémon (não o substituto). Os próximos hits já usam as habilidades novas.
     if(moveInfo && moveInfo.Contact && toSub === 0 && r.typeEff > 0){
       const _cal = contactAbilityLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx);
-      if(_cal.length){ _cal.forEach(t => abilNotes.push(t)); attacker = getSidePrepared(action.side); defender = getSidePrepared(defSide); hitMove = getBattleMoveByKey(attacker, action.move.moveKey) || hitMove; }
+      if(_cal.length){ _cal.forEach(t => (_ms ? _hN : abilNotes).push(t)); attacker = getSidePrepared(action.side); defender = getSidePrepared(defSide); hitMove = getBattleMoveByKey(attacker, action.move.moveKey) || hitMove; }
     }
+    if(_hN.length){ const _hr = hits[hits.length - 1]; (_hr.notes || (_hr.notes = [])).push(..._hN); _hr.snap2 = snapView(); }   // linhas e animação logo depois do hit
     if(attackerSideState.hp[attackerActiveIdx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
     if(_esSleep) break;   // Effect Spore fez o atacante dormir
     if(s.hp[s.activePokeIdx] <= 0) break;
@@ -8007,7 +8144,7 @@ function _executeAction(action, ordered, actionIdx){
     if(_da === 'sand spit'){ if(setBattleWeather('sand', defSide, battle.turn)){ hitNote = ` ${defender.name} levantou uma tempestade de areia!`; refreshBattlePrepared(); } }
     else if(_da === 'seed sower'){ if(setBattleTerrain('grassy', defSide, battle.turn)){ hitNote = ` ${defender.name} criou o Grassy Terrain!`; refreshBattlePrepared(); } }
   }
-  const _contactKO = (contactHurt > 0 || helmetHurt > 0) && attackerSideState.hp[attackerActiveIdx] <= 0;
+  const _contactKO = (contactHurt > 0 || helmetHurt > 0 || _msCK) && attackerSideState.hp[attackerActiveIdx] <= 0;
   const _defKO0 = () => !(subAbsorbed > 0 && hpDamageDone === 0) && s.hp[s.activePokeIdx] <= 0;
   if(_contactKO) faintFirst(_defKO0() ? defSide : action.side);   // Showdown: o alvo entra na fila de nocaute antes (onDamagingHit) => o atacante vence
   if(focusBandHits) hitNote += ` ${defender.name} aguentou com 1 HP (Focus Band)!`;
@@ -8926,6 +9063,10 @@ function runTurn(ctx, startIdx){
         s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
         trackFaints(); postStepEffects(turnLog); continue;
       }
+      // Beta 101: paixão (Showdown: depois da confusão) — 50% de não agir, sem gastar PP
+      { const _at = attractBeforeMove(action.side, activeIdx);
+        if(_at){ _at.lines.forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));
+          if(_at.skip){ chargeAfterAction(action.side, activeIdx, action, false); s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move); continue; } } }
     }
 
     if(action.type === 'move'){
@@ -9672,6 +9813,14 @@ function lockBattleBlocks(){
     const m = Math.max(_lockH[k] || 0, h); _lockH[k] = m;
     if(m > h) el.style.minHeight = m + 'px';
   });
+  // Beta 101: quando o Pokémon é nocauteado, o card continua com a altura que tinha vivo (não encolhe sem golpes / dano estimado)
+  root.querySelectorAll('.bt-card[data-lk]').forEach(card => {
+    if(!card.offsetParent) return;
+    const k = tab + ':' + vw + ':' + card.dataset.lk + ':card';
+    if(card.dataset.ko === '1'){ if(_lockH[k]) card.style.minHeight = _lockH[k] + 'px'; return; }
+    card.style.minHeight = '';
+    _lockH[k] = Math.ceil(card.getBoundingClientRect().height);
+  });
 }
 { const _rbi0 = renderBattleInner; renderBattleInner = function(){ const r = _rbi0.apply(this, arguments); try { lockBattleBlocks(); } catch(e){} return r; }; }
 function battleMoveEditAreaHtml(side, hide){
@@ -9694,6 +9843,14 @@ function moveDelX(side, kind, value){
 const LF = {
   encoreStart: (n, mv) => `<b>${n}</b> recebeu um Encore! (só pode usar <b>${mv}</b> por ${ENCORE_TURNS} turnos)`,
   encoreEnd: (n) => `O Encore de <b>${n}</b> acabou!`,
+  attractStart: (n, s) => `<b>${n}</b> se apaixonou por <b>${s}</b>!`,
+  attractImmune: (n) => `Não afeta <b>${n}</b>!`,
+  attractMove: (n, s) => `<b>${n}</b> está apaixonado por <b>${s}</b>!`,
+  attractSkip: (n) => `<b>${n}</b> está imobilizado pelo amor!`,
+  destinyKnot: (n) => `Destiny Knot de <b>${n}</b>:`,
+  cuteCharm: (n) => `Cute Charm de <b>${n}</b>!`,
+  mentalHerb: (n, what) => `<b>${n}</b> usou a Mental Herb e se curou (${what})!`,
+  obliviousCure: (n, what) => `Oblivious de <b>${n}</b> curou ${what}!`,
   tauntStart: (n) => `<b>${n}</b> caiu na provocação! (Taunt: sem golpes de status)`,
   tauntEnd: (n) => `O Taunt de <b>${n}</b> acabou!`,
   tauntBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Taunt!`,
@@ -9900,7 +10057,7 @@ function fmtDamageHtml(a, opt){
       if(_multi){
         const _n = a._hitsShown !== undefined ? a._hitsShown : a.hits.length;
         const _hd = h => battleShowDamageAsPercent ? (a.defenderMax > 0 ? Math.round(h.damage / a.defenderMax * 100) + '%' : '0%') : h.damage + ' dano';
-        const hitLines = a.hits.slice(0, _n).map((h, i) => `<div class="action-line" style="padding-left:14px;">Hit ${i + 1}: <span class="dmg">${_hd(h)}</span>${h.isCrit ? ' CRIT!' : ''}${battleShowRolls ? ' [R' + (h.rollIdx + 1) + ']' : ''}${h.toSub > 0 && h.toHp === 0 ? ' (no substituto)' : ''}</div>` + (h.notes || []).map(n => `<div class="action-line" style="padding-left:14px;">${n}</div>`).join('')).join('')
+        const hitLines = a.hits.slice(0, _n).map((h, i) => `<div class="action-line" style="padding-left:14px;">Hit ${i + 1}: <span class="dmg">${_hd(h)}</span>${h.isCrit ? ' CRIT!' : ''}${battleShowRolls ? ' [R' + (h.rollIdx + 1) + ']' : ''}${h.toSub > 0 && h.toHp === 0 ? ' (no substituto)' : ''}</div>` + ((a._hitNotes === undefined || i < a._hitNotes) ? (h.notes || []) : []).map(n => `<div class="action-line" style="padding-left:14px;">${n}</div>`).join('')).join('')
           + ((a.missAt && !a._headOnly) ? `<div class="action-line" style="padding-left:14px;">Hit ${a.missAt}: errou!</div>` : '');
         if(a._headOnly) return `<div class="action-line">${_head}</div>${hitLines}`;
         return `<div class="action-line">${_head}</div>${hitLines}<div class="action-line">Total (${a.hits.length} hit${a.hits.length === 1 ? '' : 's'}): <span class="dmg">${a.subHit ? a.subAbsorbed + ' no substituto' : dmgText}</span>${eff}.${a.subHit ? ' Substituto de ' + a.defenderName + ' absorveu ' + a.subAbsorbed + (a.subBroken ? ' e quebrou!' : ' (restam ' + a.subRemain + ').') : ' ' + a.defenderAfter + '/' + a.defenderMax + ' HP.'}${a.secEffects && a.secEffects.length ? ` <span style="color:var(--amber);">(${a.secEffects.join(', ')})</span>` : ''}${drainStr}${drainFullStr}${recoilStr}${focusSashStr}${thawStr}${faint}${attackerFaintStr}${rechargeTag}</div>`;
@@ -10227,13 +10384,13 @@ function battleSideCardInner(side){
     const btns = list.length ? list.map(i => {
       const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
       if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-ko" disabled tabindex="-1">
-        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}</div>
+        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
         <div class="battle-action-sub">Nocauteado</div>
       </button>`;
       const sel = can && action && action.type === 'switch' && action.targetIdx === i;
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
       return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>
-        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}</div>
+        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
     }) : [];
@@ -10268,7 +10425,7 @@ function battleSideCardInner(side){
       const isSel = battle.pendingReplacement && battle.pendingReplacement[side] === i;
       const _fast = benchFasterThanOpp(side, i);
       return `<button type="button" class="battle-replacement-btn${isSel?' selected':''}" data-side="${side}" data-replacement="${i}">${_fast ? '<span class="bench-fast" title="Mais rápido que o Pokémon atual do adversário">⚡︎</span>' : ''}
-        <div style="font-weight:600;">${pkIcon(iconNameOf(p))}${p.name}</div>
+        <div style="font-weight:600;">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
         <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
       </button>`;
     }).join('');
@@ -10402,7 +10559,7 @@ function battleSideCardInner(side){
             const h = battle.sides[sd].hp[i];
             const pct = p.hpMax > 0 ? Math.floor((h / p.hpMax) * 100) : 0;
             return `<button class="battle-replacement-btn" data-heal-target="${i}" data-heal-side="${sd}">
-              <div>${sd !== side ? (battle.mode === 'pvc' ? 'CPU · ' : 'Player 2 · ') : ''}${pkIcon(iconNameOf(p))}${p.name}</div>
+              <div>${sd !== side ? (battle.mode === 'pvc' ? 'CPU · ' : 'Player 2 · ') : ''}${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
               <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${h}/${p.hpMax} ${pct}%</div>
             </button>`;
           }).join('') || '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem alvos válidos</div>'}
@@ -10516,7 +10673,7 @@ function battleSideCardInner(side){
     <div class="bt-hg-r" style="${speedInfoStyle}">${speedInfoHtml}</div>
     ${rosterCanEdit() ? `<button type="button" class="ros-del-x ros-del-field" data-roster-del="${side}" data-idx="${s.activePokeIdx}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>` : ''}
   </div>
-  <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}</div>
+  <div class="battle-poke-name-center bt-name">${statusTurnBadgeHtml(side, s.activePokeIdx).replace(_statusTurnBadgeHtml(side, s.activePokeIdx), '')}${active.name}${shinyIco(s.activePokeIdx)}</div>
   <div class="bt-hp-row" data-hp-anim="${_hf},${hp},${active.hpMax}" data-hp-side="${skey(side)}" data-hp-key="${_hk}"><div class="bt-hp-bar">${statusLeftHtml}${battleHpBarHtml(_hf, active.hpMax)}${hpText}${hpPctOut}</div></div>`;   // Beta 95: barra de HP colada no fundo do bloco; substituto e maldição ficam nos ícones de condição (canto do card)
 
   let contentHtml;
@@ -10544,7 +10701,8 @@ function battleSideCardInner(side){
     </div>`;
   }
 
-  return `<div class="bt-card" data-lk="${skey(side)}" style="background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;">
+  const _koCard = !!(battle.sides[side] && battle.sides[side].activePokeIdx != null && !(battle.sides[side].hp[battle.sides[side].activePokeIdx] > 0));   // Beta 101: card do nocauteado mantém o tamanho
+  return `<div class="bt-card" data-lk="${skey(side)}" data-ko="${_koCard ? 1 : 0}" style="background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;">
     ${contentHtml}
   </div>`;
 }
@@ -10597,7 +10755,7 @@ function renderSetup(){
         const disabled = !checked && count >= 6;
         return `<label class="battle-setup-check${checked?' checked':''}${disabled?' disabled':''}">
           <input type="checkbox" data-side="${side}" data-idx="${m.idx}" ${checked?'checked':''} ${disabled?'disabled':''}>
-          ${pkIcon(iconNameOf(m.poke), 'sm')}${m.poke.name}
+          ${pkIcon(iconNameOf(m.poke), 'sm')}${m.poke.name}${shinyIco(m.poke)}
         </label>`;
       }).join('');
       return `<div class="battle-setup-team">
@@ -11156,7 +11314,7 @@ function showMoveDetail(side, moveKey){
   // Efeito secundário (planilha, coluna de efeitos; Triple Arrows tem override). Quedas de stage 100% no usuário não são efeito secundário.
   const _secOv = SEC_OVERRIDES[normKey(mbk)];
   const _secList = _secOv || ((mi && mi.SecondaryEffect && mi.SecEffects) ? mi.SecEffects : []);
-  const _secPT = { burn:'Queimar', poison:'Envenenar', paralyze:'Paralisar', freeze:'Congelar', sleep:'Dormir', flinch:'Flinch', 'dire claw':'Envenenar, Paralisar ou Dormir (sorteia 1; 10% cada)' };
+  const _secPT = { burn:'Queimar', poison:'Envenenar', 'badly poison':'Envenenar gravemente', 'badly posion':'Envenenar gravemente', 'badly poisoned':'Envenenar gravemente', toxic:'Envenenar gravemente', paralyze:'Paralisar', freeze:'Congelar', sleep:'Dormir', flinch:'Flinch', 'dire claw':'Envenenar, Paralisar ou Dormir (sorteia 1; 10% cada)' };
   const _secTxt = _secList.length ? _secList.map(e => { const k = normKey(e.effect || ''); const mm = String(e.effect || '').match(/^(atk|def|spa|spd|spe|acc|eva)\s*([+-])\s*(\d+)$/i);
       const _all = secAllBoost(e.effect);
       const lbl = _all ? `${SEC_ALL_STATS.join('/')} +${_all} (usuário)` : mm ? (mm[2] === '+' ? `${mm[1]} +${mm[3]} (usuário)` : `${mm[1]} −${mm[3]} (alvo)`) : (_secPT[k] || e.effect);
@@ -11182,6 +11340,7 @@ function showMoveDetail(side, moveKey){
 // Descrições dos golpes de status (mostradas ao segurar o golpe). Golpes sem descrição aqui usam o texto da planilha / os stages.
 const STATUS_MOVE_DESC = {
   'disable': 'Desativa o último golpe usado pelo alvo por 4 turnos (se o alvo ainda não agiu, o golpe dele falha já neste turno). Falha se ele não usou golpe, se foi Struggle ou se já tem um golpe desativado. Passa pelo substituto. Aroma Veil impede.',
+  'attract': 'O alvo se apaixona pelo usuário se tiverem gêneros opostos (falha com o mesmo gênero ou sem gênero, ou se ele já está apaixonado). Apaixonado: 50% de não agir. Acaba quando qualquer um dos dois sai de campo. Passa pelo substituto e ignora imunidade de tipo. Oblivious e Aroma Veil impedem; Mental Herb cura; Destiny Knot devolve a paixão.',
   'taunt': 'O alvo não pode usar golpes de status por 3 turnos (4 se ele já agiu neste turno). Passa pelo substituto. Oblivious e Aroma Veil impedem.',
   'torment': 'O alvo não pode usar o mesmo golpe duas vezes seguidas até sair de campo. Passa pelo substituto. Aroma Veil impede.',
   'protect': 'Protege o usuário de todos os golpes neste turno. Prioridade +4. Usar em turnos seguidos: chance de sucesso ÷3 a cada uso.',
@@ -11396,9 +11555,9 @@ function presStep(token){
   if(!pres.queue.length){
     if(pres.shown >= acts.length){ pres.log._shown = acts.length; pres = null; renderBattle(); presFlushDeferred(); return; }
     const a = acts[pres.shown], q = [];
-    pres.hitsShown = 0;
+    pres.hitsShown = 0; pres.hitNotes = undefined;
     if(a.type === 'move' && isMultiStrikeResult(a)){   // multistrike: cada hit anima o HP e loga em separado
-      a.hits.forEach((h, i) => { if(h.snap) q.push({ view: h.snap }); q.push({ hit: i + 1 }); });
+      a.hits.forEach((h, i) => { const _hn = !!(h.notes && h.notes.length); if(h.snap) q.push({ view: h.snap }); q.push({ hit: i + 1, nn: _hn }); if(_hn){ if(h.snap2) q.push({ view: h.snap2 }); q.push({ hnotes: i + 1 }); } });   // Beta 101: linhas do hit (Rough Skin...) e a animação delas logo depois do hit
     }
     if(a._midSnap) q.push({ view: a._midSnap });
     if(a._slowSwap){ q.push({ text: true }); q.push({ view: a._snap || pres.view, slow: true }); }   // arrasto: primeiro a linha do log, depois o Pokémon novo
@@ -11408,12 +11567,16 @@ function presStep(token){
   const st = pres.queue.shift();
   let delay = 0;
   if(st.hit){
-    pres.hitsShown = st.hit;
+    pres.hitsShown = st.hit; pres.hitNotes = st.nn ? st.hit - 1 : undefined;
     renderBattle();
-    { const _hr = pres.cur && pres.cur.hits && pres.cur.hits[st.hit - 1]; if(_hr && _hr.notes && _hr.snap2) presStatusLater(token, null, _hr.snap2); }   // status de um hit (Spicy Spray...)
     delay = 450;   // pausa curta antes do próximo hit
+  } else if(st.hnotes){
+    pres.hitNotes = undefined;
+    renderBattle();
+    { const _hr = pres.cur && pres.cur.hits && pres.cur.hits[st.hnotes - 1]; if(_hr && _hr.snap2) presStatusLater(token, null, _hr.snap2); }   // status de um hit (Spicy Spray...)
+    delay = 450;
   } else if(st.text){
-    pres.cur = null; pres.hitsShown = 0;
+    pres.cur = null; pres.hitsShown = 0; pres.hitNotes = undefined;
     pres.shown++;
     renderBattle();
     presStatusLater(token, acts[pres.shown - 1]);
@@ -11427,7 +11590,7 @@ function presStep(token){
       st._cpuWait = true; pres.queue.unshift(st); pres.view = v0;
       if(pres && pres.token === token) pres.timer = btTimeout(() => presStep(token), CPU_ENTRY_PAUSE); return; }
     if(_swap && pres.queue.length && pres.queue[0].text){
-      pres.queue.shift(); pres.cur = null; pres.hitsShown = 0; pres.shown++;
+      pres.queue.shift(); pres.cur = null; pres.hitsShown = 0; pres.hitNotes = undefined; pres.shown++;
       renderBattle(); delay = 700; presStatusLater(token, acts[pres.shown - 1]);
     } else if(st.slow){ renderBattle(); delay = 1000; }
     else if(pres.cur && pres.cur._formNote){ renderBattle(); delay = 0; }   // Beta 94: troca de forma (Stance Change) — sem pausa vazia antes da linha do log
@@ -11450,7 +11613,7 @@ function renderBattle(){
   const _real = battle, _F = presFrozenFor(pres.log, _real);
   if(_F){
     // REGRA 13: desenha o estado de antes do turno; só HP/substituto/Pokémon em campo seguem o log.
-    _F.log = _real.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0 })] : []) }) : t);
+    _F.log = _real.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes })] : []) }) : t);
     _F.awaitingReplacement = null; _F.finished = false; _F.winner = null;
     if(v){ ['A','B'].forEach(sd => { const S = _F.sides[sd]; if(!v[sd]) return; S.activePokeIdx = v[sd].i; S.hp = Object.assign({}, S.hp, { [v[sd].i]: v[sd].hp }); S.sub = v[sd].sub; if(!S.roster.includes(v[sd].i)) S.roster = S.roster.concat([v[sd].i]);
       // Velocidade (stage de Spe) e Mega acompanham o log na hora; o resto continua congelado (regra 13)
@@ -11470,7 +11633,7 @@ function renderBattle(){
     return;
   }
   const saved = { log: battle.log, aw: battle.awaitingReplacement, fin: battle.finished, win: battle.winner, over: {} };
-  battle.log = battle.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0 })] : []) }) : t);
+  battle.log = battle.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes })] : []) }) : t);
   battle.awaitingReplacement = null; battle.finished = false;
   if(v){ ['A','B'].forEach(sd => { const S = battle.sides[sd]; saved.over[sd] = { i: S.activePokeIdx, hpOld: S.hp[v[sd].i], sub: S.sub, cur: isCursed(S, v[sd].i) }; S.activePokeIdx = v[sd].i; S.hp[v[sd].i] = v[sd].hp; S.sub = v[sd].sub; if(v[sd].cur !== undefined) setCursed(S, v[sd].i, v[sd].cur); }); }
   try { renderBattleInner(); }
@@ -12142,7 +12305,7 @@ function renderResults(teamResults){
       <span class="remove-poke-x" data-poke="${pr.pokeIdx}" title="Remover">×</span>
       <div class="poke-name-row">
         <span class="build-arrow${openBuilds.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}" style="display:none"></span>
-        <div class="poke-name${openBuilds.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}">${pkIcon(pr.pokeName, 'sm lg')}${pr.pokeName}${abilityNote}</div>
+        <div class="poke-name${openBuilds.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}">${pkIcon(pr.pokeName, 'sm lg')}${pr.pokeName}${shinyIco(pr.pokeIdx)}${abilityNote}</div>
       </div>
       <button class="copy-build-btn${openBuilds.has(pr.pokeIdx)?' open':''}" data-poke="${pr.pokeIdx}" title="Copiar build">${ICON_COPY}</button>
       <textarea class="build-reveal${openBuilds.has(pr.pokeIdx)?' open':''}" id="build-${pr.pokeIdx}" data-poke="${pr.pokeIdx}" spellcheck="false">${serializePoke(currentPokemons[pr.pokeIdx]||{}).replace(/</g,'&lt;')}</textarea>
@@ -13212,6 +13375,7 @@ const DeviceLayout = (() => {
     if(b){ const c = current(); b.innerHTML = c === 'desktop' ? monoIcon('laptop') : monoIcon('phone'); b.title = c === 'desktop' ? 'Layout PC — tocar para ver como celular' : 'Layout celular — tocar para ver como PC'; }
     try{ localStorage.setItem('pd_deviceLayout', m); }catch(e){}
     try{ if(typeof dblSyncAllBars === 'function') dblSyncAllBars(); }catch(e){}
+    try{ if(typeof pageFullscreenOn === 'function' && pageFullscreenOn()) setTimeout(fsDesktopFit, 250); }catch(e){}   // Beta 101: trocou PC/celular já em tela cheia
   }
   function toggle(){ apply(current() === 'desktop' ? 'mobile' : 'desktop'); }
   return { apply, toggle, current };
@@ -13775,6 +13939,7 @@ function _dExec(a, order){
     if(cc && cc.snapped) dLog(LF.snapOut(dP(idx).name));
     else if(cc && cc.confused) dLog(LF.confused(dP(idx).name));
     else if(cc && cc.hit){ battle._curAtt = { sd, slot: a.slot }; battle._tl.actions.push(Object.assign({ _dblCalc: true }, cc.hit)); dLog(LF.confusionHit(cc.hit)); battle._curAtt = null; S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } }
+  { const at = attractBeforeMove(sd, idx); if(at){ at.lines.forEach(t => dLog(t)); if(at.skip){ S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } } }   // Beta 101: paixão (depois da confusão)
   battle._curAtt = { sd, slot: a.slot };
   { const _st = a.type === 'status-move', _sc = stanceChangeLine(sd, idx, normKey(_st ? (a.move.Name || '') : baseMoveNameFromKey(a.move.moveKey || '')), !_st); if(_sc){ dLog(_sc); (battle._tl.form || (battle._tl.form = {}))[battle._tl.lines.length - 1] = true; } }   // Stance Change (Beta 94: marcada — sem pausa vazia antes da linha)
   const _L0 = battle._tl ? battle._tl.lines.length : 0; battle._upDone = false; battle._mvOk = false; battle._hadTarget = false;
@@ -13950,6 +14115,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
   const IMM = {
     Burned: () => dT.includes('Fire') || ['water veil','water bubble','thermal exchange','comatose'].includes(dAb),
     Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),
+    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
     Paralyzed: () => dT.includes('Electric') || ['limber','comatose'].includes(dAb),
     Frozen: () => dT.includes('Ice') || ['magma armor','comatose'].includes(dAb) || sunOnFor(tSd, tIdx),   // sol: não congela
     Asleep: () => ['insomnia','vital spirit','sweet veil','comatose'].includes(dAb),
@@ -13974,7 +14140,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true); if(c.ok) dLog(c.text); return; }
-    const st = { burn:'Burned', poison:'Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
+    const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
     if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(tSd, tIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !attackerIgnoresAbility(att))))) return;
     dSetStatus(tSd, tIdx, st);
   });
@@ -14053,7 +14219,7 @@ function dHit(a, tSd, tIdx, o){
   const hpBefore = T.hp[tIdx], atkStatus = getStatusOf(sd, idx);
   let subAbs = 0, hpDone = 0, totalDmg = 0, lastRes = null, sash = false, endured = false, crit = false, lastRoll = 1, hitsDone = 0, missAt = 0, debrisLayers = 0;
   const debris = dAb === 'toxic debris' && !attackerIgnoresAbility(att) && !!(m.detail && m.detail.isPhysical) && tSd !== sd;
-  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false; const abilN = [];
+  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false, msCK = false; const abilN = [];
   const hitRecs = []; let csPend = null, krFlinch = false;
   const _fickle = fickleRoll(mk); __fickleAllOut = _fickle;
   try {
@@ -14081,33 +14247,36 @@ function dHit(a, tSd, tIdx, o){
       if(debris && pre - nh > 0 && setHazard(sd, 'tspikes')) debrisLayers++;   // Toxic Debris: cada hit físico (que não acerta o substituto) espalha Toxic Spikes no lado do atacante
     }
     totalDmg += ifb ? 0 : r.damage;
-    // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano
-    if(cRA && !hitSub && S.hp[idx] > 0 && normKey(att.ability || '') !== 'magic guard'){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.max(1, Math.floor(att.hpMax / 8))); cHurt += b - S.hp[idx]; }
+    const ms = nHits > 1 || !!tripleBP, hN = [], attPre = S.hp[idx];   // Beta 101: multistrike — efeitos de cada hit logo depois dele
+    // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano (imune: não ativa — Beta 101)
+    if(cRA && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && normKey(att.ability || '') !== 'magic guard'){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.max(1, Math.floor(att.hpMax / 8))); if(ms){ hN.push(LF.contactHurt(att.name, cRA, b - S.hp[idx], S.hp[idx], att.hpMax)); if(S.hp[idx] <= 0) msCK = true; } else cHurt += b - S.hp[idx]; }
     // Rocky Helmet do alvo: cada hit de contato que acerta o Pokémon tira 1/6 do HP máx. do atacante
-    if(info && info.Contact && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && tIdx !== idx){ const rh = rockyHelmetDmg(att, tSd, tIdx); if(rh){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - rh); hHurt += b - S.hp[idx]; if(S.hp[idx] <= 0) helmetKO = true; } }
-    if(!hitSub && !ifb && r.typeEff > 0){ const pt = poisonTouchLine(sd, idx, tSd, tIdx, info); if(pt) abilN.push(pt); }   // Poison Touch (cada hit)
-    if(!hitSub && r.typeEff > 0){ const cbd = cursedBodyRoll(tSd, tIdx, sd, idx, mk); if(cbd) abilN.push(cbd); }   // Cursed Body (cada hit que atinge o Pokémon; aliado também)
+    if(info && info.Contact && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && tIdx !== idx){ const rh = rockyHelmetDmg(att, tSd, tIdx); if(rh){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - rh); if(ms){ hN.push(LF.contactHurt(att.name, 'Rocky Helmet', b - S.hp[idx], S.hp[idx], att.hpMax)); if(S.hp[idx] <= 0) msCK = true; } else hHurt += b - S.hp[idx]; if(S.hp[idx] <= 0) helmetKO = true; } }
+    if(!hitSub && !ifb && r.typeEff > 0){ const pt = poisonTouchLine(sd, idx, tSd, tIdx, info); if(pt) (ms ? hN : abilN).push(pt); }   // Poison Touch (cada hit)
+    if(!hitSub && r.typeEff > 0){ const cbd = cursedBodyRoll(tSd, tIdx, sd, idx, mk); if(cbd) (ms ? hN : abilN).push(cbd); }   // Cursed Body (cada hit que atinge o Pokémon; aliado também)
+    if(!hitSub && !ifb && r.typeEff > 0){ const cch = cuteCharmRoll(tSd, tIdx, sd, idx, !!(info && info.Contact)); if(cch) (ms ? hN : abilN).push(cch); }   // Beta 101: Cute Charm (cada hit de contato)
     if(!hitSub && r.typeEff > 0 && !krFlinch && T.hp[tIdx] > 0 && tIdx !== idx && dFlinchOK(tSd, tIdx)){   // King's Rock: chance independente a cada hit
       const krc = kingsRockChance(att, sd, idx, info, mk, def);
       if(krc && (battleSecAlways || battleRandom() * 100 < krc)){ krFlinch = true; T.flinch[tIdx] = true; }
     }
-    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: S.hp[idx] });
+    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: attPre });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
     if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && !(tSd === sd && tIdx === idx) && !csPend){   // Beta 89: também quando o ALIADO acerta (Showdown onDamagingHit não olha o lado)
       const cs = contactStatusRoll(def, att, info, sd, idx);
-      if(cs){ if(nHits > 1 || tripleBP){ S.status[idx] = cs.status; if(cs.status === 'Asleep') S.sleepCounter[idx] = 0; S.toxicCounter[idx] = 0; const hr = hitRecs[hitRecs.length - 1]; (hr.notes || (hr.notes = [])).push(LF.statusGain({ name: att.name, newStatus: cs.status, oldStatus: 'Healthy' }) + ` (${cs.by})`); } else csPend = cs; }
+      if(cs){ if(nHits > 1 || tripleBP){ S.status[idx] = cs.status; if(cs.status === 'Asleep') S.sleepCounter[idx] = 0; S.toxicCounter[idx] = 0; hN.push(LF.statusGain({ name: att.name, newStatus: cs.status, oldStatus: 'Healthy' }) + ` (${cs.by})`); } else csPend = cs; }
     }
     // Effect Spore: cada hit de contato que atinge o Pokémon sorteia; se o atacante dormir, o golpe acaba na hora.
     let esSleep = false;
     if(info && info.Contact && !hitSub && tIdx !== idx && r.typeEff > 0 && normKey(def.ability || '') === 'effect spore'){
       const es = effectSporeRoll(sd, idx);
-      if(es){ abilN.push(LF.effectSpore(def.name, att.name, es)); esSleep = es === 'Asleep'; }
+      if(es){ (ms ? hN : abilN).push(LF.effectSpore(def.name, att.name, es)); esSleep = es === 'Asleep'; }
     }
     // Mummy / Wandering Spirit: golpe de contato que atingiu o Pokémon (não o substituto). Os próximos hits já usam as habilidades novas.
     if(info && info.Contact && !hitSub && tIdx !== idx && r.typeEff > 0){
       const cal = contactAbilityLines(sd, idx, tSd, tIdx);
-      if(cal.length){ cal.forEach(t => abilN.push(t)); att = dP(idx); def = dP(tIdx); mv = (o.spread && att.sprMap && att.sprMap[m.moveKey]) || getBattleMoveByKey(att, m.moveKey) || mv; }
+      if(cal.length){ cal.forEach(t => (ms ? hN : abilN).push(t)); att = dP(idx); def = dP(tIdx); mv = (o.spread && att.sprMap && att.sprMap[m.moveKey]) || getBattleMoveByKey(att, m.moveKey) || mv; }
     }
+    { const hr = hitRecs[hitRecs.length - 1]; if(hN.length) (hr.notes || (hr.notes = [])).push(...hN); hr.attPost = S.hp[idx]; }
     if(S.hp[idx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
     if(esSleep) break;   // Effect Spore fez o atacante dormir
     if(T.hp[tIdx] <= 0) break;
@@ -14135,15 +14304,17 @@ function dHit(a, tSd, tIdx, o){
   { const _fo = { nohead: sp || !!o.headDone };
     if(_rec.multiStrike && hitRecs.length > 1){
       // Beta 77: multistrike — uma linha do log por hit, cada uma com a sua animação de HP (como no Singles); o "Total" vem por último
-      const part = k => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k }), _fo), full = fmtDamageHtml(_rec, _fo);
-      let prev = part(0);
-      for(let k = 1; k <= hitRecs.length; k++){
-        const cur = part(k);
-        dLog(k === 1 ? cur : cur.slice(prev.length), k === 1 ? prev : null);
-        const sn = battle._tl.snaps[battle._tl.snaps.length - 1], hr = hitRecs[k - 1];
+      const part = (k, nn) => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k, _hitNotes: nn }), _fo), full = fmtDamageHtml(_rec, _fo);
+      const fix = (hr, aHp) => { const sn = battle._tl.snaps[battle._tl.snaps.length - 1];
         if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = hr.hpAfter; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
-        if(sn && sn[sd] && sn[sd].hp && hr.attHp !== undefined) sn[sd].hp[idx] = hr.attHp;
-        prev = cur;
+        if(sn && sn[sd] && sn[sd].hp && aHp !== undefined) sn[sd].hp[idx] = aHp; };
+      let prev = part(0, 0);
+      for(let k = 1; k <= hitRecs.length; k++){
+        const hr = hitRecs[k - 1], cur = part(k, k - 1);
+        dLog(k === 1 ? cur : cur.slice(prev.length), k === 1 ? prev : null);
+        fix(hr, hr.attHp); prev = cur;
+        if(hr.notes && hr.notes.length){   // Beta 101: Rough Skin / Rocky Helmet / Cute Charm... do hit numa linha própria, logo depois dele
+          const cur2 = part(k, k); dLog(cur2.slice(prev.length)); fix(hr, hr.attPost); prev = cur2; }
       }
       dLog(full.startsWith(prev) ? full.slice(prev.length) : full);
     } else dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
@@ -14156,7 +14327,7 @@ function dHit(a, tSd, tIdx, o){
   if(fband) dLog(`${dn} aguentou com 1 HP (Focus Band)!`);
   if(cHurt > 0){ dLog(LF.contactHurt(att.name, cRA, cHurt, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }
   if(hHurt > 0) dLog(LF.contactHurt(att.name, 'Rocky Helmet', hHurt, S.hp[idx], att.hpMax));
-  if((cHurt > 0 || hHurt > 0) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
+  if((cHurt > 0 || hHurt > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
   abilN.forEach(t => dLog(t));
   if(debrisLayers) dLog(`Toxic Debris de <b>${def.name}</b> espalhou Toxic Spikes no campo de <b>${sideTitle(sd)}</b> (camada ${hazardsOf(sd).tspikes}/2).`);
   if(HAZARD_ON_HIT[mk] && S.hp[idx] > 0 && setHazard(tSd, HAZARD_ON_HIT[mk])) dLog(hazardSetText(tSd, HAZARD_ON_HIT[mk]));
@@ -14328,7 +14499,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -14348,6 +14519,7 @@ function dStatusAct(a){
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
       if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
       const en = encoreApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att)); if(en.fail) return fail(en.fail);
+      if(en.cured){ dLog(LF.moveText(att.name, m.Name, en.text)); return null; }   // Mental Herb curou: nada muda na ação do alvo
       // mod Champions: se o alvo ainda vai usar um golpe neste turno, a ação vira o golpe do Encore; senão conta a partir do próximo turno
       const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
       const j = order.findIndex((x, k) => k > cur && x.side === en.sd && x.idx === en.idx && !x.done && (x.type === 'move' || x.type === 'status-move'));
@@ -14374,6 +14546,13 @@ function dStatusAct(a){
         (s2, i2) => order.some((x, k) => k > cur && x.side === s2 && x.idx === i2 && !x.done && (x.type === 'move' || x.type === 'status-move')));
       if(tt.fail) return fail(tt.fail);
       dLog(LF.moveText(att.name, m.Name, tt.text)); return null;
+    }
+    if(mk === 'attract'){   // Beta 101: passa pelo substituto; gênero checado antes da precisão (onTryImmunity)
+      if(!attractGenderOK(idx, tIdx)) return fail(LF.attractImmune(tp.name));
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const ar = attractApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att)); if(ar.fail) return fail(ar.fail);
+      dLog(LF.moveText(att.name, m.Name, ar.text)); return null;
     }
     if(mk === 'after you'){
       const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
@@ -15051,7 +15230,7 @@ function dTargetGridHtml(sd, slot){
     const d = dmg(t);
     const sel = ok && dd.tgt && dd.tgt.sd === t.tsd && dd.tgt.slot === t.slot;
     return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${sel ? ' sel' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>
-      <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
+      <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}${shinyIco(pp)}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
   return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
 }
@@ -15276,7 +15455,7 @@ function tpInnerHtml(){
     const tag = on ? `<span class="tp-num">${k + 1}</span>${k < nd.leads ? '<span class="tp-lead">Lead</span>' : ''}` : '';
     const mv = (p.moves || []).filter(Boolean).slice(0, 4).join(' · ');
     return `<button type="button" class="tp-card${on ? ' on' : ''}" data-tp-idx="${i}">
-      <div class="tp-top">${pkIcon(iconNameOf(p), 'lg')}<div class="tp-name">${p.name}</div>${tag}</div>
+      <div class="tp-top">${pkIcon(iconNameOf(p), 'lg')}<div class="tp-name">${p.name}${shinyIco(p)}</div>${tag}</div>
       <div class="tp-meta">${p.item || '—'} · ${p.abilityUsed || p.ability || '—'}</div>
       <div class="tp-moves">${mv}</div></button>`;
   };
