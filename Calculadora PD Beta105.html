@@ -1126,7 +1126,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 104; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 105; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -10755,7 +10755,7 @@ function battleSideCardInner(side){
       </div>`
     : '';
 
-  const _selStyle = 'font-family:var(--font-mono);font-size:10px;max-width:104px;padding:1px 2px;height:20px;';   // Beta 104: menor no modo edição
+  const _selStyle = 'font-family:var(--font-mono);font-size:10px;max-width:104px;padding:1px 2px;height:20px;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;';   // Beta 104: menor no modo edição; Beta 105: sem a seta pra baixo
   // Item consumido / perdido: some da barra; o hover mostra qual era (Singles e Doubles — o card é o mesmo)
   const _illP = illusionShownPrep(s.activePokeIdx);   // Illusion: quem é enganado vê o item e a habilidade do Pokémon imitado
   const _itGone = !_illP && !!active.item && itemGoneIdx(s.activePokeIdx, side);
