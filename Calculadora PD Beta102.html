@@ -246,9 +246,14 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
   .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
+  /* Beta 102: Range — seta amarela (como no Champions) à esquerda de cada alvo; o espaço entre os cards = largura da seta */
+  .dbl-tgt-grid{ --tgt-arw:16px; column-gap:var(--tgt-arw) !important; padding-left:var(--tgt-arw); }
+  .dbl-tgt-cell{ position:relative; overflow:visible; }
+  .dbl-tgt-cell.hit{ border-color:#e9cf3a; box-shadow:0 0 0 2px #e9cf3a inset; background:rgba(233,207,58,.14); }
+  .dbl-tgt-arw{ position:absolute; left:calc(-1 * var(--tgt-arw)); top:50%; width:var(--tgt-arw); height:calc(var(--tgt-arw) * 1.15); transform:translateY(-50%); pointer-events:none; display:block; }
   /* Beta 96: a escolha de alvo ocupa todo o bloco dos golpes (mesmo tamanho do bloco; só os cards crescem) */
   #tabBattle .bt-moves-slot > .dbl-tgt-wrap{ flex:1 1 auto; min-height:0; gap:6px; }
-  #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; --tgt-arw:18px; }
   #tabBattle .bt-moves-slot .dbl-tgt-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 8px; border-radius:10px; }
   #tabBattle .bt-moves-slot .dbl-tgt-head{ font-size:12px; }
   #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:15px; gap:4px; }
@@ -1097,7 +1102,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 101; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 102; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1662,6 +1667,37 @@ const HABILIDADES_QUE_AFETAM_DANO = new Set(["Adaptability","Fairy Aura","Dark A
 const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Motor Drive","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
+// ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
+//  normal      Normal: 1 alvo à escolha (oponentes ou aliado)        long    Normal (long-range): igual ao Normal em Singles/Doubles
+//  other       One Other: 1 oponente à escolha                       self    Self: só o usuário
+//  ally        One Ally: o aliado                                    selfally Self/Ally: o usuário OU o aliado (escolha)
+//  party       Your Party: o usuário e os aliados                    allies  All Allies (Except Self): os aliados
+//  foes        Many Others: todos os oponentes                       adj     All Others: todos menos o usuário
+//  all         All: todos, inclusive o usuário                       random  One Random: 1 oponente sorteado
+//  field       Both Sides: o campo todo                              foeside Other Side: o lado dos oponentes
+//  myside      Your Side: o lado do usuário                          varies  Varies: decidido pelo golpe (Counter, Curse...)
+const RANGE_CODES = { 'normal':'normal', 'normal (long-range)':'long', 'one other':'other', '1 other':'other', 'self':'self', 'one ally':'ally', '1 ally':'ally',
+  'self/ally':'selfally', 'your party':'party', 'you party':'party', 'all allies (except self)':'allies', 'many others':'foes', 'all others':'adj', 'all':'all',
+  'one random':'random', '1 random':'random', 'both sides':'field', 'other side':'foeside', 'your side':'myside', 'varies':'varies' };
+function normRange(v){ const k = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' '); return k ? (RANGE_CODES[k] || null) : null; }
+// Range de um golpe da batalha (m = golpe de dano preparado ou golpe de status). Expanding Force: Normal; com Psychic Terrain e o
+//  usuário no chão vira Many Others (o detail já traz isSpreadCapable). Struggle: One Random. Sem Range na planilha => null.
+function moveRangeOf(m, isStatus){
+  if(!m) return null;
+  if(isStatus || m.IsStatus){ const s = (typeof dStatusMove === 'function' && dStatusMove(m.Name)) || null; return (s && s.Range) || m.Range || null; }
+  if(m.isStruggle) return 'random';
+  const base = baseMoveNameFromKey(m.moveKey || m.moveName || '');
+  if(normKey(base) === 'expanding force') return (m.detail && m.detail.isSpreadCapable) ? 'foes' : 'normal';
+  const info = findMoveInfo(base); return (info && info.Range) || null;
+}
+// Acupressure (Showdown): +2 num stat sorteado entre os que não estão em +6 (Atk, Def, SpA, SpD, Spe, Accuracy, Evasion); todos no máximo => falha.
+//  Roda no contexto do Pokémon (Doubles: dentro de dWith).
+function acupressureApply(side){
+  const st = battle.sides[side].stages || {}, ok = ['Atk','Def','SpA','SpD','Spe','Acc','Eva'].filter(k => (st[k] || 0) < 6);
+  if(!ok.length) return { fail: 'os stats já estão no máximo' };
+  const k = ok[Math.floor(battleRandom() * ok.length)];
+  return { text: applyStageList(side, [[k, 2]]) };
+}
 const SPREAD_MOVES_FALLBACK = new Set(["Boomburst","Brutal Swing","Bulldoze","Discharge","Earthquake","Explosion","Lava Plume","Magnitude","Mind Blown","Parabolic Charge","Petal Blizzard","Searing Shot","Self-Destruct","Sludge Wave","Sparkling Aria","Surf","Synchronoise","Acid","Air Cutter","Astral Barrage","Bleakwind Storm","Blizzard","Breaking Swipe","Bubble","Burning Jealousy","Clanging Scales","Clangorous Soulblaze","Core Enforcer","Dazzling Gleam","Diamond Storm","Disarming Voice","Dragon Energy","Electroweb","Eruption","Expanding Force","Fiery Wrath","Glacial Lance","Glaciate","Heat Wave","Hyper Voice","Icy Wind","Incinerate","Land's Wrath","Make It Rain","Matcha Gotcha","Mortal Spin","Muddy Water","Origin Pulse","Overdrive","Powder Snow","Precipice Blades","Razor Leaf","Razor Wind","Relic Song","Rock Slide","Sandsear Storm","Shell Trap","Snarl","Splishy Splash","Springtide Storm","Struggle Bug","Swift","Thousand Arrows","Thousand Waves","Twister","Water Spout","Wildbolt Storm"].map(normKey));
 const MEGA_LAUNCHER_MOVES = new Set(["Water Pulse","Dark Pulse","Dragon Pulse","Aura Sphere","Terrain Pulse","Origin Pulse"].map(normKey));
 const IRON_FIST_MOVES = new Set(["Bullet Punch","Comet Punch","Dizzy Punch","Double Iron Bash","Drain Punch","Dynamic Punch","Fire Punch","Focus Punch","Hammer Arm","Headlong Rush","Ice Hammer","Ice Punch","Jet Punch","Mach Punch","Mega Punch","Meteor Mash","Plasma Fists","Power-Up Punch","Rage Fist","Shadow Punch","Sky Uppercut","Surging Strikes","Thunder Punch","Wicked Blow","Double Shock"].map(normKey));
@@ -2216,7 +2252,8 @@ document.getElementById('fileInput').addEventListener('change', async (e)=>{
         SecondaryEffect:typeof sec==='string' && normKey(sec)==='x', SecEffects: secEffects,
         Accuracy:Number(getCell(movesSheet,J,r))||100,
         PP:Number(getCell(movesSheet,K,r))||20,
-        Past:normKey(String(getCell(movesSheet,P,r) ?? ''))==='x',   // coluna P "Past": golpe ainda fora do jogo => não entra na batalha (a Calculadora continua mostrando)
+        Past:normKey(String(getCell(movesSheet,P,r) ?? ''))==='x',
+        Range:normRange(getCell(movesSheet,colLetterToIndex('R'),r)),   // Beta 102: coluna R (Range Value)   // coluna P "Past": golpe ainda fora do jogo => não entra na batalha (a Calculadora continua mostrando)
       };
     }
     if(statusSheet){
@@ -2245,6 +2282,7 @@ document.getElementById('fileInput').addEventListener('change', async (e)=>{
           Effect:effStr,
           StageEffects:fx,
           IsStatus:true,
+          Range:normRange(getCell(statusSheet,colLetterToIndex('I'),r)),   // Beta 102: coluna I (Range Value)
         };
         // golpes que só mexem no próprio usuário (ou no time dele) nunca erram
         const _sp = STATUS_SPECIAL[key];
@@ -7568,6 +7606,8 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'clangorous soul'){ const _cs = clangorousSoulApply(action.side, attackerActiveIdx); return _cs.fail ? _failS(_cs.fail) : _txtS(_cs.text); }
     if(moveNameKey === 'focus energy'){ const _fe = pumpApply(action.side, attackerActiveIdx, 2, 'Focus Energy'); return _fe.fail ? _failS(_fe.fail) : _txtS(_fe.text); }
     if(moveNameKey === 'dragon cheer') return _failS('não há aliado em campo');   // Singles: só afeta o aliado
+    { const _rg = moveRangeOf(action.move, true); if(_rg === 'ally' || _rg === 'allies') return _failS('não há aliado em campo'); }   // Beta 102: One Ally / All Allies (Except Self) falham no Singles
+    if(moveNameKey === 'acupressure'){ const _ac = acupressureApply(action.side); return _ac.fail ? _failS(_ac.fail) : _txtS(_ac.text); }   // Beta 102: Self/Ally => no Singles, o próprio usuário
     if(moveNameKey === 'coaching') return _failS('não há aliado em campo');
     if(moveNameKey === 'charge') return _txtS(chargeApply(action.side, attackerActiveIdx));   // SpD +1 e Electric Boost   // Coaching: só o aliado (Showdown: target adjacentAlly)
     if(moveNameKey === 'rest'){
@@ -9790,7 +9830,7 @@ function battleAddMove(side, typed){
 function dHideMoveEdit(side, slot){
   if(dTgtModeOn(side, slot)) return true;
   const ch = (battle.dd && battle.dd[side] && battle.dd[side][slot]) || (battle.dp && battle.dp[side] && battle.dp[side][slot]);
-  return !!(ch && ch.type !== 'switch' && (ch.tgt || ch.need === false));
+  return !!(ch && ch.type !== 'switch' && (ch.tgt || ch.need === false || ch.free));
 }
 // Beta 93: "Dano estimado" só muda depois do fim do turno — enquanto o log/HP animam, o bloco repete o que mostrava antes do turno.
 const _prevStableCache = {};
@@ -13639,6 +13679,21 @@ function dCalc(aSd, aIdx, dSd, dIdx, move, roll, crit, obp, noMulti, extra){
   finally { Dd.activePokeIdx = sv[1]; A.activePokeIdx = sv[0]; A.flashFire = sv[2]; battle._defLoc = _dl; }
 }
 function dMoveKind(m, isStatus){
+  const _rg = moveRangeOf(m, isStatus);   // Beta 102: Range da planilha (golpes sem Range: lógica antiga)
+  if(isStatus && _rg){
+    const k = normKey(m.Name);
+    if(_rg === 'ally' || _rg === 'allies') return 'ally';
+    if(_rg === 'selfally') return 'selfally';
+    if(_rg === 'normal' || _rg === 'long' || _rg === 'other') return 'single';
+    if((_rg === 'foes' || _rg === 'adj') && statusTargetsFoe(k, m)) return 'spread';
+    if(_rg === 'self' && statusTargetsFoe(k, m)) return 'single';   // dado conflitante (ex.: Screech marcado como Self): o efeito no alvo continua
+    return 'self';
+  }
+  if(!isStatus && _rg && !m.isStruggle && !m.counterKind){
+    if(_rg === 'foes' || _rg === 'adj') return 'spread';
+    if(_rg === 'random') return 'random';
+    if(_rg === 'normal' || _rg === 'long' || _rg === 'other') return 'single';
+  }
   if(isStatus){ if(normKey(m.Name) === 'helping hand') return 'ally'; if(VOL_TARGET_STATUS.has(normKey(m.Name))) return 'single'; const _pl = statusMovePlan(m); return (_pl && _pl.target.length) ? 'single' : 'self'; }
   if(m.isStruggle) return 'self';   // Beta 98: Struggle — sem escolha de alvo; oponente aleatório (definido ao montar o turno)
   if(m.counterKind) return 'self';   // Counter & cia.: o alvo é decidido na hora (último atacante)
@@ -13760,7 +13815,7 @@ function dResolveTargets(a, m, mk){
   const foes = dActives(o), ally = dActives(sd).filter(x => x.idx !== a.idx);
   if(kind === 'spread'){
     const list = foes.map(x => ({ sd: o, idx: x.idx, slot: x.slot }));
-    if(DBL_ALL_ADJ.has(mk)) ally.forEach(x => list.push({ sd, idx: x.idx, slot: x.slot }));
+    if(DBL_ALL_ADJ.has(mk) || moveRangeOf(m, false) === 'adj') ally.forEach(x => list.push({ sd, idx: x.idx, slot: x.slot }));
     return { list, spread: true };
   }
   if(COUNTER_FAMILY[mk]){   // Counter & cia.: alvo = quem está na posição do último atacante (Follow Me ainda atrai)
@@ -13771,6 +13826,7 @@ function dResolveTargets(a, m, mk){
     if(COUNTER_FAMILY[mk].cat === 'L' && foes.length){ const f = foes[Math.floor(battleRandom() * foes.length)]; return { list: [{ sd: o, idx: f.idx }], spread: false }; }   // Metal Burst / Comeuppance: outro adversário
     return { list: [] };
   }
+  if(kind === 'random'){ if(!foes.length) return { list: [] }; const f = foes[Math.floor(battleRandom() * foes.length)]; a.tgt = { sd: o, slot: f.slot }; }   // Beta 102: One Random (Outrage, Thrash, Petal Dance, Raging Fury, Uproar): oponente sorteado
   let tgt = a.tgt || { sd: o, slot: foes[0] ? foes[0].slot : 0 };
   let tIdx = dS(tgt.sd).active[tgt.slot];
   if(tIdx == null || !dAlive(tgt.sd, tIdx)){
@@ -14479,8 +14535,18 @@ function dStatusAct(a){
     const sub = { side: sd, slot: a.slot, idx, type: pk.type, move: pk.move, priority: 0, speed: 0, tgt: ft ? { sd: o, slot: ft.slot } : null, noPP: true, viaSleepTalk: true };
     return pk.type === 'move' ? dMoveAct(sub, D.ctx ? D.ctx.order : [sub]) : dStatusAct(sub);
   }
+  // Beta 102: Self/Ally (Milk Drink, Acupressure) — o alvo escolhido: o próprio usuário ou o aliado. Aliado fora de campo => falha;
+  //  aliado atrás de um substituto => falha (Showdown: só o próprio usuário passa pelo substituto).
+  let selfAllyT = idx;
+  if(moveRangeOf(m, true) === 'selfally' && a.tgt && a.tgt.sd === sd && S.active[a.tgt.slot] !== idx){
+    const al = S.active[a.tgt.slot];
+    if(al == null || !dAlive(sd, al)) return fail('sem alvo');
+    if(subUp(S.subs[al], att) > 0) return fail('o substituto de ' + dP(al).name + ' bloqueou');
+    selfAllyT = al;
+  }
+  if(mk === 'acupressure'){ const ac = dWith(sd, selfAllyT, () => acupressureApply(sd)); if(ac.fail) return fail(ac.fail); dLog(LF.boost(att.name, m.Name, (selfAllyT === idx ? '' : dP(selfAllyT).name + ': ') + ac.text)); return null; }
   if(WEATHER_HEAL_MOVES.has(mk)){   // Moonlight / Synthesis / Morning Sun / Shore Up / Recover
-    const h = weatherHealApply(sd, idx, mk); if(h.fail) return fail(h.fail);
+    const h = weatherHealApply(sd, selfAllyT, mk); if(h.fail) return fail(h.fail);
     dLog(LF.moveText(att.name, m.Name, h.text), LF.moveHead(att.name, m.Name)); return null;
   }
   if(mk === 'gravity'){
@@ -14720,6 +14786,41 @@ function dStatusAct(a){
     const plan = growthPlan(statusMovePlan(m), mk, sd, idx);
     if(plan){
       let tg = null;
+      // Beta 102: Range Many Others / All Others (String Shot, Cotton Spore, Sweet Scent...) => cada oponente (e o aliado, em All
+      //  Others) é checado e afetado separadamente; Wide Guard bloqueia (golpe em área).
+      const spreadSt = plan.target.length && dMoveKind(m, true) === 'spread';
+      const checkT = (t, tIdx, spr) => {
+        const tg = { sd: t.sd, idx: tIdx };
+        const T = dS(tg.sd), tp = dP(tg.idx);
+        { const spv = protectionVerdict(mk, { status: true, foeStatus: tg.sd !== sd, priority: effMovePriority(att, m.Name), spread: spr, contact: false }, { prot: T.prot[tg.idx] || null, wide: T.wide, quick: T.quick, crafty: T.crafty, mat: T.mat });
+          if(spv.blocked){ dLog(LF.blocked({ attackerName: att.name, moveName: m.Name, defenderName: tp.name, by: spv.by })); return null; } }
+        const tsm = T.semis[tg.idx];
+        if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
+        { const ea = electricStatusAbsorb(sd, idx, tg.sd, tg.idx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
+        if(pranksterDarkBlocks(a, tp, tg.sd !== sd)){ fail(LF.pranksterDark(tp.name)); return null; }   // Prankster x Dark
+        if(subUp(T.subs[tg.idx], att) > 0 && tg.sd !== sd && !SOUND_STAT_MOVES.has(mk)){ fail('o substituto de ' + tp.name + ' bloqueou'); return null; }
+        if(POWDER_MOVES.has(mk)){ const pi = powderImmune(tp, tg.sd, tg.idx); if(pi){ fail(LF.powderImmune(tp.name, pi)); return null; } }   // pó/esporos
+        const acc = teleSureHit(tg.sd, tg.idx, mk, tsm) ? 101 : sandVeilAcc(battleMoveAccuracy(mk, m, tg.sd, tg.idx), att, tg.sd, tg.idx);   // Gravity ×6840/4096 · Telekinesis no alvo: sempre acerta
+        if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(spr ? LF.moveText(att.name, m.Name, `Errou <b>${tp.name}</b>!`) : LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+        return tg;
+      };
+      if(spreadSt){
+        const list = dActives(o).map(x => ({ sd: o, idx: x.idx, slot: x.slot }));
+        if(moveRangeOf(m, true) === 'adj') dActives(sd).filter(x => x.idx !== idx).forEach(x => list.push({ sd, idx: x.idx, slot: x.slot }));
+        if(!list.length) return fail('sem alvo');
+        const spr = list.length > 1, parts = [];
+        list.forEach(t => {
+          if(!dAlive(t.sd, t.idx)) return;
+          const g = checkT({ sd: t.sd, slot: t.slot }, t.idx, spr); if(!g) return;
+          const tx = applyStatusPlan({ self: [], team: [], target: plan.target }, {
+            user: { side: sd, name: att.name, wrap: fn => dWith(sd, idx, fn) }, team: [],
+            target: { side: g.sd, name: dP(g.idx).name, wrap: fn => dWith(g.sd, g.idx, fn) },
+            targetOpts: { ignoreAbility: attackerIgnoresAbility(att), byFoe: g.sd !== sd, src: { sd, idx } } });
+          if(tx) parts.push(tx);
+        });
+        if(parts.length) dLog(LF.boost(att.name, m.Name, parts.join('; ')));
+        return null;
+      }
       if(plan.target.length){
         const foes = dActives(o);
         let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;   // o alvo nunca pode ser o próprio usuário
@@ -14728,18 +14829,7 @@ function dStatusAct(a){
         if(!t) return fail('sem alvo');
         if(t.sd === o){ const rd = dRedirFor(o, sd, idx); if(rd != null && dAlive(o, rd)) tIdx = rd; }
         { const lr = dLightningRodStatus(sd, idx, m, t.sd, tIdx); if(lr != null) tIdx = lr; }   // Lightning Rod atrai
-        tg = { sd: t.sd, idx: tIdx };
-        const T = dS(tg.sd), tp = dP(tg.idx);
-        { const spv = protectionVerdict(mk, { status: true, foeStatus: tg.sd !== sd, priority: effMovePriority(att, m.Name), spread: false, contact: false }, { prot: T.prot[tg.idx] || null, wide: T.wide, quick: T.quick, crafty: T.crafty, mat: T.mat });
-          if(spv.blocked){ dLog(LF.blocked({ attackerName: att.name, moveName: m.Name, defenderName: tp.name, by: spv.by })); return null; } }
-        const tsm = T.semis[tg.idx];
-        if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
-        { const ea = electricStatusAbsorb(sd, idx, tg.sd, tg.idx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
-        if(pranksterDarkBlocks(a, tp, tg.sd !== sd)) return fail(LF.pranksterDark(tp.name));   // Prankster x Dark
-        if(subUp(T.subs[tg.idx], att) > 0 && tg.sd !== sd && !SOUND_STAT_MOVES.has(mk)) return fail('o substituto de ' + tp.name + ' bloqueou');
-        if(POWDER_MOVES.has(mk)){ const pi = powderImmune(tp, tg.sd, tg.idx); if(pi) return fail(LF.powderImmune(tp.name, pi)); }   // pó/esporos
-        const acc = teleSureHit(tg.sd, tg.idx, mk, tsm) ? 101 : sandVeilAcc(battleMoveAccuracy(mk, m, tg.sd, tg.idx), att, tg.sd, tg.idx);   // Gravity ×6840/4096 · Telekinesis no alvo: sempre acerta
-        if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+        tg = checkT(t, tIdx, false); if(!tg) return null;
       }
       const txt = applyStatusPlan(plan, {
         user: { side: sd, name: att.name, wrap: fn => dWith(sd, idx, fn) },
@@ -15058,7 +15148,7 @@ function dCpuChoose(sd, slot){
       const useSpr = foes.length > 1 && p.sprMap && p.sprMap[m.moveKey];
       const mv = useSpr ? p.sprMap[m.moveKey] : m; let sc = 0;
       let _gd = false; foes.forEach(f => { const r = frac(o, f.idx, mv, m); if(r.guard) _gd = true; sc += r.f + (r.ko ? 0.35 : 0); });
-      if(DBL_ALL_ADJ.has(normKey(baseMoveNameFromKey(m.moveKey)))) ally.forEach(x => { const r = frac(sd, x.idx, mv, m); sc -= r.f * 1.3; });
+      if(DBL_ALL_ADJ.has(normKey(baseMoveNameFromKey(m.moveKey))) || moveRangeOf(m, false) === 'adj') ally.forEach(x => { const r = frac(sd, x.idx, mv, m); sc -= r.f * 1.3; });
       if(SELF_KO_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey)))) sc -= 0.5;
       strongest = Math.max(strongest, sc); cand(sc + (_gd ? 0 : pri * 0.03), { type: 'move', key: m.moveKey, tgt: null });
     } else {
@@ -15128,7 +15218,7 @@ function dblToAction(side, slot){
   const foes = dActives(dOpp(side));
   const useSpr = dMoveKind(m, false) === 'spread' && foes.length > 1 && p.sprMap && p.sprMap[m.moveKey];
   const mv = useSpr ? Object.assign({}, p.sprMap[m.moveKey], { moveKey: m.moveKey, moveName: m.moveName }) : m;
-  return { side, type: 'move', pokeIdx: idx, move: mv, noTgt: !!(ch.need && !ch.tgt) };
+  return { side, type: 'move', pokeIdx: idx, move: mv, noTgt: !!(ch.need && !ch.tgt && !ch.free) };
 }
 function dblProject(side, slot, fn){
   const b = battle, S = b.sides[side], o = dOpp(side), O = b.sides[o], idx = S.active[slot], foe = dblFocusFoe(side, slot);
@@ -15206,15 +15296,35 @@ function dblExtraHtml(side, slot){
 //  ESQUERDA (e eu à direita); para o slot 2, o aliado fica embaixo à DIREITA (e eu à esquerda). Tocar num alvo válido confirma.
 //  Golpe sem escolha de alvo (spread, em si mesmo, no aliado) confirma direto. "Voltar" volta aos golpes.
 function dTgtModeOn(sd, slot){ const t = D.ui.tgtMode; return !!(t && t.sd === sd && t.slot === slot); }
-function dTargetGridHtml(sd, slot){
-  const S = dS(sd), idx = S.active[slot], o = dOpp(sd), dd = battle.dd && battle.dd[sd][slot];
-  if(idx == null || !dd) return '';
-  const m = dd.type === 'move' ? getBattleMoveByKey(dP(idx), dd.key) : dStatusMove(dd.key);
+// Beta 102 — Range no seletor de alvos (Doubles). Todo golpe abre a grade. Range de escolha (Normal, long-range, One Other, One Ally,
+//  Self/Ally): o jogador escolhe 1 entre os permitidos; a seta fica no escolhido. Range de área (Self, Many Others, All Others, All,
+//  Your Party, All Allies, Your Side, Other Side, Both Sides, One Random, Varies): a seta aparece em TODOS os afetados e o jogador só
+//  confirma (One Random: os dois oponentes; Varies: só o usuário). Golpe sem Range na planilha: classificação antiga.
+const RANGE_ROLES = { normal:['foe','ally'], long:['foe','ally'], other:['foe'], ally:['ally'], selfally:['self','ally'], self:['self'], varies:['self'],
+  party:['self','ally'], allies:['ally'], foes:['foe'], adj:['foe','ally'], all:['foe','self','ally'], field:['foe','self','ally'], foeside:['foe'], myside:['self','ally'], random:['foe'] };
+const RANGE_PICK = new Set(['normal','long','other','ally','selfally']);
+function dTgtRule(sd, m, isStatus){
+  let rg = moveRangeOf(m, isStatus);
+  if(!isStatus && m && (m.counterKind || m.isStruggle)) rg = m.isStruggle ? 'random' : 'varies';
+  if(isStatus && rg === 'self' && statusTargetsFoe(normKey(m.Name), m)) rg = 'normal';   // dado conflitante (ex.: Screech): segue o efeito
+  if(!rg){ const k = dMoveKind(m, isStatus); rg = k === 'spread' ? (DBL_ALL_ADJ.has(normKey(baseMoveNameFromKey(m.moveKey || ''))) ? 'adj' : 'foes') : k === 'self' ? 'self' : k === 'ally' ? 'ally' : 'normal'; }
+  const roles = RANGE_ROLES[rg] || RANGE_ROLES.normal;
+  return { rg, pick: RANGE_PICK.has(rg), has: t => roles.includes(t.self ? 'self' : t.tsd === sd ? 'ally' : 'foe') };
+}
+function dTgtCellsOf(sd, slot){   // os 4 lugares (vivos), na ordem da tela
+  const S = dS(sd), o = dOpp(sd), idx = S.active[slot];
   const foeAt = k => { const i = dS(o).active[k]; return i != null && dAlive(o, i) ? { tsd: o, slot: k, idx: i } : { tsd: o, slot: k, idx: null }; };
   const top = o === 'B' ? [foeAt(1), foeAt(0)] : [foeAt(0), foeAt(1)];   // como na tela (regra 6)
   const allySlot = 1 - slot, aIdx = S.active[allySlot];
   const ally = { tsd: sd, slot: allySlot, idx: aIdx != null && dAlive(sd, aIdx) ? aIdx : null, ally: true }, self = { tsd: sd, slot, idx, self: true };
-  const bottom = slot === 0 ? [self, ally] : [ally, self];   // igual à tela: slot 1 à esquerda, slot 2 à direita
+  return { top, bottom: slot === 0 ? [self, ally] : [ally, self] };   // igual à tela: slot 1 à esquerda, slot 2 à direita
+}
+const TGT_ARROW_SVG = '<svg class="dbl-tgt-arw" viewBox="0 0 20 23" aria-hidden="true"><defs><linearGradient id="tgtArwG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a40f"/><stop offset=".55" stop-color="#ead431"/><stop offset="1" stop-color="#f8ec5f"/></linearGradient></defs><path d="M0 0H8.6L20 11.5L8.6 23H0L10.4 11.5Z" fill="url(#tgtArwG)"/></svg>';
+function dTargetGridHtml(sd, slot){
+  const S = dS(sd), idx = S.active[slot], dd = battle.dd && battle.dd[sd][slot];
+  if(idx == null || !dd) return '';
+  const isSt = dd.type !== 'move', m = !isSt ? getBattleMoveByKey(dP(idx), dd.key) : dStatusMove(dd.key);
+  const rule = dTgtRule(sd, m, isSt), { top, bottom } = dTgtCellsOf(sd, slot);
   const dmg = t => {
     try {
       if(!m || !m.detail || t.idx == null) return '';
@@ -15226,10 +15336,11 @@ function dTargetGridHtml(sd, slot){
   const cell = t => {
     if(t.idx == null) return `<div class="dbl-tgt-cell empty"></div>`;
     const pp = dP(t.idx), h = dS(t.tsd).hp[t.idx], pct = pp.hpMax > 0 ? Math.floor(h / pp.hpMax * 100) : 0;
-    const ok = !t.self;   // golpe de alvo único: adversários e o aliado; o próprio Pokémon não
-    const d = dmg(t);
+    const ok = rule.has(t);
+    const d = t.self ? '' : dmg(t);
     const sel = ok && dd.tgt && dd.tgt.sd === t.tsd && dd.tgt.slot === t.slot;
-    return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${sel ? ' sel' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>
+    const hit = ok && (rule.pick ? sel : true);   // seta: no escolhido, ou em todos os afetados
+    return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${hit ? ' hit' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>${hit ? TGT_ARROW_SVG : ''}
       <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}${shinyIco(pp)}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
   return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
@@ -15257,6 +15368,11 @@ function dConfirmedBlockHtml(sd, slot){
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
   if(D.ui.tgtMode && D.ui.tgtMode.t && Date.now() - D.ui.tgtMode.t < 450) return;   // Beta 76: o 2º toque do duplo clique no golpe não cai na grade
+  if(dd.free){   // Beta 102: golpe de área — não há escolha; toque duplo em qualquer afetado confirma
+    const now = Date.now(), k = sd + slot + ':area';
+    if(lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; D.ui.tgtMode = null; dConfirmSlot(sd, slot); return; }
+    lastTgtClick = { key: k, t: now }; return;
+  }
   const now = Date.now(), k = sd + slot + ':' + tsd + tslot, same = !!(dd.tgt && dd.tgt.sd === tsd && dd.tgt.slot === tslot);
   dd.tgt = { sd: tsd, slot: tslot };
   if(same && lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; D.ui.tgtMode = null; dConfirmSlot(sd, slot); return; }
@@ -15321,13 +15437,21 @@ function dPickAction(sd, slot, type, value){
   const m = kind === 'move' ? getBattleMoveByKey(dP(idx), key) : dStatusMove(key); if(!m) return false;
   const mk = dMoveKind(m, kind === 'status-move'), o = dOpp(sd);
   const foes = dActives(o), ally = dActives(sd).filter(x => x.idx !== idx);
-  const draft = (tgt, need) => { b.dd[sd][slot] = { type: kind, key, tgt, need }; b.dp[sd][slot] = null; };
-  if(mk === 'ally'){ draft(ally[0] ? { sd, slot: ally[0].slot } : null, false); clearPick(); return true; }
-  if(mk === 'self'){ draft(null, false); clearPick(); return true; }
-  if(foes.length === 1 && !ally.length){ draft({ sd: o, slot: foes[0].slot }, false); clearPick(); return true; }
-  // Spread: escolhe o alvo na mesma grade (o alvo serve só para a prévia de dano; o golpe atinge todos — regra 8)
+  // Beta 102: TODO golpe abre o seletor de alvos (como no Champions). Range de área: free = sem escolha, só confirmar
+  //  (o tgt guardado é o de antes: aliado p/ One Ally, um oponente p/ a prévia do spread, nenhum p/ os outros).
+  const rule = dTgtRule(sd, m, kind === 'status-move'), { top, bottom } = dTgtCellsOf(sd, slot);
+  const okCells = top.concat(bottom).filter(t => t.idx != null && rule.has(t)), okT = t => !!t && okCells.some(c => c.tsd === t.sd && c.slot === t.slot);
   const same = prev && prev.type === kind && prev.key === key;
-  draft(same && prev.tgt ? prev.tgt : dAutoTgt(sd, slot), true);
+  if(rule.pick){
+    let tgt = same && okT(prev.tgt) ? prev.tgt : null;
+    if(!tgt && rule.rg === 'selfally') tgt = { sd, slot };   // Self/Ally: começa no próprio usuário
+    if(!tgt){ const at = dAutoTgt(sd, slot); if(okT(at)) tgt = at; }
+    if(!tgt && okCells[0]) tgt = { sd: okCells[0].tsd, slot: okCells[0].slot };
+    b.dd[sd][slot] = { type: kind, key, tgt, need: true, free: !tgt }; b.dp[sd][slot] = null;
+  } else {
+    const tgt = mk === 'ally' ? (ally[0] ? { sd, slot: ally[0].slot } : null) : mk === 'spread' ? dAutoTgt(sd, slot) : null;
+    b.dd[sd][slot] = { type: kind, key, tgt, need: true, free: true }; b.dp[sd][slot] = null;
+  }
   D.ui.pick = { sd, slot, kind, key }; return 'pick';
 }
 // Beta 75 — alvo pré-selecionado ao escolher um golpe de alvo único: o alvo que este Pokémon usou no turno anterior
@@ -15350,6 +15474,7 @@ function dPickTarget(tsd, tslot){
   lastTgtClick = { key: k, t: now };
   let _need = true;
   if(p.kind === 'move'){ const _pm = getBattleMoveByKey(dP(dS(p.sd).active[p.slot]), p.key); if(_pm && dMoveKind(_pm, false) === 'spread') _need = false; }
+  { const _o = battle.dd[p.sd][p.slot]; if(_o && _o.free){ renderBattle(); return; } }   // Beta 102: área — sem escolha
   battle.dd[p.sd][p.slot] = { type: p.kind, key: p.key, tgt: { sd: tsd, slot: tslot }, need: _need };
   battle.dp[p.sd][p.slot] = null;
   renderBattle();
@@ -15360,7 +15485,7 @@ function dConfirmSlot(sd, slot){
   const idx = dS(sd).active[slot]; if(idx == null) return;
   const dd = b.dd && b.dd[sd][slot];
   if(!dd){ if(!dNeedsInput(sd, slot) && dCanFight()) dRunTurn(); return; }
-  if(dd.need && !dd.tgt) return;
+  if(dd.need && !dd.tgt && !dd.free) return;
   const _dpBefore = JSON.parse(JSON.stringify(b.dp)), _mpBefore = b.megaPend ? JSON.parse(JSON.stringify(b.megaPend)) : null;
   b.dp[sd][slot] = dd; b.dd[sd][slot] = null;
   if(dd.tgt && dd.type !== 'switch'){ if(!b.lastTgt) b.lastTgt = { A: [null, null], B: [null, null] }; b.lastTgt[sd][slot] = { idx, tgt: { sd: dd.tgt.sd, slot: dd.tgt.slot } }; }
@@ -15382,7 +15507,7 @@ function dLutarClick(sd, slot){
   if(b.dp[sd][slot]){ b.dd[sd][slot] = b.dp[sd][slot]; b.dp[sd][slot] = null; renderBattle(); return; }
   { const dd = b.dd && b.dd[sd][slot];
     if(dd && dd.need && dd.type !== 'switch'){
-      if(dTgtModeOn(sd, slot)){ if(!dd.tgt) return; D.ui.tgtMode = null; }   // na grade: Confirmar com alvo escolhido confirma
+      if(dTgtModeOn(sd, slot)){ if(!dd.tgt && !dd.free) return; D.ui.tgtMode = null; }   // na grade: Confirmar com alvo escolhido confirma
       else { D.ui.tgtMode = { sd, slot, t: Date.now() }; D.ui.pick = null; renderBattle(); return; }   // abre a grade de alvos (com o alvo pré-selecionado marcado)
     } }
   dConfirmSlot(sd, slot);
