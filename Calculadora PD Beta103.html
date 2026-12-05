@@ -244,13 +244,18 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-name{ font-family:var(--font-display); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:2px; }
   .dbl-tgt-hp, .dbl-tgt-dmg{ font-size:10px; color:var(--text-dim); }
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
-  .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
+  .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:14px !important; padding:9px 22px !important; }   /* Beta 103: maior */   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
   /* Beta 102: Range — seta amarela (como no Champions) à esquerda de cada alvo; o espaço entre os cards = largura da seta */
-  .dbl-tgt-grid{ --tgt-arw:16px; column-gap:var(--tgt-arw) !important; padding-left:var(--tgt-arw); }
+  /* Beta 103: card do alvo verde-amarelado como no Champions (degradê da foto: #eef65f → #aee44b; borda verde + brilho claro por dentro);
+     espaço entre os cards = seta + 5px; seta no formato da foto (64×72, entalhe atrás) */
+  .dbl-tgt-grid{ --tgt-arw:16px; column-gap:calc(var(--tgt-arw) + 5px) !important; padding-left:calc(var(--tgt-arw) + 5px); }
   .dbl-tgt-cell{ position:relative; overflow:visible; }
-  .dbl-tgt-cell.hit{ border-color:#e9cf3a; box-shadow:0 0 0 2px #e9cf3a inset; background:rgba(233,207,58,.14); }
-  .dbl-tgt-arw{ position:absolute; left:calc(-1 * var(--tgt-arw)); top:50%; width:var(--tgt-arw); height:calc(var(--tgt-arw) * 1.15); transform:translateY(-50%); pointer-events:none; display:block; }
+  .dbl-tgt-cell.hit{ border-color:#a9db4a; background:linear-gradient(90deg, #eef65f 0%, #def159 30%, #c9ec51 62%, #ade34a 100%);
+    box-shadow:0 0 0 1px #a9db4a, inset 0 0 0 2px #f7ffe4, inset 0 0 0 4px rgba(249,253,194,.75); color:#1f2a6e; }   /* borda de 1px (tamanho igual); a 2ª linha verde é sombra */
+  .dbl-tgt-cell.hit .dbl-tgt-hp, .dbl-tgt-cell.hit .dbl-tgt-dmg{ color:#1f2a6e; }
+  .dbl-tgt-cell.hit:hover:not(.off){ background:linear-gradient(90deg, #f2f86e 0%, #e3f366 30%, #cfee5c 62%, #b4e655 100%); }
+  .dbl-tgt-arw{ position:absolute; left:calc(-1 * var(--tgt-arw) - 3px); top:50%; width:var(--tgt-arw); height:calc(var(--tgt-arw) * 1.125); transform:translateY(-50%); pointer-events:none; display:block; }
   /* Beta 96: a escolha de alvo ocupa todo o bloco dos golpes (mesmo tamanho do bloco; só os cards crescem) */
   #tabBattle .bt-moves-slot > .dbl-tgt-wrap{ flex:1 1 auto; min-height:0; gap:6px; }
   #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; --tgt-arw:18px; }
@@ -721,6 +726,15 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
 .battle-stats-toggle.bt-res-row{ justify-content:flex-end; }   /* Beta 87: RES no canto direito, abaixo de item / habilidade */
 .battle-stats-toggle.bt-res-row:empty, .battle-stats-toggle.bt-res-row:not(:has(*)){ display:none; }
 .bt-stats-slot{ flex:0 0 auto; }
+/* Beta 103: uma linha só — Stats à esquerda · item / habilidade no meio (entre Stats e RES) · RES à direita (onde ficavam item e habilidade) */
+.status-ability-row.bt-meta3{ align-items:center !important; flex-wrap:nowrap; }
+.status-ability-row.bt-meta3 > .bt-meta-col{ flex:1 1 auto; align-items:center; margin-left:0; text-align:center; }
+.status-ability-row.bt-meta3 > .bt-meta-col .battle-meta-info{ text-align:center; }
+.status-ability-row.bt-meta3 > .bt-res-col{ flex:0 0 auto; }
+.bt-res-col .battle-res-display{ justify-content:flex-end; gap:14px; margin:0; font-size:13px; }
+.bt-res-col .battle-res-display .res-item{ text-align:right; }
+.bt-res-col .battle-res-display .res-item .label{ font-size:9px; margin-bottom:0; }
+.battle-dbl-layout:not(.is-singles) .bt-res-col .battle-res-display{ font-size:12px; gap:10px; }
 .bt-stats-slot .bt-stats-btn{ white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
 .bt-hp-bar > .bt-st-left{ position:absolute; left:0; bottom:calc(100% + 3px); }   /* Beta 87: status não volátil EM CIMA da barra de HP, no canto esquerdo */   /* bloco do sprite + HP um pouco mais alto */
   .bt-hg-l{ justify-self:start; position:relative; z-index:1; min-width:0; }
@@ -945,6 +959,12 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
 #tabBattle .bt-moves-slot > *{ width:100%; }
 #tabBattle .bt-btn-slot{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
 #tabBattle .bt-btn-slot > .bt-ghost{ visibility:hidden; pointer-events:none; }
+/* Beta 103: PC — Confirmar/Cancelar no centro exato; o Voltar (ou o espaço reservado dele) fica na coluna da esquerda */
+@media (min-width: 781px){
+  #tabBattle .bt-btn-slot{ display:grid; grid-template-columns:1fr auto 1fr; align-items:start; column-gap:6px; }
+  #tabBattle .bt-btn-slot > .dbl-tgt-back{ grid-column:1; justify-self:start; margin-right:0 !important; }
+  #tabBattle .bt-btn-slot > .battle-lutar-inline{ grid-column:2; grid-row:1; }
+}
 /* Beta 89: valem em qualquer largura de tela (antes estavam só no bloco de tela larga e o celular perdia as barras do Base Stats) */
   .battle-dbl-layout:not(.is-singles) .battle-preview-box{min-height:84px;box-sizing:border-box;}   /* Beta 89: o bloco nunca encolhe */
   .bs-panel{ display:flex; flex-direction:column; gap:3px; margin:6px 0 8px; font-family:var(--font-mono); font-size:11px; }
@@ -1102,7 +1122,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 102; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 103; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1971,7 +1991,8 @@ let _computeDebounce = null;
 let battle = null;
 let battleShowRolls = false;
 let battleShowEstimate = true;
-let battleShowPDRes = true;
+let battleShowPDRes = true;   // Beta 103: só a RES (o PD dos golpes tem botão próprio: battleShowPD)
+let battleShowPD = true;
 let battleCritEnabled = true;
 let battleResCurrentHP = false;   // Beta 77: RES máxima por padrão
 let battleAccuracyEnabled = true;
@@ -4576,7 +4597,29 @@ function growthPlan(plan, mk, sd, idx){
   return Object.assign({}, plan, { self: plan.self.map(([st, n]) => [st, n * 2]) });
 }
 // Sand Veil: na tempestade de areia, a precisão contra o portador ×3277/4096 (Mold Breaker ignora).
+// Beta 103 — Zoom Lens (Showdown items.ts onSourceModifyAccuracy): precisão ×4915/4096 se o alvo NÃO vai mais agir neste turno
+//  (já usou o golpe, entrou na troca ou não tem ação na fila). battle._zlRest = as ações que ainda faltam no turno.
+// Beta 103 — Good as Gold (Showdown abilities.ts onTryHit): imune a golpe de STATUS de OUTRO Pokémon (inclusive do aliado: Helping
+//  Hand, Howl, Coaching...). Não bloqueia golpes de lado/campo (Stealth Rock, Haze...). Mold Breaker & cia. ignoram.
+function goodAsGoldBlocks(att, aIdx, tSd, tIdx){
+  if(tIdx == null || tIdx === aIdx || !battle.sharedPrepared[tIdx]) return false;
+  return abOf(tSd, tIdx) === 'good as gold' && !attackerIgnoresAbility(att);
+}
+function zoomLensAtt(att){
+  if(!battle || !battle.sides) return null;
+  if(battle.format === 'doubles'){ const c = battle._curAtt; if(c){ const i = dS(c.sd).active[c.slot]; if(i != null && dP(i) === att) return { sd: c.sd, idx: i }; } return null; }
+  const sd = battleSideOfPrepared(att); return sd ? { sd, idx: battle.sides[sd].activePokeIdx } : null;
+}
+function zoomLensAcc(acc, att, tSd, tIdx){
+  if(!(acc < 101) || tSd == null || tIdx == null) return acc;
+  const at = zoomLensAtt(att); if(!at || heldItem(at.sd, at.idx) !== 'zoom lens') return acc;
+  const rest = battle._zlRest || [];
+  const willMove = rest.some(x => x && x.side === tSd && x.type !== 'switch' && (x.idx != null ? x.idx === tIdx : x.pokeIdx != null ? x.pokeIdx === tIdx : true));
+  if(willMove) return acc;
+  return Math.trunc((acc * 4915 + 2047) / 4096);
+}
 function sandVeilAcc(acc, att, tSd, tIdx){
+  acc = zoomLensAcc(acc, att, tSd, tIdx);   // Beta 103: Zoom Lens
   acc = snowCloakAcc(acc, att, tSd, tIdx);   // Snow Cloak (neve) usa o mesmo ponto
   const tp = battle.sharedPrepared[tIdx];
   if(!(acc < 101) || !tp || normKey(tp.ability || '') !== 'sand veil' || !sandOn() || attackerIgnoresAbility(att)) return acc;
@@ -7549,6 +7592,10 @@ function _executeAction(action, ordered, actionIdx){
     }
     markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey;
     choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
+    // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
+    if((statusTargetsFoe(moveNameKey, action.move) || (moveNameKey === 'curse' && hasTypeP(attacker, 'Ghost'))) && !defenderSideState.protected && !getSemi(defSide)
+      && goodAsGoldBlocks(attacker, attackerActiveIdx, defSide, defenderSideState.activePokeIdx))
+      return { side: action.side, type: 'move-text', attackerName: attacker.name, moveName: action.move.Name, text: LF.statusAbsorbImmune(defender.name, 'Good as Gold') };
     // Precisão: battleMoveAccuracy (Gravity ×6840/4096). Alvo sob Telekinesis e a própria Telekinesis sempre acertam.
     const _tSureS = moveNameKey === 'telekinesis' || toxicSure(attacker, moveNameKey) || teleSureHit(defSide, defenderSideState.activePokeIdx, moveNameKey, getSemi(defSide));
     const acc = _tSureS ? 101 : sandVeilAcc(battleMoveAccuracy(moveNameKey, action.move, defSide, defenderSideState.activePokeIdx), attacker, defSide, defenderSideState.activePokeIdx);
@@ -8993,6 +9040,7 @@ function runTurn(ctx, startIdx){
   const { ordered, turnLog, actionTargets } = ctx;
   for(let actIdx = startIdx; actIdx < ordered.length; actIdx++){
     const action = ordered[actIdx];
+    battle._zlRest = ordered.slice(actIdx + 1);   // Beta 103: Zoom Lens — quem ainda vai agir
     if(battle.finished) break;
     // Mega Evolução: depois das trocas, antes do 1º golpe. A nova velocidade já reordena o resto do turno.
     if(!ctx.megaDone && action.type !== 'switch'){
@@ -9085,15 +9133,7 @@ function runTurn(ctx, startIdx){
         s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
         continue;
       }
-      if (status === 'Paralyzed') {
-        if (battleRandom() < PARA_SKIP_CHANCE) {
-          turnLog.actions.push({ side: action.side, type: 'paralyzed-skip', name: activePoke.name });
-          chargeAfterAction(action.side, activeIdx, action, false);
-          s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
-          continue;
-        }
-      }
-      // Confusão: depois de sono, congelamento, paralisia e flinch (esses não gastam turno de confusão)
+      // Confusão: depois de sono, congelamento e flinch; antes da paixão e da paralisia (Beta 103, ordem do Showdown)
       const _cc = confusionCheck(action.side, activeIdx);
       if(_cc && _cc.snapped) turnLog.actions.push({ side: action.side, type: 'note', text: LF.snapOut(activePoke.name) });
       else if(_cc && _cc.confused) turnLog.actions.push({ side: action.side, type: 'note', text: LF.confused(activePoke.name) });
@@ -9107,6 +9147,15 @@ function runTurn(ctx, startIdx){
       { const _at = attractBeforeMove(action.side, activeIdx);
         if(_at){ _at.lines.forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));
           if(_at.skip){ chargeAfterAction(action.side, activeIdx, action, false); s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move); continue; } } }
+      // Beta 103: paralisia por último (Showdown onBeforeMove: confusão 3 → paixão 2 → paralisia 1)
+      if (status === 'Paralyzed') {
+        if (battleRandom() < PARA_SKIP_CHANCE) {
+          turnLog.actions.push({ side: action.side, type: 'paralyzed-skip', name: activePoke.name });
+          chargeAfterAction(action.side, activeIdx, action, false);
+          s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
+          continue;
+        }
+      }
     }
 
     if(action.type === 'move'){
@@ -10317,7 +10366,7 @@ function topCardMovesHtml(side, c){
     const attrs = canAct ? `data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}"` : `data-cpu-move="${m.moveKey}" data-cpu-side="${side}"`;
     return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : ''}"${dis || fakeOutBlocks(side, s.activePokeIdx, ppKey) ? ' disabled' : ''}${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}>
       ${m.isStruggle ? '' : moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
-      <div class="battle-action-sub">${battlePDText(side, m, overrideBP)}</div>
+      <div class="battle-action-sub"${battleShowPD ? '' : ' style="visibility:hidden;"'}>${battlePDText(side, m, overrideBP)}</div>
       <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${m.isStruggle ? 'sem PP' : (battlePPEnabled ? ppCur + '/' + ppMax : '')}</span></div>
       ${battleShowEstimate ? `<div class="battle-action-sub" style="font-size:11px;text-align:center;margin-top:8px;">${damageStr}</div>` : ''}
     </button>`;
@@ -10721,8 +10770,8 @@ function battleSideCardInner(side){
     contentHtml = `<div style="position:relative;padding-bottom:8px;border-bottom:1px dashed var(--line);margin-bottom:10px;">
       <div data-lock="head">${nameHpHtml}</div>${_cond.panel}
     </div>
-    <div class="status-ability-row" data-lock="meta"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div></div>
-    ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
+    <div class="status-ability-row bt-meta3" data-lock="meta"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div>${resDisplayHtml ? `<div class="bt-res-col">${resDisplayHtml}</div>` : ''}</div>
+    ${statsExpandableHtml.replace('<!--RES-->', '')}
     ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaSlotHtml(side)) : movesHtml + megaSlotHtml(side)}
     ${dblExtra}
     <div class="bt-btn-slot" data-lock="btn">${lutarInline}</div>
@@ -10730,8 +10779,8 @@ function battleSideCardInner(side){
     ${healHtml}`;
   } else {
     contentHtml = `${oppRosterHtml}
-    <div class="status-ability-row" data-lock="meta"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div></div>
-    ${statsExpandableHtml.replace('<!--RES-->', resDisplayHtml)}
+    <div class="status-ability-row bt-meta3" data-lock="meta"><div class="battle-stats-toggle bt-stats-slot">${statsBtnHtml}</div><div class="bt-meta-col">${abilityItemHtml}</div>${resDisplayHtml ? `<div class="bt-res-col">${resDisplayHtml}</div>` : ''}</div>
+    ${statsExpandableHtml.replace('<!--RES-->', '')}
     ${movesHtml.includes('<!--MEGA-->') ? movesHtml.replace('<!--MEGA-->', megaSlotHtml(side)) : movesHtml + megaSlotHtml(side)}
     ${dblExtra}
     ${lutarInline ? `<div class="bt-btn-slot" data-lock="btn">${lutarInline}</div>` : ''}
@@ -11702,7 +11751,8 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battleResToggle" style="${battleResCurrentHP?'border-color:var(--mint);color:var(--mint);':''}" title="RES usa HP atual ou máximo">🛡 RES ${battleResCurrentHP?'Atual':'Máx'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleRollsToggle" style="${battleShowRolls?'border-color:var(--mint);color:var(--mint);':''}">🎲 Rolls ${battleShowRolls?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">📊 Dano ${battleShowEstimate?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}">👁 PD/RES ${battleShowPDRes?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battlePDResToggle" style="${battleShowPDRes?'border-color:var(--mint);color:var(--mint);':''}" title="Mostrar a RES dos Pokémon">👁 RES ${battleShowPDRes?'ON':'OFF'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battlePDToggle" style="${battleShowPD?'border-color:var(--mint);color:var(--mint);':''}" title="Mostrar o PD dos golpes">👁 PD ${battleShowPD?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleSecToggle" style="${battleSecEffects?'border-color:var(--mint);color:var(--mint);':''}" title="Efeitos secundários dos golpes">Efeitos 2º ${battleSecEffects?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleUndoRerollBtn" style="${battleUndoReroll?'border-color:var(--mint);color:var(--mint);':''}" title="Ao voltar o turno (Undo), gera novos valores aleatórios (rolls, crit, precisão, efeitos)">🎲 Undo novo RNG ${battleUndoReroll?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleAccInfoToggle" style="${battleShowAccInfo?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a precisão (Acc) nos botões de golpe">Acc nos golpes ${battleShowAccInfo?'ON':'OFF'}</button>
@@ -11854,6 +11904,7 @@ function renderBattleInner(){
   document.querySelectorAll('[data-res-click]').forEach(el => el.addEventListener('click', ev => { ev.stopPropagation(); battleResCurrentHP = !battleResCurrentHP; renderBattle(); }));
   document.getElementById('battleEstimateToggle')?.addEventListener('click', () => { battleShowEstimate = !battleShowEstimate; renderBattle(); });
   document.getElementById('battlePDResToggle')?.addEventListener('click', () => { battleShowPDRes = !battleShowPDRes; renderBattle(); });
+  document.getElementById('battlePDToggle')?.addEventListener('click', () => { battleShowPD = !battleShowPD; renderBattle(); });   // Beta 103
   document.querySelectorAll('.battle-action-btn[data-action-type="switch"]').forEach(btn => {
     let t = null, fired = false;
     btn.addEventListener('pointerdown', () => { fired = false; t = setTimeout(() => { fired = true; showBenchInfo(Number(btn.dataset.actionValue)); }, 500); });
@@ -13915,6 +13966,7 @@ function dContinue(start){
     if(battle.finished) break;
     if(dSideDead('A') || dSideDead('B')) break;
     const a = order[i];
+    battle._zlRest = order.slice(i + 1);   // Beta 103: Zoom Lens — quem ainda vai agir
     // Mega Evolução: depois das trocas, antes do 1º golpe. A nova velocidade já reordena o resto do turno.
     if(!D.ctx.megaDone && a.type !== 'switch'){
       D.ctx.megaDone = true;
@@ -13989,13 +14041,14 @@ function _dExec(a, order){
     else { dLog(LF.stillFrozen(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
   }
   if(getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ dLog(LF.truantLoaf(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }   // Truant: falha sem gastar PP
-  if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
-  // Confusão: depois de sono, congelamento, paralisia e flinch (esses não gastam turno de confusão)
+  // Confusão: depois de sono, congelamento e flinch; antes da paixão e da paralisia (Beta 103, ordem do Showdown)
   { const cc = confusionCheck(sd, idx);
     if(cc && cc.snapped) dLog(LF.snapOut(dP(idx).name));
     else if(cc && cc.confused) dLog(LF.confused(dP(idx).name));
     else if(cc && cc.hit){ battle._curAtt = { sd, slot: a.slot }; battle._tl.actions.push(Object.assign({ _dblCalc: true }, cc.hit)); dLog(LF.confusionHit(cc.hit)); battle._curAtt = null; S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } }
   { const at = attractBeforeMove(sd, idx); if(at){ at.lines.forEach(t => dLog(t)); if(at.skip){ S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } } }   // Beta 101: paixão (depois da confusão)
+  // Beta 103: paralisia por último (Showdown onBeforeMove: confusão 3 → paixão 2 → paralisia 1)
+  if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
   battle._curAtt = { sd, slot: a.slot };
   { const _st = a.type === 'status-move', _sc = stanceChangeLine(sd, idx, normKey(_st ? (a.move.Name || '') : baseMoveNameFromKey(a.move.moveKey || '')), !_st); if(_sc){ dLog(_sc); (battle._tl.form || (battle._tl.form = {}))[battle._tl.lines.length - 1] = true; } }   // Stance Change (Beta 94: marcada — sem pausa vazia antes da linha)
   const _L0 = battle._tl ? battle._tl.lines.length : 0; battle._upDone = false; battle._mvOk = false; battle._hadTarget = false;
@@ -14466,6 +14519,22 @@ function dStatusAct(a){
     const tIdx0 = tg0 != null && dAlive(o, tg0) ? tg0 : (foeT && !(a.tgt && a.tgt.sd === sd) && dActives(o)[0] ? dActives(o)[0].idx : null);
     if((foeT && tIdx0 != null) || all){ const pg = priorityGuardHolder(att, m.Name, dActives(o).map(x => dP(x.idx))); if(pg) return fail(pg.ability + ' de ' + pg.name); }
     if(foeT && tIdx0 != null && psychicTerrainBlocks(att, m.Name, o, tIdx0, sd)) return fail(LF.psyTerrainBlock(dP(tIdx0).name)); }
+  { // Beta 103: Good as Gold — o alvo (oponente, aliado escolhido, ou o aliado dos golpes One Ally / All Allies / Self/Ally)
+    const rg = moveRangeOf(m, true), foeT = statusTargetsFoe(mk, m) || (mk === 'curse' && hasTypeP(att, 'Ghost'));
+    let gt = null;
+    if(dMoveKind(m, true) !== 'spread'){
+      if(rg === 'ally' || rg === 'allies' || rg === 'selfally'){
+        const al = a.tgt && a.tgt.sd === sd ? S.active[a.tgt.slot] : (rg === 'selfally' ? null : dActives(sd).find(x => x.idx !== idx)?.idx);
+        if(al != null && al !== idx && dAlive(sd, al)) gt = { sd, idx: al };
+      } else if(foeT){
+        let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null, ti = t ? dS(t.sd).active[t.slot] : null;
+        if(ti == null || !dAlive(t.sd, ti)){ const f = dActives(o)[0]; t = f ? { sd: o, slot: f.slot } : null; ti = f ? f.idx : null; }
+        if(t && t.sd === o){ const rd = dRedirFor(o, sd, idx); if(rd != null && dAlive(o, rd)) ti = rd; }
+        if(t && ti != null) gt = { sd: t.sd, idx: ti };
+      }
+    }
+    if(gt && !dS(gt.sd).prot[gt.idx] && !(dS(gt.sd).semis || {})[gt.idx] && goodAsGoldBlocks(att, idx, gt.sd, gt.idx)){ dLog(LF.moveText(att.name, m.Name, LF.statusAbsorbImmune(dP(gt.idx).name, 'Good as Gold'))); return null; }
+  }
   if(mk === 'destiny bond'){ const db = destinyBondUse(sd, idx); if(db.fail) return fail(db.fail); dLog(LF.moveText(att.name, m.Name, db.text)); return null; }
   if(mk === 'perish song'){ const ps = perishSongApply(sd, idx); if(ps.fail) return fail(ps.fail); dLog(LF.moveText(att.name, m.Name, ps.text)); return null; }
   if(mk === 'parting shot'){
@@ -14796,6 +14865,7 @@ function dStatusAct(a){
           if(spv.blocked){ dLog(LF.blocked({ attackerName: att.name, moveName: m.Name, defenderName: tp.name, by: spv.by })); return null; } }
         const tsm = T.semis[tg.idx];
         if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
+        if(goodAsGoldBlocks(att, idx, tg.sd, tg.idx)){ dLog(LF.moveText(att.name, m.Name, LF.statusAbsorbImmune(tp.name, 'Good as Gold'))); return null; }   // Beta 103
         { const ea = electricStatusAbsorb(sd, idx, tg.sd, tg.idx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
         if(pranksterDarkBlocks(a, tp, tg.sd !== sd)){ fail(LF.pranksterDark(tp.name)); return null; }   // Prankster x Dark
         if(subUp(T.subs[tg.idx], att) > 0 && tg.sd !== sd && !SOUND_STAT_MOVES.has(mk)){ fail('o substituto de ' + tp.name + ' bloqueou'); return null; }
@@ -14834,7 +14904,7 @@ function dStatusAct(a){
       const txt = applyStatusPlan(plan, {
         user: { side: sd, name: att.name, wrap: fn => dWith(sd, idx, fn) },
         team: dActives(sd).map(x => ({ side: sd, name: dP(x.idx).name, wrap: fn => dWith(sd, x.idx, fn),
-          immune: (x.idx !== idx && isSoundMove(m.Name) && normKey(dP(x.idx).ability || '') === 'soundproof' && !attackerIgnoresAbility(att)) ? 'Soundproof' : null })),   // Howl: aliado com Soundproof é imune
+          immune: (x.idx !== idx && isSoundMove(m.Name) && normKey(dP(x.idx).ability || '') === 'soundproof' && !attackerIgnoresAbility(att)) ? 'Soundproof' : goodAsGoldBlocks(att, idx, sd, x.idx) ? 'Good as Gold' : null })),   // Howl: aliado com Soundproof é imune
         target: tg ? { side: tg.sd, name: dP(tg.idx).name, wrap: fn => dWith(tg.sd, tg.idx, fn) } : null,
         targetOpts: { ignoreAbility: attackerIgnoresAbility(att), byFoe: !!tg && tg.sd !== sd, src: { sd, idx } }
       });
@@ -15319,7 +15389,7 @@ function dTgtCellsOf(sd, slot){   // os 4 lugares (vivos), na ordem da tela
   const ally = { tsd: sd, slot: allySlot, idx: aIdx != null && dAlive(sd, aIdx) ? aIdx : null, ally: true }, self = { tsd: sd, slot, idx, self: true };
   return { top, bottom: slot === 0 ? [self, ally] : [ally, self] };   // igual à tela: slot 1 à esquerda, slot 2 à direita
 }
-const TGT_ARROW_SVG = '<svg class="dbl-tgt-arw" viewBox="0 0 20 23" aria-hidden="true"><defs><linearGradient id="tgtArwG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a40f"/><stop offset=".55" stop-color="#ead431"/><stop offset="1" stop-color="#f8ec5f"/></linearGradient></defs><path d="M0 0H8.6L20 11.5L8.6 23H0L10.4 11.5Z" fill="url(#tgtArwG)"/></svg>';
+const TGT_ARROW_SVG = '<svg class="dbl-tgt-arw" viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="tgtArwG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff35f"/><stop offset=".45" stop-color="#eeed4d"/><stop offset="1" stop-color="#e2d647"/></linearGradient></defs><path d="M0 0L64 36L0 72V48L22 36L0 24Z" fill="url(#tgtArwG)"/></svg>';   // Beta 103: formato da foto
 function dTargetGridHtml(sd, slot){
   const S = dS(sd), idx = S.active[slot], dd = battle.dd && battle.dd[sd][slot];
   if(idx == null || !dd) return '';
