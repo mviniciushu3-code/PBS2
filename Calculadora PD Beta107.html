@@ -7,6 +7,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 1) VERSÃO: a cada modificação, SUBA a constante APP_VERSION (no código JS).
    Ela atualiza sozinha o título da página e o selo "BETA N". Renomeie também o
    arquivo para "Calculadora PD BetaN.html". Nunca entregue sem subir a versão.
+   TXT DE MUDANÇAS: REGRA ABSOLUTA (Beta 107) — toda versão entregue no GitHub vai SEMPRE junto com o
+   arquivo "Mudanças BetaN.txt" (mesmo N), detalhando em português tudo o que mudou em relação à versão
+   anterior. Sem o txt, a versão não está entregue.
 2) Toda regra/mecânica criada vale para SINGLES e DOUBLES, a menos que o
    usuário diga o contrário.
 3) Animações: HP e log aparecem uma ação por vez (o Modo rápido pula isso).
@@ -66,8 +69,9 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
 19) SITE RESPONSIVO: REGRA ABSOLUTA — celular e desktop. Nenhum botão/barra/menu esticado sem necessidade: no desktop tudo tem
    o tamanho do conteúdo (ex.: Iniciar Batalha, Confirmar, menus). Teste sempre nas duas larguras antes de entregar.
 20) ÍCONES DE STATUS ÚNICOS: REGRA ABSOLUTA (Beta 98/99) — dois ícones de STATUS / CONDIÇÃO (badges ao lado do Pokémon:
-   status não volátil, voláteis, efeitos de campo do Pokémon) NÃO podem ser iguais entre si (nem só trocar a cor). Cada status
-   novo ganha desenho próprio em MONO_ICONS. Botões e menus podem repetir ícone quando a função é praticamente a mesma (ex.: o x
+   status não volátil, voláteis, efeitos de campo do Pokémon) NÃO podem ser iguais entre si (nem só trocar a cor) e (Beta 107)
+   também NÃO podem repetir os ícones de TERRENO, CLIMA e AURA (nem estes entre si). Cada status / terreno / clima / aura
+   novo ganha desenho próprio em MONO_ICONS. Antes de entregar, confira que nenhum desses ícones se repete. Botões e menus podem repetir ícone quando a função é praticamente a mesma (ex.: o x
    de excluir Pokémon / golpe). O raio ⚡︎ de speed (Mais rápido) é insubstituível e inalterável.
 =====================================================================
 -->
@@ -1130,7 +1134,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 106; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 107; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -1434,6 +1438,9 @@ const MONO_ICONS = {
   shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
   wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
   leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/>',
+  leechSeed: '<ellipse cx="9.5" cy="15" rx="5" ry="6.5" transform="rotate(-25 9.5 15)"/><path d="M8 13.5c1 1.6 1.2 3.4.6 5"/><path d="M12.5 9.5C13 6 15 4 18 4c2 0 3 1.3 3 2.8s-1.2 2.6-2.6 2.6c-1.2 0-1.9-.9-1.5-2"/>',   // Beta 107: semente com gavinha enrolada (Leech Seeded) — diferente da folha do Grassy Terrain
+  syrupBomb: '<path d="M8.5 3h7"/><path d="M9.5 3v3L7 8.5V18a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V8.5L14.5 6V3"/><path d="M7 13c1.7 0 1.7 1.6 3.3 1.6S12 13 13.7 13s1.7 1.6 3.3 1.6"/>',   // Beta 107: pote de xarope (Syrup Bomb)
+  aquaRing: '<circle cx="12" cy="14" r="7"/><path d="M12 1.8c-1.2 1.5-1.9 2.6-1.9 3.5a1.9 1.9 0 0 0 3.8 0c0-.9-.7-2-1.9-3.5z"/><path d="M8.5 14a3.5 3.5 0 0 0 3.5 3.5"/>',   // Beta 107: anel de água (Aqua Ring)
   psychic: '<circle cx="12" cy="10" r="7"/><path d="M6 21h12M8.5 16 7 21M15.5 16 17 21"/><path d="M9 8.5a3.2 3.2 0 0 1 3-2.5"/>',   // Beta 98: bola de cristal (antes era igual ao olho)
   mist: '<path d="M4 8h12M2 12h18M6 16h14M4 20h10"/>',
   laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
@@ -2261,6 +2268,7 @@ document.getElementById('fileInput').addEventListener('change', async (e)=>{
         Type1:getCell(dexSheet,M,r)||'', Type2:getCell(dexSheet,N,r)||'',
         Abilities:abilities, AbilityChoice:getCell(dexSheet,S,r),
         Weight:Number(getCell(dexSheet,V,r))||0,
+        Height:undefined,   // Beta 107: atributo oculto Height (altura) — ainda sem valor (não é usado na batalha); indefinido para todos por enquanto
         IsMega:(String(getCell(dexSheet,Z,r)||'').trim().toLowerCase()==='x'),
       };
     }
@@ -2414,6 +2422,7 @@ function rollGender(name){ const r = genderRuleOf(name); return r === 'N' ? 'N' 
 // Garante poke.gender: "(M)" / "(F)" do paste quando vale para a espécie; senão mantém o atual se ainda vale; senão sorteia pela proporção.
 function ensureGender(poke){
   if(poke) poke.level = GAME_LEVEL;   // Beta 104: Level oculto (todos 50 por enquanto)
+  if(poke && !POKE_BALLS.includes(poke.ball)) poke.ball = DEFAULT_POKE_BALL;   // Beta 107: Poké Ball oculta (padrão: Poké Ball)
   if(!poke || !poke.name) return poke;
   const tag = (String(poke.name).match(/\(([MF])\)\s*$/i) || [])[1];
   if(tag){ poke.name = limparNomeParaBusca(poke.name); }   // Beta 101: o gênero é oculto — o "(M)" / "(F)" sai do nome mostrado
@@ -2523,6 +2532,45 @@ function escolherHabilidadeDano(dexEntry){
 //   · HP: floor((2×Base + 31) × L / 100) + L + 10 + SP                   → L 50: Base + 75 + SP
 //   · dano: (floor(2×L/5) + 2) / 50 × Atk × BP / Def + 2                  → L 50: 0,44 (22/50 é o mesmo número em ponto flutuante)
 const GAME_LEVEL = 50;
+// ===== Beta 107 — ATRIBUTOS OCULTOS (Calculadora e batalha; não aparecem na tela por enquanto) =====
+//  · POKÉ BALL: todo Pokémon tem a sua (poke.ball). Por enquanto todos ficam na Poké Ball convencional; a lista já aceita outras
+//    (no futuro entram todos os tipos e os sprites). Valor fora da lista volta para o padrão.
+//  · HEIGHT (altura): fica na Dex junto do Weight (DEX[..].Height), indefinido para todos por enquanto (não é útil na batalha).
+//  · CRY (som da espécie): POKEMON_CRIES abaixo. Quando os sons forem anexados, tocam (de forma opcional: battleCries) quando o
+//    Pokémon ENTRA em campo, MEGA EVOLUI ou é NOCAUTEADO. Sem som cadastrado, nada toca.
+const POKE_BALLS = ['Poké Ball', 'Great Ball', 'Ultra Ball'];
+const DEFAULT_POKE_BALL = 'Poké Ball';
+function heightOf(name){ const d = DEX[normKey(name || '')]; return d ? d.Height : undefined; }
+const POKEMON_CRIES = {};   // espécie (minúsculas, como "charizard" ou "charizard-mega") → URL / data URI do som. Vazio por enquanto.
+let battleCries = true;     // opcional: false = nunca toca
+function cryOf(name){
+  let id = limparNomeParaBusca(name || '').toLowerCase();
+  while(id){ if(POKEMON_CRIES[id]) return POKEMON_CRIES[id]; const c = id.lastIndexOf('-'); if(c < 0) break; id = id.slice(0, c); }   // forma sem som próprio → o da espécie base
+  return null;
+}
+function playCry(name){
+  if(!battleCries) return false;
+  const u = cryOf(name); if(!u) return false;
+  try { const a = new Audio(u); a.volume = 0.6; const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); } catch(e){}
+  return true;
+}
+// Observa o que está na tela (segue a animação do log): Pokémon novo no lugar = entrou; HP chegou a 0 = nocauteado; Mega nova = Mega Evoluiu.
+let __cryPrev = null, __cryN = 0;
+function cryWatch(){
+  if(!battle || !battle.sides){ __cryPrev = null; return; }
+  const now = { _id: battle._cryId }, ev = [], same = __cryPrev && __cryPrev._id === battle._cryId;
+  ['A','B'].forEach(sd => { const S = battle.sides[sd]; if(!S) return;
+    (battle.format === 'doubles' ? (S.active || []) : [S.activePokeIdx]).forEach((i, slot) => {
+      if(i == null) return; const p = battle.sharedPrepared && battle.sharedPrepared[i], k = sd + slot;
+      const c = now[k] = { i, up: S.hp[i] > 0, mega: !!(battle.megaOv && battle.megaOv[i]), name: p ? p.name : '' };
+      const o = same ? __cryPrev[k] : null;
+      if(!o || o.i !== i){ if(c.up) ev.push(c.name); }
+      else if(o.up && !c.up) ev.push(o.name);
+      else if(!o.mega && c.mega && c.up) ev.push(c.name);
+    }); });
+  __cryPrev = now;
+  ev.forEach(n => playCry(n));
+}
 function lvStatBase(base, L){ L = L || GAME_LEVEL; return Math.floor((2 * base + 31) * L / 100) + 5; }
 function lvHpBase(base, L){ L = L || GAME_LEVEL; return Math.floor((2 * base + 31) * L / 100) + L + 10; }
 function lvDmgFactor(L){ L = L || GAME_LEVEL; return (Math.floor(2 * L / 5) + 2) / 50; }
@@ -3751,7 +3799,8 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
     if(old.trapped) nv.trapped = old.trapped;   // Can't Escape passa pelo Baton Pass (texto do usuário)
     if(old.bound) nv.bound = old.bound;         // amarrar e Octolock passam (Showdown: não são noCopy)
     if(old.octolock) nv.octolock = old.octolock;
-    if(old.leech) nv.leech = old.leech;   // Beta 106: Leech Seed passa pelo Baton Pass (mesmo para um Grass)
+    if(old.leech) nv.leech = old.leech;
+    if(old.aquaRing) nv.aquaRing = true;   // Beta 107: Aqua Ring passa pelo Baton Pass (Syrup Bomb não: noCopy)   // Beta 106: Leech Seed passa pelo Baton Pass (mesmo para um Grass)
     if(old.taunt > 0) nv.taunt = old.taunt;   // Taunt passa (Showdown: não é noCopy); Torment não (noCopy)
   }
   const changed = !!(old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
@@ -4008,6 +4057,7 @@ const MUMMY_IMMUNE = new Set([...ABIL_CANT_SUPPRESS, 'mummy']);   // Beta 106: i
 const WANDERING_SPIRIT_FAIL = new Set(['as one','battle bond','comatose','commander','disguise','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','power of alchemy','receiver','rks system','schooling','shields down','stance change','wonder guard','zen mode','zero to hero','gulp missile']);
 const ALCHEMY_FAIL = new Set(['power of alchemy','receiver','trace','forecast','flower gift','multitype','ice face','illusion','wonder guard','zen mode','imposter','stance change','power construct','schooling','comatose','shields down','disguise','rks system','battle bond','wandering spirit','hunger switch','as one','zero to hero','commander','protosynthesis','quark drive','poison puppeteer']);
 function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.traced; v.abil = ab; v.abilSrc = src;
+  delete v.started;   // Beta 107: habilidade nova = efeito de entrada de novo (Showdown setAbility/skillSwap: singleEvent Start), mesmo que seja igual à anterior
   if(normKey(ab || '') === 'truant'){ if(v.lastActTurn === battle.turn) v.truant = true; else delete v.truant; }   // Beta 98: Truant onStart (já agiu neste turno => vadia na próxima)
   refreshBattlePrepared(); }
 // Efeito de entrada da habilidade recebida (clima, terreno, Intimidate), como no Trace. Devolve linhas de log.
@@ -4045,7 +4095,8 @@ function entrainmentCore(aSd, aIdx, tSd, tIdx){
 //    substituto e Protect bloqueiam.
 //  · Doodle: o usuário E o aliado copiam a habilidade do alvo (oponente). Falha se o alvo for 'failroleplay'. Protect não bloqueia.
 //  Ganhar Truant por qualquer um deles segue o onStart do Truant (setFieldAbility).
-const ABIL_FAIL_SKILLSWAP = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','hunger switch','ice face','illusion','multitype','neutralizing gas','poison puppeteer','power construct','protosynthesis','quark drive','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','wonder guard','zen mode','zero to hero']);
+// Beta 107: + Gulp Missile, Orichalcum Pulse e Hadron Engine (lista do usuário; no Showdown essas três podem ser trocadas)
+const ABIL_FAIL_SKILLSWAP = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','gulp missile','hadron engine','hunger switch','ice face','illusion','multitype','neutralizing gas','orichalcum pulse','poison puppeteer','power construct','protosynthesis','quark drive','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','wonder guard','zen mode','zero to hero']);
 const ABIL_FAIL_ROLEPLAY = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','trace','wonder guard','zen mode','zero to hero']);
 const abKeyBase = a => normKey(a || '').replace(/ \(.*\)$/, '');
 function skillSwapApply(aSd, aIdx, tSd, tIdx){
@@ -4547,6 +4598,7 @@ function lumLines(){
     if(heldItem(sd, i) !== 'lum berry') return;
     const st = getStatusOf(sd, i), v = volPeek(sd, i); if(st === 'Healthy' && !(v.confused > 0)) return;
     useItem(sd, i); out.push(LF.lum(battle.sharedPrepared[i].name, lumCure(sd, i)));
+    { const cp = cheekPouchLine(sd, i); if(cp) out.push(cp); }   // Beta 107: Cheek Pouch
   }));
   return out;
 }
@@ -4597,10 +4649,10 @@ function pluckLines(aSd, aIdx, tSd, tIdx){
   const berry = rawItemName(tp);
   if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = ''; unburdenMark(tIdx);
   let heal = 0;
-  if(it === 'lum berry'){ const c = lumCure(aSd, aIdx); if(c.length){ refreshBattlePrepared(); return [LF.pluck(ap.name, tp.name, berry, 0, A.hp[aIdx], ap.hpMax) + ' ' + LF.lum(ap.name, c).replace(/comeu a Lum Berry e /, '')]; } }
+  if(it === 'lum berry'){ const c = lumCure(aSd, aIdx); if(c.length){ refreshBattlePrepared(); const _cp = cheekPouchLine(aSd, aIdx); return [LF.pluck(ap.name, tp.name, berry, 0, A.hp[aIdx], ap.hpMax) + ' ' + LF.lum(ap.name, c).replace(/comeu a Lum Berry e /, '')].concat(_cp ? [_cp] : []); } }
   if(it === 'sitrus berry' && A.hp[aIdx] < ap.hpMax){ const b = A.hp[aIdx]; A.hp[aIdx] = Math.min(ap.hpMax, b + Math.floor(ap.hpMax / (abOf(aSd, aIdx) === 'ripen' ? 2 : 4))); heal = A.hp[aIdx] - b; }
   refreshBattlePrepared();
-  return [LF.pluck(ap.name, tp.name, berry, heal, A.hp[aIdx], ap.hpMax)];
+  { const _line = LF.pluck(ap.name, tp.name, berry, heal, A.hp[aIdx], ap.hpMax), _cp = cheekPouchLine(aSd, aIdx); return _cp ? [_line, _cp] : [_line]; }   // Beta 107: Cheek Pouch
 }
 // Sol extremo: golpe de dano Water falha · Chuva pesada: golpe de dano Fire falha (o PP é gasto). Cloud Nine / Air Lock anulam.
 function primalMoveFail(move){
@@ -4786,7 +4838,9 @@ function condList(side, idx){
   add(v.perish > 0, '🎵', 'Perish Song', 'a contagem cai 1 no fim de cada turno; em 0 é nocauteado. Sair de campo remove a contagem (Baton Pass transfere)', v.perish > 0 ? String(v.perish) : '');
   add(v.trapped && trapSourceOn(v.trapped), '🔒', "Can't Escape", v.trapped ? `${v.trapped.move}: não pode trocar enquanto ${battle.sharedPrepared[v.trapped.idx] ? battle.sharedPrepared[v.trapped.idx].name : 'quem prendeu'} estiver em campo` : '');
   add(v.bound && trapSourceOn(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? (v.bound.turns - 1) + 't' : '');
-  add(!!v.leech, '🌿', 'Leech Seeded', 'perde 1/8 do HP no fim de cada turno e cura quem estiver no lugar de quem semeou; sai ao trocar ou com Rapid Spin / Mortal Spin');
+  add(!!v.aquaRing, icoE('aquaRing'), 'Aqua Ring', 'recupera 1/16 do HP no fim de cada turno (Big Root ×1,3; Heal Block impede); Baton Pass passa');
+  add(!!v.syrup && trapSourceOn(v.syrup), icoE('syrupBomb'), 'Syrup Bomb', 'Spe −1 no fim de cada turno enquanto quem usou estiver em campo', v.syrup ? Math.max(0, v.syrup.turns - 1) + 't' : '');
+  add(!!v.leech, icoE('leechSeed'), 'Leech Seeded', 'perde 1/8 do HP no fim de cada turno e cura quem estiver no lugar de quem semeou; sai ao trocar ou com Rapid Spin / Mortal Spin');
   add(v.octolock && trapSourceOn(v.octolock), '🐙', 'Octolock', 'não pode trocar; Def −1 e SpD −1 no fim de cada turno');
   add(battle.fairyLock === battle.turn, '🧚', 'Fairy Lock', 'ninguém pode trocar neste turno');
   add(v.noRetreat, '⛓️', 'No Retreat', 'não pode trocar por escolha (Shed Shell solta; Ghost troca); não usa No Retreat de novo');
@@ -4899,6 +4953,9 @@ function condToast(text){
 function volBadgesHtml(side, idx){
   const v = volPeek(side, idx), b = [];
   if(v.ingrain) b.push(['🌱', 'Ingrain']);
+  if(v.aquaRing) b.push([icoE('aquaRing'), 'Aqua Ring: recupera 1/16 do HP por turno']);
+  if(v.leech) b.push([icoE('leechSeed'), 'Leech Seeded: perde 1/8 do HP por turno']);
+  if(v.syrup && trapSourceOn(v.syrup)) b.push([icoE('syrupBomb'), `Syrup Bomb: Spe −1 por turno — ${Math.max(0, v.syrup.turns - 1)}t`]);
   if(v.magnetRise > 0) b.push(['🧲', `Magnet Rise — ${v.magnetRise}t`]);
   if(v.tele > 0) b.push(['🪶', `Telekinesis — ${v.tele}t`]);
   if(v.smacked) b.push(['🛬', 'Derrubado ao chão (Smack Down / Thousand Arrows)']);
@@ -5203,6 +5260,7 @@ function sitrusLines(){
     useItem(sd, i);
     const b = S.hp[i]; S.hp[i] = Math.min(p.hpMax, b + Math.floor(p.hpMax / (abOf(sd, i) === 'ripen' ? 2 : 4)));
     out.push({ side: sd, type: 'status-heal', name: p.name, heal: S.hp[i] - b, label: 'Sitrus Berry', hpAfter: S.hp[i], hpMax: p.hpMax });
+    { const b2 = S.hp[i], cp = cheekPouchLine(sd, i); if(cp) out.push({ side: sd, type: 'status-heal', name: p.name, heal: S.hp[i] - b2, label: 'Cheek Pouch', hpAfter: S.hp[i], hpMax: p.hpMax }); }   // Beta 107
   }));
   return out;
 }
@@ -5657,11 +5715,14 @@ function attackerIgnoresAbility(attacker){
   if(attacker && __moldMove && attacker.pokeIdx === __moldMove.idx) return true;
   return ['mold breaker','teravolt','turboblaze'].includes(normKey((attacker && attacker.ability) || ''));
 }
+// Beta 107: golpes com flags.bullet no Showdown (Bulletproof é imune) — lista completa do Showdown
+const BULLET_MOVES = new Set(['acid spray','aura sphere','barrage','beak blast','bullet seed','egg bomb','electro ball','energy ball','focus blast','gyro ball','ice ball','magnet bomb','mist ball','mud bomb','octazooka','pollen puff','pyro ball','rock blast','rock wrecker','searing shot','seed bomb','shadow ball','sludge bomb','syrup bomb','weather ball','zap cannon']);
 // Habilidades que tornam o defensor imune a um tipo (Levitate, Flash Fire, Water Absorb, Dry Skin).
 function abilityTypeImmunity(attacker, defender, moveType, moveKey){
   if(attackerIgnoresAbility(attacker)) return null;
   const ab = normKey(defender.ability || '');
   if(ab === 'soundproof' && isSoundMove(moveKey) && attacker !== defender && attacker.pokeIdx !== defender.pokeIdx) return 'Soundproof';   // não é imune aos próprios golpes sonoros
+  if(ab === 'bulletproof' && BULLET_MOVES.has(normKey(baseMoveNameFromKey(moveKey || '')))) return 'Bulletproof';   // Beta 107: golpes de bala/bomba (Showdown flags.bullet)
   if(moveType === 'Ground' && (ab === 'levitate' || ab === 'eelevate') && normKey(baseMoveNameFromKey(moveKey)) !== 'thousand arrows'){
     // Gravity / Iron Ball / Ingrain / Smack Down tiram a imunidade (o Pokémon fica no chão)
     const _loc = defLocOf(defender);
@@ -6042,14 +6103,15 @@ function fairyLockApply(){
   battle.fairyLock = battle.turn + 1;
   return { text: LF.fairyLock() };
 }
-// ===== Beta 106: LEECH SEED (texto do usuário + Showdown data/moves.ts leechseed) =====
+// ===== Beta 106/107: LEECH SEED (Showdown data/moves.ts leechseed — Beta 107: igual ao Showdown nos 3 pontos) =====
 //  · vol.leech = { sd, slot, turn } = LUGAR de quem semeou (não o Pokémon): cura quem estiver nesse lugar. Lugar vazio ou quem está nele
 //    caído => ninguém perde HP. Já semeado: não pode ser semeado de novo. Grass é imune (ganhar Grass depois não remove). Substituto
 //    bloqueia (quem chama); Protect bloqueia; Magic Bounce reflete; Sap Sipper absorve (SAP_FOE_STATUS).
-//  · Fim do turno (depois do amarrar e do dano de veneno/queimadura): o semeado perde 1/8 do HP máx. (mín. 1); quem está no lugar
-//    recupera esse MESMO valor, mesmo que o semeado tenha menos HP (texto do usuário). Big Root: ×1,3 na cura (ou no dano do Liquid
-//    Ooze), sem aumentar o dano no semeado. Heal Block: o semeado perde HP, mas não há cura (Liquid Ooze não é afetado). Magic Guard
-//    do semeado: nada acontece. Semeado no turno em que entrou e mais rápido que quem semeou: não perde HP nesse turno.
+//  · Fim do turno (Showdown onResidualOrder 8: depois do Ingrain (7), ANTES do veneno (9) e da queimadura (10)): o semeado perde
+//    1/8 do HP máx. (mín. 1); quem está no lugar recupera o HP que o semeado PERDEU de fato (this.damage devolve o dano real).
+//    Big Root: ×1,3 na cura (ou no dano do Liquid Ooze), sem aumentar o dano no semeado. Heal Block: o semeado perde HP, mas não há
+//    cura (Liquid Ooze não é afetado). Magic Guard do semeado: nada acontece. (Beta 107: sem a regra "entrou no turno e é mais
+//    rápido" — ela não existe no Showdown.)
 //  · Sai ao trocar e com Rapid Spin / Mortal Spin; Baton Pass passa (mesmo para um Grass).
 function leechHealerIdx(L){ if(!L || !battle.sides[L.sd]) return null; const S = battle.sides[L.sd]; return battle.format === 'doubles' ? (S.active ? S.active[L.slot] : null) : S.activePokeIdx; }
 function leechSeedApply(aSd, aIdx, aSlot, tSd, tIdx, tSlot){
@@ -6068,16 +6130,65 @@ function leechTick(sd, idx, emit){
   if(abOf(sd, idx) === 'magic guard') return;
   const hIdx = leechHealerIdx(L); if(hIdx == null) return;
   const H = battle.sides[L.sd], hp = battle.sharedPrepared[hIdx]; if(!hp || !(H.hp[hIdx] > 0)) return;
-  const entry = battle.format === 'doubles' ? (S.entry ? S.entry[idx] : 0) : (S.currentEntryTurn || 0);
-  if(L.turn === battle.turn && entry === battle.turn && getEffectiveSpeed(sd, idx) > getEffectiveSpeed(L.sd, hIdx)) return;
   const amt = Math.max(1, Math.floor(p.hpMax / 8)), b = S.hp[idx]; S.hp[idx] = Math.max(0, b - amt);
   let line = LF.leechDrain(p.name, b - S.hp[idx], S.hp[idx], p.hpMax);
-  let give = amt; if(heldItem(L.sd, hIdx) === 'big root') give = Math.trunc((give * 5324 + 2047) / 4096);
+  let give = b - S.hp[idx];   // Beta 107: cura = o HP realmente perdido if(heldItem(L.sd, hIdx) === 'big root') give = Math.trunc((give * 5324 + 2047) / 4096);
   if(abOf(sd, idx) === 'liquid ooze'){ const oz = liquidOozeHit(hp, p, L.sd, hIdx, give); if(oz) line += ' ' + oz.text; }
   else if(volPeek(L.sd, hIdx).healBlock > 0) line += ' ' + LF.leechHealBlock(hp.name);
   else if(H.hp[hIdx] < hp.hpMax){ const hb = H.hp[hIdx]; H.hp[hIdx] = Math.min(hp.hpMax, hb + give); line += ' ' + LF.heal({ name: hp.name, heal: H.hp[hIdx] - hb, label: 'Leech Seed', hpAfter: H.hp[hIdx], hpMax: hp.hpMax }); }
   if(S.hp[idx] <= 0) line += ' ' + LF.faint(p.name);
   emit(line);
+}
+// ===== Beta 107: AQUA RING (Showdown aquaring: onResidualOrder 6 — depois do Leftovers, antes do Ingrain) =====
+//  Usuário fica com vol.aquaRing (falha se já tiver). No fim do turno cura 1/16 do HP máx. (mín. 1); Big Root ×5324/4096;
+//  Heal Block impede a cura (o golpe pode ser usado). Baton Pass passa.
+function aquaRingHealAmount(sd, idx){
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx], v = volPeek(sd, idx);
+  if(!p || !(S.hp[idx] > 0) || !v.aquaRing || v.healBlock > 0 || S.hp[idx] >= p.hpMax) return 0;
+  let h = Math.max(1, Math.floor(p.hpMax / 16));
+  if(heldItem(sd, idx) === 'big root') h = Math.trunc((h * 5324 + 2047) / 4096);
+  return Math.min(h, p.hpMax - S.hp[idx]);
+}
+// ===== Beta 107: BLACK SLUDGE (Showdown blacksludge: onResidualOrder 5, subOrder 4 — junto do Leftovers) =====
+//  Portador Poison: cura 1/16 do HP máx. (mín. 1; Heal Block impede). Não Poison: perde 1/8 (mín. 1; Magic Guard impede).
+function blackSludgeLine(sd, idx){
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx];
+  if(!p || !(S.hp[idx] > 0) || heldItem(sd, idx) !== 'black sludge') return '';
+  if(hasTypeP(p, 'Poison')){
+    if(S.hp[idx] >= p.hpMax || volPeek(sd, idx).healBlock > 0) return '';
+    const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + Math.max(1, Math.floor(p.hpMax / 16)));
+    return LF.heal({ name: p.name, heal: S.hp[idx] - b, label: 'Black Sludge', hpAfter: S.hp[idx], hpMax: p.hpMax });
+  }
+  if(abOf(sd, idx) === 'magic guard') return '';
+  const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.max(1, Math.floor(p.hpMax / 8)));
+  return LF.blackSludgeDmg(p.name, b - S.hp[idx], S.hp[idx], p.hpMax) + (S.hp[idx] <= 0 ? ' ' + LF.faint(p.name) : '');
+}
+// ===== Beta 107: CHEEK POUCH (Showdown cheekpouch: onEatItem) — depois do efeito da Berry, cura 1/3 do HP máx. (mín. 1).
+//  Vale para Berry própria e para a comida do alvo com Bug Bite / Pluck. Heal Block impede; HP cheio: nada.
+function cheekPouchLine(sd, idx){
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx];
+  if(!p || !(S.hp[idx] > 0) || abOf(sd, idx) !== 'cheek pouch' || S.hp[idx] >= p.hpMax || volPeek(sd, idx).healBlock > 0) return '';
+  const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + Math.max(1, Math.floor(p.hpMax / 3)));
+  return LF.heal({ name: p.name, heal: S.hp[idx] - b, label: 'Cheek Pouch', hpAfter: S.hp[idx], hpMax: p.hpMax });
+}
+// ===== Beta 107: SYRUP BOMB (Showdown syrupbomb — efeito secundário 100% "Syrup" na planilha) =====
+//  vol.syrup = { sd, idx (quem usou), turns: 4 }: no fim de cada turno (onResidualOrder 14) a duração cai 1 ANTES do efeito
+//  (Showdown) => Spe −1 em 3 fins de turno, contando o turno em que foi atingido. Acaba na hora se quem usou sair de campo.
+//  Não acumula (já com o efeito: nada). Bulletproof é imune ao golpe (bala); Shield Dust / Covert Cloak / Sheer Force e
+//  substituto impedem o efeito (secundário). Não passa pelo Baton Pass.
+function syrupApply(aSd, aIdx, tSd, tIdx){
+  const v = volOf(tSd, tIdx); if(v.syrup && trapSourceOn(v.syrup)) return '';
+  v.syrup = { sd: aSd, idx: aIdx, turns: 4 };
+  return LF.syrup(battle.sharedPrepared[tIdx].name);
+}
+function syrupTick(sd, idx, emit){
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx], v = volPeek(sd, idx);
+  if(!p || !(S.hp[idx] > 0) || !v.syrup) return;
+  if(!trapSourceOn(v.syrup)){ delete v.syrup; return; }
+  if(--v.syrup.turns <= 0){ delete v.syrup; return; }
+  const src = v.syrup, srcP = battle.sharedPrepared[src.idx];
+  const r = withMon(sd, idx, () => changeStage(sd, 'Spe', -1, { ignoreAbility: srcP ? attackerIgnoresAbility(srcP) : false, byFoe: src.sd !== sd, src: { sd: src.sd, idx: src.idx } }));
+  emit(LF.syrupTick(p.name, fmtStageChange(r)));
 }
 // Fim do turno de UM Pokémon: amarrar (ordem 13) e Octolock (ordem 14). emit(texto) logo depois de cada mudança.
 function bindOctoTick(sd, idx, emit){
@@ -6996,6 +7107,7 @@ function lansatLines(){
     if(!p || heldItem(sd, i) !== 'lansat berry' || !(S.hp[i] > 0) || volPeek(sd, i).pumped) return;
     if(S.hp[i] > Math.floor(p.hpMax / (abOf(sd, i) === 'gluttony' ? 2 : 4))) return;
     useItem(sd, i); const r = pumpApply(sd, i, 2, 'Lansat Berry'); if(r.text) out.push(r.text);
+    { const cp = cheekPouchLine(sd, i); if(cp) out.push(cp); }   // Beta 107: Cheek Pouch
   }));
   return out;
 }
@@ -7615,6 +7727,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     if(key === 'flinch'){ if(battle._flinchOK && !flinchImmune(defender, attackerIgnoresAbility(attacker))){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'syrup'){ if(aS.hp[aS.activePokeIdx] > 0){ const _sy = syrupApply(aSide, aS.activePokeIdx, dSide, dIdx); if(_sy) out.push(_sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ if(applyConfusion(dSide, dIdx, true).ok) out.push(`${defender.name} ficou confuso`); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
     if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(dSide, dIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !attackerIgnoresAbility(attacker))))) return;
@@ -7768,6 +7881,11 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'gravity'){
       if(gravityOn()) return _failS('a Gravity já está ativa');
       return _txtS(activateGravity().join(' '));
+    }
+    if(moveNameKey === 'aqua ring'){   // Beta 107
+      const _v = volOf(action.side, attackerActiveIdx);
+      if(_v.aquaRing) return _failS(attacker.name + ' já está com o Aqua Ring');
+      _v.aquaRing = true; return _txtS(LF.aquaRing(attacker.name));
     }
     if(moveNameKey === 'ingrain'){
       const _v = volOf(action.side, attackerActiveIdx);
@@ -8963,8 +9081,6 @@ function applyEndOfTurnAbilities(turnLog){
     const pr = battle.sharedPrepared[idx];
     if(!pr) continue;
     { const _hv = harvestLine(side, idx); if(_hv) turnLog.actions.push({ side, type: 'note', text: _hv }); }   // Harvest
-    { const _ib = iceBodyHeal(side, idx); if(_ib) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _ib, label: 'Ice Body', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
-    { const _rd = rainDishHeal(side, idx); if(_rd) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _rd, label: 'Rain Dish', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
     if(normKey(pr.ability || '') === 'speed boost' && canChangeStage(side, 'Spe', 1)){
       const _sr = changeStage(side, 'Spe', 1);
       turnLog.actions.push({ side, type: 'ability-boost', name: pr.name, text: 'Speed Boost: ' + fmtStageChange(_sr) });
@@ -9306,15 +9422,21 @@ function runTurn(ctx, startIdx){
   battle.sides.A.endure = false; battle.sides.B.endure = false;
 
   applyEndOfTurnSand(turnLog);
+  ['A','B'].forEach(side => { const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx]; if(!pr || s.hp[idx] <= 0) return;   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
+    { const _ib = iceBodyHeal(side, idx); if(_ib) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _ib, label: 'Ice Body', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
+    { const _rd = rainDishHeal(side, idx); if(_rd) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _rd, label: 'Rain Dish', hpAfter: s.hp[idx], hpMax: pr.hpMax }); } });
   applyEndOfTurnHydration(turnLog);
   ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx, h = grassyHealAmount(sd, i); if(h > 0){ const pr = battle.sharedPrepared[i]; S.hp[i] += h; turnLog.actions.push({ side: sd, type: 'status-heal', name: pr.name, heal: h, label: 'Grassy Terrain', hpAfter: S.hp[i], hpMax: pr.hpMax }); } });   // Grassy Terrain
   applyEndOfTurnLeftovers(turnLog);   // Leftovers
+  ['A','B'].forEach(sd => { const t = blackSludgeLine(sd, battle.sides[sd].activePokeIdx); if(t) turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() }); });   // Beta 107: Black Sludge (junto do Leftovers)
+  ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx, pr = battle.sharedPrepared[i], h = aquaRingHealAmount(sd, i); if(h > 0){ S.hp[i] += h; turnLog.actions.push({ side: sd, type: 'status-heal', name: pr.name, heal: h, label: 'Aqua Ring', hpAfter: S.hp[i], hpMax: pr.hpMax }); } });   // Beta 107: Aqua Ring (6)
   applyEndOfTurnIngrain(turnLog);
+  ['A','B'].forEach(sd => leechTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 107: Leech Seed (Showdown 8: depois do Ingrain, antes do veneno/queimadura)
   applyEndOfTurnStatusDamage(turnLog);
   orbLines().forEach(o => { turnLog.actions.push({ side: o.sd, type: 'note', text: o.text }); if(window._stSnap && window._stSnap[o.sd]) window._stSnap[o.sd][o.idx] = o.st; });   // Flame / Toxic Orb
   applyEndOfTurnCurse(turnLog);
   ['A','B'].forEach(sd => bindOctoTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // amarrar / Octolock
-  ['A','B'].forEach(sd => leechTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 106: Leech Seed (depois do amarrar)
+  ['A','B'].forEach(sd => syrupTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 107: Syrup Bomb (14)
   applyEndOfTurnAbilities(turnLog);
   yawnTickLines().forEach(y => { turnLog.actions.push({ side: y.sd, type: 'note', text: y.text }); if(window._stSnap && window._stSnap[y.sd]) window._stSnap[y.sd][y.idx] = 'Asleep'; });
   roostEnd();   // Beta 104: Roost acaba (o Flying volta)
@@ -10121,6 +10243,10 @@ const LF = {
   cantEscape: n => `<b>${n}</b> não pode mais fugir!`,
   jawLock: (a, t) => `Nem <b>${a}</b> nem <b>${t}</b> podem fugir (Jaw Lock)!`,
   leechSeed: n => `<b>${n}</b> foi semeado!`,
+  blackSludgeDmg: (n, d, hp, max) => `<b>${n}</b> foi ferido pela Black Sludge: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
+  syrup: n => `<b>${n}</b> ficou coberto de xarope!`,
+  syrupTick: (n, ch) => `<b>${n}</b> está coberto de xarope (Syrup Bomb): ${ch}.`,
+  aquaRing: n => `<b>${n}</b> se cercou de um véu de água!`,
   leechDrain: (n, d, hp, max) => `<b>${n}</b> teve o HP sugado pelo Leech Seed: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
   leechHealBlock: n => `<b>${n}</b> não recupera HP (Heal Block).`,
   leechFree: n => `<b>${n}</b> se livrou do Leech Seed!`,
@@ -11229,7 +11355,7 @@ function envSelectHtml(kind){
   return `${_envIc ? `<span class="env-sel-ic">${_envIc.replace(/<\/svg>.*$/s, '</svg>')}</span>` : ''}<select data-manual-env="${kind}" style="font-family:var(--font-mono);font-size:11px;">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">${(kind === 'weather' ? battle.weather : battle.terrain) !== 'none' ? envTurnsText(kind === 'weather' ? battle.weatherInfo : battle.terrainInfo).replace(' · ', '') : ''}</span>`;
 }
 function getAllItemsList(cur){
-  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', "King's Rock", 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
+  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', "King's Rock", 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Black Sludge', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
   return [...set].sort();
 }
 function getAllAbilitiesList(cur){
@@ -11805,6 +11931,7 @@ function presStep(token){
 }
 function renderBattle(){
   if(typeof __bgRun !== 'undefined' && __bgRun) return;   // aba em segundo plano: a animação avança sem desenhar
+  if(battle && !battle._cryId) battle._cryId = ++__cryN;   // Beta 107: identifica a batalha para o Cry
   if(battle) battle._mpCache = null;   // forma Mega "marcada" (PD dos golpes): recalcula a cada desenho
   if(battle && battle.format === 'doubles'){ dRenderPres(); return; }
   if(battle && battle._presentLog){ const tl = battle._presentLog; battle._presentLog = null; queuePresentation(tl); }
@@ -11846,6 +11973,7 @@ function renderBattle(){
   const cont1 = document.getElementById('battleContent'); if(cont1) cont1.classList.add('pres-lock');
 }
 function renderBattleInner(){
+  try { cryWatch(); } catch(e){}   // Beta 107: Cry (entrar em campo / Mega / nocaute)
   updateScoreBar();
   const cont = document.getElementById('battleContent');
   if(!cont) return;
@@ -14361,6 +14489,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'syrup'){ if(dS(sd).hp[idx] > 0){ const sy = syrupApply(sd, idx, tSd, tIdx); if(sy) dLog(sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true); if(c.ok) dLog(c.text); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
     if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(tSd, tIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !attackerIgnoresAbility(att))))) return;
@@ -14735,6 +14864,10 @@ function dStatusAct(a){
   if(mk === 'gravity'){
     if(gravityOn()) return fail('a Gravity já está ativa');
     const gl = activateGravity(); dLog(LF.moveText(att.name, m.Name, gl[0])); gl.slice(1).forEach(t => dLog(t)); return null;
+  }
+  if(mk === 'aqua ring'){   // Beta 107
+    const v = volOf(sd, idx); if(v.aquaRing) return fail(att.name + ' já está com o Aqua Ring');
+    v.aquaRing = true; dLog(LF.moveText(att.name, m.Name, LF.aquaRing(att.name))); return null;
   }
   if(mk === 'ingrain'){
     const v = volOf(sd, idx); if(v.ingrain) return fail(att.name + ' já está enraizado');
@@ -15117,11 +15250,18 @@ function dEndTurn(){
   // dano de status e habilidades
   ['A','B'].forEach(sd => dActives(sd).forEach(({ idx }) => {
     { const sdm = sandDamage(sd, idx); if(sdm){ const q = dP(idx), Q = dS(sd); dLog(LF.weatherDamage(q.name, sdm, Q.hp[idx], q.hpMax)); } }   // tempestade de areia
+    { const q = dP(idx), Q = dS(sd); if(Q.hp[idx] > 0){   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
+      const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: q.name, heal: ib, label: 'Ice Body', hpAfter: Q.hp[idx], hpMax: q.hpMax }));
+      const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: q.name, heal: rd, label: 'Rain Dish', hpAfter: Q.hp[idx], hpMax: q.hpMax })); } }
     { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); }   // Hydration: antes do dano de status
     const S = dS(sd), p = dP(idx), st = getStatusOf(sd, idx); if(S.hp[idx] <= 0) return;
     { const gh = grassyHealAmount(sd, idx); if(gh > 0){ S.hp[idx] += gh; dLog(LF.heal({ name: p.name, heal: gh, label: 'Grassy Terrain', hpAfter: S.hp[idx], hpMax: p.hpMax })); } }   // Grassy Terrain (antes do Leftovers)
     { const lh = leftoversHeal(sd, idx); if(lh) dLog(LF.heal({ name: p.name, heal: lh, label: 'Leftovers', hpAfter: S.hp[idx], hpMax: p.hpMax })); }   // Leftovers (antes do Ingrain)
+    { const bs = blackSludgeLine(sd, idx); if(bs) dLog(bs); if(S.hp[idx] <= 0) return; }   // Beta 107: Black Sludge
+    { const ah = aquaRingHealAmount(sd, idx); if(ah > 0){ S.hp[idx] += ah; dLog(LF.heal({ name: p.name, heal: ah, label: 'Aqua Ring', hpAfter: S.hp[idx], hpMax: p.hpMax })); } }   // Beta 107: Aqua Ring (6)
     { const ih = ingrainHealAmount(sd, idx); if(ih > 0){ S.hp[idx] += ih; dLog(LF.heal({ name: p.name, heal: ih, label: 'Ingrain', hpAfter: S.hp[idx], hpMax: p.hpMax })); } }
+    leechTick(sd, idx, t => dLog(t));   // Beta 107: Leech Seed (Showdown 8: depois do Ingrain, antes do veneno/queimadura)
+    if(S.hp[idx] <= 0) return;
     const mg = normKey(p.ability || '') === 'magic guard', max = p.hpMax; let dmg = 0, heal = 0, label = '';
     if(st === 'Burned'){ dmg = mg ? 0 : Math.floor(max / 16); label = 'queimadura'; }
     else if(st === 'Poisoned' || st === 'Badly Poisoned'){
@@ -15134,12 +15274,10 @@ function dEndTurn(){
     orbLines(sd, idx).forEach(o => dLog(o.text));   // Flame / Toxic Orb (depois do dano de status)
     if(S.hp[idx] > 0 && isCursed(S, idx) && !mg){ const cd = curseTick(p); S.hp[idx] = Math.max(0, S.hp[idx] - cd); const _ct = `${dNm(sd, idx)} sofreu ${cd} de maldição (${S.hp[idx]}/${max})${S.hp[idx] <= 0 ? ' — nocauteado!' : ''}`; dLog(_ct, _ct); }
     if(S.hp[idx] > 0) bindOctoTick(sd, idx, t => dLog(t));   // amarrar / Octolock (depois da maldição; Showdown onResidualOrder 13 e 14)
-    if(S.hp[idx] > 0) leechTick(sd, idx, t => dLog(t));   // Beta 106: Leech Seed (depois do amarrar e do veneno/queimadura)
+    if(S.hp[idx] > 0) syrupTick(sd, idx, t => dLog(t));   // Beta 107: Syrup Bomb (14)
     if(S.hp[idx] <= 0) return;
     const ab = normKey(p.ability || '');
     { const hv = harvestLine(sd, idx); if(hv) dLog(hv); }   // Harvest
-    { const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: p.name, heal: ib, label: 'Ice Body', hpAfter: S.hp[idx], hpMax: max })); }
-    { const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: p.name, heal: rd, label: 'Rain Dish', hpAfter: S.hp[idx], hpMax: max })); }
     if(ab === 'speed boost') dWith(sd, idx, () => { if(canChangeStage(sd, 'Spe', 1)) dLog(`${dNm(sd, idx)} Speed Boost: ${fmtStageChange(changeStage(sd, 'Spe', 1))}.`); });
     if(ab === 'solar power' && sunOnFor(sd, idx) && !weatherEndsThisTurn()){ const b = S.hp[idx], d = Math.min(b, Math.max(1, Math.floor(max / 8))); S.hp[idx] = b - d; dLog(`${dNm(sd, idx)} Solar Power: −${d} HP.${S.hp[idx] <= 0 ? ' Nocauteado!' : ''}`); }
     if(ab === 'dry skin' && !umbrellaOf(sd, idx)){

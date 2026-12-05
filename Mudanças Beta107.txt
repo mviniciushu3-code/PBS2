@@ -1,0 +1,153 @@
+CALCULADORA PD — BETA 107
+Mudanças em relação à Beta 106
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha, exceto os atributos ocultos (item 9), que
+valem para as duas abas.
+
+========================================================================
+1. LEECH SEED AGORA IGUAL AO SHOWDOWN (os 3 pontos da Beta 106)
+========================================================================
+Conferido no código do Showdown. Os três pontos eram mesmo diferentes,
+e agora seguem o Showdown:
+  - Ordem: o Leech Seed vem ANTES do veneno/queimadura (logo depois do
+    Ingrain). Antes vinha depois do amarrar.
+  - Cura: quem cura recebe só o HP que o semeado realmente perdeu.
+    Ex.: semeado com 3 HP perde 3, e quem cura recebe 3 (antes recebia
+    o 1/8 inteiro).
+  - A regra "entrou no turno e é mais rápido que quem semeou" foi
+    removida (não existe no Showdown).
+Novo ícone próprio (veja o item 8).
+
+========================================================================
+2. SYRUP BOMB (efeito novo)
+========================================================================
+  - O alvo fica coberto de xarope: Spe −1 no fim de cada turno, 3 vezes
+    (contando o turno em que foi atingido).
+  - Acaba na hora se quem usou sair de campo.
+  - Não acumula: quem já está com o efeito não recomeça a contagem.
+  - Não passa pelo Baton Pass.
+  - Shield Dust / Covert Cloak / Sheer Force / substituto impedem
+    (é efeito secundário).
+  - Mirror Armor, Clear Body e afins funcionam na queda de Spe.
+  - Ícone próprio nas condições (pote de xarope), com os turnos
+    restantes.
+
+========================================================================
+3. BULLETPROOF (novo na batalha)
+========================================================================
+O Bulletproof não fazia nada na batalha. Agora deixa imune aos 26 golpes
+de bala/bomba do Showdown:
+  Acid Spray, Aura Sphere, Barrage, Beak Blast, Bullet Seed, Egg Bomb,
+  Electro Ball, Energy Ball, Focus Blast, Gyro Ball, Ice Ball,
+  Magnet Bomb, Mist Ball, Mud Bomb, Octazooka, Pollen Puff, Pyro Ball,
+  Rock Blast, Rock Wrecker, Searing Shot, Seed Bomb, Shadow Ball,
+  Sludge Bomb, Syrup Bomb, Weather Ball, Zap Cannon
+Mold Breaker e afins ignoram.
+
+========================================================================
+4. AQUA RING (novo)
+========================================================================
+  - O usuário fica cercado por um véu de água. Usar de novo falha.
+  - No fim de cada turno recupera 1/16 do HP máximo (mínimo 1), já no
+    turno em que foi usado.
+  - Big Root: ×1,3 na cura.
+  - Heal Block: o golpe pode ser usado, mas não cura.
+  - Passa pelo Baton Pass. Sai ao trocar.
+  - Ordem (Showdown): depois do Leftovers / Black Sludge e antes do
+    Ingrain.
+  - Ícone próprio nas condições (anel com gota).
+
+========================================================================
+5. BLACK SLUDGE (novo)
+========================================================================
+  - Portador do tipo Poison: recupera 1/16 do HP máximo (mínimo 1) no
+    fim do turno. Heal Block impede.
+  - Portador de outro tipo: perde 1/8 do HP máximo (mínimo 1).
+    Magic Guard impede.
+  - Acontece no mesmo momento do Leftovers.
+  - Entrou na lista de itens do modo edição.
+  Obs.: no Champions (Showdown) o Black Sludge ainda é "Past", mas foi
+  adicionado a pedido.
+
+========================================================================
+6. CHEEK POUCH (novo)
+========================================================================
+  - Depois de comer uma Berry, recupera 1/3 do HP máximo (além do
+    efeito da Berry).
+  - Vale para Sitrus, Lum e Lansat, e para a Berry roubada com
+    Bug Bite / Pluck.
+  - Heal Block impede. HP cheio: nada.
+  Obs.: Fling e Natural Gift não existem na batalha ainda.
+
+========================================================================
+7. RAIN DISH E ICE BODY
+========================================================================
+Já existiam e estavam certos (1/16 do HP; Heal Block impede).
+Mudou só a ordem, igual ao Showdown: agora curam no passo do clima
+(logo depois do dano de areia), antes do Leftovers. Antes vinham bem
+no final.
+Ice Body: não há granizo no jogo (só neve), então não existe dano de
+granizo para ignorar.
+
+========================================================================
+8. SKILL SWAP
+========================================================================
+  - A lista de falha agora tem também: Gulp Missile, Orichalcum Pulse e
+    Hadron Engine (lista do usuário).
+    Diferença em relação ao Showdown: lá essas três PODEM ser trocadas.
+    Também continua na lista o Embody Aspect (o Showdown também falha
+    nele; não estava na lista do usuário).
+  - Habilidades iguais: funciona (Gen 6+).
+  - CORRIGIDO: ao trocar, a habilidade nova sempre ativa o efeito de
+    entrada, mesmo que seja igual à anterior. Ex.: Intimidate x
+    Intimidate agora ativa nos dois (antes só ativava um). A do usuário
+    ativa primeiro.
+    Diferença em relação ao Showdown: no Showdown a do alvo ativa
+    primeiro.
+  - Acerta sempre; as habilidades voltam ao normal ao trocar de
+    Pokémon.
+  Obs.: essa correção vale para toda troca de habilidade (Role Play,
+  Entrainment, Doodle, etc.).
+
+========================================================================
+9. ATRIBUTOS OCULTOS (Calculadora e batalha)
+========================================================================
+  - POKÉ BALL: todo Pokémon tem uma. Por padrão, Poké Ball. A lista já
+    tem Poké Ball, Great Ball e Ultra Ball (os outros tipos e sprites
+    entram no futuro).
+  - HEIGHT: registrado na Dex junto do Weight. Indefinido para todos
+    por enquanto.
+  - CRY: estrutura pronta para o som de cada espécie. Quando os sons
+    forem anexados, tocam (de forma opcional) quando o Pokémon entra em
+    campo, Mega Evolui ou é nocauteado. Formas sem som próprio usam o da
+    espécie base. Ainda não há nenhum som, então nada toca.
+Nada disso aparece na tela.
+
+========================================================================
+10. ÍCONES ÚNICOS (regra 20 ampliada)
+========================================================================
+  - O ícone do Leech Seeded era a mesma folha do Grassy Terrain. Agora
+    é uma semente com gavinha, próprio.
+  - Ícones novos: Leech Seeded, Syrup Bomb e Aqua Ring.
+  - Regra 20 ampliada: os ícones de condição/status não podem repetir
+    os de terreno, clima ou aura (nem estes entre si). Conferido por
+    programa: nenhum desenho repetido.
+
+========================================================================
+11. REGRAS NO ARQUIVO
+========================================================================
+  - Nova regra absoluta: toda versão enviada ao GitHub vai junto com
+    o "Mudanças BetaN.txt".
+  - Regra 20 ampliada (item 10).
+
+========================================================================
+12. BUG: CLIQUE NO GOLPE NÃO ABRE A TELA (RES e PD desligados)
+========================================================================
+Não foi possível reproduzir. Testado com RES e PD desligados, em
+Singles e Doubles, no PC e no celular (clique e toque):
+  - antes, durante e depois da animação do turno;
+  - golpes de dano e de status (Swords Dance, Leech Seed,
+    Helping Hand, Protect).
+A tela de alvos abriu em todos os casos. Precisa dos passos exatos
+(qual golpe, qual lado, o que foi feito antes) para corrigir.
