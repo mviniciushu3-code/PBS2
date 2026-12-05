@@ -1,0 +1,46 @@
+CALCULADORA PD — BETA 109
+Mudanças em relação à Beta 108
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MOLD BREAKER x IMUNIDADES A STATUS (corrigido, igual ao Showdown)
+========================================================================
+Na Beta 108 eu escrevi que o Mold Breaker não passava por nenhuma
+imunidade a status. Estava errado: nos golpes de status (Will-O-Wisp,
+Thunder Wave, Toxic, Sleep Powder...) ele já passava; nos efeitos
+secundários (Scald, Nuzzle, Fire Fang...) não passava. Agora segue o
+Showdown nos dois casos.
+
+Vale para Mold Breaker, Teravolt e Turboblaze (e golpes que ignoram
+habilidade).
+
+a) O Mold Breaker ignora estas habilidades do alvo (são "quebráveis"
+   no Showdown):
+   Water Veil, Water Bubble, Thermal Exchange, Limber, Insomnia,
+   Vital Spirit, Immunity, Pastel Veil, Magma Armor, Sweet Veil,
+   Leaf Guard, Purifying Salt e Shield Dust.
+   Ex.: Scald com Mold Breaker em Shield Dust agora pode queimar.
+
+b) Mas a habilidade cura o status NA HORA (Showdown: onUpdate):
+   "X agora está Burned." + "O Water Veil de X curou a queimadura!"
+     - Water Veil / Water Bubble / Thermal Exchange: queimadura
+     - Limber: paralisia
+     - Insomnia / Vital Spirit: sono
+     - Immunity / Pastel Veil: envenenamento
+     - Magma Armor: congelamento
+   Na prática o alvo fica sem status, igual ao Showdown.
+   Purifying Salt, Shield Dust, Sweet Veil e Leaf Guard não curam:
+   o status fica.
+
+c) A mesma cura vale ao GANHAR a habilidade já com o status
+   (Skill Swap, Role Play, Entrainment, Doodle...). Na Beta 108 só o
+   Water Bubble fazia isso; agora todas as da lista acima.
+
+d) CORRIGIDO: Comatose NÃO é quebrável no Showdown. Antes o Mold
+   Breaker conseguia dar status num Pokémon com Comatose; agora não
+   consegue mais.
+
+Diferença que continua: o Pastel Veil de um ALIADO ainda não protege
+dos efeitos secundários (só dos golpes de status).

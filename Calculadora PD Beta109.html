@@ -1134,7 +1134,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 108; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 109; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -4065,7 +4065,7 @@ function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.t
   refreshBattlePrepared(); }
 // Efeito de entrada da habilidade recebida (clima, terreno, Intimidate), como no Trace. Devolve linhas de log.
 function abilityGainLines(sd, idx){
-  return abilityStartChanges(sd, idx, false).map(c => c.type === 'weather-change' ? LF.weatherChange(c.name, c.weather) : c.type === 'terrain-change' ? LF.terrainChange(c.name, c.terrain) : c.text).filter(Boolean).concat(obliviousCureLines(sd, idx), waterBubbleCureLines(sd, idx));   // Beta 101: Oblivious cura paixão / Taunt
+  return abilityStartChanges(sd, idx, false).map(c => c.type === 'weather-change' ? LF.weatherChange(c.name, c.weather) : c.type === 'terrain-change' ? LF.terrainChange(c.name, c.terrain) : c.text).filter(Boolean).concat(obliviousCureLines(sd, idx), abilityStatusCureLines(sd, idx));   // Beta 101: Oblivious cura paixão / Taunt
 }
 // Entrainment: o alvo recebe a habilidade do usuário. Magic Bounce reflete (a menos que o usuário ignore habilidades,
 // ex. Mold Breaker): aí quem usou recebe a habilidade de quem refletiu. Devolve { text, extra } ou { fail }.
@@ -7024,12 +7024,18 @@ function attractBeforeMove(sd, idx){
   return { lines, skip: true };
 }
 // Oblivious ganho no meio da batalha: a Mental Herb (se houver) age primeiro; depois o Oblivious cura paixão e Taunt.
-// Beta 108 — Water Bubble (Showdown onUpdate): queimado com Water Bubble (ex.: recebeu a habilidade por Skill Swap) é curado na hora.
-function waterBubbleCureLines(sd, idx){
-  const p = battle.sharedPrepared[idx]; if(!p || normKey(p.ability || '') !== 'water bubble' || getStatusOf(sd, idx) !== 'Burned') return [];
-  battle.sides[sd].status[idx] = 'Healthy';
+// Beta 109 — habilidades que curam o próprio status na hora (Showdown onUpdate → cureStatus): acontece quando o status passou pelo
+//  Mold Breaker ou quando a habilidade foi recebida já com o status (Skill Swap, Role Play, Entrainment...).
+const ABILITY_STATUS_CURE = { 'water veil': ['Burned'], 'water bubble': ['Burned'], 'thermal exchange': ['Burned'], 'limber': ['Paralyzed'],
+  'insomnia': ['Asleep'], 'vital spirit': ['Asleep'], 'immunity': ['Poisoned', 'Badly Poisoned'], 'pastel veil': ['Poisoned', 'Badly Poisoned'], 'magma armor': ['Frozen'] };
+const STATUS_CURE_TXT = { Burned: 'a queimadura', Paralyzed: 'a paralisia', Asleep: 'o sono', Poisoned: 'o envenenamento', 'Badly Poisoned': 'o envenenamento', Frozen: 'o congelamento' };
+function abilityStatusCureLines(sd, idx){
+  const p = battle.sharedPrepared[idx]; if(!p) return [];
+  const st = getStatusOf(sd, idx), L = ABILITY_STATUS_CURE[normKey(p.ability || '')];
+  if(!L || !L.includes(st)) return [];
+  const S = battle.sides[sd]; S.status[idx] = 'Healthy'; if(S.toxicCounter) S.toxicCounter[idx] = 0; if(S.sleepCounter) S.sleepCounter[idx] = 0; if(S.restSleep) delete S.restSleep[idx];
   if(window._stSnap && window._stSnap[sd] && battle.format !== 'doubles') window._stSnap[sd][idx] = 'Healthy';
-  return [LF.waterBubbleCure(p.name)];
+  return [LF.abilityStatusCure(p.name, p.ability, STATUS_CURE_TXT[st] || 'o status')];
 }
 function obliviousCureLines(sd, idx){
   const p = battle.sharedPrepared[idx]; if(!p || normKey(p.ability || '') !== 'oblivious') return [];
@@ -7184,7 +7190,7 @@ function statusBlockReason(sd, idx, st, att){
   const p = battle.sharedPrepared[idx]; if(!p) return 'sem alvo';
   if(getStatusOf(sd, idx) !== 'Healthy') return p.name + ' já tem um status';
   const ig = !!att && attackerIgnoresAbility(att), ab = abOf(sd, idx), T = typesOfP(p);
-  if(!ig && ['comatose','purifying salt'].includes(ab)) return p.name + ' tem ' + p.ability;
+  if(ab === 'comatose' || (!ig && ab === 'purifying salt')) return p.name + ' tem ' + p.ability;   // Beta 109: Comatose não é quebrável
   if(battle.terrain === 'misty' && battleGroundedIdx(sd, idx)) return 'o Misty Terrain impede';
   if(!ig && leafGuardBlocks(sd, idx)) return 'Leaf Guard no sol';
   if(st === 'Burned'){
@@ -7219,7 +7225,8 @@ function statusMoveApply(aSd, aIdx, tSd, tIdx, m){
   }
   const r = statusBlockReason(sd, i, st, sd === aSd && i === aIdx ? null : ap); if(r) return { fail: pre + r };
   setStatusNow(sd, i, st);
-  return { text: pre + LF.statusGain({ name: p.name, newStatus: st, oldStatus: 'Healthy' }) };
+  const _cu = abilityStatusCureLines(sd, i);   // Beta 109: Mold Breaker passou pela imunidade => a habilidade cura na hora (Showdown onUpdate)
+  return { text: pre + LF.statusGain({ name: p.name, newStatus: st, oldStatus: 'Healthy' }) + (_cu.length ? ' ' + _cu.join(' ') : '') };
 }
 function sleepMoveApply(aSd, aIdx, tSd, tIdx, mvName){ return statusMoveApply(aSd, aIdx, tSd, tIdx, { Name: mvName }); }
 // Toxic usado por Pokémon Poison: nunca erra (nem contra semi-invulnerável)
@@ -7241,7 +7248,7 @@ function sleepBlockReason(sd, idx, att){
   const p = battle.sharedPrepared[idx]; if(!p) return 'sem alvo';
   if(getStatusOf(sd, idx) !== 'Healthy') return p.name + ' já tem um status';
   const ig = !!att && attackerIgnoresAbility(att), ab = abOf(sd, idx);
-  if(!ig && ['insomnia','vital spirit','comatose','purifying salt'].includes(ab)) return p.name + ' tem ' + p.ability;
+  if(ab === 'comatose' || (!ig && ['insomnia','vital spirit','purifying salt'].includes(ab))) return p.name + ' tem ' + p.ability;   // Beta 109: Comatose não é quebrável
   if(!ig && sweetVeilOn(sd)) return 'Sweet Veil';
   if(['electric','misty'].includes(battle.terrain) && battleGroundedIdx(sd, idx)) return 'o terreno impede o sono';
   if(!ig && leafGuardBlocks(sd, idx)) return 'Leaf Guard no sol';
@@ -7743,16 +7750,17 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
   if(sheerForceOn(attacker, moveInfo)) return out;   // Sheer Force: remove os efeitos secundários (o BP Mod ×1,3 vem da Calculadora)
   const aSide = action.side, dSide = aSide === 'A' ? 'B' : 'A';
   const aS = battle.sides[aSide], dS = battle.sides[dSide], dIdx = dS.activePokeIdx;
-  const blocked = normKey(defender.ability || '') === 'shield dust' || normKey(defender.item || '') === 'covert cloak';
+  const _ig = attackerIgnoresAbility(attacker);   // Beta 109: Mold Breaker ignora Shield Dust e as imunidades quebráveis (Showdown flags.breakable)
+  const blocked = (normKey(defender.ability || '') === 'shield dust' && !_ig) || normKey(defender.item || '') === 'covert cloak';
   const serene = normKey(attacker.ability || '') === 'serene grace';
-  const dT = typesOfP(defender), dAb = normKey(defender.ability || '');
+  const dT = typesOfP(defender), dAb = normKey(defender.ability || ''), bAb = _ig ? '' : dAb;
   const IMM = {
-    Burned: () => dT.includes('Fire') || ['water veil','water bubble','thermal exchange','comatose'].includes(dAb),
-    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),
-    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
-    Paralyzed: () => dT.includes('Electric') || ['limber','comatose'].includes(dAb),
-    Frozen: () => dT.includes('Ice') || ['magma armor','comatose'].includes(dAb) || sunOnFor(dSide, dIdx),   // sol: não congela
-    Asleep: () => ['insomnia','vital spirit','sweet veil','comatose'].includes(dAb)
+    Burned: () => dT.includes('Fire') || dAb === 'comatose' || ['water veil','water bubble','thermal exchange'].includes(bAb),   // Beta 109: Mold Breaker ignora (Comatose não)
+    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb),
+    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
+    Paralyzed: () => dT.includes('Electric') || dAb === 'comatose' || bAb === 'limber',
+    Frozen: () => dT.includes('Ice') || dAb === 'comatose' || bAb === 'magma armor' || sunOnFor(dSide, dIdx),   // sol: não congela
+    Asleep: () => dAb === 'comatose' || ['insomnia','vital spirit','sweet veil'].includes(bAb)
   };
   const STAT = STAGE_NAME_MAP;
   (_ov || moveInfo.SecEffects).forEach(({ chance, effect }) => {
@@ -7776,8 +7784,9 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     if(key === 'syrup'){ if(aS.hp[aS.activePokeIdx] > 0){ const _sy = syrupApply(aSide, aS.activePokeIdx, dSide, dIdx); if(_sy) out.push(_sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ if(applyConfusion(dSide, dIdx, true).ok) out.push(`${defender.name} ficou confuso`); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
-    if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(dSide, dIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !attackerIgnoresAbility(attacker))))) return;
+    if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || (!_ig && leafGuardBlocks(dSide, dIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !_ig)))) return;
     dS.status[dIdx] = st; if(st === 'Badly Poisoned') dS.toxicCounter[dIdx] = 0; if(st === 'Asleep'){ dS.sleepCounter[dIdx] = 0; if(dS.restSleep) delete dS.restSleep[dIdx]; }
+    { const cu = abilityStatusCureLines(dSide, dIdx); if(cu.length){ out.push(LF.statusGain({ name: defender.name, newStatus: st, oldStatus: 'Healthy' })); cu.forEach(t => out.push(t)); } }   // Beta 109: passou pelo Mold Breaker => a habilidade cura na hora
   });
   return out;
 }
@@ -10310,7 +10319,7 @@ const LF = {
   octolockTick: (n, t) => `Octolock: <b>${n}</b> ${t}.`,
   fairyLock: () => `Ninguém poderá fugir durante o próximo turno (Fairy Lock)!`,
   healBlockCant: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Heal Block!`,
-  waterBubbleCure: n => `O Water Bubble de <b>${n}</b> curou a queimadura!`,
+  abilityStatusCure: (n, ab, what) => `O ${ab} de <b>${n}</b> curou ${what}!`,
   telepathy: n => `<b>${n}</b> evita os ataques do Pokémon aliado!`,
   floralHeal: (n, h, hp, max) => `<b>${n}</b> recuperou ${h} HP (${hp}/${max}).`,
   terrainRemoved: t => `O terreno <b>${terrainLabel(t)}</b> foi destruído!`,
@@ -14525,16 +14534,17 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
   if(!info || (!ov && (!info.SecondaryEffect || !info.SecEffects || !info.SecEffects.length))) return;
   const att = dP(idx), def = dP(tIdx), T = dS(tSd);
   if(sheerForceOn(att, info)) return;   // Sheer Force: remove os efeitos secundários (o BP Mod ×1,3 vem da Calculadora)
-  const blocked = normKey(def.ability || '') === 'shield dust' || normKey(def.item || '') === 'covert cloak';
+  const _ig = attackerIgnoresAbility(att);   // Beta 109: Mold Breaker ignora Shield Dust e as imunidades quebráveis (Showdown flags.breakable)
+  const blocked = (normKey(def.ability || '') === 'shield dust' && !_ig) || normKey(def.item || '') === 'covert cloak';
   const serene = normKey(att.ability || '') === 'serene grace';
-  const dT = typesOfP(def), dAb = normKey(def.ability || '');
+  const dT = typesOfP(def), dAb = normKey(def.ability || ''), bAb = _ig ? '' : dAb;
   const IMM = {
-    Burned: () => dT.includes('Fire') || ['water veil','water bubble','thermal exchange','comatose'].includes(dAb),
-    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),
-    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || ['immunity','pastel veil','comatose'].includes(dAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
-    Paralyzed: () => dT.includes('Electric') || ['limber','comatose'].includes(dAb),
-    Frozen: () => dT.includes('Ice') || ['magma armor','comatose'].includes(dAb) || sunOnFor(tSd, tIdx),   // sol: não congela
-    Asleep: () => ['insomnia','vital spirit','sweet veil','comatose'].includes(dAb),
+    Burned: () => dT.includes('Fire') || dAb === 'comatose' || ['water veil','water bubble','thermal exchange'].includes(bAb),   // Beta 109: Mold Breaker ignora (Comatose não)
+    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb),
+    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
+    Paralyzed: () => dT.includes('Electric') || dAb === 'comatose' || bAb === 'limber',
+    Frozen: () => dT.includes('Ice') || dAb === 'comatose' || bAb === 'magma armor' || sunOnFor(tSd, tIdx),   // sol: não congela
+    Asleep: () => dAb === 'comatose' || ['insomnia','vital spirit','sweet veil'].includes(bAb),
   };
   const STAT = STAGE_NAME_MAP;
   (ov || info.SecEffects).forEach(({ chance, effect }) => {
@@ -14558,8 +14568,9 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     if(key === 'syrup'){ if(dS(sd).hp[idx] > 0){ const sy = syrupApply(sd, idx, tSd, tIdx); if(sy) dLog(sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true); if(c.ok) dLog(c.text); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
-    if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || leafGuardBlocks(tSd, tIdx) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !attackerIgnoresAbility(att))))) return;
+    if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || (!_ig && leafGuardBlocks(tSd, tIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !_ig)))) return;
     dSetStatus(tSd, tIdx, st);
+    abilityStatusCureLines(tSd, tIdx).forEach(t => dLog(t));   // Beta 109: passou pelo Mold Breaker => a habilidade cura na hora
   });
 }
 function dHit(a, tSd, tIdx, o){
