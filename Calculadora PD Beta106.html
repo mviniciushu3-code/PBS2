@@ -225,6 +225,10 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
     .cond-tip{ position:fixed; z-index:500; display:none; max-width:min(320px, calc(100vw - 16px)); background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:12px/1.4 var(--font-mono); box-shadow:0 6px 18px rgba(0,0,0,.35); pointer-events:none; }
   .bt-build-row svg{ width:14px; height:14px; vertical-align:middle; }
   .bt-build-row{ display:flex; gap:6px; justify-content:center; margin-top:8px; }
+  .bt-build-box{ position:relative; }
+  .bt-build-box .bt-build-pre{ padding-right:40px; }
+  .bt-build-copy{ position:absolute; top:6px; right:6px; padding:4px 6px; line-height:0; }
+  .bt-build-copy svg{ width:14px; height:14px; }
   .bt-build-pre{ margin:6px 0 0; padding:8px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font:11px/1.5 var(--font-mono); white-space:pre-wrap; text-align:left; user-select:text; }
   .cond-img{ width:1.35em; height:1.35em; vertical-align:middle; image-rendering:pixelated; object-fit:contain; filter:grayscale(1) brightness(1.25) contrast(1.1); }
   body.light .cond-img{ filter:grayscale(1) brightness(.7) contrast(1.2); }
@@ -573,7 +577,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-pvp-cards{ display:grid; grid-template-columns:1fr 1fr; gap:12px; min-width:0; }
   .battle-log-col{ display:flex; flex-direction:column; gap:6px; min-width:0; }
   .battle-log-scroll{ max-height: 640px; overflow-y:auto; }
-  .battle-log-scroll.compact{ max-height: 200px; }
+  .battle-log-scroll.compact{ max-height: 200px; height: 200px; }   /* Beta 106: o log reduzido já começa no tamanho máximo */
   #battleContent.pres-lock{ }  /* a interação continua liberada durante a animação (ver REGRA 13) */
   .beta-badge{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--amber); color:#1a1305; font-weight:700; font-size:10px; letter-spacing:.08em; vertical-align:middle; }
   #battleContent.pres-lock .battle-toolbar{ pointer-events:auto; }
@@ -593,7 +597,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
     .battle-pvp-layout{ grid-template-columns:1fr; }
     .battle-pvp-cards{ grid-template-columns:1fr; }
     .battle-log-scroll{ max-height: 280px; }
-    .battle-log-scroll.compact{ max-height: 120px; }
+    .battle-log-scroll.compact{ max-height: 120px; height: 120px; }
   }
 
   .battle-preview-box{ margin-top:10px; padding:12px 14px; border-top:1px dashed var(--line); font-family:var(--font-mono); font-size:13px; color:var(--text-dim); line-height:1.7; text-align:center; position:relative; }
@@ -917,7 +921,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-dbl-layout.is-singles.log-right>.dbl-log{align-self:stretch;height:0;min-height:100%;display:flex;flex-direction:column;}
   .battle-dbl-layout.is-singles.log-right .battle-log-col{flex:1 1 auto;min-height:0;}
   .battle-dbl-layout.is-singles.log-right .battle-log-scroll{flex:1 1 auto;min-height:0;max-height:none;}
-  .battle-dbl-layout.is-singles.log-right .battle-log-scroll.compact{flex:0 1 auto;max-height:200px;}
+  .battle-dbl-layout.is-singles.log-right .battle-log-scroll.compact{flex:0 0 auto;max-height:200px;height:200px;}
   /* Beta 73: log à direita e REDUZIDO: a coluna fica centralizada na altura (meio dos dois cards) */
   .battle-dbl-layout.is-singles.log-right .battle-log-col:has(.battle-log-scroll.compact){display:flex;flex-direction:column;justify-content:center;}
 }
@@ -926,7 +930,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-dbl-layout.log-right>.dbl-log{align-self:stretch;height:0;min-height:100%;display:flex;flex-direction:column;}
   .battle-dbl-layout.log-right .battle-log-col{flex:1 1 auto;min-height:0;}
   .battle-dbl-layout.log-right .battle-log-scroll{flex:1 1 auto;min-height:0;max-height:none;}
-  .battle-dbl-layout.log-right .battle-log-scroll.compact{flex:0 1 auto;max-height:200px;}
+  .battle-dbl-layout.log-right .battle-log-scroll.compact{flex:0 0 auto;max-height:200px;height:200px;}
   /* LOG NO MEIO (Doubles): os cards mantêm a MESMA largura do modo "log à direita" (não esticam). */
   .battle-dbl-layout.log-mid:not(.is-singles){align-items:center;}
   .battle-dbl-layout.log-mid:not(.is-singles)>*{width:100%;max-width:min(740px, calc(100% - 352px));}
@@ -936,7 +940,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-dbl-layout:not(.is-singles) .battle-log{overflow-wrap:anywhere;overflow-x:auto;}
   /* Log reduzido à direita: centralizado na altura dos cards e bem maior */
   .battle-dbl-layout.log-right:not(.is-singles) .battle-log-col:has(.battle-log-scroll.compact){justify-content:center;}
-  .battle-dbl-layout.log-right:not(.is-singles) .battle-log-scroll.compact{min-height:340px;max-height:460px;}
+  .battle-dbl-layout.log-right:not(.is-singles) .battle-log-scroll.compact{min-height:340px;max-height:460px;height:460px;}
   /* Doubles desktop (Beta67): cards mais estreitos SEM distorcer — grades sempre em 2 colunas, fontes um pouco menores e sem quebra de linha */
   .battle-dbl-layout:not(.is-singles) .battle-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .battle-dbl-layout:not(.is-singles) .battle-actions-grid.moves-grid > *{flex:0 0 calc(50% - 3px);}
@@ -1126,7 +1130,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 105; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 106; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -3601,7 +3605,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['leech seed','mean look','block','spider web','octolock','floral healing','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3747,6 +3751,7 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
     if(old.trapped) nv.trapped = old.trapped;   // Can't Escape passa pelo Baton Pass (texto do usuário)
     if(old.bound) nv.bound = old.bound;         // amarrar e Octolock passam (Showdown: não são noCopy)
     if(old.octolock) nv.octolock = old.octolock;
+    if(old.leech) nv.leech = old.leech;   // Beta 106: Leech Seed passa pelo Baton Pass (mesmo para um Grass)
     if(old.taunt > 0) nv.taunt = old.taunt;   // Taunt passa (Showdown: não é noCopy); Torment não (noCopy)
   }
   const changed = !!(old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
@@ -3835,7 +3840,7 @@ function neutralizingGasSuppresses(pokeIdx){
   }));
 }
 const TRACE_UNCOPYABLE = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','gulp missile','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','teraform zero','tera shell','tera shift','trace','zen mode','zero to hero']);
-const GASTRO_FAIL = new Set(['multitype','stance change','schooling','comatose','shields down','disguise','rks system','battle bond','power construct','ice face','gulp missile','as one','zero to hero','commander']);
+const GASTRO_FAIL = ABIL_CANT_SUPPRESS;   // Beta 106: igual ao Showdown (habilidades cantsuppress + exceções do golpe)
 // Trace: copia a habilidade de um oponente adjacente aleatório (que possa ser copiada). Devolve o texto ou ''.
 function tryTrace(sd, idx){
   const p = battle.sharedPrepared[idx], S = battle.sides[sd];
@@ -3991,15 +3996,15 @@ function gastroAcidApply(aSd, aIdx, tSd, tIdx, attIgnores){
   if(normKey(tp.ability || '') === 'magic bounce' && !attIgnores){ sd = aSd; i = aIdx; pre = `<b>${tp.name}</b> refletiu o Gastro Acid com Magic Bounce! `; }
   const q = battle.sharedPrepared[i], ab = normKey(q.ability || ''), v = volOf(sd, i);
   if(!ab || v.gastro) return { fail: (pre ? 'refletido por Magic Bounce; ' : '') + q.name + ' já está sem habilidade' };
-  if(GASTRO_FAIL.has(ab)) return { fail: (pre ? 'refletido por Magic Bounce; ' : '') + q.name + ' tem ' + q.ability };
+  if(GASTRO_FAIL.has(ab.replace(/ \(.*\)$/, ''))) return { fail: (pre ? 'refletido por Magic Bounce; ' : '') + q.name + ' tem ' + q.ability };
   v.gastro = true; refreshBattlePrepared();
   return { text: pre + `A habilidade <b>${q.ability}</b> de <b>${q.name}</b> foi suprimida!` };
 }
 // ===== Troca de habilidade em campo (Entrainment, Mummy, Wandering Spirit, Power of Alchemy) — Singles e Doubles =====
 // vol.abil = habilidade nova; vol.abilSrc = o que causou. Some quando o Pokémon sai de campo (volta à habilidade original).
-const ENTRAINMENT_TARGET_FAIL = new Set(['truant','multitype','zen mode','stance change','schooling','comatose','shields down','disguise','rks system','battle bond','power construct','ice face','gulp missile','as one','zero to hero','commander','orichalcum pulse','hadron engine']);
+const ENTRAINMENT_TARGET_FAIL = new Set([...ABIL_CANT_SUPPRESS, 'truant']);   // Beta 106: igual ao Showdown (habilidades cantsuppress + exceções do golpe)
 const ENTRAINMENT_USER_FAIL = new Set(['trace','forecast','flower gift','zen mode','illusion','imposter','power of alchemy','receiver','disguise','power construct','ice face','hunger switch','gulp missile','neutralizing gas','as one','zero to hero','commander']);
-const MUMMY_IMMUNE = new Set(['as one','battle bond','comatose','commander','disguise','gulp missile','ice face','lingering aroma','multitype','power construct','rks system','schooling','shields down','stance change','zen mode','zero to hero','mummy']);
+const MUMMY_IMMUNE = new Set([...ABIL_CANT_SUPPRESS, 'mummy']);   // Beta 106: igual ao Showdown (habilidades cantsuppress + exceções do golpe)
 const WANDERING_SPIRIT_FAIL = new Set(['as one','battle bond','comatose','commander','disguise','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','power of alchemy','receiver','rks system','schooling','shields down','stance change','wonder guard','zen mode','zero to hero','gulp missile']);
 const ALCHEMY_FAIL = new Set(['power of alchemy','receiver','trace','forecast','flower gift','multitype','ice face','illusion','wonder guard','zen mode','imposter','stance change','power construct','schooling','comatose','shields down','disguise','rks system','battle bond','wandering spirit','hunger switch','as one','zero to hero','commander','protosynthesis','quark drive','poison puppeteer']);
 function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.traced; v.abil = ab; v.abilSrc = src;
@@ -4026,7 +4031,7 @@ function entrainmentCore(aSd, aIdx, tSd, tIdx){
   const ua = normKey(up.ability || ''), ta = normKey(tp.ability || '');
   if(!ua) return { fail: up.name + ' está sem habilidade' };
   if(ua === ta) return { fail: 'as duas habilidades são iguais' };
-  if(ENTRAINMENT_TARGET_FAIL.has(ta)) return { fail: tp.name + ' tem ' + tp.ability };
+  if(ENTRAINMENT_TARGET_FAIL.has(ta.replace(/ \(.*\)$/, ''))) return { fail: tp.name + ' tem ' + tp.ability };
   if(ENTRAINMENT_USER_FAIL.has(ua)) return { fail: up.name + ' tem ' + up.ability };
   const ab = up.ability;
   setFieldAbility(tSd, tIdx, ab, 'Entrainment');
@@ -4089,7 +4094,7 @@ function contactAbilityLines(aSd, aIdx, tSd, tIdx){
   const ap = battle.sharedPrepared[aIdx], tp = battle.sharedPrepared[tIdx]; if(!ap || !tp) return [];
   const aa = normKey(ap.ability || ''), ta = normKey(tp.ability || '');
   if(ta === 'mummy'){
-    if(MUMMY_IMMUNE.has(aa)) return [];
+    if(MUMMY_IMMUNE.has(aa.replace(/ \(.*\)$/, ''))) return [];
     setFieldAbility(aSd, aIdx, 'Mummy', 'Mummy');
     return [LF.abilityChanged(ap.name, 'Mummy', 'Mummy de ' + tp.name)];
   }
@@ -4781,6 +4786,7 @@ function condList(side, idx){
   add(v.perish > 0, '🎵', 'Perish Song', 'a contagem cai 1 no fim de cada turno; em 0 é nocauteado. Sair de campo remove a contagem (Baton Pass transfere)', v.perish > 0 ? String(v.perish) : '');
   add(v.trapped && trapSourceOn(v.trapped), '🔒', "Can't Escape", v.trapped ? `${v.trapped.move}: não pode trocar enquanto ${battle.sharedPrepared[v.trapped.idx] ? battle.sharedPrepared[v.trapped.idx].name : 'quem prendeu'} estiver em campo` : '');
   add(v.bound && trapSourceOn(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? (v.bound.turns - 1) + 't' : '');
+  add(!!v.leech, '🌿', 'Leech Seeded', 'perde 1/8 do HP no fim de cada turno e cura quem estiver no lugar de quem semeou; sai ao trocar ou com Rapid Spin / Mortal Spin');
   add(v.octolock && trapSourceOn(v.octolock), '🐙', 'Octolock', 'não pode trocar; Def −1 e SpD −1 no fim de cada turno');
   add(battle.fairyLock === battle.turn, '🧚', 'Fairy Lock', 'ninguém pode trocar neste turno');
   add(v.noRetreat, '⛓️', 'No Retreat', 'não pode trocar por escolha (Shed Shell solta; Ghost troca); não usa No Retreat de novo');
@@ -6036,6 +6042,43 @@ function fairyLockApply(){
   battle.fairyLock = battle.turn + 1;
   return { text: LF.fairyLock() };
 }
+// ===== Beta 106: LEECH SEED (texto do usuário + Showdown data/moves.ts leechseed) =====
+//  · vol.leech = { sd, slot, turn } = LUGAR de quem semeou (não o Pokémon): cura quem estiver nesse lugar. Lugar vazio ou quem está nele
+//    caído => ninguém perde HP. Já semeado: não pode ser semeado de novo. Grass é imune (ganhar Grass depois não remove). Substituto
+//    bloqueia (quem chama); Protect bloqueia; Magic Bounce reflete; Sap Sipper absorve (SAP_FOE_STATUS).
+//  · Fim do turno (depois do amarrar e do dano de veneno/queimadura): o semeado perde 1/8 do HP máx. (mín. 1); quem está no lugar
+//    recupera esse MESMO valor, mesmo que o semeado tenha menos HP (texto do usuário). Big Root: ×1,3 na cura (ou no dano do Liquid
+//    Ooze), sem aumentar o dano no semeado. Heal Block: o semeado perde HP, mas não há cura (Liquid Ooze não é afetado). Magic Guard
+//    do semeado: nada acontece. Semeado no turno em que entrou e mais rápido que quem semeou: não perde HP nesse turno.
+//  · Sai ao trocar e com Rapid Spin / Mortal Spin; Baton Pass passa (mesmo para um Grass).
+function leechHealerIdx(L){ if(!L || !battle.sides[L.sd]) return null; const S = battle.sides[L.sd]; return battle.format === 'doubles' ? (S.active ? S.active[L.slot] : null) : S.activePokeIdx; }
+function leechSeedApply(aSd, aIdx, aSlot, tSd, tIdx, tSlot){
+  const ap = battle.sharedPrepared[aIdx], tp0 = battle.sharedPrepared[tIdx];
+  let sd = tSd, i = tIdx, pre = '', src = { sd: aSd, slot: aSlot || 0 };
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attackerIgnoresAbility(ap)){ sd = aSd; i = aIdx; src = { sd: tSd, slot: tSlot || 0 }; pre = LF.bounced(tp0.name, 'Leech Seed') + ' '; }
+  const p = battle.sharedPrepared[i];
+  if(hasTypeP(p, 'Grass')) return { fail: pre + 'não afeta ' + p.name + ' (Grass)' };
+  if(volPeek(sd, i).leech) return { fail: pre + p.name + ' já está semeado' };
+  volOf(sd, i).leech = { sd: src.sd, slot: src.slot, turn: battle.turn };
+  return { text: pre + LF.leechSeed(p.name) };
+}
+function leechTick(sd, idx, emit){
+  const L = volPeek(sd, idx).leech; if(!L) return;
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx]; if(!p || !(S.hp[idx] > 0)) return;
+  if(abOf(sd, idx) === 'magic guard') return;
+  const hIdx = leechHealerIdx(L); if(hIdx == null) return;
+  const H = battle.sides[L.sd], hp = battle.sharedPrepared[hIdx]; if(!hp || !(H.hp[hIdx] > 0)) return;
+  const entry = battle.format === 'doubles' ? (S.entry ? S.entry[idx] : 0) : (S.currentEntryTurn || 0);
+  if(L.turn === battle.turn && entry === battle.turn && getEffectiveSpeed(sd, idx) > getEffectiveSpeed(L.sd, hIdx)) return;
+  const amt = Math.max(1, Math.floor(p.hpMax / 8)), b = S.hp[idx]; S.hp[idx] = Math.max(0, b - amt);
+  let line = LF.leechDrain(p.name, b - S.hp[idx], S.hp[idx], p.hpMax);
+  let give = amt; if(heldItem(L.sd, hIdx) === 'big root') give = Math.trunc((give * 5324 + 2047) / 4096);
+  if(abOf(sd, idx) === 'liquid ooze'){ const oz = liquidOozeHit(hp, p, L.sd, hIdx, give); if(oz) line += ' ' + oz.text; }
+  else if(volPeek(L.sd, hIdx).healBlock > 0) line += ' ' + LF.leechHealBlock(hp.name);
+  else if(H.hp[hIdx] < hp.hpMax){ const hb = H.hp[hIdx]; H.hp[hIdx] = Math.min(hp.hpMax, hb + give); line += ' ' + LF.heal({ name: hp.name, heal: H.hp[hIdx] - hb, label: 'Leech Seed', hpAfter: H.hp[hIdx], hpMax: hp.hpMax }); }
+  if(S.hp[idx] <= 0) line += ' ' + LF.faint(p.name);
+  emit(line);
+}
 // Fim do turno de UM Pokémon: amarrar (ordem 13) e Octolock (ordem 14). emit(texto) logo depois de cada mudança.
 function bindOctoTick(sd, idx, emit){
   const S = battle.sides[sd], p = battle.sharedPrepared[idx], v = volPeek(sd, idx);
@@ -6055,7 +6098,10 @@ function bindOctoTick(sd, idx, emit){
       if(rs.length) emit(LF.octolockTick(p.name, rs.map(fmtStageChange).join(', '))); }
   }
 }
-function rapidSpinFree(sd, idx){ const v = volPeek(sd, idx); if(!v.bound) return ''; const b = v.bound; delete v.bound; return LF.boundEnd(battle.sharedPrepared[idx].name, b.move); }
+function rapidSpinFree(sd, idx){ const v = volPeek(sd, idx), out = [];
+  if(v.bound){ const b = v.bound; delete v.bound; out.push(LF.boundEnd(battle.sharedPrepared[idx].name, b.move)); }
+  if(v.leech){ delete v.leech; out.push(LF.leechFree(battle.sharedPrepared[idx].name)); }   // Beta 106: Rapid Spin / Mortal Spin tiram o Leech Seed
+  return out.join(' '); }
 // Floral Healing (Showdown data/moves.ts floralhealing): cura ⌈HP máx / 2⌉ do alvo (no Grassy Terrain: HP máx × 0,667 pelo
 //  battle.modify). Sempre acerta (menos semi-invulnerável); Protect bloqueia; substituto bloqueia; Heal Block impede; HP cheio = falha.
 function floralHealApply(tSd, tIdx){
@@ -6962,13 +7008,13 @@ function psychUpApply(aSd, aIdx, tSd, tIdx){
   return LF.psychUp(battle.sharedPrepared[aIdx].name, battle.sharedPrepared[tIdx].name);
 }
 // Simple Beam: a habilidade do alvo vira Simple (até sair de campo). Magic Bounce reflete; substituto bloqueia (quem chama).
-const SIMPLE_BEAM_FAIL = new Set(['simple','truant','multitype','zen mode','stance change','schooling','comatose','shields down','disguise','rks system','battle bond','power construct','ice face','gulp missile','as one']);
+const SIMPLE_BEAM_FAIL = new Set([...ABIL_CANT_SUPPRESS, 'simple', 'truant']);   // Beta 106: igual ao Showdown (habilidades cantsuppress + exceções do golpe)
 function simpleBeamApply(aSd, aIdx, tSd, tIdx){
   const ap = battle.sharedPrepared[aIdx], tp0 = battle.sharedPrepared[tIdx];
   let sd = tSd, i = tIdx, pre = '';
   if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attackerIgnoresAbility(ap)){ sd = aSd; i = aIdx; pre = LF.bounced(tp0.name, 'Simple Beam') + ' '; }
   const p = battle.sharedPrepared[i];
-  if(SIMPLE_BEAM_FAIL.has(normKey(p.ability || ''))) return { fail: pre + p.name + ' tem ' + p.ability };
+  if(SIMPLE_BEAM_FAIL.has(normKey(p.ability || '').replace(/ \(.*\)$/, ''))) return { fail: pre + p.name + ' tem ' + p.ability };
   setFieldAbility(sd, i, 'Simple', 'Simple Beam');
   return { text: pre + LF.abilityChanged(p.name, 'Simple', 'Simple Beam') };
 }
@@ -7737,7 +7783,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'encore' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'encore' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -7832,6 +7878,10 @@ function _executeAction(action, ordered, actionIdx){
         return _ta.fail ? _failS(_ta.fail) : _txtS(_ta.text);
       }
       if(moveNameKey === 'psych up') return _txtS(psychUpApply(action.side, attackerActiveIdx, defSide, _dIdx));   // ignora o substituto
+      if(moveNameKey === 'leech seed'){   // Beta 106
+        if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
+        const _ls = leechSeedApply(action.side, attackerActiveIdx, 0, defSide, _dIdx, 0); return _ls.fail ? _failS(_ls.fail) : _txtS(_ls.text);
+      }
       if(moveNameKey === 'simple beam'){
         if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
         const _sb = simpleBeamApply(action.side, attackerActiveIdx, defSide, _dIdx); return _sb.fail ? _failS(_sb.fail) : _txtS(_sb.text);
@@ -9264,6 +9314,7 @@ function runTurn(ctx, startIdx){
   orbLines().forEach(o => { turnLog.actions.push({ side: o.sd, type: 'note', text: o.text }); if(window._stSnap && window._stSnap[o.sd]) window._stSnap[o.sd][o.idx] = o.st; });   // Flame / Toxic Orb
   applyEndOfTurnCurse(turnLog);
   ['A','B'].forEach(sd => bindOctoTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // amarrar / Octolock
+  ['A','B'].forEach(sd => leechTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 106: Leech Seed (depois do amarrar)
   applyEndOfTurnAbilities(turnLog);
   yawnTickLines().forEach(y => { turnLog.actions.push({ side: y.sd, type: 'note', text: y.text }); if(window._stSnap && window._stSnap[y.sd]) window._stSnap[y.sd][y.idx] = 'Asleep'; });
   roostEnd();   // Beta 104: Roost acaba (o Flying volta)
@@ -9669,6 +9720,12 @@ function runHpAnimations(){
       if(liveKey){ if(v === to) delete hpAnimLive[liveKey]; else hpAnimLive[liveKey] = { v, to }; }
     };
     if(typeof battleFastMode !== 'undefined' && battleFastMode){ apply(to); return; }   // Beta 94: Modo Rápido — a barra vai direto ao valor final
+    { // Beta 106: a coluna da RES fica com largura fixa durante a animação (a maior entre o valor inicial e o final) — item e
+      //  habilidade, que ficam no meio entre Stats e RES, não tremem enquanto os números da RES caem
+      const cols = [...new Set(resEls.map(el => el.closest('.bt-res-col')).filter(Boolean))];
+      if(cols.length){ cols.forEach(c => { c.style.width = ''; }); apply(to); const w1 = cols.map(c => c.getBoundingClientRect().width); apply(from);
+        cols.forEach((c, i) => { c.style.width = Math.ceil(Math.max(w1[i], c.getBoundingClientRect().width)) + 'px'; }); }
+    }
     apply(from);
     const dur = hpAnimDur(to - from);
     const t0 = performance.now();
@@ -10063,6 +10120,10 @@ const LF = {
   crash: (n, d, hpA, max) => `<b>${n}</b> continuou e se chocou! <span class="dmg">${LF.dmgAmt(d, max)}</span>. ${hpA}/${max} HP.`,
   cantEscape: n => `<b>${n}</b> não pode mais fugir!`,
   jawLock: (a, t) => `Nem <b>${a}</b> nem <b>${t}</b> podem fugir (Jaw Lock)!`,
+  leechSeed: n => `<b>${n}</b> foi semeado!`,
+  leechDrain: (n, d, hp, max) => `<b>${n}</b> teve o HP sugado pelo Leech Seed: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
+  leechHealBlock: n => `<b>${n}</b> não recupera HP (Heal Block).`,
+  leechFree: n => `<b>${n}</b> se livrou do Leech Seed!`,
   bound: (n, mv, a) => `<b>${n}</b> ficou preso pelo <b>${mv}</b> de <b>${a}</b>!`,
   boundDamage: (n, mv, d, hp, max) => `<b>${n}</b> sofreu ${d} de dano do <b>${mv}</b> (${hp}/${max}).`,
   boundEnd: (n, mv) => `<b>${n}</b> se livrou do <b>${mv}</b>!`,
@@ -10416,7 +10477,7 @@ function topCardMovesHtml(side, c){
     const attrs = canAct ? `data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}"` : `data-cpu-move="${m.moveKey}" data-cpu-side="${side}"`;
     return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : ''}"${dis || fakeOutBlocks(side, s.activePokeIdx, ppKey) ? ' disabled' : ''}${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}>
       ${m.isStruggle ? '' : moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
-      <div class="battle-action-sub"${battleShowPD ? '' : ' style="visibility:hidden;"'}>${battlePDText(side, m, overrideBP)}</div>
+      <div class="battle-action-sub"${battleShowPD ? '' : ' style="display:none;"'}>${battlePDText(side, m, overrideBP)}</div>
       <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${m.isStruggle ? 'sem PP' : (battlePPEnabled ? ppCur + '/' + ppMax : '')}</span></div>
       ${battleShowEstimate ? `<div class="battle-action-sub" style="font-size:11px;text-align:center;margin-top:8px;">${damageStr}</div>` : ''}
     </button>`;
@@ -10613,7 +10674,7 @@ function battleSideCardInner(side){
       const ppColor = noPP ? 'color:var(--coral)' : '';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_t)}${sel?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}" ${btnStyle}>
         ${moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
-        ${sub ? `<div class="battle-action-sub"${battleShowPD ? '' : ' style="visibility:hidden;"'}>${sub}</div>` : ''}   <!-- Beta 104: PD off vale para os dois lados -->
+        ${sub ? `<div class="battle-action-sub"${battleShowPD ? '' : ' style="display:none;"'}>${sub}</div>` : ''}   <!-- Beta 104: PD off vale para os dois lados -->
         <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
       </button>`);
     });
@@ -10653,7 +10714,7 @@ function battleSideCardInner(side){
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
-      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1" data-osd="${side}" data-oslot="${_dc.slot}">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
+      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1" data-osd="${side}" data-oslot="${_dc.slot}">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && (_dd.tgt || _dd.free) ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar (Beta 106: Self / área / aleatório = sem escolha, Confirmar liberado)
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
       // Beta 93: o "Voltar" do modo alvo tem lugar reservado sempre — o Confirmar/Cancelar não se mexe
       if(!dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back bt-ghost" tabindex="-1" aria-hidden="true" disabled>${monoIcon('arrowLeft')} Voltar</button>` + lutarInline;
@@ -10740,10 +10801,9 @@ function battleSideCardInner(side){
       const open = openBuildPanels.has(k);
       const bsOpen = openBaseStats.has(k);
       return `<div class="bt-build-row"><button type="button" class="battle-toolbar-btn" data-bs-toggle="${k}">${monoIcon('chart')} ${bsOpen ? 'Ocultar Base Stats' : 'Mostrar Base Stats'}</button>
-        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button>
-        <button type="button" class="battle-toolbar-btn" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>
+        <button type="button" class="battle-toolbar-btn" data-build-toggle="${k}">${monoIcon('eye')} ${open ? 'Ocultar build' : 'Exibir build'}</button></div>
         ${bsOpen ? baseStatsBarsHtml(active) : ''}
-        ${open ? `<pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : ''}`;
+        ${open ? `<div class="bt-build-box"><pre class="bt-build-pre">${serializePoke(cp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><button type="button" class="battle-toolbar-btn bt-build-copy" data-build-copy="${s.activePokeIdx}" title="Copiar a build (formato Showdown)">${ICON_COPY}</button></div>` : ''}`;   // Beta 106: copiar fica dentro da build, no canto superior direito
     })()}
   </div>`;
 
@@ -10755,7 +10815,7 @@ function battleSideCardInner(side){
       </div>`
     : '';
 
-  const _selStyle = 'font-family:var(--font-mono);font-size:10px;max-width:104px;padding:1px 2px;height:20px;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;';   // Beta 104: menor no modo edição; Beta 105: sem a seta pra baixo
+  const _selStyle = 'font-family:var(--font-mono);font-size:10px;max-width:80px;padding:1px 2px;height:20px;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;';   // Beta 104: menor no modo edição; Beta 105: sem a seta pra baixo
   // Item consumido / perdido: some da barra; o hover mostra qual era (Singles e Doubles — o card é o mesmo)
   const _illP = illusionShownPrep(s.activePokeIdx);   // Illusion: quem é enganado vê o item e a habilidade do Pokémon imitado
   const _itGone = !_illP && !!active.item && itemGoneIdx(s.activePokeIdx, side);
@@ -10770,6 +10830,9 @@ function battleSideCardInner(side){
   const oppEffSpeed = opp ? speedShown(oppSide, battle.sides[oppSide].activePokeIdx) : 0;
   let iAmFaster = battle.trickRoom > 0 ? myEffSpeed < oppEffSpeed : myEffSpeed > oppEffSpeed;
   let speedTie = myEffSpeed === oppEffSpeed;
+  { // Beta 106: nocauteado não entra na conta de speed (nem o próprio raio, nem o do adversário)
+    const _meUp = s.hp[s.activePokeIdx] > 0, _oppUp = !!opp && battle.sides[oppSide].hp[battle.sides[oppSide].activePokeIdx] > 0;
+    if(!_meUp){ iAmFaster = false; speedTie = false; } else if(!_oppUp){ iAmFaster = true; speedTie = false; } }
   if(battle.format === 'doubles'){
     // Doubles: o ⚡ aparece APENAS no Pokémon mais rápido em campo (os 4 ativos; Trick Room inverte).
     const _all = []; ['A','B'].forEach(sd => dActives(sd).forEach(x => _all.push({ sd, idx: x.idx, spe: speedShown(sd, x.idx) })));
@@ -14685,7 +14748,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
+  if(mk === 'encore' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || (mk in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(mk)){
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -14757,6 +14820,13 @@ function dStatusAct(a){
       dLog(LF.moveText(att.name, m.Name, ta.text)); return null;
     }
     if(mk === 'psych up'){ dLog(LF.moveText(att.name, m.Name, psychUpApply(sd, idx, t.sd, tIdx))); return null; }   // ignora o substituto
+    if(mk === 'leech seed'){   // Beta 106
+      if(subUp(T.subs[tIdx], att) > 0) return fail('o substituto de ' + tp.name + ' bloqueou');
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const ls = leechSeedApply(sd, idx, S.active.indexOf(idx), t.sd, tIdx, t.slot); if(ls.fail) return fail(ls.fail);
+      dLog(LF.moveText(att.name, m.Name, ls.text)); return null;
+    }
     if(mk === 'simple beam'){
       if(subUp(T.subs[tIdx], att) > 0 && t.sd !== sd) return fail('o substituto de ' + tp.name + ' bloqueou');
       const acc = battleMoveAccuracy(mk, m, t.sd, tIdx);
@@ -15064,6 +15134,7 @@ function dEndTurn(){
     orbLines(sd, idx).forEach(o => dLog(o.text));   // Flame / Toxic Orb (depois do dano de status)
     if(S.hp[idx] > 0 && isCursed(S, idx) && !mg){ const cd = curseTick(p); S.hp[idx] = Math.max(0, S.hp[idx] - cd); const _ct = `${dNm(sd, idx)} sofreu ${cd} de maldição (${S.hp[idx]}/${max})${S.hp[idx] <= 0 ? ' — nocauteado!' : ''}`; dLog(_ct, _ct); }
     if(S.hp[idx] > 0) bindOctoTick(sd, idx, t => dLog(t));   // amarrar / Octolock (depois da maldição; Showdown onResidualOrder 13 e 14)
+    if(S.hp[idx] > 0) leechTick(sd, idx, t => dLog(t));   // Beta 106: Leech Seed (depois do amarrar e do veneno/queimadura)
     if(S.hp[idx] <= 0) return;
     const ab = normKey(p.ability || '');
     { const hv = harvestLine(sd, idx); if(hv) dLog(hv); }   // Harvest
@@ -15469,7 +15540,7 @@ function dTargetGridHtml(sd, slot){
     return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${hit ? ' hit' : ''}" ${ok ? `data-tgt-cell="1" data-osd="${sd}" data-oslot="${slot}" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>${hit ? TGT_ARROW_SVG : ''}
       <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}${shinyIco(pp)}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
-  return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
+  return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
 }
 // Toque no alvo: seleciona (prévia de dano). Toque duplo no mesmo alvo — ou o botão Confirmar — confirma a ação.
 // Ação já confirmada: no lugar da grade de golpes mostra o que foi escolhido + "Confirmado · n/m — toque para alterar"
