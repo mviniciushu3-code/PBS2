@@ -2,6 +2,36 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 112
+Mudanças em relação à Beta 111
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+========================================================================
+1. REGRA 21 ATUALIZADA (pergunta isolada)
+========================================================================
+Só a PERGUNTA ISOLADA (mensagem que só tem pergunta) não ativa ação:
+recebe só resposta. Pergunta que vem JUNTO com pedidos na mesma
+mensagem faz parte do pedido: investigo, respondo E resolvo.
+
+========================================================================
+2. BASTA 1 GOLPE PARA O POKÉMON EXISTIR (corrige o Ditto)
+========================================================================
+A regra "o único requisito é ter UM golpe, de dano ou de status" já
+valia desde a Beta 98 ao montar a batalha com o time, mas ficou de
+fora em três lugares. Agora vale em todos:
+  - Modo Arceus, adicionar pela espécie: se a espécie não tem golpes
+    para completar 4, entra com os que tiver (Ditto entra só com
+    Transform).
+  - Modo Arceus, paste: aceita build só com golpes de status (ex.:
+    "- Transform"). Só recusa se não tiver nenhum golpe válido.
+  - Sorteio (time aleatório, modo infinito, CPU): mesma regra; quem
+    tem golpes de sobra continua saindo com 4.
+Testado: Ditto entra, usa Transform, o Imposter ativa, e a CPU com
+Ditto escolhe Transform sozinha (Singles e Doubles).
+
+########################################################################
 CALCULADORA PD — BETA 111
 Mudanças em relação à Beta 110
 ########################################################################

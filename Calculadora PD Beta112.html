@@ -76,9 +76,11 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
    também NÃO podem repetir os ícones de TERRENO, CLIMA e AURA (nem estes entre si). Cada status / terreno / clima / aura
    novo ganha desenho próprio em MONO_ICONS. Antes de entregar, confira que nenhum desses ícones se repete. Botões e menus podem repetir ícone quando a função é praticamente a mesma (ex.: o x
    de excluir Pokémon / golpe). O raio ⚡︎ de speed (Mais rápido) é insubstituível e inalterável.
-21) SÓ PROGRAME QUANDO MANDAREM: REGRA ABSOLUTA (Beta 110) — só comece a programar (editar arquivo, commit, push) quando o
-   usuário MANDAR instruções. PERGUNTAS NÃO ativam ação: pergunta recebe só resposta (e, se for o caso, a proposta do que
-   poderia ser feito), sem tocar em nada até o usuário mandar.
+21) SÓ PROGRAME QUANDO MANDAREM: REGRA ABSOLUTA (Beta 110; Beta 112: só PERGUNTA ISOLADA) — só comece a programar (editar
+   arquivo, commit, push) quando o usuário MANDAR instruções. Só a PERGUNTA ISOLADA (mensagem que só tem pergunta, sem pedidos)
+   NÃO ativa ação: recebe só resposta (e, se for o caso, a proposta do que poderia ser feito), sem tocar em nada.
+   Pergunta que vem JUNTO com pedidos/instruções na mesma mensagem (ex.: "X dá erro, qual o problema?" no meio de uma lista
+   de pedidos) faz parte do pedido: investigue, responda E RESOLVA.
 =====================================================================
 -->
 <meta charset="UTF-8">
@@ -1152,7 +1154,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 111; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 112; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -11686,11 +11688,15 @@ function getAllAbilitiesList(cur){
   if(cur) set.add(cur);
   return [...set].sort();
 }
+// Beta 112 — REGRA DO USUÁRIO: o ÚNICO requisito para um Pokémon existir é ter UM golpe (de dano OU de status).
+//  O sorteio continua tentando 4 golpes (com dano); se a espécie não tem mais golpes para completar (ex.: Ditto, só Transform),
+//  ensureRandomMonMoves marca _fewMoves e a build entra com o que tiver (mín. 1).
 function randomMonHas4Moves(pr){
   if(!pr) return false;
   const ks = new Set();
   (pr.moveResults || []).forEach(m => ks.add(normKey(baseMoveNameFromKey(m.moveKey))));
   (pr.statusMoves || []).forEach(m => ks.add(normKey(m.Name)));
+  if(pr._fewMoves) return ks.size >= 1;
   return ks.size >= 4 && (pr.moveResults || []).length > 0;
 }
 // Garante 4 golpes distintos e utilizáveis em batalha: troca os que não geram resultado e completa com golpes de dano.
@@ -11708,7 +11714,14 @@ function ensureRandomMonMoves(idx, env){
     }
     const _dx = findDexEntry(poke.name) || {}, _ty = [_dx.Type1, _dx.Type2].filter(Boolean);
     const pool = Object.values(MOVES).filter(m => m.BasePower > 0 && golpeElegivelParaAdicionar(m.Name) && !seen.has(normKey(m.Name)) && randomMoveAllowed(m.Name, _ty, poke.name) && (!poke.battleOnly || randomMoveInPool(m.Name, poke.name))).sort(() => Math.random() - 0.5);
+    const _n0 = uniq.length;
     for(const m of pool){ if(uniq.length >= 4) break; seen.add(normKey(m.Name)); uniq.push(m.Name); }
+    if(uniq.length === _n0){   // Beta 112: nada para completar => entra com o que tem (basta 1 golpe, de dano ou de status)
+      if(!uniq.length) return null;
+      poke.moves = uniq; pr = prepareBattleSide(idx, env);
+      if(pr && usableOf(pr).size >= 1){ pr._fewMoves = true; return pr; }
+      return null;
+    }
     poke.moves = uniq; pr = prepareBattleSide(idx, env);
   }
   return null;
@@ -11800,7 +11813,7 @@ function rosterAddPaste(side, text){
   poke.battleOnly = true; poke.preset = 'paste';   // build colada: mantém os golpes na ordem do paste
   const idx = currentPokemons.length; currentPokemons.push(poke);
   const pr = prepareBattleSide(idx, { weather: fieldWeather(), terrain: battle.terrain });
-  if(!pr || !(pr.moveResults || []).length){ currentPokemons.pop(); return 'A build precisa de pelo menos um golpe de dano válido.'; }
+  if(!pr || !((pr.moveResults || []).length + (pr.statusMoves || []).length)){ currentPokemons.pop(); return 'A build precisa de pelo menos um golpe válido.'; }   // Beta 112: basta 1 golpe (dano ou status)
   rosterPush(side, idx, pr); return list.length > 1 ? 'Só o primeiro Pokémon do paste foi adicionado.' : null;
 }
 // Exclui idx da equipe; se estiver em campo, repl (do banco, vivo) entra no lugar
@@ -16469,6 +16482,36 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 112
+Mudanças em relação à Beta 111
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+========================================================================
+1. REGRA 21 ATUALIZADA (pergunta isolada)
+========================================================================
+Só a PERGUNTA ISOLADA (mensagem que só tem pergunta) não ativa ação:
+recebe só resposta. Pergunta que vem JUNTO com pedidos na mesma
+mensagem faz parte do pedido: investigo, respondo E resolvo.
+
+========================================================================
+2. BASTA 1 GOLPE PARA O POKÉMON EXISTIR (corrige o Ditto)
+========================================================================
+A regra "o único requisito é ter UM golpe, de dano ou de status" já
+valia desde a Beta 98 ao montar a batalha com o time, mas ficou de
+fora em três lugares. Agora vale em todos:
+  - Modo Arceus, adicionar pela espécie: se a espécie não tem golpes
+    para completar 4, entra com os que tiver (Ditto entra só com
+    Transform).
+  - Modo Arceus, paste: aceita build só com golpes de status (ex.:
+    "- Transform"). Só recusa se não tiver nenhum golpe válido.
+  - Sorteio (time aleatório, modo infinito, CPU): mesma regra; quem
+    tem golpes de sobra continua saindo com 4.
+Testado: Ditto entra, usa Transform, o Imposter ativa, e a CPU com
+Ditto escolhe Transform sozinha (Singles e Doubles).
 
 ########################################################################
 CALCULADORA PD — BETA 111
