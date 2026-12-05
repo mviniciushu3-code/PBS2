@@ -1,0 +1,540 @@
+MUDANÇAS DA CALCULADORA PD
+(a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 110
+Mudanças em relação à Beta 109
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. NOVA REGRA ABSOLUTA (regra 21 no arquivo)
+========================================================================
+Só começo a programar quando você MANDAR instruções. Pergunta recebe
+só resposta; não mexo em nada.
+
+========================================================================
+2. UM ARQUIVO SÓ DE MUDANÇAS
+========================================================================
+Os "Mudanças BetaN.txt" viraram um só: este "Mudanças.txt". Cada versão
+nova entra no topo. As Betas 109, 108, 107 e 106 estão aqui embaixo.
+
+========================================================================
+3. MOLD BREAKER IGUAL AO SHOWDOWN CHAMPIONS
+========================================================================
+Vale para Mold Breaker, Teravolt e Turboblaze.
+  - Own Tempo: Confuse Ray, Swagger etc. confundem e a habilidade cura
+    na hora ("O Own Tempo de X curou a confusão!").
+  - Oblivious: Taunt e Attract pegam e a habilidade cura na hora.
+  - Overcoat: Sleep Powder, Spore, Stun Spore etc. passam.
+  - Damp: Explosion / Self-Destruct / Misty Explosion funcionam contra
+    um Damp do OUTRO lado (o Damp do próprio usuário ainda impede).
+  - Yawn: passa por Insomnia, Vital Spirit, Purifying Salt, Leaf Guard
+    e Sweet Veil (Comatose continua bloqueando: não é quebrável).
+  - Pastel Veil do ALIADO: agora protege também dos efeitos
+    secundários (Poison Jab, Sludge Bomb...). Mold Breaker ignora.
+  - Lightning Rod / Storm Drain: o Mold Breaker NÃO impede o
+    redirecionamento (Showdown). O golpe vai para quem tem a habilidade
+    e, por causa do Mold Breaker, causa dano normalmente.
+
+Habilidades "quebráveis" que ainda NÃO existem na batalha (não fiz,
+só aviso): Thick Fat, Heatproof, Solid Rock, Filter (só o botão manual
+da Calculadora), Ice Scales, Marvel Scale, Grass Pelt, Punk Rock,
+Unaware, Friend Guard, Disguise, Flower Veil, Dazzling, Wind Rider.
+
+========================================================================
+4. DOUBLES — TELA DE ALVOS
+========================================================================
+  - O botão Voltar fica no canto superior esquerdo do bloco "Dano
+    estimado", um pouco maior.
+  - PC: o texto "Dano estimado contra X:" fica entre o Voltar e o dado
+    (se o nome for grande, quebra em 2 linhas).
+  - Celular: o texto desce para baixo do Voltar, usando o espaço vazio
+    onde o Voltar ficava. Confirmar e o resto não saíram do lugar.
+  - O ícone de mira em cima dos alvos foi removido (o espaço dele
+    continua, para nada subir).
+
+========================================================================
+5. TRANSFORM (novo — só o Ditto aprende)
+========================================================================
+O usuário vira uma cópia do alvo. Volta ao normal ao sair de campo ou
+ao ser nocauteado.
+  - Copia: espécie/aparência (ícone, forma, shiny, gênero), tipos,
+    Atk/Def/SpA/SpD/Spe (base + EVs + natureza do alvo), stages,
+    golpes e habilidade.
+  - NÃO copia: nome, Level, HP (atual e máximo), status, item.
+  - PP: cada golpe copiado fica com 5 PP (ou menos, se o máximo for
+    menor). Ao sair de campo os PP originais voltam.
+  - Sempre acerta (menos em Fly/Dig/etc.). Passa pelo Protect/Detect.
+    Crafty Shield bloqueia.
+  - Falha: alvo com substituto, Illusion (usuário ou alvo), alvo com
+    Good as Gold (Mold Breaker passa), usuário já transformado, alvo
+    transformado.
+  - Tipos: copia Reflect Type, Forest's Curse, Trick-or-Treat; Roost:
+    copia com o Flying; Burn Up / Double Shock: copia só o tipo que
+    sobrou (alvo sem tipo => Normal).
+  - Status e efeitos continuam (envenenado virando Steel continua
+    envenenado; Leech Seed num Grass continua).
+  - Transformado não Mega Evolui nem muda de forma.
+  - Baton Pass não passa a transformação (stages passam).
+  - Mensagem: "Ditto se transformou em X!"
+
+Registrado no código (comentário do Transform), mas não se aplica ou
+ainda não existe na batalha: Pokémon Shadow, Z-Moves, Hoopa Unbound
+(Hyperspace Fury), Minior-Meteor, Telekinesis especial, Mimic,
+Conversion / Color Change, itens de espécie (Metal Powder, Quick
+Powder, Eviolite), tela de resumo, amizade, catch rate, EV yield,
+grito, altura.
+
+Diferenças em relação ao Showdown: nenhuma conhecida no que foi feito.
+O Imposter (Transform ao entrar) NÃO foi feito (não foi pedido).
+
+########################################################################
+CALCULADORA PD — BETA 109
+Mudanças em relação à Beta 108
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MOLD BREAKER x IMUNIDADES A STATUS (corrigido, igual ao Showdown)
+========================================================================
+Na Beta 108 eu escrevi que o Mold Breaker não passava por nenhuma
+imunidade a status. Estava errado: nos golpes de status (Will-O-Wisp,
+Thunder Wave, Toxic, Sleep Powder...) ele já passava; nos efeitos
+secundários (Scald, Nuzzle, Fire Fang...) não passava. Agora segue o
+Showdown nos dois casos.
+
+Vale para Mold Breaker, Teravolt e Turboblaze (e golpes que ignoram
+habilidade).
+
+a) O Mold Breaker ignora estas habilidades do alvo (são "quebráveis"
+   no Showdown):
+   Water Veil, Water Bubble, Thermal Exchange, Limber, Insomnia,
+   Vital Spirit, Immunity, Pastel Veil, Magma Armor, Sweet Veil,
+   Leaf Guard, Purifying Salt e Shield Dust.
+   Ex.: Scald com Mold Breaker em Shield Dust agora pode queimar.
+
+b) Mas a habilidade cura o status NA HORA (Showdown: onUpdate):
+   "X agora está Burned." + "O Water Veil de X curou a queimadura!"
+     - Water Veil / Water Bubble / Thermal Exchange: queimadura
+     - Limber: paralisia
+     - Insomnia / Vital Spirit: sono
+     - Immunity / Pastel Veil: envenenamento
+     - Magma Armor: congelamento
+   Na prática o alvo fica sem status, igual ao Showdown.
+   Purifying Salt, Shield Dust, Sweet Veil e Leaf Guard não curam:
+   o status fica.
+
+c) A mesma cura vale ao GANHAR a habilidade já com o status
+   (Skill Swap, Role Play, Entrainment, Doodle...). Na Beta 108 só o
+   Water Bubble fazia isso; agora todas as da lista acima.
+
+d) CORRIGIDO: Comatose NÃO é quebrável no Showdown. Antes o Mold
+   Breaker conseguia dar status num Pokémon com Comatose; agora não
+   consegue mais.
+
+Diferença que continua: o Pastel Veil de um ALIADO ainda não protege
+dos efeitos secundários (só dos golpes de status).
+
+
+
+########################################################################
+CALCULADORA PD — BETA 108
+Mudanças em relação à Beta 107
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MENSAGEM DUPLICADA DO TOXIC SPIKES (corrigido)
+========================================================================
+"Você trocou Swampert por Beartic. / Beartic agora está Poisoned." saía
+com a segunda linha duas vezes. Agora sai uma vez só.
+
+========================================================================
+2. ÍCONES
+========================================================================
+  - Leech Seeded agora usa o ícone que era do Ingrain (o broto).
+  - Ingrain ganhou um ícone novo e próprio (planta com raízes abaixo
+    do chão).
+  - Syrup Bomb: maçã do amor (estilo Dipplin), com cabinho e a calda
+    escorrendo.
+  - Aqua Ring: anel de água em forma de átomo clássico (núcleo + três
+    órbitas).
+  - Max Potion e Max Revive: voltaram os ícones antigos com o "+" em
+    cima (da Beta 98).
+  - Regra 20 conferida por programa: nenhum ícone de condição/status
+    repete outro, nem os de terreno, clima ou aura.
+
+========================================================================
+3. LOG DA BATALHA
+========================================================================
+  - A barra do log pode ser rolada livremente enquanto as ações
+    acontecem. As ações não descem mais o log sozinhas: ele fica onde
+    você deixou.
+  - Atenção: como o log não desce sozinho, as linhas novas só aparecem
+    quando você rolar até elas.
+  - Uma batalha nova começa com o log no topo.
+
+========================================================================
+4. ÍCONES QUE DEPENDEM DE ALGUÉM EM CAMPO
+========================================================================
+Syrup Bomb, Preso (Bind, Wrap, Fire Spin etc.) e afins: quando quem
+causou o efeito sai de campo (troca ou nocaute), o ícone só some depois
+da animação da troca/nocaute (antes sumia na hora em que a linha
+aparecia). Testado em Singles e Doubles.
+
+========================================================================
+5. NUNCA MAIS ÍCONE "0t"
+========================================================================
+Nenhum ícone mostra 0 turnos. Quando o efeito chega a 0, o ícone some
+(também na lista completa do modo Arceus, que agora mostra só
+"inativo", sem o "(0t)").
+  - O "Preso" agora mostra os turnos que faltam para se soltar.
+
+========================================================================
+6. MODO ARCEUS: REVERTER MEGA
+========================================================================
+Com o botão "Reverter Mega" marcado para o turno, PD, RES e Spe já
+mostram os valores da forma base, igual ao botão "Mega Evoluir" (que
+mostra os da Mega).
+
+========================================================================
+7. WATER BUBBLE
+========================================================================
+  - Golpes Fire contra o portador: Atk/SpA de quem ataca ×0,5.
+    Mold Breaker e afins ignoram.
+  - Golpes Water do portador: ×2 (já existia na Calculadora e vale na
+    batalha).
+  - Não pode ser queimado (já existia).
+  - NOVO: se estiver queimado e ganhar o Water Bubble (ex.: Skill Swap,
+    Role Play, Entrainment), cura a queimadura na hora:
+    "O Water Bubble de X curou a queimadura!"
+  Obs.: queimar através de Mold Breaker ainda não é possível na batalha
+  (nenhuma imunidade a status é ignorada por Mold Breaker hoje), então
+  esse caso não acontece.
+  Diferença em relação ao Showdown: lá o ×2 do Water é no Atk/SpA; aqui
+  é no BP (vem da Calculadora, que não pode ser mexida). O resultado é
+  praticamente o mesmo.
+
+========================================================================
+8. TELEPATHY (novo)
+========================================================================
+  - Evita golpes de DANO usados pelo aliado: em área (Earthquake,
+    Surf...), de alvo único e Pollen Puff.
+  - Golpes de status do aliado continuam funcionando (ex.: Heal Pulse).
+  - Mensagem: "X evita os ataques do Pokémon aliado!"
+  - Mold Breaker e afins ignoram (como no Showdown).
+
+========================================================================
+9. POLLEN PUFF
+========================================================================
+  - No oponente: dano normal.
+  - No aliado (Doubles): cura 50% do HP máximo do aliado, sem dano.
+    Passa pelo substituto (Showdown).
+  - Bulletproof: imune aos dois efeitos.
+  - Telepathy: bloqueia a cura.
+  - Usuário sob Heal Block: não pode usar no aliado
+    ("X não pode usar Pollen Puff por causa do Heal Block!").
+    No oponente funciona normal.
+  - Alvo sob Heal Block: falha. HP cheio: falha.
+
+========================================================================
+10. FLORAL HEALING
+========================================================================
+Já estava implementado e conferido: cura 1/2 do HP (2/3 no Grassy
+Terrain); sempre acerta, menos em semi-invulnerável; substituto
+bloqueia; Protect bloqueia; Heal Block no alvo e HP cheio = falha.
+
+========================================================================
+11. HEAL PULSE (novo — antes não fazia nada)
+========================================================================
+  - Cura 50% do HP máximo do alvo (75% com Mega Launcher).
+  - Sempre acerta, menos em semi-invulnerável. Protect bloqueia.
+  - Substituto ou HP cheio: falha.
+  - Usuário sob Heal Block: o golpe fica bloqueado na escolha (se não
+    houver outro golpe, usa Struggle). Se pegar Heal Block no meio do
+    turno, não usa: "X não pode usar Heal Pulse por causa do Heal
+    Block!"
+  - Alvo sob Heal Block: falha.
+  - Singles: cura o oponente. Doubles: aliado ou oponente.
+
+========================================================================
+12. DIFERENÇAS EM RELAÇÃO AO SHOWDOWN (informativo)
+========================================================================
+  - Heal Block no Showdown bloqueia na escolha TODOS os golpes de cura
+    (Recover, Roost, Drain Punch, Giga Drain etc. — 36 golpes). Aqui só
+    o Heal Pulse foi bloqueado (pedido). Os outros continuam como
+    antes: podem ser escolhidos e falham/não curam.
+  - Magic Bounce: no Showdown reflete Heal Pulse e Floral Healing. Aqui
+    ainda não reflete.
+  - Water Veil: no Showdown também cura a queimadura ao ganhar a
+    habilidade. Aqui só o Water Bubble faz isso (pedido).
+  - Heal Pulse no alvo com Heal Block: no Showdown o golpe é usado e
+    falha (como aqui); só o Heal Block do USUÁRIO bloqueia a escolha.
+
+========================================================================
+13. MANTIDO
+========================================================================
+Skill Swap: Gulp Missile, Orichalcum Pulse, Hadron Engine e Embody
+Aspect continuam na lista de falha (Bulbapedia).
+
+
+
+########################################################################
+CALCULADORA PD — BETA 107
+Mudanças em relação à Beta 106
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha, exceto os atributos ocultos (item 9), que
+valem para as duas abas.
+
+========================================================================
+1. LEECH SEED AGORA IGUAL AO SHOWDOWN (os 3 pontos da Beta 106)
+========================================================================
+Conferido no código do Showdown. Os três pontos eram mesmo diferentes,
+e agora seguem o Showdown:
+  - Ordem: o Leech Seed vem ANTES do veneno/queimadura (logo depois do
+    Ingrain). Antes vinha depois do amarrar.
+  - Cura: quem cura recebe só o HP que o semeado realmente perdeu.
+    Ex.: semeado com 3 HP perde 3, e quem cura recebe 3 (antes recebia
+    o 1/8 inteiro).
+  - A regra "entrou no turno e é mais rápido que quem semeou" foi
+    removida (não existe no Showdown).
+Novo ícone próprio (veja o item 8).
+
+========================================================================
+2. SYRUP BOMB (efeito novo)
+========================================================================
+  - O alvo fica coberto de xarope: Spe −1 no fim de cada turno, 3 vezes
+    (contando o turno em que foi atingido).
+  - Acaba na hora se quem usou sair de campo.
+  - Não acumula: quem já está com o efeito não recomeça a contagem.
+  - Não passa pelo Baton Pass.
+  - Shield Dust / Covert Cloak / Sheer Force / substituto impedem
+    (é efeito secundário).
+  - Mirror Armor, Clear Body e afins funcionam na queda de Spe.
+  - Ícone próprio nas condições (pote de xarope), com os turnos
+    restantes.
+
+========================================================================
+3. BULLETPROOF (novo na batalha)
+========================================================================
+O Bulletproof não fazia nada na batalha. Agora deixa imune aos 26 golpes
+de bala/bomba do Showdown:
+  Acid Spray, Aura Sphere, Barrage, Beak Blast, Bullet Seed, Egg Bomb,
+  Electro Ball, Energy Ball, Focus Blast, Gyro Ball, Ice Ball,
+  Magnet Bomb, Mist Ball, Mud Bomb, Octazooka, Pollen Puff, Pyro Ball,
+  Rock Blast, Rock Wrecker, Searing Shot, Seed Bomb, Shadow Ball,
+  Sludge Bomb, Syrup Bomb, Weather Ball, Zap Cannon
+Mold Breaker e afins ignoram.
+
+========================================================================
+4. AQUA RING (novo)
+========================================================================
+  - O usuário fica cercado por um véu de água. Usar de novo falha.
+  - No fim de cada turno recupera 1/16 do HP máximo (mínimo 1), já no
+    turno em que foi usado.
+  - Big Root: ×1,3 na cura.
+  - Heal Block: o golpe pode ser usado, mas não cura.
+  - Passa pelo Baton Pass. Sai ao trocar.
+  - Ordem (Showdown): depois do Leftovers / Black Sludge e antes do
+    Ingrain.
+  - Ícone próprio nas condições (anel com gota).
+
+========================================================================
+5. BLACK SLUDGE (novo)
+========================================================================
+  - Portador do tipo Poison: recupera 1/16 do HP máximo (mínimo 1) no
+    fim do turno. Heal Block impede.
+  - Portador de outro tipo: perde 1/8 do HP máximo (mínimo 1).
+    Magic Guard impede.
+  - Acontece no mesmo momento do Leftovers.
+  - Entrou na lista de itens do modo edição.
+  Obs.: no Champions (Showdown) o Black Sludge ainda é "Past", mas foi
+  adicionado a pedido.
+
+========================================================================
+6. CHEEK POUCH (novo)
+========================================================================
+  - Depois de comer uma Berry, recupera 1/3 do HP máximo (além do
+    efeito da Berry).
+  - Vale para Sitrus, Lum e Lansat, e para a Berry roubada com
+    Bug Bite / Pluck.
+  - Heal Block impede. HP cheio: nada.
+  Obs.: Fling e Natural Gift não existem na batalha ainda.
+
+========================================================================
+7. RAIN DISH E ICE BODY
+========================================================================
+Já existiam e estavam certos (1/16 do HP; Heal Block impede).
+Mudou só a ordem, igual ao Showdown: agora curam no passo do clima
+(logo depois do dano de areia), antes do Leftovers. Antes vinham bem
+no final.
+Ice Body: não há granizo no jogo (só neve), então não existe dano de
+granizo para ignorar.
+
+========================================================================
+8. SKILL SWAP
+========================================================================
+  - A lista de falha agora tem também: Gulp Missile, Orichalcum Pulse e
+    Hadron Engine (lista do usuário).
+    Diferença em relação ao Showdown: lá essas três PODEM ser trocadas.
+    Também continua na lista o Embody Aspect (o Showdown também falha
+    nele; não estava na lista do usuário).
+  - Habilidades iguais: funciona (Gen 6+).
+  - CORRIGIDO: ao trocar, a habilidade nova sempre ativa o efeito de
+    entrada, mesmo que seja igual à anterior. Ex.: Intimidate x
+    Intimidate agora ativa nos dois (antes só ativava um). A do usuário
+    ativa primeiro.
+    Diferença em relação ao Showdown: no Showdown a do alvo ativa
+    primeiro.
+  - Acerta sempre; as habilidades voltam ao normal ao trocar de
+    Pokémon.
+  Obs.: essa correção vale para toda troca de habilidade (Role Play,
+  Entrainment, Doodle, etc.).
+
+========================================================================
+9. ATRIBUTOS OCULTOS (Calculadora e batalha)
+========================================================================
+  - POKÉ BALL: todo Pokémon tem uma. Por padrão, Poké Ball. A lista já
+    tem Poké Ball, Great Ball e Ultra Ball (os outros tipos e sprites
+    entram no futuro).
+  - HEIGHT: registrado na Dex junto do Weight. Indefinido para todos
+    por enquanto.
+  - CRY: estrutura pronta para o som de cada espécie. Quando os sons
+    forem anexados, tocam (de forma opcional) quando o Pokémon entra em
+    campo, Mega Evolui ou é nocauteado. Formas sem som próprio usam o da
+    espécie base. Ainda não há nenhum som, então nada toca.
+Nada disso aparece na tela.
+
+========================================================================
+10. ÍCONES ÚNICOS (regra 20 ampliada)
+========================================================================
+  - O ícone do Leech Seeded era a mesma folha do Grassy Terrain. Agora
+    é uma semente com gavinha, próprio.
+  - Ícones novos: Leech Seeded, Syrup Bomb e Aqua Ring.
+  - Regra 20 ampliada: os ícones de condição/status não podem repetir
+    os de terreno, clima ou aura (nem estes entre si). Conferido por
+    programa: nenhum desenho repetido.
+
+========================================================================
+11. REGRAS NO ARQUIVO
+========================================================================
+  - Nova regra absoluta: toda versão enviada ao GitHub vai junto com
+    o "Mudanças BetaN.txt".
+  - Regra 20 ampliada (item 10).
+
+========================================================================
+12. BUG: CLIQUE NO GOLPE NÃO ABRE A TELA (RES e PD desligados)
+========================================================================
+Não foi possível reproduzir. Testado com RES e PD desligados, em
+Singles e Doubles, no PC e no celular (clique e toque):
+  - antes, durante e depois da animação do turno;
+  - golpes de dano e de status (Swords Dance, Leech Seed,
+    Helping Hand, Protect).
+A tela de alvos abriu em todos os casos. Precisa dos passos exatos
+(qual golpe, qual lado, o que foi feito antes) para corrigir.
+
+
+
+########################################################################
+CALCULADORA PD — BETA 106
+Mudanças em relação à Beta 105
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. HABILIDADES QUE NÃO PODEM SER SUPRIMIDAS (igual ao Showdown)
+========================================================================
+Simple Beam, Gastro Acid, Entrainment e Mummy agora usam a mesma lista
+do Showdown. Nestas habilidades os quatro falham:
+
+  As One, Battle Bond, Comatose, Disguise, Gulp Missile, Ice Face,
+  Multitype, Power Construct, RKS System, Schooling, Shields Down,
+  Stance Change, Tera Shift, Zen Mode, Zero to Hero
+
+Exceções próprias de cada um:
+  - Simple Beam também falha em quem tem Simple ou Truant.
+  - Entrainment também falha em quem tem Truant.
+  - Mummy não passa para quem já tem Mummy.
+
+O que estava errado antes:
+  - Simple Beam funcionava em Zero to Hero e Tera Shift.
+  - Gastro Acid funcionava em Zen Mode e Tera Shift, e falhava em Commander.
+  - Entrainment funcionava em Tera Shift, e falhava em Commander,
+    Orichalcum Pulse e Hadron Engine.
+  - Mummy pegava em Tera Shift, e não pegava em Commander e Lingering Aroma.
+
+Simple Beam no Hunger Switch: conferido no Showdown, ele remove a
+habilidade (o Pokémon fica com Simple). Continua assim.
+
+========================================================================
+2. LEECH SEED (novo — antes não existia na batalha)
+========================================================================
+Ao usar:
+  - Grass é imune (ganhar o tipo Grass depois não tira a semente).
+  - Substituto e Protect bloqueiam; Magic Bounce reflete; Sap Sipper absorve.
+  - Quem já está semeado não pode ser semeado de novo.
+
+No fim de cada turno (depois do amarrar e do dano de veneno/queimadura):
+  - O semeado perde 1/8 do HP máximo (arredondado para baixo, mínimo 1).
+  - Quem recupera é o Pokémon que estiver no LUGAR de quem semeou.
+    Lugar vazio ou Pokémon ali nocauteado: ninguém perde HP.
+  - A cura é o 1/8 inteiro, mesmo que o semeado tivesse menos HP.
+  - Big Root de quem cura: ×1,3 na cura (ou no dano do Liquid Ooze),
+    sem aumentar o dano no semeado.
+  - Heal Block em quem cura: o semeado perde HP, mas ninguém recupera.
+  - Liquid Ooze do semeado: quem cura PERDE esse HP
+    (Magic Guard de quem cura impede).
+  - Magic Guard do semeado: nada acontece.
+  - Semeado no turno em que entrou e mais rápido que quem semeou:
+    não perde HP nesse turno.
+
+Como sai:
+  - Ao trocar, ou com Rapid Spin / Mortal Spin.
+  - O Baton Pass passa a semente (mesmo para um Grass).
+
+Aparece nas condições com o ícone 🌿 "Leech Seeded".
+
+Diferenças em relação ao Showdown (seguido o texto do usuário):
+  - No Showdown o Leech Seed vem antes do veneno/queimadura.
+  - No Showdown a cura é só o HP que o semeado realmente perdeu.
+  - A regra "entrou no turno e é mais rápido" não existe no Showdown.
+
+========================================================================
+3. DOUBLES
+========================================================================
+  - Botão Confirmar da tela de alvos agora funciona em golpes Self
+    (e também nos de área e alvo aleatório, como Outrage).
+  - O nome do golpe saiu da tela de seleção de alvos (fica só o ícone,
+    para nada mudar de altura).
+
+========================================================================
+4. SPEED (RAIO)
+========================================================================
+  - Pokémon nocauteado não entra mais na conta de speed nem no raio.
+    No Singles o adversário caído ainda contava; agora o raio passa
+    para o seu Pokémon. No Doubles já estava certo.
+
+========================================================================
+5. VISUAL
+========================================================================
+  - PD desligado: a linha do PD some e o nome do golpe (com o dano)
+    fica centralizado no card. O card mantém a mesma altura.
+  - Modo edição: caixas de item e habilidade mais estreitas (80 px).
+  - Fora do modo edição: item e habilidade não tremem mais durante a
+    animação de queda da RES.
+  - Log no modo reduzido já começa no tamanho máximo
+    (PC: 200 px, ou 460 px no Doubles com o log à direita;
+    celular: 120 px).
+  - Stats: o botão de copiar build fica dentro da build exibida, no canto
+    superior direito (saiu da fileira de botões).
