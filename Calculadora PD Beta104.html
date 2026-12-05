@@ -244,12 +244,12 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-name{ font-family:var(--font-display); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:2px; }
   .dbl-tgt-hp, .dbl-tgt-dmg{ font-size:10px; color:var(--text-dim); }
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
-  .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:14px !important; padding:9px 22px !important; }   /* Beta 103: maior */   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
+  .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 104: de volta ao tamanho da Beta 102 */   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
   /* Beta 102: Range — seta amarela (como no Champions) à esquerda de cada alvo; o espaço entre os cards = largura da seta */
   /* Beta 103: card do alvo verde-amarelado como no Champions (degradê da foto: #eef65f → #aee44b; borda verde + brilho claro por dentro);
      espaço entre os cards = seta + 5px; seta no formato da foto (64×72, entalhe atrás) */
-  .dbl-tgt-grid{ --tgt-arw:16px; column-gap:calc(var(--tgt-arw) + 5px) !important; padding-left:calc(var(--tgt-arw) + 5px); }
+  .dbl-tgt-grid{ --tgt-arw:16px; column-gap:calc(var(--tgt-arw) + 5px) !important; padding-left:calc(var(--tgt-arw) + 5px); padding-right:calc(var(--tgt-arw) + 5px); }   /* Beta 104: o mesmo espaço à direita => os 4 cards ficam no centro */
   .dbl-tgt-cell{ position:relative; overflow:visible; }
   .dbl-tgt-cell.hit{ border-color:#a9db4a; background:linear-gradient(90deg, #eef65f 0%, #def159 30%, #c9ec51 62%, #ade34a 100%);
     box-shadow:0 0 0 1px #a9db4a, inset 0 0 0 2px #f7ffe4, inset 0 0 0 4px rgba(249,253,194,.75); color:#1f2a6e; }   /* borda de 1px (tamanho igual); a 2ª linha verde é sombra */
@@ -261,7 +261,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; --tgt-arw:18px; }
   #tabBattle .bt-moves-slot .dbl-tgt-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 8px; border-radius:10px; }
   #tabBattle .bt-moves-slot .dbl-tgt-head{ font-size:12px; }
-  #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:15px; gap:4px; }
+  #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:13px; gap:4px; }   /* Beta 104: 15 → 13 */
   #tabBattle .bt-moves-slot .dbl-tgt-hp{ font-size:12px; }
   #tabBattle .bt-moves-slot .dbl-tgt-dmg{ font-size:13px; }
   .dbl-confirmed .dbl-cancel{ width:auto !important; padding:8px 18px !important; font-size:14px !important; }   /* Beta 96: Cancelar dentro do bloco dos golpes */
@@ -735,6 +735,10 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
 .bt-res-col .battle-res-display .res-item{ text-align:right; }
 .bt-res-col .battle-res-display .res-item .label{ font-size:9px; margin-bottom:0; }
 .battle-dbl-layout:not(.is-singles) .bt-res-col .battle-res-display{ font-size:12px; gap:10px; }
+/* Beta 104: RES desligada => item / habilidade no centro exato da linha */
+.status-ability-row.bt-meta3:not(:has(.bt-res-col)){ display:grid; grid-template-columns:1fr auto 1fr; }
+.status-ability-row.bt-meta3:not(:has(.bt-res-col)) > .bt-stats-slot{ justify-self:start; }
+.status-ability-row.bt-meta3:not(:has(.bt-res-col)) > .bt-meta-col{ grid-column:2; }
 .bt-stats-slot .bt-stats-btn{ white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
 .bt-hp-bar > .bt-st-left{ position:absolute; left:0; bottom:calc(100% + 3px); }   /* Beta 87: status não volátil EM CIMA da barra de HP, no canto esquerdo */   /* bloco do sprite + HP um pouco mais alto */
   .bt-hg-l{ justify-self:start; position:relative; z-index:1; min-width:0; }
@@ -1122,7 +1126,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 103; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 104; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
@@ -2187,7 +2191,7 @@ function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalAc
 }
 
 function calcDRSteps({zMoveMult, atkFinal, bpFinal, defesa, spreadActive, parentalBondActive, weatherMult, glaiveRushActive, criticalActive, rollMult, stabMult, burnActive, isPhysical, type1Mult, type2Mult, otherMult, multiHits}){
-  let val = Math.trunc((atkFinal*bpFinal/defesa)*0.44) + 2;
+  let val = Math.trunc((atkFinal*bpFinal/defesa)*lvDmgFactor()) + 2;
   const steps = [{label:'Base Damage', mult:null, result:val}];
   function apply(label, mult){ val = Math.trunc(val*mult); steps.push({label, mult, result:val}); }
   if(spreadActive) apply('Spread', 0.75);
@@ -2210,7 +2214,7 @@ function calcDRSteps({zMoveMult, atkFinal, bpFinal, defesa, spreadActive, parent
   return { total: val, steps };
 }
 function calcPDS(atkFinal, bpFinal, dmodReal, defesa, multiHits){
-  const base = (atkFinal*bpFinal*dmodReal*0.44/defesa) + 2;
+  const base = (atkFinal*bpFinal*dmodReal*lvDmgFactor()/defesa) + 2;
   const plus = (multiHits && multiHits!==1) ? base*multiHits : base;
   return { plus, minus: plus*0.85 };
 }
@@ -2335,7 +2339,7 @@ function parseBlock(block){
   for(let i=1;i<lines.length;i++){
     const line = lines[i].trim();
     if(line.startsWith('Ability:')) poke.ability = line.replace('Ability:','').trim();
-    else if(line.startsWith('Level:')) poke.level = parseInt(line.replace('Level:',''),10);
+    else if(line.startsWith('Level:')) poke.level = GAME_LEVEL;   // Beta 104: por enquanto todos são Level 50 (o do paste é ignorado)
     else if(/^Shiny:/i.test(line)) poke.shiny = /^shiny:\s*yes/i.test(line);   // Beta 101: sem a linha = não shiny
     else if(line.startsWith('EVs:')) poke.evs = parseEVs(line.replace('EVs:','').trim());
     else if(line.endsWith('Nature')) poke.nature = line.replace('Nature','').trim();
@@ -2405,6 +2409,7 @@ function genderValid(name, g){ const r = genderRuleOf(name); return r === 'N' ? 
 function rollGender(name){ const r = genderRuleOf(name); return r === 'N' ? 'N' : (Math.random() < r ? 'F' : 'M'); }   // Math.random: não mexe no RNG da batalha
 // Garante poke.gender: "(M)" / "(F)" do paste quando vale para a espécie; senão mantém o atual se ainda vale; senão sorteia pela proporção.
 function ensureGender(poke){
+  if(poke) poke.level = GAME_LEVEL;   // Beta 104: Level oculto (todos 50 por enquanto)
   if(!poke || !poke.name) return poke;
   const tag = (String(poke.name).match(/\(([MF])\)\s*$/i) || [])[1];
   if(tag){ poke.name = limparNomeParaBusca(poke.name); }   // Beta 101: o gênero é oculto — o "(M)" / "(F)" sai do nome mostrado
@@ -2508,14 +2513,23 @@ function escolherHabilidadeDano(dexEntry){
   if([1,2,3].includes(Number(esc))) return dexEntry.Abilities[Number(esc)-1];
   return rel[0];
 }
+// ===== Beta 104 — LEVEL (atributo oculto de todo Pokémon, na Calculadora e na batalha). Por enquanto todos são Level 50, e as
+//  fórmulas abaixo dão exatamente os mesmos números de antes nesse nível:
+//   · stat (Champions, IV 31): floor((2×Base + 31) × L / 100) + 5 + SP  → L 50: Base + 20 + SP
+//   · HP: floor((2×Base + 31) × L / 100) + L + 10 + SP                   → L 50: Base + 75 + SP
+//   · dano: (floor(2×L/5) + 2) / 50 × Atk × BP / Def + 2                  → L 50: 0,44 (22/50 é o mesmo número em ponto flutuante)
+const GAME_LEVEL = 50;
+function lvStatBase(base, L){ L = L || GAME_LEVEL; return Math.floor((2 * base + 31) * L / 100) + 5; }
+function lvHpBase(base, L){ L = L || GAME_LEVEL; return Math.floor((2 * base + 31) * L / 100) + L + 10; }
+function lvDmgFactor(L){ L = L || GAME_LEVEL; return (Math.floor(2 * L / 5) + 2) / 50; }
 function calcAtkFinal(base, ev, nature, statName, extraMults){
-  let stat = base + 20 + (ev||0);
+  let stat = lvStatBase(base) + (ev||0);
   stat = Math.trunc(stat*natureMult(nature,statName));
   (Array.isArray(extraMults)?extraMults:[extraMults]).forEach(m=>{ if(m!==undefined && m!==null && m!==1) stat = Math.trunc(stat*m); });
   return stat;
 }
 function calcAttackStat(base, ev, nature, statName, stageMult, hustleMult, chainMults){
-  const afterBase = base + 20 + (ev||0);
+  const afterBase = lvStatBase(base) + (ev||0);
   let stat = Math.floor(afterBase*natureMult(nature,statName));
   const afterNature = stat;
   if(stageMult!==1) stat = Math.floor(stat*stageMult);
@@ -2529,7 +2543,7 @@ function calcAttackStat(base, ev, nature, statName, stageMult, hustleMult, chain
   return { afterBase, afterNature, afterStage, afterHustle, afterChain, chainProduct, final: stat };
 }
 function calcDefenseStat(base, ev, nature, statName, stageMult, sandSnowMult, chainMults){
-  const afterBase = base + 20 + (ev||0);
+  const afterBase = lvStatBase(base) + (ev||0);
   let stat = Math.floor(afterBase*natureMult(nature,statName));
   const afterNature = stat;
   if(stageMult!==1) stat = Math.floor(stat*stageMult);
@@ -2542,7 +2556,7 @@ function calcDefenseStat(base, ev, nature, statName, stageMult, sandSnowMult, ch
   if(stat<1) stat = 1;
   return { afterBase, afterNature, afterStage, afterSandSnow, afterChain, chainProduct, final: stat };
 }
-function calcHpFinal(base, ev){ return Math.trunc(base + 75 + (ev||0)); }
+function calcHpFinal(base, ev){ return Math.trunc(lvHpBase(base) + (ev||0)); }
 function calcRes(hpValue, defOuSpdFinal){ return (Math.max(0, hpValue)*defOuSpdFinal)/100; }
 function calcResDR(hpValue, defOuSpdFinal){ return (Math.max(0, hpValue)*defOuSpdFinal)/100; }
 function fmt2(x, casas){
@@ -2880,7 +2894,7 @@ function calcularTime(pokemons, opts){
         const fpSPs = foulPlaySPState[wsKey] !== undefined ? Number(foulPlaySPState[wsKey]) : 0;
         const fpNature = foulPlayNatureState[wsKey] || 'Serious';
         const fpNatureMult = natureMult(fpNature, 'Atk');
-        const fpCalcFinal = Math.floor((fpBase + 20 + fpSPs) * fpNatureMult);
+        const fpCalcFinal = Math.floor((lvStatBase(fpBase) + fpSPs) * fpNatureMult);
         const fpFinalUsado = foulPlayFinalState[wsKey] !== undefined ? Number(foulPlayFinalState[wsKey]) : fpCalcFinal;
         const fpAfterStage = Math.floor(fpFinalUsado * stageMult);
         const fpChainProduct = attackChain.reduce((a,m)=>a*m, 1);
@@ -2890,7 +2904,7 @@ function calcularTime(pokemons, opts){
         afterStage = fpAfterStage;
         afterHustle = fpAfterStage;
         afterChain = fpAfterChain;
-        statSteps = { afterBase: fpBase+20+fpSPs, afterNature: fpFinalUsado, afterStage: fpAfterStage, afterHustle: fpAfterStage, afterChain: fpAfterChain, chainProduct: fpChainProduct };
+        statSteps = { afterBase: lvStatBase(fpBase)+fpSPs, afterNature: fpFinalUsado, afterStage: fpAfterStage, afterHustle: fpAfterStage, afterChain: fpAfterChain, chainProduct: fpChainProduct };
       } else {
         statSteps = calcAttackStat(baseStat, ev, poke.nature, statName, stageMult, hustleMult, attackChain);
         afterNature = statSteps.afterNature;
@@ -3748,8 +3762,9 @@ function typesOverrideFor(pokeIdx){
   if(!battle || !battle.sides || __battleInitPrep) return null;
   const sd = fieldSideOf(pokeIdx); if(!sd) return null;
   const v = volPeek(sd, pokeIdx);
-  if(!v.types && !v.addType) return null;
-  return { types: v.types || null, add: v.addType || '' };
+  const roost = v.roost != null && v.roost === battle.turn;   // Beta 104: Roost
+  if(!v.types && !v.addType && !roost) return null;
+  return { types: v.types || null, add: v.addType || '', roost };
 }
 let __battleStabTypes = null;   // tipos efetivos do Pokémon sendo preparado na batalha (STAB); null fora da batalha
 // ===== Burn Up / Forest's Curse / Trick-or-Treat / Reflect Type (Singles e Doubles; Showdown data/moves.ts + sim/pokemon.ts) =====
@@ -3759,12 +3774,14 @@ function typeLabel(arr){ const t = (arr || []).filter(x => x && x !== '???'); re
 function setBattleTypes(sd, idx, types){ const v = volOf(sd, idx); v.types = types.slice(); delete v.addType; refreshBattlePrepared(); }   // setType: apaga o tipo adicionado
 function clearTypeChange(sd, idx){ if(!sd) return false; const v = volPeek(sd, idx); if(!v.types && !v.addType) return false; delete v.types; delete v.addType; return true; }   // troca de forma
 // Burn Up: falha se o usuário não é Fire (e aí nem descongela). Depois de acertar, o tipo Fire vira '???' (Fire puro => sem tipo).
-function burnUpFail(sd, idx){ const p = battle.sharedPrepared[idx]; return hasTypeP(p, 'Fire') ? null : (p ? p.name : '?') + ' não é do tipo Fire'; }
-function burnUpLose(sd, idx){
-  const p = battle.sharedPrepared[idx]; if(!p || !(battle.sides[sd].hp[idx] > 0)) return '';
-  const nt = baseTypesNow(p).map(t => t === 'Fire' ? '???' : t);
+// Beta 104: Double Shock = o mesmo com o tipo Electric (Showdown doubleshock: onTryMove falha sem Electric; self.onHit setType ???).
+const TYPE_LOSE_MOVES = { 'burn up': 'Fire', 'double shock': 'Electric' };
+function burnUpFail(sd, idx, mk){ const ty = TYPE_LOSE_MOVES[mk || 'burn up'], p = battle.sharedPrepared[idx]; return hasTypeP(p, ty) ? null : (p ? p.name : '?') + ' não é do tipo ' + ty; }
+function burnUpLose(sd, idx, mk){
+  const ty = TYPE_LOSE_MOVES[mk || 'burn up'], p = battle.sharedPrepared[idx]; if(!p || !(battle.sides[sd].hp[idx] > 0)) return '';
+  const nt = baseTypesNow(p).map(t => t === ty ? '???' : t);
   setBattleTypes(sd, idx, nt);
-  return LF.burnUpType(p.name, typeLabel(nt));
+  return LF.burnUpType(p.name, typeLabel(nt), ty, mk === 'double shock' ? 'Double Shock' : 'Burn Up');
 }
 // Forest's Curse (Grass) / Trick-or-Treat (Ghost): adiciona um 3º tipo (substitui o adicionado antes). Falha se o alvo já tem o tipo.
 //  Magic Bounce reflete (golpe "reflectable"). Substituto bloqueia (verificado por quem chama).
@@ -4674,7 +4691,21 @@ function hydrationCure(sd, idx){
 //  chuva, areia, neve 1/4. Shore Up: areia 0,667 · fora dela 1/2. Cloud Nine / Air Lock = sem clima.
 // Recover: recupera 50% do HP máx., arredondado PARA CIMA (regra do usuário). Mesmo log/animação dos outros golpes de cura.
 //  Slack Off, Milk Drink, Heal Order e Soft-Boiled: iguais ao Recover (Showdown: heal [1, 2] com Math.round).
-const RECOVER_LIKE = new Set(['recover','slack off','milk drink','heal order','soft-boiled']);
+const RECOVER_LIKE = new Set(['recover','slack off','milk drink','heal order','soft-boiled','roost']);   // Beta 104: + Roost (Gen 5+: 50% arredondado para cima)
+// Beta 104 — Roost (Showdown roost: self volatile 'roost', duration 1, onType tira o Flying): se a cura deu certo, até o FIM DO TURNO o
+//  Pokémon perde o tipo Flying. Sem tipo nenhum sobrando => Normal (Flying puro; com Forest's Curse / Trick-or-Treat o tipo adicionado
+//  continua). Fire/Flying que perdeu o Fire no Burn Up => sem tipo ('???'). Quem só estava fora do chão por ser Flying fica no chão.
+function roostStart(sd, idx){
+  const p = battle.sharedPrepared[idx]; if(!p || !hasTypeP(p, 'Flying')) return '';
+  volOf(sd, idx).roost = battle.turn; refreshBattlePrepared();
+  const q = battle.sharedPrepared[idx];
+  return LF.roostType(q.name, typeLabel([q.type1, q.type2, q.type3].filter(Boolean)) === 'sem tipo' ? 'sem tipo' : typeLabel([q.type1, q.type2, q.type3].filter(Boolean)));
+}
+function roostEnd(){   // fim do turno: o Flying volta
+  let any = false;
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => { const v = volPeek(sd, i); if(v.roost != null){ delete volOf(sd, i).roost; any = true; } }));
+  if(any) refreshBattlePrepared();
+}
 const WEATHER_HEAL_MOVES = new Set(['moonlight','synthesis','morning sun','shore up', ...RECOVER_LIKE]);
 function weatherHealApply(sd, idx, mk){
   const S = battle.sides[sd], p = battle.sharedPrepared[idx];
@@ -4902,7 +4933,7 @@ function confusionCheck(sd, idx){
   const atkBase = calcAtkFinal(Number(dex.Atk) || 0, (p.evs || {}).Atk, p.nature, 'Atk', []), defBase = calcAtkFinal(Number(dex.Def) || 0, (p.evs || {}).Def, p.nature, 'Def', []);
   const as = stg.Atk || 0, ds = stg.Def || 0;
   const atkVal = as ? Math.floor(atkBase * STAGE_MULT[as]) : atkBase, defVal = ds ? Math.floor(defBase * STAGE_MULT[ds]) : defBase;
-  const baseVal = Math.trunc((atkVal * 40 / defVal) * 0.44) + 2;
+  const baseVal = Math.trunc((atkVal * 40 / defVal) * lvDmgFactor()) + 2;
   const ri = Math.floor(battleRandom() * 16), roll = ROLL_MULTS[ri], dmg = Math.max(1, Math.trunc(baseVal * roll + 1e-9));
   const hpBefore = S.hp[idx]; let after = Math.max(0, hpBefore - dmg), survived = '';
   if(after <= 0 && hpBefore === p.hpMax && normKey(p.ability || '') === 'sturdy'){ after = 1; survived = 'Sturdy'; }
@@ -5505,7 +5536,9 @@ function prepareBattleSide(pokeIdx, env){
     if(env){ opts.weather = env.weather; opts.terrain = env.terrain; poke.pokemonWeather = env.weather; poke.pokemonTerrain = env.terrain; }
     __seedsDisabled = true; __auraDynamic = true; __battleDynBoost = true;
     const _tyOv = typesOverrideFor(pokeIdx), _dex0 = _tyOv ? findDexEntry(poke.name) : null;
-    var _effTypes = (_tyOv && _dex0) ? (_tyOv.types || [_dex0.Type1, _dex0.Type2].filter(Boolean)).concat(_tyOv.add ? [_tyOv.add] : []) : null;
+    var _effTypes = (_tyOv && _dex0) ? (() => { let b = (_tyOv.types || [_dex0.Type1, _dex0.Type2].filter(Boolean)).slice();
+      if(_tyOv.roost){ b = b.filter(t => t !== 'Flying'); if(!b.length) b = ['Normal']; }   // Beta 104: Roost (Showdown getTypes: vazio => Normal)
+      return b.concat(_tyOv.add ? [_tyOv.add] : []); })() : null;
     __battleStabTypes = _effTypes;
     { const _nf = __battleInitPrep || !battle, _fs = _nf ? null : fieldSideOf(pokeIdx);
       __battleGroundFn = (dex, ab, it) => groundedRule(_effTypes ? { type1: _effTypes[0], type2: _effTypes[1] || '', type3: _effTypes[2] || '', ability: ab, item: it } : { type1: dex.Type1, type2: dex.Type2, ability: ab, item: it }, _fs, pokeIdx, _nf); }
@@ -5526,7 +5559,7 @@ function prepareBattleSide(pokeIdx, env){
     return {
       pokeIdx, name: (() => { const sp = (!__battleInitPrep && battle) ? illusionShownPrep(pokeIdx) : null; return sp ? spName(sp) : ((_form && _form.alt) ? _form.display : pr.pokeName); })(),   // Illusion: nome do disfarce para quem é enganado
       realName: pr.pokeName,
-      type1: _effTypes ? _effTypes[0] : dex.Type1, type2: _effTypes ? (_tyOv.types ? (_tyOv.types[1] || '') : (dex.Type2 || '')) : (dex.Type2 || ''),
+      type1: _effTypes ? _effTypes[0] : dex.Type1, type2: _effTypes ? ((_effTypes.length - (_tyOv.add ? 1 : 0)) > 1 ? _effTypes[1] : '') : (dex.Type2 || ''),   // Beta 104: segue os tipos efetivos (Roost)
       type3: _effTypes && _tyOv.add ? _tyOv.add : '',   // tipo adicionado (Forest's Curse / Trick-or-Treat)
       baseTypes: [dex.Type1, dex.Type2].filter(Boolean),
       hpMax: pr.hpMax,
@@ -5536,14 +5569,15 @@ function prepareBattleSide(pokeIdx, env){
       atkFinalClean: pr.atkFinalClean, spaFinalClean: pr.spaFinalClean,
       resFisica: pr.resFisica, resEspecial: pr.resEspecial,
       item: _gemGone ? 'Normal Gem' : (poke.item || ''), itemReal: _itemReal, magicRoom: _mrHide,
-      evs: poke.evs || {}, nature: poke.nature || '',
+      evs: poke.evs || {}, nature: poke.nature || '', level: poke.level || GAME_LEVEL,   // Beta 104: Level (oculto)
       ability: poke.abilityUsed || '',
       moveResults: _sortRandomMoves(poke, pr.moveResults.filter(m => m.moveKey && m.pd && !m.moveKey.endsWith('Spr') && !/#RF[1-9]/.test(m.moveKey)
         && !isPastMove(m.moveKey)   // coluna "Past" da planilha: golpe ainda fora do jogo não entra na batalha
         && !(normKey(baseMoveNameFromKey(m.moveKey)) === 'knock off' && /#noitem/.test(m.moveKey))   // Knock Off: uma versão só (o ×1,5 é decidido na hora)
+        && !(normKey(baseMoveNameFromKey(m.moveKey)) === 'rising voltage' && /#rvU/.test(m.moveKey))   // Beta 104: Rising Voltage — um golpe só (o ×2 é decidido na hora, pelo alvo)
         && !(WEIGHT_BASED_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && /#w3/.test(m.moveKey)))   // Low Kick / Grass Knot: uma versão só (o BP vem do peso do alvo na hora)
         .concat((poke.moves || []).some(x => normKey(x) === 'final gambit') ? [buildFinalGambitMove(pr)] : [])
-        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k)) ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
+        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k) || _k === 'rising voltage') ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
       statusMoves,
       sprMap: Object.fromEntries(pr.moveResults.filter(m => m.moveKey && m.moveKey.endsWith('Spr')).map(m => [m.moveKey.slice(0, -3), m])),
       struggle: buildStruggleMove(poke, pr),
@@ -5800,6 +5834,16 @@ function battleDynBaseBP(attacker, defender, moveResult){
     const mods = (d.bpMods || []).slice(), labels = (d.bpModifierLabels || []).slice();
     if(has){ labels.splice(labels.indexOf(lbl), 1); const mi = mods.indexOf(0.5); if(mi >= 0) mods.splice(mi, 1); labels.unshift('Misty Terrain: alvo fora do chão (sem ×0,5)'); }
     else { mods.push(0.5); labels.push(lbl); }
+    return { bp: calcBpFinal(Number(d.basePower) || 0, mods), labels };
+  } else if(k === 'rising voltage'){
+    // Beta 104: Rising Voltage (Showdown onBasePower): BP ×2 (70 → 140) com Electric Terrain no campo e o ALVO no chão
+    const dL = defLocOf(defender); if(!dL) return null;
+    const want = battle.terrain === 'electric' && battleGroundedIdx(dL.side, dL.idx);
+    const lbl = 'Rising Voltage (alvo grounded, ×2)', has = (d.bpModifierLabels || []).includes(lbl);
+    if(want === has) return null;
+    const mods = (d.bpMods || []).slice(), labels = (d.bpModifierLabels || []).slice();
+    if(has){ labels.splice(labels.indexOf(lbl), 1); const mi = mods.indexOf(2); if(mi >= 0) mods.splice(mi, 1); labels.unshift(battle.terrain === 'electric' ? 'Rising Voltage: alvo fora do chão (sem ×2)' : 'Rising Voltage: sem Electric Terrain (sem ×2)'); }
+    else { mods.push(2); labels.push(lbl); }
     return { bp: calcBpFinal(Number(d.basePower) || 0, mods), labels };
   } else if(REVENGE_MOVES.has(k)){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender);
@@ -6167,7 +6211,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     const _L = defLocOf(defender); if(_L && knockOffRemovable(attacker, _L.side, _L.idx)){ bpVal = Math.trunc((bpVal * 6144 + 2047) / 4096); _bpLabels.push('Knock Off: alvo com item (×1,5)'); }
   }
   if(gravityOn() && normKey(baseMoveNameFromKey(moveResult.moveKey || '')) === 'grav apple'){ bpVal = Math.trunc(bpVal * 1.5); _bpLabels.push('Grav Apple sob Gravity (×1.5)'); }
-  let val = Math.trunc((atkVal * bpVal / defVal) * 0.44) + 2;
+  let val = Math.trunc((atkVal * bpVal / defVal) * lvDmgFactor(attacker && attacker.level)) + 2;
   const baseVal = val; let burned = false;
   const steps = [];
   const allSteps = [];   // TODAS as etapas do cálculo, inclusive as ×1 (botão "Todas as etapas" do log de cálculo)
@@ -7672,6 +7716,7 @@ function _executeAction(action, ordered, actionIdx){
     }
     if(WEATHER_HEAL_MOVES.has(moveNameKey)){   // Moonlight / Synthesis / Morning Sun / Shore Up / Recover
       const _h = weatherHealApply(action.side, attackerActiveIdx, moveNameKey);
+      if(!_h.fail && moveNameKey === 'roost'){ const _ro = roostStart(action.side, attackerActiveIdx); if(_ro) _h.text += ' ' + _ro; }   // Beta 104
       return _h.fail ? _failS(_h.fail) : Object.assign(_txtS(_h.text), { healHead: true });
     }
     if(moveNameKey === 'gravity'){
@@ -7953,7 +7998,7 @@ function _executeAction(action, ordered, actionIdx){
   if(moveNameKey === 'gigaton hammer' && attackerSideState.lastMoveKey === 'gigaton hammer'){
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: 'não pode ser usado em turnos seguidos' };
   }
-  if(moveNameKey === 'burn up'){ const _bf = burnUpFail(action.side, attackerActiveIdx); if(_bf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _bf }; }   // Burn Up: só Fire
+  if(TYPE_LOSE_MOVES[moveNameKey]){ const _bf = burnUpFail(action.side, attackerActiveIdx, moveNameKey); if(_bf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _bf }; }   // Burn Up: só Fire
   if(!action.semiAttack && gravityBlocks(action.move.moveKey)){
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: 'bloqueado pela Gravity' };
   }
@@ -8315,7 +8360,7 @@ function _executeAction(action, ordered, actionIdx){
     if(_defKO()) _aft(LF.faint(defender.name));
     faintFirst(action.side);
   }
-  if(moveNameKey === 'burn up' && (dealt > 0 || subAbsorbed > 0)){ const _bu = burnUpLose(action.side, attackerActiveIdx); if(_bu) _aft(_bu); }   // Burn Up: perde o tipo Fire depois de acertar
+  if(TYPE_LOSE_MOVES[moveNameKey] && (dealt > 0 || subAbsorbed > 0)){ const _bu = burnUpLose(action.side, attackerActiveIdx, moveNameKey); if(_bu) _aft(_bu); }   // Beta 104: + Double Shock   // Burn Up: perde o tipo Fire depois de acertar
 
   let thawedDefender = false;
   const defIdx = s.activePokeIdx;
@@ -9221,6 +9266,7 @@ function runTurn(ctx, startIdx){
   ['A','B'].forEach(sd => bindOctoTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // amarrar / Octolock
   applyEndOfTurnAbilities(turnLog);
   yawnTickLines().forEach(y => { turnLog.actions.push({ side: y.sd, type: 'note', text: y.text }); if(window._stSnap && window._stSnap[y.sd]) window._stSnap[y.sd][y.idx] = 'Asleep'; });
+  roostEnd();   // Beta 104: Roost acaba (o Flying volta)
   perishTick((sd, idx, text) => turnLog.actions.push({ side: sd, type: 'note', text, _snap: snapView() }));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Uproar / Throat Chop
@@ -9878,8 +9924,11 @@ function battleAddMove(side, typed){
 // Beta 93 (Doubles): o "+" do Modo Arceus some na escolha do alvo e depois que golpe + alvo já foram escolhidos (ou confirmados)
 function dHideMoveEdit(side, slot){
   if(dTgtModeOn(side, slot)) return true;
-  const ch = (battle.dd && battle.dd[side] && battle.dd[side][slot]) || (battle.dp && battle.dp[side] && battle.dp[side][slot]);
-  return !!(ch && ch.type !== 'switch' && (ch.tgt || ch.need === false || ch.free));
+  // Beta 104: o golpe escolhido já vem com alvo pré-selecionado (rascunho) — voltando da grade de alvos o "+" tem que reaparecer.
+  //  Só some com a ação CONFIRMADA (ou um rascunho que já não pede confirmação).
+  const cf = battle.dp && battle.dp[side] && battle.dp[side][slot], dr = battle.dd && battle.dd[side] && battle.dd[side][slot];
+  if(cf && cf.type !== 'switch') return true;
+  return !!(dr && dr.type !== 'switch' && dr.need === false);
 }
 // Beta 93: "Dano estimado" só muda depois do fim do turno — enquanto o log/HP animam, o bloco repete o que mostrava antes do turno.
 const _prevStableCache = {};
@@ -10005,7 +10054,8 @@ const LF = {
   statusAbsorbHeal: (n, ab, h, hpA, max) => `<b>${n}</b> absorveu o golpe com ${ab} e recuperou <span style="color:var(--mint);">${h} HP</span> (${hpA}/${max})!`,
   statusAbsorbStage: (n, ab, txt) => `<b>${n}</b> absorveu o golpe com ${ab}! ${txt}.`,
   statusAbsorbImmune: (n, ab) => `<b>${n}</b> não é afetado (${ab}).`,
-  burnUpType: (n, types) => `<b>${n}</b> perdeu o tipo Fire (Burn Up): agora é <b>${types}</b>!`,
+  roostType: (n, types) => `<b>${n}</b> pousou: sem o tipo Flying até o fim do turno (agora <b>${types}</b>).`,
+  burnUpType: (n, types, ty, mv) => `<b>${n}</b> perdeu o tipo ${ty || 'Fire'} (${mv || 'Burn Up'}): agora é <b>${types}</b>!`,
   typeAdd: (n, type, src) => `<b>${n}</b> ganhou o tipo <b>${type}</b> (${src})!`,
   reflectType: (n, t, types) => `<b>${n}</b> copiou o tipo de <b>${t}</b>: agora é <b>${types}</b>!`,
   pumped: (n, k, src) => `<b>${n}</b> está animado (${src}): estágio de crítico +${k}!`,
@@ -10536,7 +10586,7 @@ function battleSideCardInner(side){
     if(forcedStruggle){
       const sm0 = active.struggle;
       const selS = action && action.type === 'move' && action.move.moveKey === sm0.moveKey;
-      const subS = (battleShowEstimate ? `${battlePDText(side, sm0)} · ` : '') + 'Typeless · BP 50 · recoil 25% HP';
+      const subS = (battleShowEstimate && battleShowPD ? `${battlePDText(side, sm0)} · ` : '') + 'Typeless · BP 50 · recoil 25% HP';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${selS?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${sm0.moveKey}">
         <div class="battle-action-title">Struggle</div>
         <div class="battle-action-sub">${subS}</div>
@@ -10563,7 +10613,7 @@ function battleSideCardInner(side){
       const ppColor = noPP ? 'color:var(--coral)' : '';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_t)}${sel?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}" ${btnStyle}>
         ${moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
-        ${sub ? `<div class="battle-action-sub">${sub}</div>` : ''}
+        ${sub ? `<div class="battle-action-sub"${battleShowPD ? '' : ' style="visibility:hidden;"'}>${sub}</div>` : ''}   <!-- Beta 104: PD off vale para os dois lados -->
         <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${ppColor}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
       </button>`);
     });
@@ -10603,7 +10653,7 @@ function battleSideCardInner(side){
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
       else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
-      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
+      else if(dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back" data-tgt-back="1" data-osd="${side}" data-oslot="${_dc.slot}">${monoIcon('arrowLeft')} Voltar</button><button class="primary battle-lutar-inline" ${_dattr} ${_dd && _dd.tgt ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
       // Beta 93: o "Voltar" do modo alvo tem lugar reservado sempre — o Confirmar/Cancelar não se mexe
       if(!dTgtModeOn(side, _dc.slot)) lutarInline = `<button type="button" class="battle-toolbar-btn dbl-tgt-back bt-ghost" tabindex="-1" aria-hidden="true" disabled>${monoIcon('arrowLeft')} Voltar</button>` + lutarInline;
@@ -10705,7 +10755,7 @@ function battleSideCardInner(side){
       </div>`
     : '';
 
-  const _selStyle = 'font-family:var(--font-mono);font-size:11px;max-width:140px;';
+  const _selStyle = 'font-family:var(--font-mono);font-size:10px;max-width:104px;padding:1px 2px;height:20px;';   // Beta 104: menor no modo edição
   // Item consumido / perdido: some da barra; o hover mostra qual era (Singles e Doubles — o card é o mesmo)
   const _illP = illusionShownPrep(s.activePokeIdx);   // Illusion: quem é enganado vê o item e a habilidade do Pokémon imitado
   const _itGone = !_illP && !!active.item && itemGoneIdx(s.activePokeIdx, side);
@@ -12148,8 +12198,8 @@ function renderBattleInner(){
     if(P[idx] === mode) delete P[idx]; else P[idx] = mode;
     renderBattle();
   }));
-  cont.querySelectorAll('[data-tgt-cell]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if(presGateBlock()) return; const t = D.ui.tgtMode; if(!t) return; dTgtCellPick(t.sd, t.slot, b.dataset.tsd, Number(b.dataset.tslot)); }));
-  cont.querySelectorAll('[data-tgt-back]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); D.ui.tgtMode = null; renderBattle(); }));
+  cont.querySelectorAll('[data-tgt-cell]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if(presGateBlock()) return; const t = { sd: b.dataset.osd, slot: Number(b.dataset.oslot) }; if(!t.sd || !dTgtModeOn(t.sd, t.slot)) return; dTgtCellPick(t.sd, t.slot, b.dataset.tsd, Number(b.dataset.tslot)); }));
+  cont.querySelectorAll('[data-tgt-back]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const ow = b.dataset.osd ? [b.dataset.osd, Number(b.dataset.oslot)] : null; if(ow) dTgtModeSet(ow[0], ow[1], null); else { D.ui.tgtMode = null; D.ui.tgtModes = {}; } renderBattle(); }));
   cont.querySelectorAll('[data-dbl-tgt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if(presGateBlock()) return; dPickTarget(b.dataset.tsd, Number(b.dataset.tslot)); }));
   cont.querySelectorAll('.battle-replacement-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -12571,7 +12621,7 @@ function renderResults(teamResults){
         const fpSPAtual = foulPlaySPState[wsKey] !== undefined ? Number(foulPlaySPState[wsKey]) : 0;
         const fpNatureAtual = foulPlayNatureState[wsKey] || 'Serious';
         const fpNatureMult = natureMult(fpNatureAtual, 'Atk');
-        const fpCalcFinal = Math.floor((fpBaseAtual + 20 + fpSPAtual) * fpNatureMult);
+        const fpCalcFinal = Math.floor((lvStatBase(fpBaseAtual) + fpSPAtual) * fpNatureMult);
         const fpFinalAtual = foulPlayFinalState[wsKey] !== undefined ? Number(foulPlayFinalState[wsKey]) : fpCalcFinal;
         const fpTargetAtual = foulPlayTargetNameState[wsKey] || '';
 
@@ -12855,7 +12905,7 @@ function renderResults(teamResults){
           const n = natureMult(natName, 'Atk');
           if(explicitBase !== undefined) bEl.value = explicitBase;
           if(explicitSPs !== undefined) sEl.value = explicitSPs;
-          fEl.value = Math.floor((b + 20 + s) * n);
+          fEl.value = Math.floor((lvStatBase(b) + s) * n);
         }
         fpInputs.forEach(inp=>{
           inp.addEventListener('click', (e)=>e.stopPropagation());
@@ -13924,7 +13974,7 @@ function dNeedsInput(sd, slot){ const S = dS(sd), idx = S.active[slot]; return i
 function dRunTurn(){
   if(battle.finished || battle.need || battle.await) return;
   const c = dChosenCount(); if(c.have < c.need) return;
-  D.cpuTaken = new Set(); D.ui.pick = null; D.ui.tgtMode = null;
+  D.cpuTaken = new Set(); D.ui.pick = null; D.ui.tgtMode = null; D.ui.tgtModes = {};
   const acts = [];
   ['A','B'].forEach(sd => dS(sd).active.forEach((idx, slot) => {
     if(idx == null || !dAlive(sd, idx)) return;
@@ -14102,7 +14152,7 @@ function _dMoveAct(a, order){
   if(!a.noPP && !consumePP(sd, idx, baseMoveNameFromKey(m.moveKey))){ dLog(LF.nop(att.name, mn, 'sem PP')); return null; }
   if(!m.isStruggle) markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
   if(mk === 'gigaton hammer' && S.lastMove[idx] === 'gigaton hammer'){ dLog(LF.moveFail(att.name, mn, 'não pode ser usado em turnos seguidos')); return null; }
-  if(mk === 'burn up'){ const bf = burnUpFail(sd, idx); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
+  if(TYPE_LOSE_MOVES[mk]){ const bf = burnUpFail(sd, idx, mk); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
   S.lastMove[idx] = mk;
   if(!m.isStruggle) choiceLockSet(sd, idx, m.moveKey);
   { const pf = primalMoveFail(m); if(pf){ dLog(LF.moveFail(att.name, mn, pf)); return null; } }
@@ -14176,7 +14226,7 @@ function _dMoveAct(a, order){
     dLog(LF.selfKO(att.name, mk, b, att.hpMax)); dLog(LF.faint(att.name));
     (ho.lateFaints || []).forEach(n => dLog(LF.faint(n)));
   }
-  if(mk === 'burn up' && anyHit && fgHit){ const bu = burnUpLose(sd, idx); if(bu) dLog(bu); }   // Burn Up: perde o tipo Fire depois de acertar
+  if(TYPE_LOSE_MOVES[mk] && anyHit && fgHit){ const bu = burnUpLose(sd, idx, mk); if(bu) dLog(bu); }   // Beta 104: + Double Shock   // Burn Up: perde o tipo Fire depois de acertar
   battle._mvOk = fgHit;
   if(mk === 'uproar'){ battle._upDone = true; uproarAfter(sd, idx, fgHit, m.moveKey).forEach(t => dLog(t)); }   // Uproar: começa (acorda todos) ou se acalma
   { const byS = hitMons.slice().sort((p, q) => dSpeed(q.sd, q.idx) - dSpeed(p.sd, p.idx));   // o mais rápido primeiro
@@ -14616,6 +14666,7 @@ function dStatusAct(a){
   if(mk === 'acupressure'){ const ac = dWith(sd, selfAllyT, () => acupressureApply(sd)); if(ac.fail) return fail(ac.fail); dLog(LF.boost(att.name, m.Name, (selfAllyT === idx ? '' : dP(selfAllyT).name + ': ') + ac.text)); return null; }
   if(WEATHER_HEAL_MOVES.has(mk)){   // Moonlight / Synthesis / Morning Sun / Shore Up / Recover
     const h = weatherHealApply(sd, selfAllyT, mk); if(h.fail) return fail(h.fail);
+    if(mk === 'roost'){ const ro = roostStart(sd, idx); if(ro) h.text += ' ' + ro; }   // Beta 104
     dLog(LF.moveText(att.name, m.Name, h.text), LF.moveHead(att.name, m.Name)); return null;
   }
   if(mk === 'gravity'){
@@ -15027,6 +15078,7 @@ function dEndTurn(){
     }
   }));
   yawnTickLines().forEach(y => dLog(y.text));
+  roostEnd();   // Beta 104: Roost acaba (o Flying volta)
   perishTick((sd, idx, text) => dLog(text));   // Perish Song
   glaiveRushExpire();   // Glaive Rush: o turno de vulnerabilidade acabou
   uproarThroatTickLines().forEach(t => dLog(t));   // Uproar / Throat Chop
@@ -15154,7 +15206,7 @@ function dNextTurn(){
   battle.need = null; battle.await = null;
   ['A','B'].forEach(sd => { const S = dS(sd); S.active.forEach((i, slot) => { if(i != null && S.hp[i] <= 0) S.active[slot] = null; }); dSyncActive(sd); });
   battle.megaPend = { A: {}, B: {} };
-  battle.turn++; battle.dp = { A: [null, null], B: [null, null] }; battle.dd = { A: [null, null], B: [null, null] }; D.ui.pick = null; D.ui.tgtMode = null; battle._tl = null;
+  battle.turn++; battle.dp = { A: [null, null], B: [null, null] }; battle.dd = { A: [null, null], B: [null, null] }; D.ui.pick = null; D.ui.tgtMode = null; D.ui.tgtModes = {}; battle._tl = null;
   dblPush(); renderBattle();
 }
 
@@ -15365,7 +15417,11 @@ function dblExtraHtml(side, slot){
 //  campo: em cima os adversários (como aparecem na tela), embaixo o meu lado. Escolhendo para o meu slot 1, o aliado fica embaixo à
 //  ESQUERDA (e eu à direita); para o slot 2, o aliado fica embaixo à DIREITA (e eu à esquerda). Tocar num alvo válido confirma.
 //  Golpe sem escolha de alvo (spread, em si mesmo, no aliado) confirma direto. "Voltar" volta aos golpes.
-function dTgtModeOn(sd, slot){ const t = D.ui.tgtMode; return !!(t && t.sd === sd && t.slot === slot); }
+// Beta 104: cada Pokémon tem a SUA grade de alvos (D.ui.tgtModes['A0'], ['A1']...) — abrir a de um não fecha a do outro.
+function dTgtModeGet(sd, slot){ const m = D.ui.tgtModes && D.ui.tgtModes[sd + slot]; if(m) return m; const t = D.ui.tgtMode; return (t && t.sd === sd && t.slot === slot) ? t : null; }
+function dTgtModeOn(sd, slot){ return !!dTgtModeGet(sd, slot); }
+function dTgtModeSet(sd, slot, v){ if(!D.ui.tgtModes) D.ui.tgtModes = {}; if(v) D.ui.tgtModes[sd + slot] = v; else delete D.ui.tgtModes[sd + slot];
+  const t = D.ui.tgtMode; if(!v && t && t.sd === sd && t.slot === slot) D.ui.tgtMode = null; }
 // Beta 102 — Range no seletor de alvos (Doubles). Todo golpe abre a grade. Range de escolha (Normal, long-range, One Other, One Ally,
 //  Self/Ally): o jogador escolhe 1 entre os permitidos; a seta fica no escolhido. Range de área (Self, Many Others, All Others, All,
 //  Your Party, All Allies, Your Side, Other Side, Both Sides, One Random, Varies): a seta aparece em TODOS os afetados e o jogador só
@@ -15410,7 +15466,7 @@ function dTargetGridHtml(sd, slot){
     const d = t.self ? '' : dmg(t);
     const sel = ok && dd.tgt && dd.tgt.sd === t.tsd && dd.tgt.slot === t.slot;
     const hit = ok && (rule.pick ? sel : true);   // seta: no escolhido, ou em todos os afetados
-    return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${hit ? ' hit' : ''}" ${ok ? `data-tgt-cell="1" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>${hit ? TGT_ARROW_SVG : ''}
+    return `<button type="button" class="dbl-tgt-cell${t.tsd !== sd ? ' foe' : ' mine'}${ok ? '' : ' off'}${hit ? ' hit' : ''}" ${ok ? `data-tgt-cell="1" data-osd="${sd}" data-oslot="${slot}" data-tsd="${t.tsd}" data-tslot="${t.slot}"` : 'disabled'}>${hit ? TGT_ARROW_SVG : ''}
       <div class="dbl-tgt-name">${pkIcon(iconNameOf(pp), 'sm')}${pp.name}${shinyIco(pp)}</div><div class="dbl-tgt-hp">${pct}%</div>${d && ok ? `<div class="dbl-tgt-dmg">${d}</div>` : ''}</button>`;
   };
   return `<div class="dbl-tgt-wrap"><div class="dbl-tgt-top"><div class="dbl-tgt-head">${monoIcon('target')} ${m ? (m.moveName || m.Name) : ''}</div></div><div class="dbl-tgt-grid">${top.map(cell).join('')}${bottom.map(cell).join('')}</div></div>`;
@@ -15437,15 +15493,15 @@ function dConfirmedBlockHtml(sd, slot){
 }
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
-  if(D.ui.tgtMode && D.ui.tgtMode.t && Date.now() - D.ui.tgtMode.t < 450) return;   // Beta 76: o 2º toque do duplo clique no golpe não cai na grade
+  { const _tm = dTgtModeGet(sd, slot); if(_tm && _tm.t && Date.now() - _tm.t < 450) return; }   // Beta 76: o 2º toque do duplo clique no golpe não cai na grade
   if(dd.free){   // Beta 102: golpe de área — não há escolha; toque duplo em qualquer afetado confirma
     const now = Date.now(), k = sd + slot + ':area';
-    if(lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; D.ui.tgtMode = null; dConfirmSlot(sd, slot); return; }
+    if(lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; dTgtModeSet(sd, slot, null); dConfirmSlot(sd, slot); return; }
     lastTgtClick = { key: k, t: now }; return;
   }
   const now = Date.now(), k = sd + slot + ':' + tsd + tslot, same = !!(dd.tgt && dd.tgt.sd === tsd && dd.tgt.slot === tslot);
   dd.tgt = { sd: tsd, slot: tslot };
-  if(same && lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; D.ui.tgtMode = null; dConfirmSlot(sd, slot); return; }
+  if(same && lastTgtClick && lastTgtClick.key === k && now - lastTgtClick.t < 600){ lastTgtClick = null; dTgtModeSet(sd, slot, null); dConfirmSlot(sd, slot); return; }
   lastTgtClick = { key: k, t: now };
   renderBattle();
 }
@@ -15492,7 +15548,7 @@ function dblSyncAllBars(){ document.querySelectorAll('.dbl-row').forEach(dblSync
 /* ---------- ações (mesmos botões do Singles) ---------- */
 function dPickAction(sd, slot, type, value){
   const b = battle, S = dS(sd), idx = S.active[slot];
-  if(D.ui.tgtMode && D.ui.tgtMode.sd === sd && D.ui.tgtMode.slot === slot) D.ui.tgtMode = null;
+  dTgtModeSet(sd, slot, null);
   if(idx == null) return false;
   if(!b.dd) b.dd = { A: [null, null], B: [null, null] };
   const prev = b.dd[sd][slot] || b.dp[sd][slot];
@@ -15577,8 +15633,8 @@ function dLutarClick(sd, slot){
   if(b.dp[sd][slot]){ b.dd[sd][slot] = b.dp[sd][slot]; b.dp[sd][slot] = null; renderBattle(); return; }
   { const dd = b.dd && b.dd[sd][slot];
     if(dd && dd.need && dd.type !== 'switch'){
-      if(dTgtModeOn(sd, slot)){ if(!dd.tgt && !dd.free) return; D.ui.tgtMode = null; }   // na grade: Confirmar com alvo escolhido confirma
-      else { D.ui.tgtMode = { sd, slot, t: Date.now() }; D.ui.pick = null; renderBattle(); return; }   // abre a grade de alvos (com o alvo pré-selecionado marcado)
+      if(dTgtModeOn(sd, slot)){ if(!dd.tgt && !dd.free) return; dTgtModeSet(sd, slot, null); }   // na grade: Confirmar com alvo escolhido confirma
+      else { dTgtModeSet(sd, slot, { sd, slot, t: Date.now() }); D.ui.pick = null; renderBattle(); return; }   // abre a grade de alvos (com o alvo pré-selecionado marcado)
     } }
   dConfirmSlot(sd, slot);
 }
