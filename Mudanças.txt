@@ -2,6 +2,118 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 111
+Mudanças em relação à Beta 110
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. NOTAS DA VERSÃO NO APP
+========================================================================
+Ao lado da etiqueta amarela da versão há um ícone de texto. Ele abre
+estas notas (o mesmo texto do "Mudanças.txt" enviado ao git).
+
+========================================================================
+2. DOUBLES — TELA DE ALVOS
+========================================================================
+  - Os cards dos alvos subiram; o tamanho do bloco não mudou (a sobra
+    foi para baixo).
+  - Voltar: encostado na borda esquerda, só do tamanho do ícone + texto.
+  - "Dano estimado contra X:" fica ao lado do Voltar, entre ele e o
+    dado, sem ficar coberto.
+  - Nome dos Pokémon nos cards de alvo um pouco menor (13 → 12 px).
+
+========================================================================
+3. LOG E BOTÃO CANCELAR
+========================================================================
+  - O log volta a rolar sozinho para baixo. Só para de rolar enquanto
+    você está mexendo nele (tocando, arrastando, rolando a roda; vale
+    para o log e para o Cálculo). 3 s depois de parar, volta a descer.
+  - Depois que as ações foram escolhidas e o turno começa a rodar, o
+    botão Cancelar some (o espaço dele continua, nada mexe).
+
+========================================================================
+4. ACROBATICS
+========================================================================
+Item consumido durante a batalha (frutas, Gem, Herbs etc.) agora dobra
+o Acrobatics na hora.
+
+========================================================================
+5. GOLPES NOVOS / CORRIGIDOS
+========================================================================
+WISH
+  - No fim do PRÓXIMO turno, quem estiver na posição de quem usou
+    recupera metade do HP máx. DE QUEM USOU (arredondado para baixo,
+    mín. 1 — igual ao Showdown atual).
+  - Pode usar com HP cheio. Se quem receber estiver com HP cheio, nada
+    acontece. Falha se já houver um Wish pendente na posição.
+  - Heal Block: quem está sob ele não pode usar; quem recebe sob Heal
+    Block não cura. Protect não bloqueia.
+  - Ícone de estrela cadente no Pokémon da posição enquanto pendente.
+
+HEALING WISH
+  - O usuário desmaia; quem entrar na posição volta com HP cheio e
+    sem status. Age ANTES das armadilhas (Stealth Rock etc.), como no
+    Showdown.
+  - Se entrar alguém com HP cheio e sem status, continua pendente até
+    entrar quem precise. Não age em quem já estava na posição.
+  - Falha (e o usuário NÃO desmaia) sem ninguém para entrar ou se já
+    houver um Healing Wish pendente na posição. Heal Block impede usar.
+  - Ícone de coração com brilho na posição enquanto pendente.
+  - Lunar Dance não está em nenhum movepool (não foi feito).
+
+CLEAR SMOG
+  - Dano + zera todos os stages do alvo. Não zera se o alvo for imune
+    ao tipo, se protegeu ou está atrás de substituto. Sempre acerta
+    (menos semi-invulnerável). Covert Cloak não impede.
+
+SALT CURE (regra do Champions)
+  - Perde 1/16 do HP máx. no fim de cada turno (1/8 se for Steel e/ou
+    Water). Magic Guard impede. Sai ao trocar; Baton Pass não passa.
+  - Ícone de saleiro.
+
+SACRED SWORD e DARKEST LARIAT
+  - Ignoram os stages de Def do alvo. Não ignoram Reflect, Fur Coat,
+    Eviolite, nem o Atk do usuário. Sacred Sword tem bônus do Sharpness.
+
+========================================================================
+6. IMPOSTER (habilidade)
+========================================================================
+  - Ao ENTRAR em campo vira o oponente da frente, igual ao Transform
+    (mantém HP, Level, nome e item). Mensagem: "Ditto se transformou
+    em X! (Imposter)".
+  - Doubles (confirmado no Showdown): copia o oponente da posição
+    OPOSTA — quem entra na posição 1 copia o oponente da posição 2, e
+    vice-versa.
+  - Só ao entrar: ganhar a habilidade em campo (Skill Swap, Role Play,
+    Entrainment, modo Arceus) não transforma. Se falhar, só tenta de
+    novo quando entrar outra vez.
+  - Falha (sem mensagem, igual ao Showdown): alvo transformado, Illusion,
+    alvo com substituto, ninguém na frente.
+  - Não pode ser ignorada (Mold Breaker não afeta).
+  - Habilidades que mexem em habilidade (confirmado no Showdown): Role
+    Play falha em alvo com Imposter; Entrainment falha se o usuário tem
+    Imposter; Trace, Power of Alchemy e Receiver não copiam; Wandering
+    Spirit não troca. (Já estavam nas listas desde a Beta 106.)
+  - A habilidade copiada não ativa na hora (ex.: copiar Intimidate não
+    baixa o Atk), igual ao Showdown.
+
+Diferenças em relação ao Showdown / não se aplica:
+  - Stellar Tera e Starmobile não existem na batalha.
+  - Os stages de precisão/evasão não são usados na batalha, então o
+    "ignora evasão" de Sacred Sword / Darkest Lariat não muda nada.
+
+========================================================================
+7. DITTO NO MODO ARCEUS (só diagnóstico, nada mudou)
+========================================================================
+O Ditto só aprende Transform (golpe de status). Adicionar à equipe
+exige build com 4 golpes ("Não foi possível montar uma build para essa
+espécie") ou, no paste, pelo menos 1 golpe de dano ("A build precisa
+de pelo menos um golpe de dano válido"). Por isso dá erro.
+
+########################################################################
 CALCULADORA PD — BETA 110
 Mudanças em relação à Beta 109
 ########################################################################

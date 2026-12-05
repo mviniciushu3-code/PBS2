@@ -11,6 +11,8 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
    SEMPRE junto com a atualização do arquivo ÚNICO "Mudanças.txt": a versão nova entra NO TOPO, detalhando em
    português tudo o que mudou em relação à anterior; as versões antigas ficam abaixo. Nunca crie um txt por
    versão. Sem o txt atualizado, a versão não está entregue.
+   NOTAS NO APP (Beta 111): o ícone de notas ao lado do selo BETA mostra o bloco <script id="releaseNotes"> do fim
+   do arquivo, que deve ser SEMPRE uma cópia EXATA do "Mudanças.txt" entregue (atualize os dois juntos).
 2) Toda regra/mecânica criada vale para SINGLES e DOUBLES, a menos que o
    usuário diga o contrário.
 3) Animações: HP e log aparecem uma ação por vez (o Modo rápido pula isso).
@@ -256,19 +258,11 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .dbl-tgt-name{ font-family:var(--font-display); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:2px; }
   .dbl-tgt-hp, .dbl-tgt-dmg{ font-size:10px; color:var(--text-dim); }
   .dbl-tgt-dmg{ color:var(--text); font-weight:700; }
-  .battle-preview-box > .dbl-tgt-back.in-prev{ position:absolute; left:6px; top:4px; margin:0 !important; font-size:13px !important; padding:7px 18px !important; z-index:2; }   /* Beta 110: canto superior esquerdo do bloco de dano; um pouco maior */
-  /* Beta 110 — PC: a 1ª linha ("Dano estimado contra X:") fica entre o Voltar e o dado (pode quebrar em 2 linhas);
-     o bloco continua com 84px (só o respiro interno de cima/baixo diminui), então nada sai do lugar. */
-  @media (min-width: 781px){
-    #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev){ padding-top:2px; padding-bottom:2px; }
-    #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev) > div:first-of-type{ padding:0 26px 0 92px; }
-  }
-  /* Beta 110 — celular: o bloco de dano usa o espaço vazio da linha do Voltar (que fica invisível, 42px) e o texto desce para
-     baixo do Voltar. margin-bottom negativo = o bloco não empurra nada: Confirmar e o resto NÃO saem do lugar. */
-  @media (max-width: 780px){
-    #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev){ height:126px; min-height:126px; margin-bottom:-42px; }
-    #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev) > div:first-of-type{ padding:34px 0 0 0; white-space:normal; }
-  }
+  .battle-preview-box > .dbl-tgt-back.in-prev{ position:absolute; left:0; top:4px; width:auto !important; margin:0 !important; font-size:13px !important; padding:7px 8px !important; z-index:2; }   /* Beta 111: na extremidade esquerda; só do tamanho do ícone + texto */   /* Beta 110: canto superior do bloco de dano; um pouco maior */
+  /* Beta 111 — PC e celular: a 1ª linha ("Dano estimado contra X:") fica ao lado do Voltar, entre ele e o dado (pode quebrar em 2
+     linhas); o bloco continua com 84px (só o respiro interno de cima/baixo diminui), então nada sai do lugar. */
+  #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev){ padding-top:2px; padding-bottom:2px; }
+  #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev) > div:first-of-type{ padding:0 18px 0 var(--tgt-back-pad, 70px); }
   .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 104: de volta ao tamanho da Beta 102 */   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
   /* Beta 102: Range — seta amarela (como no Champions) à esquerda de cada alvo; o espaço entre os cards = largura da seta */
@@ -286,7 +280,8 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   #tabBattle .bt-moves-slot .dbl-tgt-grid{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:1fr; gap:6px; --tgt-arw:18px; }
   #tabBattle .bt-moves-slot .dbl-tgt-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 8px; border-radius:10px; }
   #tabBattle .bt-moves-slot .dbl-tgt-head{ font-size:12px; }
-  #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:13px; gap:4px; }   /* Beta 104: 15 → 13 */
+  #tabBattle .bt-moves-slot .dbl-tgt-name{ font-size:12px; gap:4px; }   /* Beta 111: 13 → 12 */   /* Beta 104: 15 → 13 */
+  #tabBattle .bt-moves-slot > .dbl-tgt-wrap > .dbl-tgt-top{ order:2; }   /* Beta 111: o espaço da mira (oculta) vai para BAIXO dos cards: os cards sobem, mesmo tamanho */
   #tabBattle .bt-moves-slot .dbl-tgt-hp{ font-size:12px; }
   #tabBattle .bt-moves-slot .dbl-tgt-dmg{ font-size:13px; }
   .dbl-confirmed .dbl-cancel{ width:auto !important; padding:8px 18px !important; font-size:14px !important; }   /* Beta 96: Cancelar dentro do bloco dos golpes */
@@ -600,6 +595,12 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-log-scroll{ max-height: 640px; overflow-y:auto; }
   .battle-log-scroll.compact{ max-height: 200px; height: 200px; }   /* Beta 106: o log reduzido já começa no tamanho máximo */
   #battleContent.pres-lock{ }  /* a interação continua liberada durante a animação (ver REGRA 13) */
+  .notes-btn{ display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:2px; width:auto !important; min-width:0 !important; border:0; background:transparent; color:var(--amber); cursor:pointer; vertical-align:middle; box-shadow:none; }   /* Beta 111: notas da versão */
+  .notes-btn .mono-ic{ width:16px; height:16px; }
+  .ros-modal.notes-modal{ max-width:720px; }
+  .notes-modal pre{ clear:both; white-space:pre; overflow-x:auto; margin:0; font:12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; color:var(--text); }   /* mesmo formato do txt (72 colunas); no celular rola de lado */
+  @media (max-width:600px){ .notes-modal pre{ font-size:10px; } }
+  .notes-modal .notes-close{ float:right; width:auto !important; padding:4px 12px !important; margin:0 0 8px 8px; }
   .beta-badge{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--amber); color:#1a1305; font-weight:700; font-size:10px; letter-spacing:.08em; vertical-align:middle; }
   #battleContent.pres-lock .battle-toolbar{ pointer-events:auto; }
   #battleContent.pres-lock .battle-log-col{ pointer-events:auto; }
@@ -1021,7 +1022,7 @@ button.primary.battle-lutar-inline{display:block;margin-left:auto;margin-right:a
     <button class="device-toggle" id="deviceToggle" title="Alternar layout celular / PC"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></button>
     <button class="fs-toggle" id="fsToggle" title="Tela cheia"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button class="theme-toggle" id="themeToggle" title="Modo noturno"><svg class="mono-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
-    <div class="eyebrow">Champions VGC <span class="beta-badge">BETA 31</span></div>
+    <div class="eyebrow">Champions VGC <span class="beta-badge">BETA 31</span><button type="button" class="notes-btn" id="releaseNotesBtn" title="Notas da versão" aria-label="Notas da versão"></button></div>
     <h1>Calculadora de Potencial de Dano</h1>
     <div class="sub">Sobe sua planilha, cola o paste do Showdown, e recebe o PD+ e PD- de cada golpe ofensivo do time.</div>
     <div class="tab-bar">
@@ -1151,9 +1152,23 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 110; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 111; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
+// Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
+document.addEventListener('DOMContentLoaded', () => {
+  const nb = document.getElementById('releaseNotesBtn'); if(!nb) return;
+  nb.innerHTML = monoIcon('notes');
+  nb.addEventListener('click', () => {
+    const src = document.getElementById('releaseNotes'), txt = src ? src.textContent.replace(/^\n/, '') : 'Notas não encontradas.';
+    const ov = document.createElement('div'); ov.className = 'ros-modal-ov';
+    ov.innerHTML = '<div class="ros-modal notes-modal"><button type="button" class="secondary notes-close">Fechar</button><pre></pre></div>';
+    ov.querySelector('pre').textContent = txt;
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if(e.target === ov) close(); }); ov.querySelector('.notes-close').addEventListener('click', close);
+    document.body.appendChild(ov);
+  });
+});
 const ICON_COPY = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
 const ICON_TRASH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 const ICON_LOCK_CLOSED = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
@@ -1545,6 +1560,10 @@ const MONO_ICONS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  wish: '<path d="m15 2 1.5 3.1 3.4.5-2.5 2.4.6 3.4L15 9.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/><path d="M3 21l8-8M7 21l4-4M3 17l4-4"/>',   // Beta 111: Wish (estrela cadente)
+  healingWish: '<path d="M12 21s-7.5-4.6-7.5-10A4 4 0 0 1 12 8.5 4 4 0 0 1 19.5 11c0 5.4-7.5 10-7.5 10z"/><path d="M12 2v3M10.5 3.5h3M5 4l1.5 1.5M19 4l-1.5 1.5"/>',   // Beta 111: Healing Wish pendente (coração com brilho)
+  saltCure: '<path d="M8 10h8l1.2 10.2a.8.8 0 0 1-.8.8H7.6a.8.8 0 0 1-.8-.8z"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M10.5 6.8h.01M13.5 6.8h.01M12 5.2h.01"/><path d="M10 14.5l4 3M14 14.5l-4 3"/>',   // Beta 111: Salt Cure (saleiro)
+  notes: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h5"/>',   // Beta 111: notas da versão (folha com canto dobrado)
   folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   grip: '<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>',
   arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
@@ -1982,6 +2001,9 @@ function ehGrounded(dexEntry, abilityUsedRaw, itemRaw){
   if(itemRaw && normKey(itemRaw) === normKey('Air Balloon')) return false;
   return true;
 }
+// Beta 111: na batalha, Acrobatics ×2 = o Pokémon NÃO segura item (Showdown: !pokemon.item). Item consumido (berry, Focus Sash, gema,
+//  seeds, White Herb...), derrubado (Knock Off) ou roubado conta como sem item; Magic Room NÃO tira o item (sem ×2). null = fora da batalha.
+let __battleAcroNoItem = null;
 function computarAcrobaticsDefault(poke, terrainResolved){
   const item = (poke.item||'').trim();
   if(!item) return true;
@@ -3005,7 +3027,7 @@ function calcularTime(pokemons, opts){
       let acroActive = false;
       if(moveNameKey === normKey('Acrobatics')){
         const d = computarAcrobaticsDefault(poke, pokemonTerrainResolved);
-        acroActive = (acrobaticsNoItemState[wsKey] !== undefined) ? acrobaticsNoItemState[wsKey] : d;
+        acroActive = (__battleAcroNoItem !== null) ? __battleAcroNoItem : (acrobaticsNoItemState[wsKey] !== undefined) ? acrobaticsNoItemState[wsKey] : d;   // Beta 111: na batalha decide pelo item REAL (consumido/perdido = ×2)
         if(acroActive){ bpModifiers.push(2); bpModifierLabels.push('Acrobatics sem item (×2)'); }
       }
       let knockOffDefault = false;
@@ -3700,7 +3722,9 @@ function itemGoneIdx(idx, side){
   return (side ? [side] : ['A','B']).some(sd => { const S = battle.sides[sd]; return !!(S && S.itemUsed && S.itemUsed[idx]); });
 }
 function heldItem(sd, idx){ const p = battle.sharedPrepared[idx]; return (!p || itemGoneIdx(idx, sd)) ? '' : normKey(p.item || ''); }
-function useItem(sd, idx){ const S = battle.sides[sd]; if(!S.itemUsed) S.itemUsed = {}; S.itemUsed[idx] = true; unburdenMark(idx); }
+function useItem(sd, idx){ const S = battle.sides[sd]; if(!S.itemUsed) S.itemUsed = {}; S.itemUsed[idx] = true; unburdenMark(idx); itemGoneRefresh(); }
+// Beta 111: item consumido/perdido => recalcula (Acrobatics ×2 e qualquer efeito do item somem na hora)
+function itemGoneRefresh(){ try { if(battle && !__battleInitPrep) refreshBattlePrepared(); } catch(e){} }
 // Beta 77 — Unburden (Showdown abilities.ts: onAfterUseItem / onTakeItem => volatile 'unburden'; Spe ×2 enquanto estiver SEM item;
 //  some ao sair de campo). Marca quando o item é consumido, derrubado (Knock Off), roubado (Thief/Covet), arremessado (Fling),
 //  comido por Bug Bite/Pluck ou trocado por "nada" (Trick sem item).
@@ -3951,6 +3975,23 @@ function transformApply(aSd, aIdx, tSd, tIdx, attIgnores){
   }
   S.pp[aIdx] = pool;
   return { text: LF.transformed ? LF.transformed(ap.name, tf.display) : `${ap.name} se transformou em ${tf.display}!` };
+}
+// ===== Beta 111: Imposter (Showdown onSwitchIn) =====
+//  Ao ENTRAR em campo vira o oponente da frente, como o Transform (mantém HP, Level, nome e item). Doubles: o oponente da posição
+//  OPOSTA (Showdown: foe.active[ativos - 1 - posição]: posição 0 => oponente 1, posição 1 => oponente 0). Só ao entrar: ganhar
+//  a habilidade em campo (Skill Swap, Role Play, Entrainment, modo Arceus) não ativa; se falhar, só tenta de novo ao entrar outra vez.
+//  Falha (sem mensagem, como no Showdown): alvo transformado, Illusion (dele ou do alvo), alvo com substituto, alvo ausente ou
+//  nocauteado. Good as Gold NÃO impede (não é golpe). Não é ignorável (Mold Breaker não afeta). A habilidade copiada NÃO ativa
+//  na hora (Showdown: setAbility com isTransform). Listas: Role Play falha no alvo com Imposter; Entrainment falha com usuário
+//  Imposter; Trace, Power of Alchemy e Receiver não copiam; Wandering Spirit não troca. Stellar Tera / Starmobile: não existem aqui.
+function imposterOnEnter(sd, idx){
+  if(abOf(sd, idx) !== 'imposter' || !(battle.sides[sd].hp[idx] > 0)) return null;
+  const o = sd === 'A' ? 'B' : 'A'; let tIdx;
+  if(battle.format === 'doubles'){ const A = dS(o).active, pos = dS(sd).active.indexOf(idx); if(pos < 0) return null; tIdx = A[A.length - 1 - pos]; }
+  else tIdx = battle.sides[o].activePokeIdx;
+  if(tIdx == null || !(battle.sides[o].hp[tIdx] > 0) || subOf(o, tIdx) > 0) return null;
+  const r = transformApply(sd, idx, o, tIdx, true);
+  return r.fail ? null : r.text + ' (Imposter)';
 }
 // ===== Habilidade EFETIVA em campo (Trace copia, Gastro Acid suprime) =====
 // vol.traced = habilidade copiada · vol.gastro = suprimida. prepareBattleSide usa abilityOverrideFor(), então TODO o resto
@@ -4869,6 +4910,57 @@ function weatherHealApply(sd, idx, mk){
   const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + sdHeal(sdModify(p.hpMax, f)));
   return { text: LF.healMove(p.name, S.hp[idx] - b, S.hp[idx], p.hpMax) };
 }
+// ===== Beta 111: Wish e Healing Wish (Showdown, condições de POSIÇÃO: battle.wish / battle.hwish[lado][posição]) =====
+//  Wish: no fim do PRÓXIMO turno, quem estiver na posição de quem usou recupera metade do HP máx. de QUEM USOU
+//   (Showdown: effectState.hp = source.maxhp / 2; heal() trunca, mín. 1). Residual 4: depois do clima / Ice Body / Rain Dish,
+//   antes do Hydration / Grassy / Leftovers. Pode usar com HP cheio. Falha se já houver Wish pendente na posição.
+//   Heal Block: quem usa não pode (golpe bloqueado); quem recebe com Heal Block não cura. Protect não bloqueia (alvo: o próprio).
+//   HP cheio ao resolver: nada acontece (Showdown não mostra mensagem).
+//  Healing Wish (Gen 8+): o usuário desmaia; quem entrar nessa posição volta com HP cheio e sem status. Se entrar alguém com HP
+//   cheio e sem status, continua pendente até entrar quem precise. Age ANTES das armadilhas de entrada (Showdown: condição de
+//   posição subOrder 3, armadilhas 4). Não age em quem já estava na posição. Falha (e o usuário NÃO desmaia) sem ninguém
+//   para entrar ou se já houver um Healing Wish pendente na posição. Heal Block: não pode usar. Lunar Dance não existe nos movepools.
+function wishSlotOf(sd, idx){ return battle.format === 'doubles' ? dS(sd).active.indexOf(idx) : 0; }
+function wishApply(sd, idx){
+  if(volPeek(sd, idx).healBlock > 0) return { fail: 'Heal Block' };
+  const W = (battle.wish = battle.wish || {})[sd] = (battle.wish[sd] || {}), slot = wishSlotOf(sd, idx), p = battle.sharedPrepared[idx];
+  if(W[slot]) return { fail: 'já há um Wish pendente nessa posição' };
+  W[slot] = { hp: sdHeal(p.hpMax / 2), turn: battle.turn + 1, src: p.name };
+  return { text: LF.wish(p.name) };
+}
+// Fim do turno: resolve o Wish da posição (se venceu). Devolve { name, heal, hpAfter, hpMax, src } ou null.
+function wishTick(sd, slot){
+  const W = (battle.wish || {})[sd], w = W && W[slot]; if(!w || w.turn > battle.turn) return null;
+  delete W[slot];
+  const S = battle.sides[sd], idx = battle.format === 'doubles' ? dS(sd).active[slot] : S.activePokeIdx, p = idx != null ? battle.sharedPrepared[idx] : null;
+  if(!p || !(S.hp[idx] > 0) || S.hp[idx] >= p.hpMax || volPeek(sd, idx).healBlock > 0) return null;
+  const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + w.hp);
+  return { name: p.name, heal: S.hp[idx] - b, hpAfter: S.hp[idx], hpMax: p.hpMax, src: w.src };
+}
+function wishPending(sd, idx){ const W = (battle.wish || {})[sd], s = wishSlotOf(sd, idx); return !!(W && s >= 0 && W[s]); }
+function hwishPending(sd, idx){ const H = (battle.hwish || {})[sd], s = wishSlotOf(sd, idx); return !!(H && s >= 0 && H[s]); }
+function healingWishApply(sd, idx){
+  if(volPeek(sd, idx).healBlock > 0) return { fail: 'Heal Block' };
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx];
+  const bench = battle.format === 'doubles' ? dBench(sd) : S.roster.filter(i => i !== S.activePokeIdx && S.hp[i] > 0);
+  if(!bench.length) return { fail: 'não há Pokémon para entrar' };
+  const H = (battle.hwish = battle.hwish || {})[sd] = (battle.hwish[sd] || {}), slot = wishSlotOf(sd, idx);
+  if(H[slot]) return { fail: 'já há um Healing Wish pendente nessa posição' };
+  H[slot] = { src: p.name };
+  S.hp[idx] = 0;
+  return { text: LF.healingWish(p.name) };
+}
+// Na entrada (antes das armadilhas): cura total + status, se precisar. Devolve o texto ou null (continua pendente).
+function healingWishOnEnter(sd, idx){
+  const H = (battle.hwish || {})[sd], slot = wishSlotOf(sd, idx); if(!H || slot < 0 || !H[slot]) return null;
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx]; if(!p || !(S.hp[idx] > 0)) return null;
+  const st = getStatusOf(sd, idx);
+  if(S.hp[idx] >= p.hpMax && (!st || st === 'Healthy')) return null;
+  delete H[slot];
+  const b = S.hp[idx]; S.hp[idx] = p.hpMax;
+  S.status[idx] = 'Healthy'; if(S.sleepCounter) S.sleepCounter[idx] = 0; if(S.frozenCounter) S.frozenCounter[idx] = 0; if(S.toxicCounter) S.toxicCounter[idx] = 0; if(S.restSleep) delete S.restSleep[idx];
+  return LF.healingWishHeal(p.name, S.hp[idx] - b, S.hp[idx], p.hpMax);
+}
 // Singles: tira o Pokémon do lado `side` de campo e põe um aleatório do banco (Roar, Whirlwind, Red Card).
 function singlesDragOut(side){
   const S = battle.sides[side], from = S.activePokeIdx, fromName = battle.sharedPrepared[from].name;
@@ -4935,6 +5027,9 @@ function condList(side, idx){
   add(v.bound && trapSourceShown(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? v.bound.turns + 't' : '');   // Beta 108: turnos até soltar (1t = solta no fim deste turno)
   add(!!v.aquaRing, icoE('aquaRing'), 'Aqua Ring', 'recupera 1/16 do HP no fim de cada turno (Big Root ×1,3; Heal Block impede); Baton Pass passa');
   add(!!v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup), icoE('syrupBomb'), 'Syrup Bomb', 'Spe −1 no fim de cada turno enquanto quem usou estiver em campo', v.syrup ? Math.max(0, v.syrup.turns - 1) + 't' : '');
+  add(wishPending(side, idx), icoE('wish'), 'Wish', 'no fim do próximo turno quem estiver nesta posição recupera metade do HP máx. de quem usou');   // Beta 111
+  add(hwishPending(side, idx), icoE('healingWish'), 'Healing Wish', 'quem entrar nesta posição precisando de cura volta com HP cheio e sem status');
+  add(!!v.saltCure, icoE('saltCure'), 'Salt Cure', 'perde 1/16 do HP no fim de cada turno (1/8 se for Water/Steel); sai ao trocar; Baton Pass não passa');   // Beta 111
   add(!!v.leech, icoE('sprout'), 'Leech Seeded', 'perde 1/8 do HP no fim de cada turno e cura quem estiver no lugar de quem semeou; sai ao trocar ou com Rapid Spin / Mortal Spin');
   add(v.octolock && trapSourceShown(v.octolock), '🐙', 'Octolock', 'não pode trocar; Def −1 e SpD −1 no fim de cada turno');
   add(battle.fairyLock === battle.turn, '🧚', 'Fairy Lock', 'ninguém pode trocar neste turno');
@@ -5050,6 +5145,8 @@ function volBadgesHtml(side, idx){
   if(v.ingrain) b.push([icoE('ingrain'), 'Ingrain']);
   if(v.aquaRing) b.push([icoE('aquaRing'), 'Aqua Ring: recupera 1/16 do HP por turno']);
   if(v.leech) b.push([icoE('sprout'), 'Leech Seeded: perde 1/8 do HP por turno']);
+  if(wishPending(side, idx)) b.push([icoE('wish'), 'Wish: cura no fim do próximo turno']);   // Beta 111
+  if(v.saltCure) b.push([icoE('saltCure'), 'Salt Cure: −1/16 por turno (1/8 Water/Steel)']);   // Beta 111
   if(v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup)) b.push([icoE('syrupBomb'), `Syrup Bomb: Spe −1 por turno — ${Math.max(0, v.syrup.turns - 1)}t`]);
   if(v.magnetRise > 0) b.push(['🧲', `Magnet Rise — ${v.magnetRise}t`]);
   if(v.tele > 0) b.push(['🪶', `Telekinesis — ${v.tele}t`]);
@@ -5129,7 +5226,7 @@ function fakeOutBlocks(side, idx, name){
 }
 // Golpe que não pode ser escolhido agora (item Choice ou Fake Out fora do 1º turno).
 // Beta 108: Heal Block impede escolher Heal Pulse (Showdown: healblock.onDisableMove, flag heal).
-function healBlockMoveBlocks(sd, idx, name){ return !!battle && volPeek(sd, idx).healBlock > 0 && normKey(baseMoveNameFromKey(name || '')) === 'heal pulse'; }
+function healBlockMoveBlocks(sd, idx, name){ return !!battle && volPeek(sd, idx).healBlock > 0 && ['heal pulse','wish','healing wish'].includes(normKey(baseMoveNameFromKey(name || ''))); }   // Beta 111: + Wish / Healing Wish
 function moveLockBlocks(side, idx, name){ return healBlockMoveBlocks(side, idx, name) || choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name) || disableBlocks(side, idx, name); }
 function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : healBlockMoveBlocks(side, idx, name) ? 'Heal Block: não pode usar golpes de cura' : disableBlocks(side, idx, name) ? 'Disable: golpe desativado' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
 function choiceLockSet(side, idx, name){ if(CHOICE_ITEMS.has(heldItem(side, idx)) && !volPeek(side, idx).choice) volOf(side, idx).choice = normKey(baseMoveNameFromKey(name || '')); }
@@ -5707,6 +5804,7 @@ function prepareBattleSide(pokeIdx, env){
     const opts = { weather: document.getElementById('weatherSelect').value, terrain: document.getElementById('terrainSelect').value };
     if(env){ opts.weather = env.weather; opts.terrain = env.terrain; poke.pokemonWeather = env.weather; poke.pokemonTerrain = env.terrain; }
     __seedsDisabled = true; __auraDynamic = true; __battleDynBoost = true;
+    if(battle && !__battleInitPrep) __battleAcroNoItem = !_itemReal || itemGoneIdx(pokeIdx);   // Beta 111: Acrobatics pelo item real
     const _tyOv = typesOverrideFor(pokeIdx), _dex0 = _tyOv ? findDexEntry(poke.name) : null;
     var _effTypes = (_tyOv && _dex0) ? (() => { let b = (_tyOv.types || [_dex0.Type1, _dex0.Type2].filter(Boolean)).slice();
       if(_tyOv.roost){ b = b.filter(t => t !== 'Flying'); if(!b.length) b = ['Normal']; }   // Beta 104: Roost (Showdown getTypes: vazio => Normal)
@@ -5762,7 +5860,7 @@ function prepareBattleSide(pokeIdx, env){
     if(_tf){ poke.evs = _tfSaved.evs; poke.nature = _tfSaved.nature; poke.moves = _tfSaved.moves; if(_tfSaved.order === undefined) delete poke._btlMoveOrder; else poke._btlMoveOrder = _tfSaved.order; }
     if(_wxForm) poke.ability = _savedAbRaw;
     if(_itOv !== null || _mrHide) poke.item = savedItem;
-    __megaAutoOff = false; __battlePrepIdx = null;
+    __megaAutoOff = false; __battlePrepIdx = null; __battleAcroNoItem = null;
     if(env){
       if(savedW === undefined) delete poke.pokemonWeather; else poke.pokemonWeather = savedW;
       if(savedT === undefined) delete poke.pokemonTerrain; else poke.pokemonTerrain = savedT;
@@ -6295,6 +6393,29 @@ function cheekPouchLine(sd, idx){
   const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + Math.max(1, Math.floor(p.hpMax / 3)));
   return LF.heal({ name: p.name, heal: S.hp[idx] - b, label: 'Cheek Pouch', hpAfter: S.hp[idx], hpMax: p.hpMax });
 }
+// ===== Beta 111: SALT CURE (Showdown saltcure + mod Champions) =====
+//  Efeito secundário 100% (Sheer Force tira; Shield Dust / Covert Cloak bloqueiam). vol.saltCure = true: no fim de cada turno
+//  (onResidualOrder 13, junto do amarrar) perde 1/16 do HP máx. (1/8 se for Water e/ou Steel) — Champions dividiu por 2 o do jogo
+//  (1/8 e 1/4). Magic Guard impede. Sai ao trocar; Baton Pass NÃO passa. Não acumula. [não se aplica] Starmobiles.
+function saltCureApply(tSd, tIdx){
+  const v = volOf(tSd, tIdx); if(v.saltCure) return '';
+  v.saltCure = true; return LF.saltCure(battle.sharedPrepared[tIdx].name);
+}
+function saltCureTick(sd, idx, emit){
+  const S = battle.sides[sd], p = battle.sharedPrepared[idx], v = volPeek(sd, idx);
+  if(!p || !(S.hp[idx] > 0) || !v.saltCure || abOf(sd, idx) === 'magic guard') return;
+  const ws = hasTypeP(p, 'Water') || hasTypeP(p, 'Steel');
+  const d = Math.min(S.hp[idx], Math.max(1, Math.floor(p.hpMax / (ws ? 8 : 16)))); S.hp[idx] -= d;
+  emit(LF.saltCureTick(p.name, d, S.hp[idx], p.hpMax) + (S.hp[idx] <= 0 ? ' ' + LF.faint(p.name) : ''));
+}
+// ===== Beta 111: CLEAR SMOG (Showdown clearsmog onHit: target.clearBoosts) =====
+//  Zera TODOS os stages do alvo quando o golpe acerta e causa dano. Não funciona: imunidade de tipo, proteção, substituto.
+//  Sempre acerta (menos semi-invulnerável). Não é efeito secundário: Covert Cloak / Shield Dust / Sheer Force não impedem.
+function clearSmogLine(tSd, tIdx){
+  const st = stagesOf(tSd, tIdx), p = battle.sharedPrepared[tIdx]; if(!st || !p) return '';
+  Object.keys(st).forEach(k => { st[k] = 0; });
+  return LF.clearSmog(p.name);
+}
 // ===== Beta 107: SYRUP BOMB (Showdown syrupbomb — efeito secundário 100% "Syrup" na planilha) =====
 //  vol.syrup = { sd, idx (quem usou), turns: 4 }: no fim de cada turno (onResidualOrder 14) a duração cai 1 ANTES do efeito
 //  (Showdown) => Spe −1 em 3 fins de turno, contando o turno em que foi atingido. Acaba na hora se quem usou sair de campo.
@@ -6400,6 +6521,9 @@ function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkSt
   const sv = __moldMove; __moldMove = { idx: attacker.pokeIdx };
   try { return _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, noMulti, extra); } finally { __moldMove = sv; }
 }
+// Beta 111 (Showdown ignoreDefensive): ignoram os stages de Def do alvo (para cima e para baixo). NÃO ignoram Reflect, Fur Coat,
+//  Eviolite etc. (não são stages) nem os stages de Atk do usuário. (ignoreEvasion: a batalha ainda não usa stages de Acc/Eva.)
+const IGNORE_DEF_STAGE_MOVES = new Set(['sacred sword', 'darkest lariat', 'chip away']);
 function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, noMulti, extra){
   if(moveResult && moveResult.isFinalGambit) return finalGambitDamage(attacker, defender, moveResult);
   if(moveResult && moveResult.counterKind) return counterDamage(attacker, defender, moveResult);
@@ -6429,7 +6553,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     const stage = atkStages[atkStageKey] || 0;
     if(stage !== 0) atkVal = Math.floor(atkVal * STAGE_MULT[stage]);
   }
-  if(defStages){
+  if(defStages && !IGNORE_DEF_STAGE_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')))){   // Beta 111: Sacred Sword / Darkest Lariat ignoram os stages de defesa
     const defStageKey = hitsDef ? 'Def' : 'SpD';
     const stage = defStages[defStageKey] || 0;
     if(stage !== 0) defVal = Math.floor(defVal * STAGE_MULT[stage]);
@@ -7786,7 +7910,8 @@ function setCursed(S, idx, v){ if(!S.curse) S.curse = {}; if(v) S.curse[idx] = t
 function curseCost(p){ return Math.floor(p.hpMax / 2); }
 function curseTick(p){ return Math.max(1, Math.floor(p.hpMax / 4)); }
 
-const SEC_OVERRIDES = { 'triple arrows': [{ chance: 50, effect: 'Def-1' }, { chance: 30, effect: 'Flinch' }],
+const SEC_OVERRIDES = { 'salt cure': [{ chance: 100, effect: 'Salt Cure' }],   // Beta 111
+  'triple arrows': [{ chance: 50, effect: 'Def-1' }, { chance: 30, effect: 'Flinch' }],
   // Dire Claw (Showdown data/mods/champions/moves.ts): UM sorteio de 30% e, se sair, sorteia UM entre veneno, paralisia e sono
   // (this.sample(['psn','par','slp'])) => 10% para cada, nunca dois juntos. Serene Grace dobra os 30%.
   'dire claw': [{ chance: 30, effect: 'Dire Claw' }] };
@@ -7886,6 +8011,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     if(key === 'flinch'){ if(battle._flinchOK && !flinchImmune(defender, attackerIgnoresAbility(attacker))){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'salt cure'){ const _sc = saltCureApply(dSide, dIdx); if(_sc) out.push(_sc); return; }   // Beta 111: Salt Cure
     if(key === 'syrup'){ if(aS.hp[aS.activePokeIdx] > 0){ const _sy = syrupApply(aSide, aS.activePokeIdx, dSide, dIdx); if(_sy) out.push(_sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ const _c = applyConfusion(dSide, dIdx, true, _ig); if(_c.ok) out.push(_c.cured ? _c.text : `${defender.name} ficou confuso`); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
@@ -8043,6 +8169,10 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'gravity'){
       if(gravityOn()) return _failS('a Gravity já está ativa');
       return _txtS(activateGravity().join(' '));
+    }
+    if(moveNameKey === 'wish' || moveNameKey === 'healing wish'){   // Beta 111
+      const _w = moveNameKey === 'wish' ? wishApply(action.side, attackerActiveIdx) : healingWishApply(action.side, attackerActiveIdx);
+      return _w.fail ? _failS(_w.fail) : _txtS(_w.text);
     }
     if(moveNameKey === 'aqua ring'){   // Beta 107
       const _v = volOf(action.side, attackerActiveIdx);
@@ -8349,7 +8479,7 @@ function _executeAction(action, ordered, actionIdx){
     }
     else if(hasHerb){
       if(!attackerSideState.itemUsed) attackerSideState.itemUsed = {};
-      attackerSideState.itemUsed[attackerActiveIdx] = true;
+      attackerSideState.itemUsed[attackerActiveIdx] = true; itemGoneRefresh();
       preNote = ` ${attacker.name} usou Power Herb e pulou o turno de carga!`;
       if(_cb) preNote += ` ${attacker.name}: ${applyStageList(action.side, _cb)}.`;
     } else {
@@ -8724,6 +8854,7 @@ function _executeAction(action, ordered, actionIdx){
   // Smack Down / Thousand Arrows: o alvo fica no chão (perde Magnet Rise e Telekinesis)
   if(GROUNDING_HIT_MOVES.has(moveNameKey) && dealt > 0 && !subbed){ const _gt = applyGroundingHit(defSide, s.activePokeIdx, dSemi); if(_gt && !_semiCut) hitNote += ' ' + _gt; }
   if((moveNameKey === 'pluck' || moveNameKey === 'bug bite') && dealt > 0 && !subbed) pluckLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx).forEach(t => _aft(t));   // linha própria: primeiro o dano no alvo, depois a cura da berry
+  if(moveNameKey === 'clear smog' && dealt > 0 && !subbed){ const _cs = clearSmogLine(defSide, s.activePokeIdx); if(_cs) hitNote += ' ' + _cs; }   // Beta 111: Clear Smog
   if(moveNameKey === 'knock off' && dealt > 0 && !subbed) knockOffLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx, _helmetKO).forEach(t => { hitNote += ' ' + t; });
   if(ITEM_STEAL_MOVES.has(moveNameKey) && dealt > 0 && !subbed) thiefLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx, action.move.moveName).forEach(t => { hitNote += ' ' + t; });
   if(dealt > 0 && !subbed) magicianLines(action.side, attackerActiveIdx, [{ sd: defSide, idx: s.activePokeIdx }]).forEach(t => { hitNote += ' ' + t; });   // Magician
@@ -8748,7 +8879,7 @@ function _executeAction(action, ordered, actionIdx){
     const _di = s.activePokeIdx;
     if((_it === 'absorb bulb' || _it === 'luminous moss') && !(s.itemUsed || {})[_di]){
       if(!s.itemUsed) s.itemUsed = {};
-      s.itemUsed[_di] = true;
+      s.itemUsed[_di] = true; itemGoneRefresh();
       const _stat = _it === 'absorb bulb' ? 'SpA' : 'SpD';
       secEffects.push(`${defender.name} consumiu ${defender.item}: ${fmtStageChange(changeStage(defSide, _stat, 1))}`);
     }
@@ -8759,7 +8890,7 @@ function _executeAction(action, ordered, actionIdx){
     const _di2 = s.activePokeIdx;
     if(normKey(defender.item || '') === 'cell battery' && !(s.itemUsed || {})[_di2] && canChangeStage(defSide, 'Atk', 1)){
       if(!s.itemUsed) s.itemUsed = {};
-      s.itemUsed[_di2] = true;
+      s.itemUsed[_di2] = true; itemGoneRefresh();
       secEffects.push(`${defender.name} consumiu ${defender.item}: ${fmtStageChange(changeStage(defSide, 'Atk', 1))}`);
     }
   }
@@ -8898,6 +9029,7 @@ function snapshotBattle(){
     weatherInfo: battle.weatherInfo ? JSON.parse(JSON.stringify(battle.weatherInfo)) : null,
     terrainInfo: battle.terrainInfo ? JSON.parse(JSON.stringify(battle.terrainInfo)) : null,
     gravity: battle.gravity || 0,
+    wish: JSON.parse(JSON.stringify(battle.wish || {})), hwish: JSON.parse(JSON.stringify(battle.hwish || {})),   // Beta 111: Wish / Healing Wish pendentes
     iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
     megaOv: JSON.parse(JSON.stringify(battle.megaOv || {})), megaUsed: Object.assign({ A: false, B: false }, battle.megaUsed || {}), megaPend: JSON.parse(JSON.stringify(battle.megaPend || { A: {}, B: {} })), lrBase: JSON.parse(JSON.stringify(battle.lrBase || {})),
@@ -8926,6 +9058,7 @@ function restoreSnapshot(snap){
   battle.weatherInfo = snap.weatherInfo ? JSON.parse(JSON.stringify(snap.weatherInfo)) : null;
   battle.terrainInfo = snap.terrainInfo ? JSON.parse(JSON.stringify(snap.terrainInfo)) : null;
   battle.gravity = snap.gravity || 0;
+  battle.wish = JSON.parse(JSON.stringify(snap.wish || {})); battle.hwish = JSON.parse(JSON.stringify(snap.hwish || {}));
   battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0;
   battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {}));   // Illusion: o disfarce volta junto com o Undo battle.plasmaTurn = null; battle.electrify = {};
   battle.itemOv = JSON.parse(JSON.stringify(snap.itemOv || {}));
@@ -9010,17 +9143,20 @@ function battleRedo(){
 function battleCanUndo(){ return battle && (battle.historyIdx > 0 || battle._atChoice); }
 function battleCanRedo(){ return battle && (battle._atChoice || battle.historyIdx < battle.history.length - 1); }
 
-function applyEntryWeather(side, afterFaint, withHazards){
+function applyEntryWeather(side, afterFaint, withHazards, notEntry){   // notEntry (Beta 111): habilidade trocada no modo Arceus — não é entrada (sem Healing Wish / Imposter)
   const s = battle.sides[side];
   const prepared = battle.sharedPrepared[s.activePokeIdx];
   if(!prepared) return [];
   // Armadilhas de entrada agem ANTES das habilidades de entrada. Se o Pokémon cai, as habilidades dele não ativam.
-  const hzChanges = withHazards ? applyEntryHazards(side) : [];
+  const hwChanges = [];   // Beta 111: Healing Wish age antes das armadilhas
+  { const hw = notEntry ? null : healingWishOnEnter(side, s.activePokeIdx); if(hw){ const c = { type: 'hazard', text: hw }; if(battle.format === 'doubles') c._dsnap = dViewSnap(); else c._snap = snapView(); hwChanges.push(c); } }
+  const hzChanges = hwChanges.concat(withHazards ? applyEntryHazards(side) : []);
   if(hzChanges.length && !(s.hp[s.activePokeIdx] > 0)) return hzChanges;   // caiu nas armadilhas: nada de habilidade de entrada
   const idx = s.activePokeIdx, changes = hzChanges.slice();
   if(heldItem(side, idx) === 'air balloon') changes.push({ type: 'note', text: `<b>${prepared.name}</b> está flutuando com o Air Balloon!` });
   { const t = tryTrace(side, idx); if(t) changes.push({ type: 'note', text: t }); }   // Trace copia antes dos efeitos de entrada
   abilityStartChanges(side, idx, afterFaint).forEach(c => changes.push(c));
+  { const im = notEntry ? null : imposterOnEnter(side, idx); if(im) changes.push({ type: 'note', text: im }); }   // Beta 111: Imposter (só ao entrar)
   traceRecheck(side, afterFaint).forEach(c => changes.push(c));
   applySeedActivations().forEach(c => changes.push(c));
   weatherReactionLines().forEach(t => changes.push({ type: 'note', text: t }));   // formas / Protosynthesis
@@ -9592,6 +9728,7 @@ function runTurn(ctx, startIdx){
   ['A','B'].forEach(side => { const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx]; if(!pr || s.hp[idx] <= 0) return;   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
     { const _ib = iceBodyHeal(side, idx); if(_ib) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _ib, label: 'Ice Body', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
     { const _rd = rainDishHeal(side, idx); if(_rd) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _rd, label: 'Rain Dish', hpAfter: s.hp[idx], hpMax: pr.hpMax }); } });
+  ['A','B'].forEach(sd => { const w = wishTick(sd, 0); if(w) turnLog.actions.push({ side: sd, type: 'status-heal', name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax }); });   // Beta 111: Wish (residual 4)
   applyEndOfTurnHydration(turnLog);
   ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx, h = grassyHealAmount(sd, i); if(h > 0){ const pr = battle.sharedPrepared[i]; S.hp[i] += h; turnLog.actions.push({ side: sd, type: 'status-heal', name: pr.name, heal: h, label: 'Grassy Terrain', hpAfter: S.hp[i], hpMax: pr.hpMax }); } });   // Grassy Terrain
   applyEndOfTurnLeftovers(turnLog);   // Leftovers
@@ -9602,6 +9739,7 @@ function runTurn(ctx, startIdx){
   applyEndOfTurnStatusDamage(turnLog);
   orbLines().forEach(o => { turnLog.actions.push({ side: o.sd, type: 'note', text: o.text }); if(window._stSnap && window._stSnap[o.sd]) window._stSnap[o.sd][o.idx] = o.st; });   // Flame / Toxic Orb
   applyEndOfTurnCurse(turnLog);
+  ['A','B'].forEach(sd => saltCureTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 111: Salt Cure (13)
   ['A','B'].forEach(sd => bindOctoTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // amarrar / Octolock
   ['A','B'].forEach(sd => syrupTick(sd, battle.sides[sd].activePokeIdx, t => turnLog.actions.push({ side: sd, type: 'note', text: t, _snap: snapView() })));   // Beta 107: Syrup Bomb (14)
   applyEndOfTurnAbilities(turnLog);
@@ -10417,6 +10555,12 @@ const LF = {
   leechSeed: n => `<b>${n}</b> foi semeado!`,
   blackSludgeDmg: (n, d, hp, max) => `<b>${n}</b> foi ferido pela Black Sludge: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
   syrup: n => `<b>${n}</b> ficou coberto de xarope!`,
+  wish: n => `<b>${n}</b> fez um desejo (Wish)!`,
+  healingWish: n => `<b>${n}</b> fez um Healing Wish e desmaiou!`,
+  healingWishHeal: (n, h, hp, max) => `O Healing Wish curou <b>${n}</b>! (+${h} HP, ${hp}/${max}, status curado)`,
+  saltCure: n => `<b>${n}</b> está sendo curado no sal (Salt Cure)!`,
+  saltCureTick: (n, d, hp, max) => `<b>${n}</b> sofreu ${d} de Salt Cure (${hp}/${max}).`,
+  clearSmog: n => `Os stages de <b>${n}</b> voltaram ao normal!`,
   syrupTick: (n, ch) => `<b>${n}</b> está coberto de xarope (Syrup Bomb): ${ch}.`,
   aquaRing: n => `<b>${n}</b> se cercou de um véu de água!`,
   leechDrain: (n, d, hp, max) => `<b>${n}</b> teve o HP sugado pelo Leech Seed: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
@@ -11014,7 +11158,7 @@ function battleSideCardInner(side){
       const _cnt = dChosenCount(), _conf = battle.dp[side][_dc.slot], _dd = battle.dd && battle.dd[side][_dc.slot];
       const _dattr = `data-battle-lutar="1" data-dbl-lutar="${side}"`;
       if(isSemi || isRecharging) lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${dCanFight() ? '' : 'disabled'}>⏭️ ${isSemi ? 'Continuar golpe' : 'Pular turno (recarregando)'}</button>`;
-      else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
+      else if(_conf) lutarInline = `<button class="primary battle-lutar-inline dbl-cancel" ${_dattr}${presActive() ? ' disabled style="visibility:hidden"' : ''} title="Confirmado (${_cnt.have}/${_cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button>`;   // Beta 89: Cancelar no MESMO lugar do Confirmar
       else if(dTgtModeOn(side, _dc.slot)) lutarInline = (_tgtBackHtml = `<button type="button" class="battle-toolbar-btn dbl-tgt-back in-prev" data-tgt-back="1" data-osd="${side}" data-oslot="${_dc.slot}">${monoIcon('arrowLeft')} Voltar</button>`, `<button type="button" class="battle-toolbar-btn dbl-tgt-back bt-ghost" tabindex="-1" aria-hidden="true" disabled>${monoIcon('arrowLeft')} Voltar</button>`) + `<button class="primary battle-lutar-inline" ${_dattr} ${_dd && (_dd.tgt || _dd.free) ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`;   // grade: toque duplo no alvo ou Confirmar (Beta 106: Self / área / aleatório = sem escolha, Confirmar liberado)
       else { const _ok = !!_dd; lutarInline = `<button class="primary battle-lutar-inline" ${_dattr} ${_ok ? '' : 'disabled'}>${monoIcon('swords')} Confirmar</button>`; }
       // Beta 93: o "Voltar" do modo alvo tem lugar reservado sempre — o Confirmar/Cancelar não se mexe
@@ -11496,7 +11640,7 @@ function manualChangeField(idx, field, value){
   if(field === 'ability'){
     // efeito imediato da habilidade nova (Intimidate, Trace, clima/terreno...) — Singles e Doubles (os dois slots)
     const _fs = fieldSideOf(idx);
-    if(_fs && battle.sides[_fs].hp[idx] > 0) withMon(_fs, idx, () => applyEntryWeather(_fs)).forEach(ch => actions.push(Object.assign({ side: _fs }, ch)));
+    if(_fs && battle.sides[_fs].hp[idx] > 0) withMon(_fs, idx, () => applyEntryWeather(_fs, undefined, undefined, true)).forEach(ch => actions.push(Object.assign({ side: _fs }, ch)));
   }
   refreshBattlePrepared();
   weatherReactionLines().forEach(t => actions.push({ type: 'note', text: t }));
@@ -12589,15 +12733,24 @@ function renderBattleInner(){
 
   runHpAnimations();
   const logEl = document.getElementById('battleLogScroll');
-  // Beta 108: o log NÃO desce sozinho — fica onde o usuário deixou (rolagem livre enquanto as ações acontecem)
+  // Beta 111: o log (e o Cálculo, que usa o mesmo bloco) DESCE SOZINHO enquanto o usuário não mexe nele. Se o usuário estiver
+  //  interagindo com o bloco (dedo/mouse apertado, roda do mouse, toque, teclado) ou mexeu há menos de LOG_IDLE_MS, ele fica onde o
+  //  usuário deixou; parado esse tempo, volta a descer sozinho. (Beta 108: não descia nunca.)
   if(logEl && !battleLogCollapsed){
     const id = battle && battle._cryId;
-    if(!__logScroll || __logScroll.id !== id) __logScroll = { id, pos: 0 };
-    logEl.scrollTop = __logScroll.pos;
+    if(!__logScroll || __logScroll.id !== id) __logScroll = { id, pos: 0, t: 0, down: false };
+    const busy = __logScroll.down || (Date.now() - __logScroll.t) < LOG_IDLE_MS;
+    logEl.scrollTop = busy ? __logScroll.pos : logEl.scrollHeight;
+    __logScroll.pos = logEl.scrollTop;
+    const touch = () => { if(__logScroll && __logScroll.id === id) __logScroll.t = Date.now(); };
     logEl.addEventListener('scroll', () => { if(__logScroll && __logScroll.id === id) __logScroll.pos = logEl.scrollTop; }, { passive: true });
+    ['wheel', 'touchmove', 'keydown'].forEach(ev => logEl.addEventListener(ev, touch, { passive: true }));
+    ['pointerdown', 'touchstart'].forEach(ev => logEl.addEventListener(ev, () => { touch(); if(__logScroll) __logScroll.down = true; }, { passive: true }));
   }
 }
 let __logScroll = null;
+const LOG_IDLE_MS = 3000;
+['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(ev => window.addEventListener(ev, () => { if(__logScroll && __logScroll.down){ __logScroll.down = false; __logScroll.t = Date.now(); } }, { passive: true }));
 
 function spawnInfiniteCpuPokemon(){
   const newPoke = generateRandomPokemonForInfinite();
@@ -14522,7 +14675,7 @@ function _dMoveAct(a, order){
     if(_sunSkip){ /* sob Sun/Mega Sol (Solar) ou chuva (Electro Shot): sem turno de carga e o Power Herb NÃO é consumido */
       if(_cb) note += ` ${att.name}: ${_boost()}.`;
     }
-    else if(herb){ S.itemUsed[idx] = true; note = ` ${att.name} usou Power Herb e pulou o turno de carga!`; if(_cb) note += ` ${att.name}: ${_boost()}.`; }
+    else if(herb){ S.itemUsed[idx] = true; itemGoneRefresh(); note = ` ${att.name} usou Power Herb e pulou o turno de carga!`; if(_cb) note += ` ${att.name}: ${_boost()}.`; }
     else {
       S.semis[idx] = { idx, moveKey: m.moveKey, kind: SEMI_MOVES[mk], base: mk, name: mn, tgt: a.tgt };
       markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
@@ -14680,6 +14833,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'salt cure'){ const sc = saltCureApply(tSd, tIdx); if(sc) dLog(sc); return; }   // Beta 111: Salt Cure
     if(key === 'syrup'){ if(dS(sd).hp[idx] > 0){ const sy = syrupApply(sd, idx, tSd, tIdx); if(sy) dLog(sy); } return; }   // Beta 107: Syrup Bomb
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true, _ig); if(c.ok) dLog(c.text); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
@@ -14891,6 +15045,7 @@ function dHit(a, tSd, tIdx, o){
   if((hpDone > 0 || subAbs > 0) && heldItem(tSd, tIdx) === 'air balloon'){ useItem(tSd, tIdx); refreshBattlePrepared(); dLog(`O Air Balloon de ${dn} estourou!`); }
   if(GROUNDING_HIT_MOVES.has(mk) && dealt > 0 && !subbed){ const gt = applyGroundingHit(tSd, tIdx, dsemi); if(gt && !semiCut) dLog(gt); }
   if((mk === 'pluck' || mk === 'bug bite') && dealt > 0 && !subbed) pluckLines(sd, idx, tSd, tIdx).forEach(t => dLog(t));
+  if(mk === 'clear smog' && dealt > 0 && !subbed){ const cs = clearSmogLine(tSd, tIdx); if(cs) dLog(cs); }   // Beta 111: Clear Smog
   if(mk === 'knock off' && dealt > 0 && !subbed) knockOffLines(sd, idx, tSd, tIdx, helmetKO).forEach(t => dLog(t));
   if(ITEM_STEAL_MOVES.has(mk) && dealt > 0 && !subbed) thiefLines(sd, idx, tSd, tIdx, m.moveName).forEach(t => dLog(t));
   if(mk === 'plasma fists' && dealt > 0 && !subbed && battle.plasmaTurn !== battle.turn){ battle.plasmaTurn = battle.turn; refreshBattlePrepared(); dLog(LF.plasma()); }
@@ -14932,8 +15087,8 @@ function dHit(a, tSd, tIdx, o){
     if(dAb === 'stamina') dWith(tSd, tIdx, () => { if(canChangeStage(tSd, 'Def', 1)) dLog(`${dn} ${fmtStageChange(changeStage(tSd, 'Def', 1))} (Stamina).`); });
     const it = normKey(def.item || '');
     if(!T.itemUsed[tIdx]){
-      if(mtype === 'Water' && (it === 'absorb bulb' || it === 'luminous moss')){ T.itemUsed[tIdx] = true; const stt = it === 'absorb bulb' ? 'SpA' : 'SpD'; dWith(tSd, tIdx, () => dLog(`${dn} consumiu ${def.item}: ${fmtStageChange(changeStage(tSd, stt, 1))}.`)); }
-      else if(mtype === 'Electric' && it === 'cell battery' && dWith(tSd, tIdx, () => canChangeStage(tSd, 'Atk', 1))){ T.itemUsed[tIdx] = true; dWith(tSd, tIdx, () => dLog(`${dn} consumiu ${def.item}: ${fmtStageChange(changeStage(tSd, 'Atk', 1))}.`)); }
+      if(mtype === 'Water' && (it === 'absorb bulb' || it === 'luminous moss')){ T.itemUsed[tIdx] = true; itemGoneRefresh(); const stt = it === 'absorb bulb' ? 'SpA' : 'SpD'; dWith(tSd, tIdx, () => dLog(`${dn} consumiu ${def.item}: ${fmtStageChange(changeStage(tSd, stt, 1))}.`)); }
+      else if(mtype === 'Electric' && it === 'cell battery' && dWith(tSd, tIdx, () => canChangeStage(tSd, 'Atk', 1))){ T.itemUsed[tIdx] = true; itemGoneRefresh(); dWith(tSd, tIdx, () => dLog(`${dn} consumiu ${def.item}: ${fmtStageChange(changeStage(tSd, 'Atk', 1))}.`)); }
     }
   }
   if(csPend && S.hp[idx] > 0 && getStatusOf(sd, idx) === 'Healthy') dSetStatus(sd, idx, csPend.status, csPend.by);   // golpe de 1 hit: sorteado no hit
@@ -15064,6 +15219,10 @@ function dStatusAct(a){
   if(mk === 'gravity'){
     if(gravityOn()) return fail('a Gravity já está ativa');
     const gl = activateGravity(); dLog(LF.moveText(att.name, m.Name, gl[0])); gl.slice(1).forEach(t => dLog(t)); return null;
+  }
+  if(mk === 'wish' || mk === 'healing wish'){   // Beta 111
+    const w = mk === 'wish' ? wishApply(sd, idx) : healingWishApply(sd, idx); if(w.fail) return fail(w.fail);
+    dLog(LF.moveText(att.name, m.Name, w.text)); return null;
   }
   if(mk === 'aqua ring'){   // Beta 107
     const v = volOf(sd, idx); if(v.aquaRing) return fail(att.name + ' já está com o Aqua Ring');
@@ -15459,6 +15618,7 @@ function dEndTurn(){
     { const q = dP(idx), Q = dS(sd); if(Q.hp[idx] > 0){   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
       const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: q.name, heal: ib, label: 'Ice Body', hpAfter: Q.hp[idx], hpMax: q.hpMax }));
       const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: q.name, heal: rd, label: 'Rain Dish', hpAfter: Q.hp[idx], hpMax: q.hpMax })); } }
+    { const w = wishTick(sd, dS(sd).active.indexOf(idx)); if(w) dLog(LF.heal({ name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax })); }   // Beta 111: Wish (residual 4)
     { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); }   // Hydration: antes do dano de status
     const S = dS(sd), p = dP(idx), st = getStatusOf(sd, idx); if(S.hp[idx] <= 0) return;
     { const gh = grassyHealAmount(sd, idx); if(gh > 0){ S.hp[idx] += gh; dLog(LF.heal({ name: p.name, heal: gh, label: 'Grassy Terrain', hpAfter: S.hp[idx], hpMax: p.hpMax })); } }   // Grassy Terrain (antes do Leftovers)
@@ -15479,6 +15639,7 @@ function dEndTurn(){
     if(heal > 0 && S.hp[idx] < max){ const b = S.hp[idx]; S.hp[idx] = Math.min(max, b + heal); dLog(`${dNm(sd, idx)} recuperou ${S.hp[idx] - b} HP (${label}).`); }
     orbLines(sd, idx).forEach(o => dLog(o.text));   // Flame / Toxic Orb (depois do dano de status)
     if(S.hp[idx] > 0 && isCursed(S, idx) && !mg){ const cd = curseTick(p); S.hp[idx] = Math.max(0, S.hp[idx] - cd); const _ct = `${dNm(sd, idx)} sofreu ${cd} de maldição (${S.hp[idx]}/${max})${S.hp[idx] <= 0 ? ' — nocauteado!' : ''}`; dLog(_ct, _ct); }
+    if(S.hp[idx] > 0) saltCureTick(sd, idx, t => dLog(t));   // Beta 111: Salt Cure (13)
     if(S.hp[idx] > 0) bindOctoTick(sd, idx, t => dLog(t));   // amarrar / Octolock (depois da maldição; Showdown onResidualOrder 13 e 14)
     if(S.hp[idx] > 0) syrupTick(sd, idx, t => dLog(t));   // Beta 107: Syrup Bomb (14)
     if(S.hp[idx] <= 0) return;
@@ -15621,6 +15782,7 @@ function dNextTurn(){
   battle.need = null; battle.await = null;
   ['A','B'].forEach(sd => { const S = dS(sd); S.active.forEach((i, slot) => { if(i != null && S.hp[i] <= 0) S.active[slot] = null; }); dSyncActive(sd); });
   battle.megaPend = { A: {}, B: {} };
+  ['A','B'].forEach(sd => { const W = (battle.wish || {})[sd]; if(W) Object.keys(W).forEach(k => { if(W[k].turn <= battle.turn) delete W[k]; }); });   // Beta 111: Wish de posição vazia expira
   battle.turn++; battle.dp = { A: [null, null], B: [null, null] }; battle.dd = { A: [null, null], B: [null, null] }; D.ui.pick = null; D.ui.tgtMode = null; D.ui.tgtModes = {}; battle._tl = null;
   dblPush(); renderBattle();
 }
@@ -15904,7 +16066,8 @@ function dConfirmedBlockHtml(sd, slot){
     what = `<b>${mn}</b>${spr ? ` ${monoIcon('arrowRight')} todos os alvos` : (ti != null ? ` ${monoIcon('arrowRight')} <b>${dP(ti).name}</b>` : '')}`;
   }
   // Beta 96: Cancelar de volta no bloco dos golpes (como antes da Beta 89) — o do lugar do Confirmar continua; os dois fazem o mesmo
-  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div><button class="primary battle-lutar-inline dbl-cancel" data-battle-lutar="1" data-dbl-lutar="${sd}" title="Confirmado (${cnt.have}/${cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button></div>`;
+  // Beta 111: com o turno já sendo executado (animação), os dois Cancelar somem (o espaço fica: nada se mexe)
+  return `<div class="dbl-confirmed"><div class="dbl-confirmed-what">${what}</div><button class="primary battle-lutar-inline dbl-cancel" data-battle-lutar="1" data-dbl-lutar="${sd}"${presActive() ? ' disabled style="visibility:hidden"' : ''} title="Confirmado (${cnt.have}/${cnt.need}) — cancelar para alterar">${monoIcon('x')} Cancelar</button></div>`;
 }
 function dTgtCellPick(sd, slot, tsd, tslot){
   const dd = battle.dd && battle.dd[sd][slot]; if(!dd) return;
@@ -16301,6 +16464,661 @@ function btRenderTabs(){
   BT.tabs.forEach(t => mk(t.id, 'Batalha ' + t.num, true));
   sub.style.display = BT.tabs.length ? '' : 'none';   // sem batalhas abertas, só o menu: o submenu fica escondido
 }
+</script>
+<!-- Beta 111: NOTAS DA VERSÃO — cópia EXATA do "Mudanças.txt" do GitHub (regra 1). Atualize junto com o txt a cada versão. -->
+<script type="text/plain" id="releaseNotes">
+MUDANÇAS DA CALCULADORA PD
+(a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 111
+Mudanças em relação à Beta 110
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. NOTAS DA VERSÃO NO APP
+========================================================================
+Ao lado da etiqueta amarela da versão há um ícone de texto. Ele abre
+estas notas (o mesmo texto do "Mudanças.txt" enviado ao git).
+
+========================================================================
+2. DOUBLES — TELA DE ALVOS
+========================================================================
+  - Os cards dos alvos subiram; o tamanho do bloco não mudou (a sobra
+    foi para baixo).
+  - Voltar: encostado na borda esquerda, só do tamanho do ícone + texto.
+  - "Dano estimado contra X:" fica ao lado do Voltar, entre ele e o
+    dado, sem ficar coberto.
+  - Nome dos Pokémon nos cards de alvo um pouco menor (13 → 12 px).
+
+========================================================================
+3. LOG E BOTÃO CANCELAR
+========================================================================
+  - O log volta a rolar sozinho para baixo. Só para de rolar enquanto
+    você está mexendo nele (tocando, arrastando, rolando a roda; vale
+    para o log e para o Cálculo). 3 s depois de parar, volta a descer.
+  - Depois que as ações foram escolhidas e o turno começa a rodar, o
+    botão Cancelar some (o espaço dele continua, nada mexe).
+
+========================================================================
+4. ACROBATICS
+========================================================================
+Item consumido durante a batalha (frutas, Gem, Herbs etc.) agora dobra
+o Acrobatics na hora.
+
+========================================================================
+5. GOLPES NOVOS / CORRIGIDOS
+========================================================================
+WISH
+  - No fim do PRÓXIMO turno, quem estiver na posição de quem usou
+    recupera metade do HP máx. DE QUEM USOU (arredondado para baixo,
+    mín. 1 — igual ao Showdown atual).
+  - Pode usar com HP cheio. Se quem receber estiver com HP cheio, nada
+    acontece. Falha se já houver um Wish pendente na posição.
+  - Heal Block: quem está sob ele não pode usar; quem recebe sob Heal
+    Block não cura. Protect não bloqueia.
+  - Ícone de estrela cadente no Pokémon da posição enquanto pendente.
+
+HEALING WISH
+  - O usuário desmaia; quem entrar na posição volta com HP cheio e
+    sem status. Age ANTES das armadilhas (Stealth Rock etc.), como no
+    Showdown.
+  - Se entrar alguém com HP cheio e sem status, continua pendente até
+    entrar quem precise. Não age em quem já estava na posição.
+  - Falha (e o usuário NÃO desmaia) sem ninguém para entrar ou se já
+    houver um Healing Wish pendente na posição. Heal Block impede usar.
+  - Ícone de coração com brilho na posição enquanto pendente.
+  - Lunar Dance não está em nenhum movepool (não foi feito).
+
+CLEAR SMOG
+  - Dano + zera todos os stages do alvo. Não zera se o alvo for imune
+    ao tipo, se protegeu ou está atrás de substituto. Sempre acerta
+    (menos semi-invulnerável). Covert Cloak não impede.
+
+SALT CURE (regra do Champions)
+  - Perde 1/16 do HP máx. no fim de cada turno (1/8 se for Steel e/ou
+    Water). Magic Guard impede. Sai ao trocar; Baton Pass não passa.
+  - Ícone de saleiro.
+
+SACRED SWORD e DARKEST LARIAT
+  - Ignoram os stages de Def do alvo. Não ignoram Reflect, Fur Coat,
+    Eviolite, nem o Atk do usuário. Sacred Sword tem bônus do Sharpness.
+
+========================================================================
+6. IMPOSTER (habilidade)
+========================================================================
+  - Ao ENTRAR em campo vira o oponente da frente, igual ao Transform
+    (mantém HP, Level, nome e item). Mensagem: "Ditto se transformou
+    em X! (Imposter)".
+  - Doubles (confirmado no Showdown): copia o oponente da posição
+    OPOSTA — quem entra na posição 1 copia o oponente da posição 2, e
+    vice-versa.
+  - Só ao entrar: ganhar a habilidade em campo (Skill Swap, Role Play,
+    Entrainment, modo Arceus) não transforma. Se falhar, só tenta de
+    novo quando entrar outra vez.
+  - Falha (sem mensagem, igual ao Showdown): alvo transformado, Illusion,
+    alvo com substituto, ninguém na frente.
+  - Não pode ser ignorada (Mold Breaker não afeta).
+  - Habilidades que mexem em habilidade (confirmado no Showdown): Role
+    Play falha em alvo com Imposter; Entrainment falha se o usuário tem
+    Imposter; Trace, Power of Alchemy e Receiver não copiam; Wandering
+    Spirit não troca. (Já estavam nas listas desde a Beta 106.)
+  - A habilidade copiada não ativa na hora (ex.: copiar Intimidate não
+    baixa o Atk), igual ao Showdown.
+
+Diferenças em relação ao Showdown / não se aplica:
+  - Stellar Tera e Starmobile não existem na batalha.
+  - Os stages de precisão/evasão não são usados na batalha, então o
+    "ignora evasão" de Sacred Sword / Darkest Lariat não muda nada.
+
+========================================================================
+7. DITTO NO MODO ARCEUS (só diagnóstico, nada mudou)
+========================================================================
+O Ditto só aprende Transform (golpe de status). Adicionar à equipe
+exige build com 4 golpes ("Não foi possível montar uma build para essa
+espécie") ou, no paste, pelo menos 1 golpe de dano ("A build precisa
+de pelo menos um golpe de dano válido"). Por isso dá erro.
+
+########################################################################
+CALCULADORA PD — BETA 110
+Mudanças em relação à Beta 109
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. NOVA REGRA ABSOLUTA (regra 21 no arquivo)
+========================================================================
+Só começo a programar quando você MANDAR instruções. Pergunta recebe
+só resposta; não mexo em nada.
+
+========================================================================
+2. UM ARQUIVO SÓ DE MUDANÇAS
+========================================================================
+Os "Mudanças BetaN.txt" viraram um só: este "Mudanças.txt". Cada versão
+nova entra no topo. As Betas 109, 108, 107 e 106 estão aqui embaixo.
+
+========================================================================
+3. MOLD BREAKER IGUAL AO SHOWDOWN CHAMPIONS
+========================================================================
+Vale para Mold Breaker, Teravolt e Turboblaze.
+  - Own Tempo: Confuse Ray, Swagger etc. confundem e a habilidade cura
+    na hora ("O Own Tempo de X curou a confusão!").
+  - Oblivious: Taunt e Attract pegam e a habilidade cura na hora.
+  - Overcoat: Sleep Powder, Spore, Stun Spore etc. passam.
+  - Damp: Explosion / Self-Destruct / Misty Explosion funcionam contra
+    um Damp do OUTRO lado (o Damp do próprio usuário ainda impede).
+  - Yawn: passa por Insomnia, Vital Spirit, Purifying Salt, Leaf Guard
+    e Sweet Veil (Comatose continua bloqueando: não é quebrável).
+  - Pastel Veil do ALIADO: agora protege também dos efeitos
+    secundários (Poison Jab, Sludge Bomb...). Mold Breaker ignora.
+  - Lightning Rod / Storm Drain: o Mold Breaker NÃO impede o
+    redirecionamento (Showdown). O golpe vai para quem tem a habilidade
+    e, por causa do Mold Breaker, causa dano normalmente.
+
+Habilidades "quebráveis" que ainda NÃO existem na batalha (não fiz,
+só aviso): Thick Fat, Heatproof, Solid Rock, Filter (só o botão manual
+da Calculadora), Ice Scales, Marvel Scale, Grass Pelt, Punk Rock,
+Unaware, Friend Guard, Disguise, Flower Veil, Dazzling, Wind Rider.
+
+========================================================================
+4. DOUBLES — TELA DE ALVOS
+========================================================================
+  - O botão Voltar fica no canto superior esquerdo do bloco "Dano
+    estimado", um pouco maior.
+  - PC: o texto "Dano estimado contra X:" fica entre o Voltar e o dado
+    (se o nome for grande, quebra em 2 linhas).
+  - Celular: o texto desce para baixo do Voltar, usando o espaço vazio
+    onde o Voltar ficava. Confirmar e o resto não saíram do lugar.
+  - O ícone de mira em cima dos alvos foi removido (o espaço dele
+    continua, para nada subir).
+
+========================================================================
+5. TRANSFORM (novo — só o Ditto aprende)
+========================================================================
+O usuário vira uma cópia do alvo. Volta ao normal ao sair de campo ou
+ao ser nocauteado.
+  - Copia: espécie/aparência (ícone, forma, shiny, gênero), tipos,
+    Atk/Def/SpA/SpD/Spe (base + EVs + natureza do alvo), stages,
+    golpes e habilidade.
+  - NÃO copia: nome, Level, HP (atual e máximo), status, item.
+  - PP: cada golpe copiado fica com 5 PP (ou menos, se o máximo for
+    menor). Ao sair de campo os PP originais voltam.
+  - Sempre acerta (menos em Fly/Dig/etc.). Passa pelo Protect/Detect.
+    Crafty Shield bloqueia.
+  - Falha: alvo com substituto, Illusion (usuário ou alvo), alvo com
+    Good as Gold (Mold Breaker passa), usuário já transformado, alvo
+    transformado.
+  - Tipos: copia Reflect Type, Forest's Curse, Trick-or-Treat; Roost:
+    copia com o Flying; Burn Up / Double Shock: copia só o tipo que
+    sobrou (alvo sem tipo => Normal).
+  - Status e efeitos continuam (envenenado virando Steel continua
+    envenenado; Leech Seed num Grass continua).
+  - Transformado não Mega Evolui nem muda de forma.
+  - Baton Pass não passa a transformação (stages passam).
+  - Mensagem: "Ditto se transformou em X!"
+
+Registrado no código (comentário do Transform), mas não se aplica ou
+ainda não existe na batalha: Pokémon Shadow, Z-Moves, Hoopa Unbound
+(Hyperspace Fury), Minior-Meteor, Telekinesis especial, Mimic,
+Conversion / Color Change, itens de espécie (Metal Powder, Quick
+Powder, Eviolite), tela de resumo, amizade, catch rate, EV yield,
+grito, altura.
+
+Diferenças em relação ao Showdown: nenhuma conhecida no que foi feito.
+O Imposter (Transform ao entrar) NÃO foi feito (não foi pedido).
+
+########################################################################
+CALCULADORA PD — BETA 109
+Mudanças em relação à Beta 108
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MOLD BREAKER x IMUNIDADES A STATUS (corrigido, igual ao Showdown)
+========================================================================
+Na Beta 108 eu escrevi que o Mold Breaker não passava por nenhuma
+imunidade a status. Estava errado: nos golpes de status (Will-O-Wisp,
+Thunder Wave, Toxic, Sleep Powder...) ele já passava; nos efeitos
+secundários (Scald, Nuzzle, Fire Fang...) não passava. Agora segue o
+Showdown nos dois casos.
+
+Vale para Mold Breaker, Teravolt e Turboblaze (e golpes que ignoram
+habilidade).
+
+a) O Mold Breaker ignora estas habilidades do alvo (são "quebráveis"
+   no Showdown):
+   Water Veil, Water Bubble, Thermal Exchange, Limber, Insomnia,
+   Vital Spirit, Immunity, Pastel Veil, Magma Armor, Sweet Veil,
+   Leaf Guard, Purifying Salt e Shield Dust.
+   Ex.: Scald com Mold Breaker em Shield Dust agora pode queimar.
+
+b) Mas a habilidade cura o status NA HORA (Showdown: onUpdate):
+   "X agora está Burned." + "O Water Veil de X curou a queimadura!"
+     - Water Veil / Water Bubble / Thermal Exchange: queimadura
+     - Limber: paralisia
+     - Insomnia / Vital Spirit: sono
+     - Immunity / Pastel Veil: envenenamento
+     - Magma Armor: congelamento
+   Na prática o alvo fica sem status, igual ao Showdown.
+   Purifying Salt, Shield Dust, Sweet Veil e Leaf Guard não curam:
+   o status fica.
+
+c) A mesma cura vale ao GANHAR a habilidade já com o status
+   (Skill Swap, Role Play, Entrainment, Doodle...). Na Beta 108 só o
+   Water Bubble fazia isso; agora todas as da lista acima.
+
+d) CORRIGIDO: Comatose NÃO é quebrável no Showdown. Antes o Mold
+   Breaker conseguia dar status num Pokémon com Comatose; agora não
+   consegue mais.
+
+Diferença que continua: o Pastel Veil de um ALIADO ainda não protege
+dos efeitos secundários (só dos golpes de status).
+
+
+
+########################################################################
+CALCULADORA PD — BETA 108
+Mudanças em relação à Beta 107
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MENSAGEM DUPLICADA DO TOXIC SPIKES (corrigido)
+========================================================================
+"Você trocou Swampert por Beartic. / Beartic agora está Poisoned." saía
+com a segunda linha duas vezes. Agora sai uma vez só.
+
+========================================================================
+2. ÍCONES
+========================================================================
+  - Leech Seeded agora usa o ícone que era do Ingrain (o broto).
+  - Ingrain ganhou um ícone novo e próprio (planta com raízes abaixo
+    do chão).
+  - Syrup Bomb: maçã do amor (estilo Dipplin), com cabinho e a calda
+    escorrendo.
+  - Aqua Ring: anel de água em forma de átomo clássico (núcleo + três
+    órbitas).
+  - Max Potion e Max Revive: voltaram os ícones antigos com o "+" em
+    cima (da Beta 98).
+  - Regra 20 conferida por programa: nenhum ícone de condição/status
+    repete outro, nem os de terreno, clima ou aura.
+
+========================================================================
+3. LOG DA BATALHA
+========================================================================
+  - A barra do log pode ser rolada livremente enquanto as ações
+    acontecem. As ações não descem mais o log sozinhas: ele fica onde
+    você deixou.
+  - Atenção: como o log não desce sozinho, as linhas novas só aparecem
+    quando você rolar até elas.
+  - Uma batalha nova começa com o log no topo.
+
+========================================================================
+4. ÍCONES QUE DEPENDEM DE ALGUÉM EM CAMPO
+========================================================================
+Syrup Bomb, Preso (Bind, Wrap, Fire Spin etc.) e afins: quando quem
+causou o efeito sai de campo (troca ou nocaute), o ícone só some depois
+da animação da troca/nocaute (antes sumia na hora em que a linha
+aparecia). Testado em Singles e Doubles.
+
+========================================================================
+5. NUNCA MAIS ÍCONE "0t"
+========================================================================
+Nenhum ícone mostra 0 turnos. Quando o efeito chega a 0, o ícone some
+(também na lista completa do modo Arceus, que agora mostra só
+"inativo", sem o "(0t)").
+  - O "Preso" agora mostra os turnos que faltam para se soltar.
+
+========================================================================
+6. MODO ARCEUS: REVERTER MEGA
+========================================================================
+Com o botão "Reverter Mega" marcado para o turno, PD, RES e Spe já
+mostram os valores da forma base, igual ao botão "Mega Evoluir" (que
+mostra os da Mega).
+
+========================================================================
+7. WATER BUBBLE
+========================================================================
+  - Golpes Fire contra o portador: Atk/SpA de quem ataca ×0,5.
+    Mold Breaker e afins ignoram.
+  - Golpes Water do portador: ×2 (já existia na Calculadora e vale na
+    batalha).
+  - Não pode ser queimado (já existia).
+  - NOVO: se estiver queimado e ganhar o Water Bubble (ex.: Skill Swap,
+    Role Play, Entrainment), cura a queimadura na hora:
+    "O Water Bubble de X curou a queimadura!"
+  Obs.: queimar através de Mold Breaker ainda não é possível na batalha
+  (nenhuma imunidade a status é ignorada por Mold Breaker hoje), então
+  esse caso não acontece.
+  Diferença em relação ao Showdown: lá o ×2 do Water é no Atk/SpA; aqui
+  é no BP (vem da Calculadora, que não pode ser mexida). O resultado é
+  praticamente o mesmo.
+
+========================================================================
+8. TELEPATHY (novo)
+========================================================================
+  - Evita golpes de DANO usados pelo aliado: em área (Earthquake,
+    Surf...), de alvo único e Pollen Puff.
+  - Golpes de status do aliado continuam funcionando (ex.: Heal Pulse).
+  - Mensagem: "X evita os ataques do Pokémon aliado!"
+  - Mold Breaker e afins ignoram (como no Showdown).
+
+========================================================================
+9. POLLEN PUFF
+========================================================================
+  - No oponente: dano normal.
+  - No aliado (Doubles): cura 50% do HP máximo do aliado, sem dano.
+    Passa pelo substituto (Showdown).
+  - Bulletproof: imune aos dois efeitos.
+  - Telepathy: bloqueia a cura.
+  - Usuário sob Heal Block: não pode usar no aliado
+    ("X não pode usar Pollen Puff por causa do Heal Block!").
+    No oponente funciona normal.
+  - Alvo sob Heal Block: falha. HP cheio: falha.
+
+========================================================================
+10. FLORAL HEALING
+========================================================================
+Já estava implementado e conferido: cura 1/2 do HP (2/3 no Grassy
+Terrain); sempre acerta, menos em semi-invulnerável; substituto
+bloqueia; Protect bloqueia; Heal Block no alvo e HP cheio = falha.
+
+========================================================================
+11. HEAL PULSE (novo — antes não fazia nada)
+========================================================================
+  - Cura 50% do HP máximo do alvo (75% com Mega Launcher).
+  - Sempre acerta, menos em semi-invulnerável. Protect bloqueia.
+  - Substituto ou HP cheio: falha.
+  - Usuário sob Heal Block: o golpe fica bloqueado na escolha (se não
+    houver outro golpe, usa Struggle). Se pegar Heal Block no meio do
+    turno, não usa: "X não pode usar Heal Pulse por causa do Heal
+    Block!"
+  - Alvo sob Heal Block: falha.
+  - Singles: cura o oponente. Doubles: aliado ou oponente.
+
+========================================================================
+12. DIFERENÇAS EM RELAÇÃO AO SHOWDOWN (informativo)
+========================================================================
+  - Heal Block no Showdown bloqueia na escolha TODOS os golpes de cura
+    (Recover, Roost, Drain Punch, Giga Drain etc. — 36 golpes). Aqui só
+    o Heal Pulse foi bloqueado (pedido). Os outros continuam como
+    antes: podem ser escolhidos e falham/não curam.
+  - Magic Bounce: no Showdown reflete Heal Pulse e Floral Healing. Aqui
+    ainda não reflete.
+  - Water Veil: no Showdown também cura a queimadura ao ganhar a
+    habilidade. Aqui só o Water Bubble faz isso (pedido).
+  - Heal Pulse no alvo com Heal Block: no Showdown o golpe é usado e
+    falha (como aqui); só o Heal Block do USUÁRIO bloqueia a escolha.
+
+========================================================================
+13. MANTIDO
+========================================================================
+Skill Swap: Gulp Missile, Orichalcum Pulse, Hadron Engine e Embody
+Aspect continuam na lista de falha (Bulbapedia).
+
+
+
+########################################################################
+CALCULADORA PD — BETA 107
+Mudanças em relação à Beta 106
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha, exceto os atributos ocultos (item 9), que
+valem para as duas abas.
+
+========================================================================
+1. LEECH SEED AGORA IGUAL AO SHOWDOWN (os 3 pontos da Beta 106)
+========================================================================
+Conferido no código do Showdown. Os três pontos eram mesmo diferentes,
+e agora seguem o Showdown:
+  - Ordem: o Leech Seed vem ANTES do veneno/queimadura (logo depois do
+    Ingrain). Antes vinha depois do amarrar.
+  - Cura: quem cura recebe só o HP que o semeado realmente perdeu.
+    Ex.: semeado com 3 HP perde 3, e quem cura recebe 3 (antes recebia
+    o 1/8 inteiro).
+  - A regra "entrou no turno e é mais rápido que quem semeou" foi
+    removida (não existe no Showdown).
+Novo ícone próprio (veja o item 8).
+
+========================================================================
+2. SYRUP BOMB (efeito novo)
+========================================================================
+  - O alvo fica coberto de xarope: Spe −1 no fim de cada turno, 3 vezes
+    (contando o turno em que foi atingido).
+  - Acaba na hora se quem usou sair de campo.
+  - Não acumula: quem já está com o efeito não recomeça a contagem.
+  - Não passa pelo Baton Pass.
+  - Shield Dust / Covert Cloak / Sheer Force / substituto impedem
+    (é efeito secundário).
+  - Mirror Armor, Clear Body e afins funcionam na queda de Spe.
+  - Ícone próprio nas condições (pote de xarope), com os turnos
+    restantes.
+
+========================================================================
+3. BULLETPROOF (novo na batalha)
+========================================================================
+O Bulletproof não fazia nada na batalha. Agora deixa imune aos 26 golpes
+de bala/bomba do Showdown:
+  Acid Spray, Aura Sphere, Barrage, Beak Blast, Bullet Seed, Egg Bomb,
+  Electro Ball, Energy Ball, Focus Blast, Gyro Ball, Ice Ball,
+  Magnet Bomb, Mist Ball, Mud Bomb, Octazooka, Pollen Puff, Pyro Ball,
+  Rock Blast, Rock Wrecker, Searing Shot, Seed Bomb, Shadow Ball,
+  Sludge Bomb, Syrup Bomb, Weather Ball, Zap Cannon
+Mold Breaker e afins ignoram.
+
+========================================================================
+4. AQUA RING (novo)
+========================================================================
+  - O usuário fica cercado por um véu de água. Usar de novo falha.
+  - No fim de cada turno recupera 1/16 do HP máximo (mínimo 1), já no
+    turno em que foi usado.
+  - Big Root: ×1,3 na cura.
+  - Heal Block: o golpe pode ser usado, mas não cura.
+  - Passa pelo Baton Pass. Sai ao trocar.
+  - Ordem (Showdown): depois do Leftovers / Black Sludge e antes do
+    Ingrain.
+  - Ícone próprio nas condições (anel com gota).
+
+========================================================================
+5. BLACK SLUDGE (novo)
+========================================================================
+  - Portador do tipo Poison: recupera 1/16 do HP máximo (mínimo 1) no
+    fim do turno. Heal Block impede.
+  - Portador de outro tipo: perde 1/8 do HP máximo (mínimo 1).
+    Magic Guard impede.
+  - Acontece no mesmo momento do Leftovers.
+  - Entrou na lista de itens do modo edição.
+  Obs.: no Champions (Showdown) o Black Sludge ainda é "Past", mas foi
+  adicionado a pedido.
+
+========================================================================
+6. CHEEK POUCH (novo)
+========================================================================
+  - Depois de comer uma Berry, recupera 1/3 do HP máximo (além do
+    efeito da Berry).
+  - Vale para Sitrus, Lum e Lansat, e para a Berry roubada com
+    Bug Bite / Pluck.
+  - Heal Block impede. HP cheio: nada.
+  Obs.: Fling e Natural Gift não existem na batalha ainda.
+
+========================================================================
+7. RAIN DISH E ICE BODY
+========================================================================
+Já existiam e estavam certos (1/16 do HP; Heal Block impede).
+Mudou só a ordem, igual ao Showdown: agora curam no passo do clima
+(logo depois do dano de areia), antes do Leftovers. Antes vinham bem
+no final.
+Ice Body: não há granizo no jogo (só neve), então não existe dano de
+granizo para ignorar.
+
+========================================================================
+8. SKILL SWAP
+========================================================================
+  - A lista de falha agora tem também: Gulp Missile, Orichalcum Pulse e
+    Hadron Engine (lista do usuário).
+    Diferença em relação ao Showdown: lá essas três PODEM ser trocadas.
+    Também continua na lista o Embody Aspect (o Showdown também falha
+    nele; não estava na lista do usuário).
+  - Habilidades iguais: funciona (Gen 6+).
+  - CORRIGIDO: ao trocar, a habilidade nova sempre ativa o efeito de
+    entrada, mesmo que seja igual à anterior. Ex.: Intimidate x
+    Intimidate agora ativa nos dois (antes só ativava um). A do usuário
+    ativa primeiro.
+    Diferença em relação ao Showdown: no Showdown a do alvo ativa
+    primeiro.
+  - Acerta sempre; as habilidades voltam ao normal ao trocar de
+    Pokémon.
+  Obs.: essa correção vale para toda troca de habilidade (Role Play,
+  Entrainment, Doodle, etc.).
+
+========================================================================
+9. ATRIBUTOS OCULTOS (Calculadora e batalha)
+========================================================================
+  - POKÉ BALL: todo Pokémon tem uma. Por padrão, Poké Ball. A lista já
+    tem Poké Ball, Great Ball e Ultra Ball (os outros tipos e sprites
+    entram no futuro).
+  - HEIGHT: registrado na Dex junto do Weight. Indefinido para todos
+    por enquanto.
+  - CRY: estrutura pronta para o som de cada espécie. Quando os sons
+    forem anexados, tocam (de forma opcional) quando o Pokémon entra em
+    campo, Mega Evolui ou é nocauteado. Formas sem som próprio usam o da
+    espécie base. Ainda não há nenhum som, então nada toca.
+Nada disso aparece na tela.
+
+========================================================================
+10. ÍCONES ÚNICOS (regra 20 ampliada)
+========================================================================
+  - O ícone do Leech Seeded era a mesma folha do Grassy Terrain. Agora
+    é uma semente com gavinha, próprio.
+  - Ícones novos: Leech Seeded, Syrup Bomb e Aqua Ring.
+  - Regra 20 ampliada: os ícones de condição/status não podem repetir
+    os de terreno, clima ou aura (nem estes entre si). Conferido por
+    programa: nenhum desenho repetido.
+
+========================================================================
+11. REGRAS NO ARQUIVO
+========================================================================
+  - Nova regra absoluta: toda versão enviada ao GitHub vai junto com
+    o "Mudanças BetaN.txt".
+  - Regra 20 ampliada (item 10).
+
+========================================================================
+12. BUG: CLIQUE NO GOLPE NÃO ABRE A TELA (RES e PD desligados)
+========================================================================
+Não foi possível reproduzir. Testado com RES e PD desligados, em
+Singles e Doubles, no PC e no celular (clique e toque):
+  - antes, durante e depois da animação do turno;
+  - golpes de dano e de status (Swords Dance, Leech Seed,
+    Helping Hand, Protect).
+A tela de alvos abriu em todos os casos. Precisa dos passos exatos
+(qual golpe, qual lado, o que foi feito antes) para corrigir.
+
+
+
+########################################################################
+CALCULADORA PD — BETA 106
+Mudanças em relação à Beta 105
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. HABILIDADES QUE NÃO PODEM SER SUPRIMIDAS (igual ao Showdown)
+========================================================================
+Simple Beam, Gastro Acid, Entrainment e Mummy agora usam a mesma lista
+do Showdown. Nestas habilidades os quatro falham:
+
+  As One, Battle Bond, Comatose, Disguise, Gulp Missile, Ice Face,
+  Multitype, Power Construct, RKS System, Schooling, Shields Down,
+  Stance Change, Tera Shift, Zen Mode, Zero to Hero
+
+Exceções próprias de cada um:
+  - Simple Beam também falha em quem tem Simple ou Truant.
+  - Entrainment também falha em quem tem Truant.
+  - Mummy não passa para quem já tem Mummy.
+
+O que estava errado antes:
+  - Simple Beam funcionava em Zero to Hero e Tera Shift.
+  - Gastro Acid funcionava em Zen Mode e Tera Shift, e falhava em Commander.
+  - Entrainment funcionava em Tera Shift, e falhava em Commander,
+    Orichalcum Pulse e Hadron Engine.
+  - Mummy pegava em Tera Shift, e não pegava em Commander e Lingering Aroma.
+
+Simple Beam no Hunger Switch: conferido no Showdown, ele remove a
+habilidade (o Pokémon fica com Simple). Continua assim.
+
+========================================================================
+2. LEECH SEED (novo — antes não existia na batalha)
+========================================================================
+Ao usar:
+  - Grass é imune (ganhar o tipo Grass depois não tira a semente).
+  - Substituto e Protect bloqueiam; Magic Bounce reflete; Sap Sipper absorve.
+  - Quem já está semeado não pode ser semeado de novo.
+
+No fim de cada turno (depois do amarrar e do dano de veneno/queimadura):
+  - O semeado perde 1/8 do HP máximo (arredondado para baixo, mínimo 1).
+  - Quem recupera é o Pokémon que estiver no LUGAR de quem semeou.
+    Lugar vazio ou Pokémon ali nocauteado: ninguém perde HP.
+  - A cura é o 1/8 inteiro, mesmo que o semeado tivesse menos HP.
+  - Big Root de quem cura: ×1,3 na cura (ou no dano do Liquid Ooze),
+    sem aumentar o dano no semeado.
+  - Heal Block em quem cura: o semeado perde HP, mas ninguém recupera.
+  - Liquid Ooze do semeado: quem cura PERDE esse HP
+    (Magic Guard de quem cura impede).
+  - Magic Guard do semeado: nada acontece.
+  - Semeado no turno em que entrou e mais rápido que quem semeou:
+    não perde HP nesse turno.
+
+Como sai:
+  - Ao trocar, ou com Rapid Spin / Mortal Spin.
+  - O Baton Pass passa a semente (mesmo para um Grass).
+
+Aparece nas condições com o ícone 🌿 "Leech Seeded".
+
+Diferenças em relação ao Showdown (seguido o texto do usuário):
+  - No Showdown o Leech Seed vem antes do veneno/queimadura.
+  - No Showdown a cura é só o HP que o semeado realmente perdeu.
+  - A regra "entrou no turno e é mais rápido" não existe no Showdown.
+
+========================================================================
+3. DOUBLES
+========================================================================
+  - Botão Confirmar da tela de alvos agora funciona em golpes Self
+    (e também nos de área e alvo aleatório, como Outrage).
+  - O nome do golpe saiu da tela de seleção de alvos (fica só o ícone,
+    para nada mudar de altura).
+
+========================================================================
+4. SPEED (RAIO)
+========================================================================
+  - Pokémon nocauteado não entra mais na conta de speed nem no raio.
+    No Singles o adversário caído ainda contava; agora o raio passa
+    para o seu Pokémon. No Doubles já estava certo.
+
+========================================================================
+5. VISUAL
+========================================================================
+  - PD desligado: a linha do PD some e o nome do golpe (com o dano)
+    fica centralizado no card. O card mantém a mesma altura.
+  - Modo edição: caixas de item e habilidade mais estreitas (80 px).
+  - Fora do modo edição: item e habilidade não tremem mais durante a
+    animação de queda da RES.
+  - Log no modo reduzido já começa no tamanho máximo
+    (PC: 200 px, ou 460 px no Doubles com o log à direita;
+    celular: 120 px).
+  - Stats: o botão de copiar build fica dentro da build exibida, no canto
+    superior direito (saiu da fileira de botões).
 </script>
 </body>
 </html>
