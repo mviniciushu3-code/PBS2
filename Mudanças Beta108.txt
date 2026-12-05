@@ -1,0 +1,139 @@
+CALCULADORA PD — BETA 108
+Mudanças em relação à Beta 107
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. MENSAGEM DUPLICADA DO TOXIC SPIKES (corrigido)
+========================================================================
+"Você trocou Swampert por Beartic. / Beartic agora está Poisoned." saía
+com a segunda linha duas vezes. Agora sai uma vez só.
+
+========================================================================
+2. ÍCONES
+========================================================================
+  - Leech Seeded agora usa o ícone que era do Ingrain (o broto).
+  - Ingrain ganhou um ícone novo e próprio (planta com raízes abaixo
+    do chão).
+  - Syrup Bomb: maçã do amor (estilo Dipplin), com cabinho e a calda
+    escorrendo.
+  - Aqua Ring: anel de água em forma de átomo clássico (núcleo + três
+    órbitas).
+  - Max Potion e Max Revive: voltaram os ícones antigos com o "+" em
+    cima (da Beta 98).
+  - Regra 20 conferida por programa: nenhum ícone de condição/status
+    repete outro, nem os de terreno, clima ou aura.
+
+========================================================================
+3. LOG DA BATALHA
+========================================================================
+  - A barra do log pode ser rolada livremente enquanto as ações
+    acontecem. As ações não descem mais o log sozinhas: ele fica onde
+    você deixou.
+  - Atenção: como o log não desce sozinho, as linhas novas só aparecem
+    quando você rolar até elas.
+  - Uma batalha nova começa com o log no topo.
+
+========================================================================
+4. ÍCONES QUE DEPENDEM DE ALGUÉM EM CAMPO
+========================================================================
+Syrup Bomb, Preso (Bind, Wrap, Fire Spin etc.) e afins: quando quem
+causou o efeito sai de campo (troca ou nocaute), o ícone só some depois
+da animação da troca/nocaute (antes sumia na hora em que a linha
+aparecia). Testado em Singles e Doubles.
+
+========================================================================
+5. NUNCA MAIS ÍCONE "0t"
+========================================================================
+Nenhum ícone mostra 0 turnos. Quando o efeito chega a 0, o ícone some
+(também na lista completa do modo Arceus, que agora mostra só
+"inativo", sem o "(0t)").
+  - O "Preso" agora mostra os turnos que faltam para se soltar.
+
+========================================================================
+6. MODO ARCEUS: REVERTER MEGA
+========================================================================
+Com o botão "Reverter Mega" marcado para o turno, PD, RES e Spe já
+mostram os valores da forma base, igual ao botão "Mega Evoluir" (que
+mostra os da Mega).
+
+========================================================================
+7. WATER BUBBLE
+========================================================================
+  - Golpes Fire contra o portador: Atk/SpA de quem ataca ×0,5.
+    Mold Breaker e afins ignoram.
+  - Golpes Water do portador: ×2 (já existia na Calculadora e vale na
+    batalha).
+  - Não pode ser queimado (já existia).
+  - NOVO: se estiver queimado e ganhar o Water Bubble (ex.: Skill Swap,
+    Role Play, Entrainment), cura a queimadura na hora:
+    "O Water Bubble de X curou a queimadura!"
+  Obs.: queimar através de Mold Breaker ainda não é possível na batalha
+  (nenhuma imunidade a status é ignorada por Mold Breaker hoje), então
+  esse caso não acontece.
+  Diferença em relação ao Showdown: lá o ×2 do Water é no Atk/SpA; aqui
+  é no BP (vem da Calculadora, que não pode ser mexida). O resultado é
+  praticamente o mesmo.
+
+========================================================================
+8. TELEPATHY (novo)
+========================================================================
+  - Evita golpes de DANO usados pelo aliado: em área (Earthquake,
+    Surf...), de alvo único e Pollen Puff.
+  - Golpes de status do aliado continuam funcionando (ex.: Heal Pulse).
+  - Mensagem: "X evita os ataques do Pokémon aliado!"
+  - Mold Breaker e afins ignoram (como no Showdown).
+
+========================================================================
+9. POLLEN PUFF
+========================================================================
+  - No oponente: dano normal.
+  - No aliado (Doubles): cura 50% do HP máximo do aliado, sem dano.
+    Passa pelo substituto (Showdown).
+  - Bulletproof: imune aos dois efeitos.
+  - Telepathy: bloqueia a cura.
+  - Usuário sob Heal Block: não pode usar no aliado
+    ("X não pode usar Pollen Puff por causa do Heal Block!").
+    No oponente funciona normal.
+  - Alvo sob Heal Block: falha. HP cheio: falha.
+
+========================================================================
+10. FLORAL HEALING
+========================================================================
+Já estava implementado e conferido: cura 1/2 do HP (2/3 no Grassy
+Terrain); sempre acerta, menos em semi-invulnerável; substituto
+bloqueia; Protect bloqueia; Heal Block no alvo e HP cheio = falha.
+
+========================================================================
+11. HEAL PULSE (novo — antes não fazia nada)
+========================================================================
+  - Cura 50% do HP máximo do alvo (75% com Mega Launcher).
+  - Sempre acerta, menos em semi-invulnerável. Protect bloqueia.
+  - Substituto ou HP cheio: falha.
+  - Usuário sob Heal Block: o golpe fica bloqueado na escolha (se não
+    houver outro golpe, usa Struggle). Se pegar Heal Block no meio do
+    turno, não usa: "X não pode usar Heal Pulse por causa do Heal
+    Block!"
+  - Alvo sob Heal Block: falha.
+  - Singles: cura o oponente. Doubles: aliado ou oponente.
+
+========================================================================
+12. DIFERENÇAS EM RELAÇÃO AO SHOWDOWN (informativo)
+========================================================================
+  - Heal Block no Showdown bloqueia na escolha TODOS os golpes de cura
+    (Recover, Roost, Drain Punch, Giga Drain etc. — 36 golpes). Aqui só
+    o Heal Pulse foi bloqueado (pedido). Os outros continuam como
+    antes: podem ser escolhidos e falham/não curam.
+  - Magic Bounce: no Showdown reflete Heal Pulse e Floral Healing. Aqui
+    ainda não reflete.
+  - Water Veil: no Showdown também cura a queimadura ao ganhar a
+    habilidade. Aqui só o Water Bubble faz isso (pedido).
+  - Heal Pulse no alvo com Heal Block: no Showdown o golpe é usado e
+    falha (como aqui); só o Heal Block do USUÁRIO bloqueia a escolha.
+
+========================================================================
+13. MANTIDO
+========================================================================
+Skill Swap: Gulp Missile, Orichalcum Pulse, Hadron Engine e Embody
+Aspect continuam na lista de falha (Bulbapedia).
