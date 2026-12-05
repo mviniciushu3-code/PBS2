@@ -1,0 +1,92 @@
+CALCULADORA PD — BETA 106
+Mudanças em relação à Beta 105
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha.
+
+========================================================================
+1. HABILIDADES QUE NÃO PODEM SER SUPRIMIDAS (igual ao Showdown)
+========================================================================
+Simple Beam, Gastro Acid, Entrainment e Mummy agora usam a mesma lista
+do Showdown. Nestas habilidades os quatro falham:
+
+  As One, Battle Bond, Comatose, Disguise, Gulp Missile, Ice Face,
+  Multitype, Power Construct, RKS System, Schooling, Shields Down,
+  Stance Change, Tera Shift, Zen Mode, Zero to Hero
+
+Exceções próprias de cada um:
+  - Simple Beam também falha em quem tem Simple ou Truant.
+  - Entrainment também falha em quem tem Truant.
+  - Mummy não passa para quem já tem Mummy.
+
+O que estava errado antes:
+  - Simple Beam funcionava em Zero to Hero e Tera Shift.
+  - Gastro Acid funcionava em Zen Mode e Tera Shift, e falhava em Commander.
+  - Entrainment funcionava em Tera Shift, e falhava em Commander,
+    Orichalcum Pulse e Hadron Engine.
+  - Mummy pegava em Tera Shift, e não pegava em Commander e Lingering Aroma.
+
+Simple Beam no Hunger Switch: conferido no Showdown, ele remove a
+habilidade (o Pokémon fica com Simple). Continua assim.
+
+========================================================================
+2. LEECH SEED (novo — antes não existia na batalha)
+========================================================================
+Ao usar:
+  - Grass é imune (ganhar o tipo Grass depois não tira a semente).
+  - Substituto e Protect bloqueiam; Magic Bounce reflete; Sap Sipper absorve.
+  - Quem já está semeado não pode ser semeado de novo.
+
+No fim de cada turno (depois do amarrar e do dano de veneno/queimadura):
+  - O semeado perde 1/8 do HP máximo (arredondado para baixo, mínimo 1).
+  - Quem recupera é o Pokémon que estiver no LUGAR de quem semeou.
+    Lugar vazio ou Pokémon ali nocauteado: ninguém perde HP.
+  - A cura é o 1/8 inteiro, mesmo que o semeado tivesse menos HP.
+  - Big Root de quem cura: ×1,3 na cura (ou no dano do Liquid Ooze),
+    sem aumentar o dano no semeado.
+  - Heal Block em quem cura: o semeado perde HP, mas ninguém recupera.
+  - Liquid Ooze do semeado: quem cura PERDE esse HP
+    (Magic Guard de quem cura impede).
+  - Magic Guard do semeado: nada acontece.
+  - Semeado no turno em que entrou e mais rápido que quem semeou:
+    não perde HP nesse turno.
+
+Como sai:
+  - Ao trocar, ou com Rapid Spin / Mortal Spin.
+  - O Baton Pass passa a semente (mesmo para um Grass).
+
+Aparece nas condições com o ícone 🌿 "Leech Seeded".
+
+Diferenças em relação ao Showdown (seguido o texto do usuário):
+  - No Showdown o Leech Seed vem antes do veneno/queimadura.
+  - No Showdown a cura é só o HP que o semeado realmente perdeu.
+  - A regra "entrou no turno e é mais rápido" não existe no Showdown.
+
+========================================================================
+3. DOUBLES
+========================================================================
+  - Botão Confirmar da tela de alvos agora funciona em golpes Self
+    (e também nos de área e alvo aleatório, como Outrage).
+  - O nome do golpe saiu da tela de seleção de alvos (fica só o ícone,
+    para nada mudar de altura).
+
+========================================================================
+4. SPEED (RAIO)
+========================================================================
+  - Pokémon nocauteado não entra mais na conta de speed nem no raio.
+    No Singles o adversário caído ainda contava; agora o raio passa
+    para o seu Pokémon. No Doubles já estava certo.
+
+========================================================================
+5. VISUAL
+========================================================================
+  - PD desligado: a linha do PD some e o nome do golpe (com o dano)
+    fica centralizado no card. O card mantém a mesma altura.
+  - Modo edição: caixas de item e habilidade mais estreitas (80 px).
+  - Fora do modo edição: item e habilidade não tremem mais durante a
+    animação de queda da RES.
+  - Log no modo reduzido já começa no tamanho máximo
+    (PC: 200 px, ou 460 px no Doubles com o log à direita;
+    celular: 120 px).
+  - Stats: o botão de copiar build fica dentro da build exibida, no canto
+    superior direito (saiu da fileira de botões).
