@@ -2,6 +2,76 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 113
+Mudanças em relação à Beta 112
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. TELA
+========================================================================
+  - Prévia do golpe: "100 BP (Metagross-Mega)" no lugar de
+    "BP 100 (Metagross-Mega: Mega marcada)". Vale para todo golpe
+    ("80 BP").
+  - Clicar/tocar num ícone de status: o texto fica na tela até clicar
+    em outro lugar (outro ícone troca o texto).
+  - Doubles, tela de alvos: o Voltar fica logo abaixo do último card de
+    alvo, à esquerda. Ficou mais baixo (fino) para os cards não
+    diminuírem.
+  - Doubles: sem o espaço reservado do Voltar acima do Confirmar no
+    celular; o bloco "Dano estimado" tem a mesma altura do Singles
+    (no PC já era igual).
+  - Quem usou Transform volta ao banco com o sprite da própria espécie.
+
+========================================================================
+2. GOLPES DE DANO
+========================================================================
+  - Venoshock: ×2 se o alvo está envenenado (veneno ou veneno grave).
+  - Hex e Infernal Parade: ×2 com qualquer status não volátil ou
+    Comatose.
+  - Barb Barrage: ×2 com qualquer status não volátil ou Comatose
+    (REGRA DO USUÁRIO; no Showdown é só com veneno).
+  - Shell Side Arm: usa a categoria que daria mais dano (empate:
+    aleatório). A previsão usa Atk/SpA do usuário e Def/SpD do alvo
+    com os stages, sem itens/habilidades/clima. Físico => tem contato
+    (Rocky Helmet, Rough Skin etc. agem); especial => sem contato.
+    Wonder Room: no Showdown a previsão usaria a Def/SpD trocadas; a
+    Wonder Room não existe na batalha, então hoje não muda nada.
+  - Sacred Sword e Darkest Lariat NÃO ignoram a evasão (REGRA DO
+    USUÁRIO; o Showdown ainda tem ignoreEvasion nos dois). Como a
+    batalha não usa stages de evasão no acerto, nada muda na prática.
+
+========================================================================
+3. ITENS
+========================================================================
+  - Corrosive Gas: atinge todos os adjacentes (no Doubles, o aliado
+    também). Cada alvo perde o item pelo resto da batalha. Falha nesse
+    alvo sem item, com Sticky Hold (Mold Breaker ignora), atrás do
+    substituto, ou com item que não sai (mesma lista do Knock Off).
+    Magic Bounce devolve. Item removido não volta com Recycle/Harvest.
+  - Recycle: recupera o último item que o PRÓPRIO Pokémon consumiu.
+    Falha se estiver segurando item ou sem item consumido. Não volta:
+    item derrubado (Knock Off), roubado/trocado (Thief, Trick), comido
+    por Bug Bite/Pluck de outro, Air Balloon estourado, Corrosive Gas.
+    Só 1 item por vez; recuperado, deixa de contar.
+    Power Herb, Absorb Bulb, Luminous Moss e Cell Battery agora contam
+    como consumidos (antes não passavam pelo registro do item).
+  - Harvest: usa o mesmo registro (último item consumido, se for
+    berry, e sem item na mão).
+  - Teatime: todos em campo (inclusive o usuário) que seguram berry a
+    comem, mesmo sem efeito. Passa por Protect e substituto; ignora
+    Unnerve e Magic Room. Semi-invulnerável não é afetado. Ninguém com
+    berry: "Nada aconteceu". Se virar Electric (Electrify / Plasma
+    Fists): Volt Absorb cura 1/4, Lightning Rod SpA +1, Motor Drive
+    Spe +1, e esse Pokémon não come. Conta como consumida (Recycle e
+    Harvest recuperam).
+  - Unnerve: os adversários em campo não comem berries (Sitrus, Lum,
+    Lansat). Mensagem na entrada, ANTES das armadilhas. Não impede
+    Bug Bite/Pluck nem Teatime.
+
+########################################################################
 CALCULADORA PD — BETA 112
 Mudanças em relação à Beta 111
 ########################################################################
