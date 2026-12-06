@@ -2,6 +2,74 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 115
+Mudanças em relação à Beta 114
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. GOLPES NOVOS NA BATALHA (antes davam "sem efeito")
+========================================================================
+  - Wonder Room: 5 turnos, troca a Def e a SpD de TODOS (o valor do
+    stat); os stages continuam no stat de origem. Usar de novo encerra.
+    Prioridade 0. Snow (Def de Ice) e Sand (SpD de Rock) seguem o stat
+    usado. Body Press usa os stages de SpD. Shell Side Arm: previsão
+    com os stages trocados (Showdown). Aparece "Wonder Room Nt" junto
+    do clima/terreno.
+  - Safeguard: 5 turnos no lado de quem usou (ícone novo: véu). Impede status,
+    confusão e Yawn vindos de outro Pokémon (aliado também); não cura o
+    que já existe. Não impede: Rest, Flame/Toxic Orb, confusão de
+    cansaço (Outrage etc.), o sono de um Yawn que já tinha pegado.
+    Protege de Effect Spore, Static, Flame Body, Poison Point, Poison
+    Touch e Toxic Spikes. Infiltrator passa. Defog do oponente remove.
+    Efeito secundário de golpe de dano é bloqueado sem mensagem.
+  - Poison Powder: envenena o alvo (Grass, Overcoat e Safety Goggles
+    são imunes, como os outros pós).
+  - Teeter Dance: confunde todos os adjacentes (Doubles: os 2
+    oponentes e o aliado; cada um checado à parte).
+  - Chilly Reception: neve por 5 turnos (8 com Icy Rock) e o usuário
+    troca, mesmo se já estava nevando. Sem banco: só a neve. Escolhido
+    direto, antes do golpe aparece "X está se preparando para contar
+    uma piada gelada!" (mesmo se ele não conseguir agir).
+  - Revival Blessing: o dono escolhe um Pokémon desmaiado do time; ele
+    volta com metade do HP, sem status (Mega volta Mega). Falha sem
+    desmaiados. Heal Block impede. A CPU escolhe o de maior soma de
+    stats base. Doubles: se o lugar dele em campo ainda estava vazio,
+    ele volta direto para o campo (como no Showdown).
+
+========================================================================
+2. HABILIDADES E ITENS
+========================================================================
+  - Hospitality: ao entrar, cura o aliado em 1/4 do HP máximo dele
+    (Doubles). Aliado com HP cheio ou Heal Block: nada.
+  - Poison Point: golpe de contato no portador => 30% de envenenar o
+    atacante (cada hit de golpe multi-hit sorteia). Poison/Steel imunes.
+  - Big Root: conferido (×5324/4096 em dreno, Strength Sap, Leech Seed,
+    Ingrain, Aqua Ring e no dano do Liquid Ooze). Ingrain agora respeita
+    Magic Room / item perdido.
+
+========================================================================
+3. CORREÇÕES ANTIGAS
+========================================================================
+  - Body Press usava os stages de Atk do usuário; agora usa os de Def.
+  - Static / Flame Body agora seguem todas as imunidades de status
+    (Misty Terrain no chão, Purifying Salt, Pastel Veil...).
+  - Court Change agora também troca Reflect / Light Screen / Aurora
+    Veil (e o Safeguard) entre os lados.
+  - Undo (Singles): o Plasma Fists / Electrify não era limpo ao voltar
+    (código comentado sem querer).
+
+========================================================================
+4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
+========================================================================
+  Haze, Spite, Imprison, Copycat, Guard/Power Swap, Guard/Power Split,
+  Speed Swap, Power Trick, Soak, Topsy-Turvy, Quash, Instruct, Lock-On,
+  Magic Powder, Spicy Extract, Swallow, Magnetic Flux e, só no
+  Singles, Trick Room e Tailwind.
+
+########################################################################
 CALCULADORA PD — BETA 114
 Mudanças em relação à Beta 113
 ########################################################################
