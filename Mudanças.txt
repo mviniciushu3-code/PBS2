@@ -2,6 +2,74 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 114
+Mudanças em relação à Beta 113
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. GOLPES
+========================================================================
+  - Stomping Tantrum e Temper Flare (igual ao Showdown): dano ×2 se o
+    último golpe do Pokémon (no turno anterior) falhou: errou, alvo
+    imune/absorveu, golpe de status que falhou, não conseguiu agir
+    (paralisia, sono, hesitar, confusão, Taunt...). Protect do alvo NÃO
+    conta. Golpe de carga (1º turno) e recarga não contam. Trocar zera.
+    Doubles: dobra só se não acertou ninguém e pelo menos um alvo
+    escapou por erro/imunidade (todos com Protect = não dobra).
+  - Barb Barrage: dobra só com o alvo Poisoned ou Badly Poisoned
+    (corrige a Beta 113, que dobrava com qualquer status).
+  - Poltergeist e Teatime: confirmado que funcionam com Magic Room.
+  - Heal Block (novo, só na batalha — não está na planilha): 5 turnos
+    nos oponentes. Golpes de cura e de dreno ficam bloqueados (Recover,
+    Rest, Giga Drain, Wish, Healing Wish, Lunar Dance, Heal Pulse,
+    Floral Healing, Life Dew, Pollen Puff no aliado...). Já escolhido:
+    falha sem gastar PP. Sem golpe usável: Struggle. Golpe chamado pelo
+    Sleep Talk também falha. Nada cura: Leftovers, Black Sludge, Shell
+    Bell, Grassy Terrain, Aqua Ring, Ingrain, Wish, Leech Seed de quem
+    semeou (Liquid Ooze continua machucando), Rain Dish, Dry Skin,
+    Ice Body, Cheek Pouch. Sitrus Berry não é comida (Teatime/Fling/
+    Bug Bite comem, mas não cura). Water Absorb / Dry Skin / Volt
+    Absorb continuam imunes, sem curar. Poison Heal: nem cura nem
+    machuca. Regenerator funciona. Substituto e Protect bloqueiam;
+    Magic Bounce reflete; Aroma Veil impede; Mental Herb cura; Baton
+    Pass passa. Ícone próprio (coração cortado) com os turnos.
+  - Psychic Noise: agora dá Heal Block de 2 turnos no alvo (efeito da
+    planilha que não funcionava). Não renova um Heal Block existente.
+  - Lunar Dance (nova, só na batalha): o usuário desmaia; quem entrar
+    nessa posição precisando volta com HP cheio, sem status e com todo
+    o PP. Se entrar alguém que não precisa, continua pendente. Não
+    acumula com outra Lunar Dance; acumula com Healing Wish. Ícone
+    próprio (lua).
+  - Life Dew: cura 1/4 do HP do usuário e do aliado. Aliado com Water
+    Absorb / Dry Skin cura pela habilidade; Storm Drain: SpA +1. Passa
+    pelo substituto; aliado semi-invulnerável não é afetado.
+  - Ally Switch (Doubles): troca de lugar com o aliado. Em turnos
+    seguidos a chance cai (1/3, 1/9...). Healing Wish / Lunar Dance
+    pendentes agem em quem chegou na posição. Singles: falha.
+
+========================================================================
+2. CPU E TELA
+========================================================================
+  - A CPU escolhe o golpe já vendo o dano da forma Mega quando vai Mega
+    Evoluir no turno.
+  - Mega + Mummy (ex.: Pinsir-Mega perdendo Aerilate): o card do golpe
+    só muda depois da linha do Mummy no log.
+  - Pokémon só com golpes de status não mostra mais "sem PP: Struggle
+    ou trocar" nem o botão de Struggle.
+
+========================================================================
+3. CORREÇÕES ANTIGAS ENCONTRADAS
+========================================================================
+  - Big Root não aumentava a cura do Leech Seed (linha comentada sem
+    querer).
+  - Doubles: quem voltava ao campo trazia o substituto, a recarga e o
+    estado semi-invulnerável antigos (limpeza comentada sem querer
+    desde a Beta 37).
+
+########################################################################
 CALCULADORA PD — BETA 113
 Mudanças em relação à Beta 112
 ########################################################################
