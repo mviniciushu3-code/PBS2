@@ -1159,7 +1159,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 118; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 119; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -6047,10 +6047,10 @@ function megaNow(side, idx, revert){
   pushSnapshot(); renderBattle();
 }
 const PRIORITY_GUARD_ABILITIES = new Set(['armor tail', 'queenly majesty']);
-// Golpes de status que afetam o CAMPO TODO (target "all" no Showdown): com prioridade, também são barrados por Armor Tail /
-//  Queenly Majesty de um oponente (exceto Perish Song, Flower Shield e Rototiller).
-//  Beta 118: Haze saiu da lista (Showdown queenlymajesty/armortail: target "all" não é barrado, só Perish Song / Flower Shield / Rototiller).
-const FIELD_ALL_STATUS = new Set(['rain dance','sunny day','sandstorm','snowscape','hail','chilly reception','electric terrain','grassy terrain','misty terrain','psychic terrain','gravity','magic room','wonder room','trick room','fairy lock','court change','mud sport','water sport','ion deluge']);
+// Golpes de status que afetam o CAMPO TODO (target "all" no Showdown) barrados por Armor Tail / Queenly Majesty de um oponente
+//  quando têm prioridade (ex.: Prankster). Beta 119 (Showdown armortail/queenlymajesty onFoeTryMove): os de target "all" NÃO são
+//  barrados (climas, terrenos, Gravity, Trick Room, Haze...), EXCETO Perish Song, Flower Shield e Rototiller.
+const FIELD_ALL_STATUS = new Set(['perish song','flower shield','rototiller']);
 // Golpe de status que mira o oponente (para Armor Tail / Queenly Majesty / Psychic Terrain).
 function statusTargetsFoe(k, m){
   if(VOL_TARGET_STATUS.has(k) || SAP_FOE_STATUS.has(k) || STATUS_INFLICT_MOVES[k] || CANT_ESCAPE_MOVES.has(k) || k === 'octolock' || k === 'floral healing' || k === 'heal pulse' || (k in CONFUSE_STATUS)) return true;
@@ -17153,6 +17153,23 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 119
+Mudanças em relação à Beta 118
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Prankster x Armor Tail / Queenly Majesty (conferido no código do
+    Showdown; o mod Champions não muda essas habilidades): golpes que
+    afetam o CAMPO TODO com prioridade NÃO são mais barrados: Rain
+    Dance, Sunny Day, Sandstorm, Snowscape, Chilly Reception, terrenos,
+    Gravity, Magic Room, Wonder Room, Trick Room, Fairy Lock, Court
+    Change, Haze e Teatime. Só Perish Song continua barrado (Flower
+    Shield e Rototiller também seriam, mas não existem no jogo).
+    Golpes que miram o oponente (Thunder Wave etc.) continuam barrados.
+    Singles e Doubles.
 
 ########################################################################
 CALCULADORA PD — BETA 118

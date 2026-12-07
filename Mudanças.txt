@@ -2,6 +2,23 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 119
+Mudanças em relação à Beta 118
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Prankster x Armor Tail / Queenly Majesty (conferido no código do
+    Showdown; o mod Champions não muda essas habilidades): golpes que
+    afetam o CAMPO TODO com prioridade NÃO são mais barrados: Rain
+    Dance, Sunny Day, Sandstorm, Snowscape, Chilly Reception, terrenos,
+    Gravity, Magic Room, Wonder Room, Trick Room, Fairy Lock, Court
+    Change, Haze e Teatime. Só Perish Song continua barrado (Flower
+    Shield e Rototiller também seriam, mas não existem no jogo).
+    Golpes que miram o oponente (Thunder Wave etc.) continuam barrados.
+    Singles e Doubles.
+
+########################################################################
 CALCULADORA PD — BETA 118
 Mudanças em relação à Beta 117
 ########################################################################
