@@ -1159,7 +1159,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 117; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 118; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -6049,7 +6049,8 @@ function megaNow(side, idx, revert){
 const PRIORITY_GUARD_ABILITIES = new Set(['armor tail', 'queenly majesty']);
 // Golpes de status que afetam o CAMPO TODO (target "all" no Showdown): com prioridade, também são barrados por Armor Tail /
 //  Queenly Majesty de um oponente (exceto Perish Song, Flower Shield e Rototiller).
-const FIELD_ALL_STATUS = new Set(['rain dance','sunny day','sandstorm','snowscape','hail','chilly reception','electric terrain','grassy terrain','misty terrain','psychic terrain','haze','gravity','magic room','wonder room','trick room','fairy lock','court change','mud sport','water sport','ion deluge']);
+//  Beta 118: Haze saiu da lista (Showdown queenlymajesty/armortail: target "all" não é barrado, só Perish Song / Flower Shield / Rototiller).
+const FIELD_ALL_STATUS = new Set(['rain dance','sunny day','sandstorm','snowscape','hail','chilly reception','electric terrain','grassy terrain','misty terrain','psychic terrain','gravity','magic room','wonder room','trick room','fairy lock','court change','mud sport','water sport','ion deluge']);
 // Golpe de status que mira o oponente (para Armor Tail / Queenly Majesty / Psychic Terrain).
 function statusTargetsFoe(k, m){
   if(VOL_TARGET_STATUS.has(k) || SAP_FOE_STATUS.has(k) || STATUS_INFLICT_MOVES[k] || CANT_ESCAPE_MOVES.has(k) || k === 'octolock' || k === 'floral healing' || k === 'heal pulse' || (k in CONFUSE_STATUS)) return true;
@@ -6806,6 +6807,25 @@ function clearSmogLine(tSd, tIdx){
   const st = stagesOf(tSd, tIdx), p = battle.sharedPrepared[tIdx]; if(!st || !p) return '';
   Object.keys(st).forEach(k => { st[k] = 0; });
   return LF.clearSmog(p.name);
+}
+// ===== Beta 118: HAZE (Showdown haze onHitField: clearBoosts em TODOS os Pokémon em campo) =====
+//  Zera os stages de todos em campo (os dois lados). Nunca falha; ignora Protect e substituto (bypasssub). Não mexe em
+//  Focus Energy, status, confusão nem telas (Geração V em diante).
+function hazeApply(){
+  ['A', 'B'].forEach(sd => fieldMons(sd).forEach(i => { const st = stagesOf(sd, i); if(st) Object.keys(st).forEach(k => { st[k] = 0; }); }));
+  return LF.haze();
+}
+// ===== Beta 118: SPICY EXTRACT (Showdown spicyextract: boosts { atk: 2, def: -2 } no alvo) =====
+//  Sempre acerta (menos semi-invulnerável). Protect e substituto bloqueiam; Magic Bounce reflete; Sap Sipper absorve (quem chama).
+//  Atk +2 primeiro, depois Def −2 (ordem do Showdown). Contrary inverte; Simple dobra; Clear Body & cia. só barram a queda de Def;
+//  Mirror Armor devolve só a queda de Def para quem usou (o Atk +2 fica). Defiant / Competitive: só se quem usou for oponente.
+function spicyExtractApply(aSd, aIdx, tSd, tIdx, attIgnores){
+  let sd = tSd, i = tIdx, src = { sd: aSd, idx: aIdx }, pre = '';
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores && !(tSd === aSd && tIdx === aIdx)){ sd = aSd; i = aIdx; src = { sd: tSd, idx: tIdx }; pre = LF.bounced(tp0.name, 'Spicy Extract') + ' '; attIgnores = false; }
+  const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  const opts = { ignoreAbility: !!attIgnores, src, byFoe: src.sd !== sd };
+  return { text: pre + p.name + ': ' + withMon(sd, i, () => applyStageList(sd, [['Atk', 2], ['Def', -2]], opts)) };
 }
 // ===== Beta 107: SYRUP BOMB (Showdown syrupbomb — efeito secundário 100% "Syrup" na planilha) =====
 //  vol.syrup = { sd, idx (quem usou), turns: 4 }: no fim de cada turno (onResidualOrder 14) a duração cai 1 ANTES do efeito
@@ -8623,6 +8643,7 @@ function _executeAction(action, ordered, actionIdx){
       if(!_h.fail && moveNameKey === 'roost'){ const _ro = roostStart(action.side, attackerActiveIdx); if(_ro) _h.text += ' ' + _ro; }   // Beta 104
       return _h.fail ? _failS(_h.fail) : Object.assign(_txtS(_h.text), { healHead: true });
     }
+    if(moveNameKey === 'haze') return _txtS(hazeApply());   /* Beta 118 */
     if(moveNameKey === 'gravity'){
       if(gravityOn()) return _failS('a Gravity já está ativa');
       return _txtS(activateGravity().join(' '));
@@ -8652,7 +8673,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'encore' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -8773,9 +8794,10 @@ function _executeAction(action, ordered, actionIdx){
         const _tr = transformApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
         return _tr.fail ? _failS(_tr.fail) : _txtS(_tr.text);
       }
-      if(moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy'){   // Beta 116: substituto bloqueia
+      if(moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract'){   // Beta 116: substituto bloqueia · Beta 118: Spicy Extract
         if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
         const _pt = moveNameKey === 'topsy-turvy' ? topsyTurvyApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker))
+          : moveNameKey === 'spicy extract' ? spicyExtractApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker))
           : pureTypeApply(action.side, attackerActiveIdx, defSide, _dIdx, moveNameKey === 'soak' ? 'Water' : 'Psychic', action.move.Name, attackerIgnoresAbility(attacker));
         return _pt.fail ? _failS(_pt.fail) : _txtS(_pt.text);
       }
@@ -11099,6 +11121,7 @@ const LF = {
   saltCure: n => `<b>${n}</b> está sendo curado no sal (Salt Cure)!`,
   saltCureTick: (n, d, hp, max) => `<b>${n}</b> sofreu ${d} de Salt Cure (${hp}/${max}).`,
   clearSmog: n => `Os stages de <b>${n}</b> voltaram ao normal!`,
+  haze: () => `Os stages de todos os Pokémon em campo voltaram ao normal!`,
   syrupTick: (n, ch) => `<b>${n}</b> está coberto de xarope (Syrup Bomb): ${ch}.`,
   aquaRing: n => `<b>${n}</b> se cercou de um véu de água!`,
   leechDrain: (n, d, hp, max) => `<b>${n}</b> teve o HP sugado pelo Leech Seed: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
@@ -15807,6 +15830,7 @@ function dStatusAct(a){
     if(mk === 'roost'){ const ro = roostStart(sd, idx); if(ro) h.text += ' ' + ro; }   // Beta 104
     dLog(LF.moveText(att.name, m.Name, h.text), LF.moveHead(att.name, m.Name)); return null;
   }
+  if(mk === 'haze'){ dLog(LF.moveText(att.name, m.Name, hazeApply())); return null; }   /* Beta 118 */
   if(mk === 'gravity'){
     if(gravityOn()) return fail('a Gravity já está ativa');
     const gl = activateGravity(); dLog(LF.moveText(att.name, m.Name, gl[0])); gl.slice(1).forEach(t => dLog(t)); return null;
@@ -15840,7 +15864,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
+  if(mk === 'encore' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -15936,12 +15960,13 @@ function dStatusAct(a){
       if(tr.fail) return fail(tr.fail);
       dLog(LF.moveText(att.name, m.Name, tr.text)); return null;
     }
-    if(mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy'){   // Beta 116: substituto bloqueia; Topsy-Turvy sempre acerta (ACCURACY_OVERRIDES)
+    if(mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract'){   // Beta 116: substituto bloqueia; Topsy-Turvy sempre acerta (ACCURACY_OVERRIDES) · Beta 118: Spicy Extract
       if(mk === 'magic powder'){ const pi = powderImmune(tp, t.sd, tIdx, attackerIgnoresAbility(att)); if(pi) return fail(LF.powderImmune(tp.name, pi)); }   // pó
       if(subUp(T.subs[tIdx], att) > 0 && t.sd !== sd) return fail('o substituto de ' + tp.name + ' bloqueou');
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
       if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
       const pt = mk === 'topsy-turvy' ? topsyTurvyApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att))
+        : mk === 'spicy extract' ? spicyExtractApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att))
         : pureTypeApply(sd, idx, t.sd, tIdx, mk === 'soak' ? 'Water' : 'Psychic', m.Name, attackerIgnoresAbility(att));
       if(pt.fail) return fail(pt.fail);
       dLog(LF.moveText(att.name, m.Name, pt.text)); return null;
@@ -17128,6 +17153,35 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 118
+Mudanças em relação à Beta 117
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles), conferido no código do
+Showdown (o mod Champions não muda estes golpes).
+
+  - Haze (novo): zera os stages de TODOS os Pokémon em campo (os dois
+    lados). Nunca falha; ignora Protect e substituto. Não mexe em
+    Focus Energy, status, confusão nem telas.
+    Queenly Majesty / Armor Tail não barram mais o Haze com prioridade
+    (Prankster), como no Showdown.
+  - Spicy Extract (novo): o alvo ganha Atk +2 e perde Def −2. Nunca erra
+    (só contra semi-invulnerável). Protect e substituto bloqueiam;
+    Magic Bounce reflete; Sap Sipper absorve (Atk +1).
+    Contrary inverte; Clear Body & cia. só barram a queda de Def;
+    Mirror Armor devolve só a queda de Def para quem usou (o Atk +2
+    fica). Defiant / Competitive ativam (só se quem usou for oponente).
+  - Weak Armor, Gooey e Tangling Hair: conferidos, já funcionavam assim
+    (por hit em golpes multi-hit).
+  - Dancer: nenhum Pokémon da planilha tem essa habilidade (sem efeito
+    a implementar por enquanto).
+
+Ainda sem efeito na batalha: Spite, Imprison, Copycat, Guard/Power Swap,
+Guard/Power Split, Speed Swap, Power Trick, Quash, Instruct, Lock-On,
+Swallow, Magnetic Flux, Fling e (só Singles) Trick Room e Tailwind.
 
 ########################################################################
 CALCULADORA PD — BETA 117
