@@ -2,6 +2,71 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 116
+Mudanças em relação à Beta 115
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. GOLPES
+========================================================================
+  - After You: no Singles agora falha ("só funciona no Doubles"),
+    como no Showdown.
+  - Topsy-Turvy: inverte os stages do alvo. Não erra (só contra
+    semi-invulnerável). Falha se todos os stages forem 0. Não é afetado
+    por Mist, Simple, Contrary nem Clear Body e não ativa Defiant.
+  - Soak: o alvo vira só Water. Falha em substituto, Multitype /
+    RKS System, Tera e em quem já é só Water. Some na troca de forma /
+    Transform. Não passa no Baton Pass. Magic Bounce reflete.
+  - Magic Powder: o alvo vira só Psychic. Falha em substituto, em quem
+    já é só Psychic, Tera e RKS System. É pó: Grass, Overcoat e Safety
+    Goggles são imunes.
+  - Safeguard: Baneful Bunker e Burning Bulwark agora respeitam o
+    Safeguard (e Misty Terrain, Leaf Guard etc.) de quem bateu.
+  - Chilly Reception: revisado (neve, troca, já nevando, sem banco,
+    clima extremo, Protect, CPU, Taunt). Nenhum erro encontrado nos
+    testes; se aparecer algum caso errado, me diga qual.
+
+========================================================================
+2. HABILIDADES E ITENS
+========================================================================
+  - Defiant / Competitive: ativam uma vez para cada stat reduzido por um
+    oponente (queda de 2 stages = 1 ativação). Queda própria ou do
+    aliado não ativa. Ativam antes do White Herb.
+  - White Herb: depois de cada ação, se tiver stage negativo, volta
+    tudo a 0 e é consumida. Golpe multi-hit: só depois do último hit.
+    Knock Off / Thief / Covet / Magician tiram a erva antes.
+  - Weak Armor (novo): golpe físico => Def −1 e Spe +2 a cada hit.
+  - Gooey / Tangling Hair (novos): golpe de contato => Spe −1 no
+    atacante a cada hit (ativa Defiant / Competitive do atacante).
+  - Illusion: o card do Zoroark mostra tudo do Pokémon disfarçado
+    (golpes, stats, item, habilidade, HP, velocidade). No modo
+    jogador x jogador os golpes reais continuam, porque o dono precisa
+    escolher.
+
+========================================================================
+3. DITTO E CARDS
+========================================================================
+  - Ditto com Choice Scarf ficava preso em Struggle depois do
+    Transform. Corrigido: ele sempre tem só Transform.
+  - O sprite do Ditto (transformado) só volta ao original depois do
+    HP chegar a 0.
+  - O raio de velocidade só muda depois que o Pokémon é nocauteado
+    (HP em 0).
+  - Card da CPU: o bloco de stats, item, habilidade e RES fica acima
+    do sprite do Pokémon, abaixo dos golpes.
+
+========================================================================
+4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
+========================================================================
+  Haze, Spite, Imprison, Copycat, Guard/Power Swap, Guard/Power Split,
+  Speed Swap, Power Trick, Quash, Instruct, Lock-On, Spicy Extract,
+  Swallow, Magnetic Flux, Fling e, só no Singles, Trick Room e
+  Tailwind.
+
+########################################################################
 CALCULADORA PD — BETA 115
 Mudanças em relação à Beta 114
 ########################################################################
