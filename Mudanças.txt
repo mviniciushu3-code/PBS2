@@ -2,8 +2,8 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
-CALCULADORA PD — BETA 118
-Mudanças em relação à Beta 117
+CALCULADORA PD — BETA 121
+Mudanças em relação à Beta 120
 ########################################################################
 
 A aba Calculadora não foi alterada (mesmos números da Beta 70).
@@ -25,9 +25,9 @@ Tudo abaixo é da batalha (Singles e Doubles).
     (Pixilate). A barra de Stats também mostra os stats da Mega.
   - Menu da batalha: nova opção "Iniciar batalha em tela cheia",
     ligada por padrão.
-  - Novos ícones: Imprison, Soak e Magic Powder. Forest's Curse,
-    Trick-or-Treat, Soak, Magic Powder e Imprison agora aparecem na
-    lista longa de condições do Pokémon.
+  - Novos ícones: Imprison (o da Beta 120 não tinha), Soak e Magic
+    Powder. Forest's Curse, Trick-or-Treat, Soak, Magic Powder e
+    Imprison agora aparecem na lista longa de condições do Pokémon.
 
 ========================================================================
 2. GOLPES
@@ -36,8 +36,6 @@ Tudo abaixo é da batalha (Singles e Doubles).
     primeiro. Usar de novo com ele ativo desfaz o efeito.
   - Tailwind (Singles e Doubles): 4 turnos, Speed ×2 para o lado.
     Wind Rider ganha Atk +1 e Wind Power fica carregado.
-  - Imprison: os oponentes não podem usar golpes que o usuário também
-    conhece (não gasta PP). Usar de novo falha.
   - Role Play (Gen V+): ignora precisão, exceto contra alvo
     semi-invulnerável (Fly, Dig...). Passa pelo Protect, Detect e
     Spiky Shield; falha contra Crafty Shield. Falha com as listas de
@@ -60,9 +58,111 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ========================================================================
 4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
 ========================================================================
-  Haze, Spite, Copycat, Guard/Power Swap, Guard/Power Split,
-  Speed Swap, Power Trick, Quash, Instruct, Lock-On, Spicy Extract,
-  Swallow, Magnetic Flux e Fling.
+  Copycat, Guard/Power Swap, Guard/Power Split, Speed Swap, Power
+  Trick, Quash, Instruct, Lock-On, Swallow e Fling.
+
+########################################################################
+CALCULADORA PD — BETA 120
+Mudanças em relação à Beta 119
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles). Nenhum Pokémon da
+planilha tem Dancer nem Mycelium Might hoje: já ficam prontos para
+quando chegarem.
+
+  - Dancer (novo): quando alguém usa uma dança com sucesso, cada
+    Pokémon em campo com Dancer copia a dança logo em seguida, do mais
+    lento para o mais rápido. Danças: Swords Dance, Dragon Dance,
+    Quiver Dance, Feather Dance, Fiery Dance, Petal Dance, Teeter Dance,
+    Lunar Dance, Victory Dance, Clangorous Soul, Revelation Dance e
+    Aqua Step (Rain Dance NÃO entra, como pedido).
+    - Não gasta PP e não vira o "último golpe" (Encore, Torment etc.).
+    - Preso por Choice / Encore / Petal Dance em outro golpe: tenta e
+      falha. Flinch vale para as cópias do resto do turno. Taunt faz
+      as danças de status falharem; Assault Vest ainda copia.
+    - Lunar Dance é copiada mesmo depois do usuário desmaiar. Petal
+      Dance copiada não prende o Pokémon.
+    - Alvo: se quem dança é aliado de quem usou e o alvo era um
+      oponente, mira o mesmo alvo; senão mira quem usou.
+    - Dança refletida por Magic Bounce não ativa o Dancer.
+  - Mycelium Might (novo): golpes de status agem por último dentro da
+    mesma prioridade e ignoram a habilidade do alvo (como Mold Breaker).
+  - Imprison (novo): enquanto o usuário estiver em campo, os oponentes
+    não podem usar golpes que ele também conhece (botão bloqueado; se
+    já tinham escolhido, não agem e não gastam PP). Se tudo ficar
+    bloqueado, usam Struggle. Sleep Talk não é bloqueado. Falha se já
+    estiver ativo. Baton Pass não passa.
+  - Magnetic Flux (novo): Def +1 e SpD +1 em quem tem Plus ou Minus no
+    lado do usuário; falha se ninguém tiver.
+  - Spite (novo): o último golpe do alvo perde 4 PP. Falha se o alvo
+    ainda não usou golpe ou se o golpe está sem PP.
+  - Magic Bounce: agora reflete TODOS os golpes refletíveis do Showdown.
+    Antes não refletiam: Baby-Doll Eyes, Charm, Cotton Spore, Defog,
+    Eerie Impulse, Fake Tears, Feather Dance, Metal Sound, Noble Roar,
+    Scary Face, Screech, String Shot, Sweet Scent, Tearful Look, Tickle,
+    Toxic Thread, Confuse Ray, Sweet Kiss, Swagger, Flatter, Yawn,
+    Block, Mean Look, Forest's Curse, Trick-or-Treat, Heal Pulse,
+    Spikes, Toxic Spikes, Stealth Rock, Sticky Web, Roar, Whirlwind e
+    Spite. Defog refletido limpa as telas do lado de quem usou.
+  - CPU (difícil): não escolhe mais Burn Up / Double Shock depois de
+    perder o tipo Fire / Electric.
+
+Diferenças do Showdown (de propósito ou simplificação):
+  - Encore prende o Dancer (texto passado por você; no Showdown não).
+  - Doubles: golpe em área refletido atinge os dois Pokémon do lado de
+    quem usou (como no Showdown); em Singles o teste de precisão é um
+    só (antes de refletir).
+
+Ainda sem efeito na batalha: Copycat, Guard/Power Swap, Guard/Power
+Split, Speed Swap, Power Trick, Quash, Instruct, Lock-On, Swallow,
+Fling e (só Singles) Trick Room e Tailwind.
+
+########################################################################
+CALCULADORA PD — BETA 119
+Mudanças em relação à Beta 118
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Prankster x Armor Tail / Queenly Majesty (conferido no código do
+    Showdown; o mod Champions não muda essas habilidades): golpes que
+    afetam o CAMPO TODO com prioridade NÃO são mais barrados: Rain
+    Dance, Sunny Day, Sandstorm, Snowscape, Chilly Reception, terrenos,
+    Gravity, Magic Room, Wonder Room, Trick Room, Fairy Lock, Court
+    Change, Haze e Teatime. Só Perish Song continua barrado (Flower
+    Shield e Rototiller também seriam, mas não existem no jogo).
+    Golpes que miram o oponente (Thunder Wave etc.) continuam barrados.
+    Singles e Doubles.
+
+########################################################################
+CALCULADORA PD — BETA 118
+Mudanças em relação à Beta 117
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles), conferido no código do
+Showdown (o mod Champions não muda estes golpes).
+
+  - Haze (novo): zera os stages de TODOS os Pokémon em campo (os dois
+    lados). Nunca falha; ignora Protect e substituto. Não mexe em
+    Focus Energy, status, confusão nem telas.
+    Queenly Majesty / Armor Tail não barram mais o Haze com prioridade
+    (Prankster), como no Showdown.
+  - Spicy Extract (novo): o alvo ganha Atk +2 e perde Def −2. Nunca erra
+    (só contra semi-invulnerável). Protect e substituto bloqueiam;
+    Magic Bounce reflete; Sap Sipper absorve (Atk +1).
+    Contrary inverte; Clear Body & cia. só barram a queda de Def;
+    Mirror Armor devolve só a queda de Def para quem usou (o Atk +2
+    fica). Defiant / Competitive ativam (só se quem usou for oponente).
+  - Weak Armor, Gooey e Tangling Hair: conferidos, já funcionavam assim
+    (por hit em golpes multi-hit).
+  - Dancer: nenhum Pokémon da planilha tem essa habilidade (sem efeito
+    a implementar por enquanto).
+
+Ainda sem efeito na batalha: Spite, Imprison, Copycat, Guard/Power Swap,
+Guard/Power Split, Speed Swap, Power Trick, Quash, Instruct, Lock-On,
+Swallow, Magnetic Flux, Fling e (só Singles) Trick Room e Tailwind.
 
 ########################################################################
 CALCULADORA PD — BETA 117

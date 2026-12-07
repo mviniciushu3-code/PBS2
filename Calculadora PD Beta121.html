@@ -1159,7 +1159,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 118; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 121; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -3440,6 +3440,9 @@ function galeWingsBoosts(p, name){
 // Triage: +3 em golpes que recuperam HP (de dano e de status).
 const TRIAGE_MOVES = new Set(['absorb','bitter blade','draining kiss','drain punch','dream eater','floral healing','giga drain','heal order','heal pulse','healing wish','horn leech','leech life','lunar blessing','lunar dance','matcha gotcha','mega drain','milk drink','moonlight','morning sun','oblivion wing','parabolic charge','purify','recover','rest','revival blessing','roost','shore up','slack off','soft-boiled','strength sap','swallow','synthesis','wish','life dew','jungle healing']);   // Beta 114: + Life Dew (flag heal)
 function triageBoosts(p, name){ return !!p && normKey(p.ability || '') === 'triage' && TRIAGE_MOVES.has(normKey(baseMoveNameFromKey(name || ''))); }
+// Beta 120 — Mycelium Might (Showdown onFractionalPriority −0.1 em golpe de STATUS): age por último dentro da mesma faixa de
+//  prioridade (só a ordem; a prioridade "de verdade" — Prankster x Dark, Armor Tail, Psychic Terrain, Quick Guard — não muda).
+function mmFrac(p){ return normKey((p && p.ability) || '') === 'mycelium might' ? -0.1 : 0; }
 function effMovePriority(p, name){ return getMovePriority(name) - (grassyGlideNoBoost(p, name) ? 1 : 0) + (pranksterBoosts(p, name) ? 1 : 0) + (galeWingsBoosts(p, name) ? 1 : 0) + (triageBoosts(p, name) ? 3 : 0); }
 // Grassy Glide (Gen 9): prioridade +1 só no Grassy Terrain e com o usuário no chão (a tabela tem +1; na batalha fora disso vale 0).
 function grassyGlideNoBoost(p, name){
@@ -3715,7 +3718,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform','spite']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -3827,6 +3830,47 @@ function corrosiveGasOn(aSd, aIdx, tSd, tIdx){
   }
   return corrosiveGasApply(aSd, aIdx, tSd, tIdx);
 }
+/* Beta 120: Magic Bounce em Doubles (plano genérico): o golpe volta para o usuário (o substituto e a proteção dele bloqueiam;
+   golpe em área refletido atinge todos os Pokémon ativos do lado do usuário, como no Showdown). Defog refletido limpa as telas do lado do usuário. */
+function dBounceApply(sd, idx, g, plan, m){
+  const mk = normKey(m.Name), bp = dP(g.idx), pre = LF.bounced(bp.name, m.Name) + ' ';
+  const list = dMoveKind(m, true) === 'spread' ? dActives(sd).map(x => x.idx) : [idx];
+  const parts = [];
+  list.forEach(ti => {
+    if(!dAlive(sd, ti)) return;
+    const T = dS(sd), tp = dP(ti);
+    if(T.prot[ti]){ parts.push(tp.name + ': se protegeu'); return; }
+    { const acc = sandVeilAcc(battleMoveAccuracy(mk, m, sd, ti), bp, sd, ti); if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ parts.push('errou ' + tp.name); return; } }   /* o golpe refletido testa a precisão de novo */
+    if(subUp(T.subs[ti], bp) > 0 && !SOUND_STAT_MOVES.has(mk)){ parts.push('o substituto de ' + tp.name + ' bloqueou'); return; }
+    parts.push(applyStatusPlan({ self: [], team: [], target: plan.target }, { user: { side: g.sd, name: bp.name, wrap: fn => dWith(g.sd, g.idx, fn) }, target: { side: sd, name: tp.name, wrap: fn => dWith(sd, ti, fn) }, targetOpts: { byFoe: true, src: { sd: g.sd, idx: g.idx } } }));
+  });
+  const dfg = mk === 'defog' && (clearHazards('A') | clearHazards('B'));
+  const dfs = mk === 'defog' ? clearScreens(sd).concat(safeguardClear(sd)) : [];
+  const dft = mk === 'defog' ? steelRollerClear() : '';
+  return pre + parts.join('; ') + (dfg ? '; armadilhas removidas' : '') + (dfs.length ? '; telas removidas (' + dfs.join(', ') + ')' : '') + (dft ? '; terreno removido' : '');
+}
+/* Beta 120: golpes refletíveis sem tratamento próprio de Magic Bounce: o Pokémon com Magic Bounce usa o golpe de volta
+   (Showdown: this.actions.useMove(newMove, target, {target: source})). Sem gastar PP, sem Taunt/Disable/Gravity, sem novo teste de precisão. */
+const MB_GENERIC = new Set(['block','mean look','spider web','confuse ray','sweet kiss','swagger','flatter','supersonic',"forest's curse",'trick-or-treat',
+  'heal pulse','floral healing','spikes','toxic spikes','stealth rock','sticky web','roar','whirlwind','spite','yawn']);
+/* Beta 120: Spite — o último golpe do alvo perde 4 PP (falha se ele não usou golpe ou se o golpe está sem PP). */
+function spiteApply(tSd, tIdx){
+  const tp = battle.sharedPrepared[tIdx], lm = lastMoveOf(tSd, tIdx);
+  if(!lm) return { fail: tp.name + ' ainda não usou nenhum golpe' };
+  const pool = battle.sides[tSd].pp[tIdx] || {}, k = Object.keys(pool).find(x => normKey(x) === lm);
+  if(!k || !(pool[k] > 0)) return { fail: 'o golpe de ' + tp.name + ' não tem PP' };
+  const d = Math.min(4, pool[k]); pool[k] -= d;
+  return { text: LF.spite(tp.name, k, d) };
+}
+function mbWrapS(r, pre){
+  if(!r) return r;
+  if(r.type === 'move-fail' || r.type === 'move-nop') return { side: r.side, type: 'move-text', attackerName: r.attackerName, moveName: r.moveName, text: pre + ' Mas falhou (' + r.reason + ')' };
+  if(r.text != null) return Object.assign(r, { text: pre + ' ' + r.text });
+  if(r.boostText != null) return Object.assign(r, { boostText: pre + ' ' + r.boostText });
+  if(r.type === 'note') return r;
+  return Object.assign(r, { bouncePre: pre });
+}
+const MB_REFLECT = new Set(["attract","baby-doll eyes","block","captivate","charm","confide","confuse ray","corrosive gas","cotton spore","dark void","defog","disable","eerie impulse","embargo","encore","entrainment","fake tears","feather dance","flash","flatter","floral healing","foresight","forest's curse","gastro acid","glare","grass whistle","growl","heal block","heal pulse","hypnosis","kinesis","leech seed","leer","lovely kiss","magic powder","mean look","metal sound","miracle eye","noble roar","odor sleuth","parting shot","play nice","poison gas","poison powder","powder","purify","roar","sand attack","sappy seed","scary face","screech","simple beam","sing","sleep powder","smokescreen","soak","spicy extract","spider web","spikes","spite","spore","spotlight","stealth rock","sticky web","strength sap","string shot","stun spore","supersonic","swagger","sweet kiss","sweet scent","tail whip","tar shot","taunt","tearful look","telekinesis","thunder wave","tickle","topsy-turvy","torment","toxic","toxic spikes","toxic thread","trick-or-treat","venom drench","whirlwind","will-o-wisp","worry seed","yawn"]);   /* Beta 120: golpes refletidos por Magic Bounce (Showdown flags.reflectable) */
 function magicBounceOf(aSd, aIdx, tSd, tIdx){ const ap = battle.sharedPrepared[aIdx]; return tSd !== aSd && abOf(tSd, tIdx) === 'magic bounce' && !attackerIgnoresAbility(ap); }
 // Beta 111: item consumido/perdido => recalcula (Acrobatics ×2 e qualquer efeito do item somem na hora)
 function itemGoneRefresh(){ try { if(battle && !__battleInitPrep) refreshBattlePrepared(); } catch(e){} }
@@ -5616,8 +5660,8 @@ function fakeOutBlocks(side, idx, name){
 // Golpe que não pode ser escolhido agora (item Choice ou Fake Out fora do 1º turno).
 // Beta 108: Heal Block impede escolher Heal Pulse (Showdown: healblock.onDisableMove, flag heal).
 function healBlockMoveBlocks(sd, idx, name){ return !!battle && volPeek(sd, idx).healBlock > 0 && HEAL_FLAG_MOVES.has(normKey(baseMoveNameFromKey(name || ''))); }   // Beta 111: + Wish / Healing Wish
-function moveLockBlocks(side, idx, name){ return healBlockMoveBlocks(side, idx, name) || choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name) || disableBlocks(side, idx, name); }
-function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : healBlockMoveBlocks(side, idx, name) ? 'Heal Block: não pode usar golpes de cura' : disableBlocks(side, idx, name) ? 'Disable: golpe desativado' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
+function moveLockBlocks(side, idx, name){ return healBlockMoveBlocks(side, idx, name) || choiceBlocks(side, idx, name) || fakeOutBlocks(side, idx, name) || throatChopBlocks(side, idx, name) || encoreBlocks(side, idx, name) || tauntBlocks(side, idx, name) || tormentBlocks(side, idx, name) || disableBlocks(side, idx, name) || imprisonBlocks(side, idx, name); }
+function moveBlockTitle(side, idx, name){ return gravityBlocks(name) ? 'Bloqueado pela Gravity' : healBlockMoveBlocks(side, idx, name) ? 'Heal Block: não pode usar golpes de cura' : disableBlocks(side, idx, name) ? 'Disable: golpe desativado' : imprisonBlocks(side, idx, name) ? 'Imprison: ' + ((imprisonHolder(side, name) || {}).name || '') + ' também conhece este golpe' : tauntBlocks(side, idx, name) ? 'Taunt: golpes de status bloqueados' : tormentBlocks(side, idx, name) ? 'Torment: não pode repetir o último golpe' : throatChopBlocks(side, idx, name) ? 'Throat Chop: golpes sonoros bloqueados' : encoreBlocks(side, idx, name) ? 'Encore: só pode usar ' + (encoreOf(side, idx) || {}).name : (fakeOutBlocks(side, idx, name) ? baseMoveNameFromKey(name || '') + ' só pode ser usado no primeiro turno em campo' : 'Preso no golpe do item Choice'); }
 function choiceLockSet(side, idx, name){ if(CHOICE_ITEMS.has(heldItem(side, idx)) && !volPeek(side, idx).choice) volOf(side, idx).choice = normKey(baseMoveNameFromKey(name || '')); }
 // ===== Rest / Sleep Talk / Yawn =====
 // Rest: HP cheio e dorme exatamente 2 turnos (Early Bird: 1). Cura outros status não voláteis. side.restSleep[idx] = turnos.
@@ -6080,9 +6124,10 @@ function megaNow(side, idx, revert){
   pushSnapshot(); renderBattle();
 }
 const PRIORITY_GUARD_ABILITIES = new Set(['armor tail', 'queenly majesty']);
-// Golpes de status que afetam o CAMPO TODO (target "all" no Showdown): com prioridade, também são barrados por Armor Tail /
-//  Queenly Majesty de um oponente (exceto Perish Song, Flower Shield e Rototiller).
-const FIELD_ALL_STATUS = new Set(['rain dance','sunny day','sandstorm','snowscape','hail','chilly reception','electric terrain','grassy terrain','misty terrain','psychic terrain','haze','gravity','magic room','wonder room','trick room','fairy lock','court change','mud sport','water sport','ion deluge']);
+// Golpes de status que afetam o CAMPO TODO (target "all" no Showdown) barrados por Armor Tail / Queenly Majesty de um oponente
+//  quando têm prioridade (ex.: Prankster). Beta 119 (Showdown armortail/queenlymajesty onFoeTryMove): os de target "all" NÃO são
+//  barrados (climas, terrenos, Gravity, Trick Room, Haze...), EXCETO Perish Song, Flower Shield e Rototiller.
+const FIELD_ALL_STATUS = new Set(['perish song','flower shield','rototiller']);
 // Golpe de status que mira o oponente (para Armor Tail / Queenly Majesty / Psychic Terrain).
 function statusTargetsFoe(k, m){
   if(VOL_TARGET_STATUS.has(k) || SAP_FOE_STATUS.has(k) || STATUS_INFLICT_MOVES[k] || CANT_ESCAPE_MOVES.has(k) || k === 'octolock' || k === 'floral healing' || k === 'heal pulse' || (k in CONFUSE_STATUS)) return true;
@@ -6601,7 +6646,9 @@ function battleMoveFailReason(sd, idx, m, tSd, tIdx){
   if(k === 'snore' && !asleepLike(sd, idx)) return (p ? p.name : '') + ' não está dormindo';
   if(k === 'steel roller' && (!battle.terrain || battle.terrain === 'none')) return 'não há terreno ativo';
   if(k === 'aura wheel' && !isMorpeko(p)) return (p ? p.name : '') + ' não pode usar o golpe';
+  if(TYPE_LOSE_MOVES[k]){ const bf = burnUpFail(sd, idx, k); if(bf) return bf; }   /* Beta 120: Burn Up / Double Shock sem o tipo (a CPU também descarta) */
   if(k === 'last resort'){ const lr = lastResortFail(sd, idx); if(lr) return lr; }
+  if(k === 'spite' && tSd && tIdx != null && battle.sharedPrepared[tIdx]){ const lm = lastMoveOf(tSd, tIdx), pool = battle.sides[tSd].pp[tIdx] || {}, pk = lm && Object.keys(pool).find(x => normKey(x) === lm); if(!pk || !(pool[pk] > 0)) return battle.sharedPrepared[tIdx].name + ' não tem golpe para perder PP'; }   /* Beta 120: Spite */
   if(k === 'poltergeist' && tSd && tIdx != null && battle.sharedPrepared[tIdx] && !itemNameNow(tSd, tIdx)) return battle.sharedPrepared[tIdx].name + ' não está segurando item';
   return null;
 }
@@ -6839,6 +6886,33 @@ function clearSmogLine(tSd, tIdx){
   const st = stagesOf(tSd, tIdx), p = battle.sharedPrepared[tIdx]; if(!st || !p) return '';
   Object.keys(st).forEach(k => { st[k] = 0; });
   return LF.clearSmog(p.name);
+}
+// ===== Beta 118: HAZE (Showdown haze onHitField: clearBoosts em TODOS os Pokémon em campo) =====
+//  Zera os stages de todos em campo (os dois lados). Nunca falha; ignora Protect e substituto (bypasssub). Não mexe em
+//  Focus Energy, status, confusão nem telas (Geração V em diante).
+function hazeApply(){
+  ['A', 'B'].forEach(sd => fieldMons(sd).forEach(i => { const st = stagesOf(sd, i); if(st) Object.keys(st).forEach(k => { st[k] = 0; }); }));
+  return LF.haze();
+}
+// ===== Beta 120: MAGNETIC FLUX (Showdown magneticflux onHitSide) =====
+//  Def +1 e SpD +1 em cada Pokémon EM CAMPO do lado do usuário (ele incluído) com a habilidade Plus ou Minus (habilidade suprimida
+//  por Gastro Acid não conta). Nenhum: o golpe falha. Passa pelo substituto. Devolve { text } ou { fail }.
+function magneticFluxApply(sd){
+  const mons = fieldMons(sd).filter(i => ['plus', 'minus'].includes(abOf(sd, i)));
+  if(!mons.length) return { fail: 'ninguém do lado tem Plus ou Minus' };
+  return { text: mons.map(i => (battle.sharedPrepared[i] || {}).name + ': ' + withMon(sd, i, () => applyStageList(sd, [['Def', 1], ['SpD', 1]]))).join('; ') };
+}
+// ===== Beta 118: SPICY EXTRACT (Showdown spicyextract: boosts { atk: 2, def: -2 } no alvo) =====
+//  Sempre acerta (menos semi-invulnerável). Protect e substituto bloqueiam; Magic Bounce reflete; Sap Sipper absorve (quem chama).
+//  Atk +2 primeiro, depois Def −2 (ordem do Showdown). Contrary inverte; Simple dobra; Clear Body & cia. só barram a queda de Def;
+//  Mirror Armor devolve só a queda de Def para quem usou (o Atk +2 fica). Defiant / Competitive: só se quem usou for oponente.
+function spicyExtractApply(aSd, aIdx, tSd, tIdx, attIgnores){
+  let sd = tSd, i = tIdx, src = { sd: aSd, idx: aIdx }, pre = '';
+  const tp0 = battle.sharedPrepared[tIdx];
+  if(tp0 && normKey(tp0.ability || '') === 'magic bounce' && !attIgnores && !(tSd === aSd && tIdx === aIdx)){ sd = aSd; i = aIdx; src = { sd: tSd, idx: tIdx }; pre = LF.bounced(tp0.name, 'Spicy Extract') + ' '; attIgnores = false; }
+  const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
+  const opts = { ignoreAbility: !!attIgnores, src, byFoe: src.sd !== sd };
+  return { text: pre + p.name + ': ' + withMon(sd, i, () => applyStageList(sd, [['Atk', 2], ['Def', -2]], opts)) };
 }
 // ===== Beta 107: SYRUP BOMB (Showdown syrupbomb — efeito secundário 100% "Syrup" na planilha) =====
 //  vol.syrup = { sd, idx (quem usou), turns: 4 }: no fim de cada turno (onResidualOrder 14) a duração cai 1 ANTES do efeito
@@ -7404,7 +7478,7 @@ function buildAction(side, actionType, actionData){
   if(actionType === 'status-move'){
     const sm = STATUS_MOVES[normKey(actionData)] || HARDCODED_STATUS_MOVES[normKey(actionData)];
     if(!sm) return null;
-    return { side, type: 'status-move', pokeIdx: battle.sides[side].activePokeIdx, priority: effMovePriority(active, sm.Name), pranksterBoosted: pranksterBoosts(active, sm.Name), speed: getEffectiveSpeed(side, battle.sides[side].activePokeIdx), move: sm };
+    return { side, type: 'status-move', pokeIdx: battle.sides[side].activePokeIdx, priority: effMovePriority(active, sm.Name) + mmFrac(active), pranksterBoosted: pranksterBoosts(active, sm.Name), speed: getEffectiveSpeed(side, battle.sides[side].activePokeIdx), move: sm };
   }
   if(actionType === 'switch'){
     const idx = Number(actionData);
@@ -7565,16 +7639,6 @@ const TAUNT_TURNS = 3;
 function tauntOf(sd, idx){ return (volPeek(sd, idx).taunt || 0) > 0; }
 function tormentOf(sd, idx){ return !!volPeek(sd, idx).torment; }
 function isStatusMoveName(name){ const mi = findMoveInfo(baseMoveNameFromKey(name || '')); return !!mi && (!!mi.IsStatus || mi.Category === 'Status'); }
-// ===== Beta 118 — Imprison (Showdown): volátil no usuário; enquanto ele estiver em campo, os OPONENTES não conseguem usar golpes que
-//  ele também conhece (escolhem, mas falham antes de agir, sem gastar PP; logo depois do Taunt). Falha se já estiver ativo.
-//  Golpe chamado (Sleep Talk etc.) passa. Struggle passa. Acaba quando o usuário sai de campo (o volátil some).
-function monKnowsMove(idx, k){ const p = battle.sharedPrepared[idx]; if(!p || !k) return false; return (p.moveResults || []).some(m => normKey(baseMoveNameFromKey(m.moveKey)) === k) || (p.statusMoves || []).some(m => normKey(m.Name) === k); }
-function imprisonBlocks(sd, idx, name){
-  if(!battle) return false; const k = normKey(baseMoveNameFromKey(name || '')); if(!k || k === 'struggle') return false;
-  const o = sd === 'A' ? 'B' : 'A';
-  return fieldMons(o).some(i => volPeek(o, i).imprison && monKnowsMove(i, k));
-}
-function imprisonApply(sd, idx){ const v = volOf(sd, idx); if(v.imprison) return { fail: 'o Imprison já está ativo' }; v.imprison = true; return { text: LF.imprisonStart(battle.sharedPrepared[idx].name) }; }
 function tauntBlocks(sd, idx, name){ return !!battle && tauntOf(sd, idx) && isStatusMoveName(name); }
 function tormentBlocks(sd, idx, name){
   if(!battle || !tormentOf(sd, idx)) return false;
@@ -7629,6 +7693,63 @@ function aromaVeilBlocker(sd, ign){
 //  Golpe: precisão 100, passa pelo substituto (bypasssub), Protect bloqueia, Magic Bounce reflete. noCopy (Baton Pass não
 //   passa). Sai ao trocar. Termina ao fim da contagem (não acaba por falta de PP).
 const DISABLE_TURNS = 5;
+// ===== Beta 120: DANCER (Showdown sim/battle-actions.ts runMove; texto do usuário vence onde diverge) =====
+//  Quando OUTRO Pokémon usa um golpe de dança e ele "fez algo" (não falhou, não errou todos, ninguém imune/protegido em todos),
+//  cada Pokémon em campo com Dancer (habilidade efetiva; fora do turno semi-invulnerável) usa o mesmo golpe logo em seguida, do
+//  MENOR Speed (stat, sem stages/itens) para o maior. Não gasta PP, não vira o "último golpe" (Encore, Torment, Gigaton Hammer...),
+//  não revela golpe e a Petal Dance copiada não prende. Golpe copiado não ativa outro Dancer. Golpe chamado pelo Sleep Talk não ativa.
+//  Antes de agir valem sono, congelamento, flinch (do turno inteiro), confusão, paixão, paralisia, Taunt, Disable, Imprison.
+//  Preso pelo item Choice, Encore ou Petal Dance/Outrage/Thrash em OUTRO golpe: tenta copiar e falha (texto do usuário).
+//  Alvo: se quem dançou é aliado do Dancer e mirou um oponente do Dancer, o Dancer mira esse oponente; senão mira quem dançou.
+//  Rain Dance NÃO é dança (Showdown e regra do usuário).
+const DANCE_MOVES = new Set(['aqua step','clangorous soul','dragon dance','feather dance','fiery dance','lunar dance','petal dance','quiver dance','revelation dance','swords dance','teeter dance','victory dance']);
+// Golpe para o Dancer: o dele (se conhecer) ou um montado na hora (o Pokémon "aprende" só para calcular e desaprende em seguida).
+function dancerMoveFor(idx, name){
+  const k = normKey(baseMoveNameFromKey(name || ''));
+  const find = pp => { if(!pp) return null; const mr = (pp.moveResults || []).find(m => normKey(baseMoveNameFromKey(m.moveKey || '')) === k); if(mr) return { type: 'move', move: mr };
+    const sm = (pp.statusMoves || []).find(m => normKey(m.Name) === k); return sm ? { type: 'status-move', move: sm } : null; };
+  let r = find(battle.sharedPrepared[idx]); if(r) return r;
+  const sm = STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k]; if(sm) return { type: 'status-move', move: sm };
+  const poke = currentPokemons[idx], info = MOVES[k]; if(!poke || !info) return null;
+  const saved = (poke.moves || []).slice(), savedOrd = poke._btlMoveOrder ? poke._btlMoveOrder.slice() : poke._btlMoveOrder;
+  try { poke.moves = saved.concat([info.Name]); refreshBattlePrepared(); r = find(battle.sharedPrepared[idx]); }
+  finally { poke.moves = saved; poke._btlMoveOrder = savedOrd; refreshBattlePrepared(); }
+  return r;
+}
+function dancerSemi(sd, idx){ const sm = battle.format === 'doubles' ? (dS(sd).semis || {})[idx] : (battle.sides[sd].activePokeIdx === idx ? battle.sides[sd].semi : null); return !!sm && sm.kind !== 'charge'; }
+// Quem dança junto: [{ sd, idx }] do mais lento ao mais rápido (empate: mantém a ordem dos lados)
+function dancersFor(uSd, uIdx){
+  const out = [];
+  ['A', 'B'].forEach(sd => fieldMons(sd).forEach(i => { if(sd === uSd && i === uIdx) return; if(abOf(sd, i) === 'dancer' && !dancerSemi(sd, i)) out.push({ sd, idx: i, spe: (battle.sharedPrepared[i] || {}).speFinal || 0 }); }));
+  return out.sort((a, b) => a.spe - b.spe);
+}
+function dancerLockFail(sd, idx, name){
+  const k = normKey(baseMoveNameFromKey(name || ''));
+  if(choiceBlocks(sd, idx, k)) return 'está preso no golpe do item Choice';
+  if(encoreBlocks(sd, idx, k)) return 'está preso no Encore';
+  const rl = typeof rampLockOf === 'function' ? rampLockOf(sd, idx) : null;
+  if(rl && normKey(baseMoveNameFromKey(rl.moveKey || rl.name || '')) !== k) return 'está preso em ' + (rl.name || 'outro golpe');
+  return null;
+}
+// ===== Beta 120: IMPRISON (Showdown imprison: volatile 'imprison' no usuário, noCopy) =====
+//  Enquanto o usuário estiver em campo, os OPONENTES não podem escolher nem usar golpes que ele conhece agora (moveset atual,
+//  inclusive o copiado por Transform). Vale também para quem entrar depois. Struggle nunca é bloqueado. Sem outra opção: Struggle.
+//  Escolheu antes do Imprison no mesmo turno: não age (sem gastar PP e sem Struggle) — onFoeBeforeMove.
+//  Golpe chamado pelo Sleep Talk não é bloqueado (não passa pelo BeforeMove). Usar de novo com o efeito ativo: falha.
+//  Não passa pelo Baton Pass; some quando o usuário sai de campo.
+function knownNowKeys(idx){ const p = battle.sharedPrepared[idx]; if(!p) return []; return [...(p.moveResults || []).map(m => m.moveKey || m.moveName), ...(p.statusMoves || []).map(m => m.Name)].map(x => normKey(baseMoveNameFromKey(x || ''))); }
+function imprisonHolder(sd, name){
+  if(!battle) return null; const k = normKey(baseMoveNameFromKey(name || '')); if(!k || k === 'struggle') return null;
+  const o = sd === 'A' ? 'B' : 'A';
+  for(const j of fieldMons(o)) if(volPeek(o, j).imprison && knownNowKeys(j).includes(k)) return battle.sharedPrepared[j];
+  return null;
+}
+function imprisonBlocks(sd, idx, name){ return !!imprisonHolder(sd, name); }
+function imprisonApply(sd, idx){
+  const v = volOf(sd, idx), p = battle.sharedPrepared[idx];
+  if(v.imprison) return { fail: (p ? p.name : '') + ' já está com o Imprison ativo' };
+  v.imprison = true; return { text: LF.imprison(p ? p.name : '') };
+}
 function disableOf(sd, idx){ const d = volPeek(sd, idx).disable; return d && d.turns > 0 ? d : null; }
 function disableBlocks(sd, idx, name){ const d = !!battle && disableOf(sd, idx); return !!d && normKey(baseMoveNameFromKey(name || '')) === d.mk; }
 // via = { by } quando vem do Cursed Body (by = dono da habilidade). willMove(sd, idx): o alvo ainda vai usar golpe neste turno.
@@ -8524,6 +8645,7 @@ function executeAction(action, ordered, actionIdx){
   const svM = __moldMove, svC = __moldCalled;
   if(action && action.viaSleepTalk) __moldCalled = true;
   else if(MOLD_MOVES.has(mk)) __moldMove = { idx: battle.sides[action.side].activePokeIdx };
+  if(action && action.type === 'status-move' && mmFrac(getSidePrepared(action.side))) __moldMove = { idx: battle.sides[action.side].activePokeIdx };   /* Beta 120: Mycelium Might (também via Sleep Talk) */
   try {
     if(mk === 'shell side arm'){ const aS = action.side, oS = aS === 'A' ? 'B' : 'A';   // Beta 113: decide físico/especial antes do golpe
       return ssaExec(ssaDecide(aS, battle.sides[aS].activePokeIdx, oS, battle.sides[oS].activePokeIdx), () => _executeAction(action, ordered, actionIdx)); }
@@ -8531,13 +8653,13 @@ function executeAction(action, ordered, actionIdx){
   } finally { __moldMove = svM; __moldCalled = svC; }
 }
 function _executeAction(action, ordered, actionIdx){
-  if(battle.sides[action.side].flinched && (action.type === 'move' || action.type === 'status-move')){
+  if(!action.viaBounce && battle.sides[action.side].flinched && (action.type === 'move' || action.type === 'status-move')){
     battle.sides[action.side].flinched = false;
     return { side: action.side, type: 'move-fail', attackerName: getSidePrepared(action.side).name, moveName: action.move.moveName || action.move.Name, reason: 'hesitou' };
   }
-  if((action.type === 'move' || action.type === 'status-move') && throatChopBlocks(action.side, battle.sides[action.side].activePokeIdx, action.move.moveKey || action.move.Name))
+  if(!action.viaBounce && (action.type === 'move' || action.type === 'status-move') && throatChopBlocks(action.side, battle.sides[action.side].activePokeIdx, action.move.moveKey || action.move.Name))
     return { side: action.side, type: 'note', text: LF.throatChopBlock(getSidePrepared(action.side).name) };   // Throat Chop: golpe sonoro falha (sem gastar PP)
-  if((action.type === 'move' || action.type === 'status-move') && healBlockMoveBlocks(action.side, battle.sides[action.side].activePokeIdx, action.move.moveKey || action.move.Name))
+  if(!action.viaBounce && (action.type === 'move' || action.type === 'status-move') && healBlockMoveBlocks(action.side, battle.sides[action.side].activePokeIdx, action.move.moveKey || action.move.Name))
     return { side: action.side, type: 'note', text: LF.healBlockCant(getSidePrepared(action.side).name, action.move.moveName || action.move.Name) };   // Beta 108: Heal Block (pego no meio do turno)
   if(action.type === 'switch'){
     const s = battle.sides[action.side];
@@ -8573,28 +8695,28 @@ function _executeAction(action, ordered, actionIdx){
   const moveNameKey = normKey(baseMoveNameFromKey(action.move.Name || action.move.moveKey));
   const attackerStatus = getStatusOf(action.side, attackerActiveIdx);
 
-  if(!action.viaSleepTalk && disableBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   // Disable (onBeforeMove): falha sem gastar PP
+  if(!action.viaSleepTalk && !action.viaBounce && disableBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   // Disable (onBeforeMove): falha sem gastar PP
     if(action.semiAttack) attackerSideState.semi = null;   // 2º turno de Fly/Dig...: volta ao chão
     return { side: action.side, type: 'note', text: LF.disableBlock(attacker.name, action.type === 'status-move' ? action.move.Name : action.move.moveName) };
   }
-  if(!action.viaSleepTalk && imprisonBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   /* Beta 118: Imprison (onFoeBeforeMove): falha sem gastar PP */
+  if(!action.viaSleepTalk && !action.viaBounce && !(action.move && action.move.isStruggle) && imprisonBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   /* Beta 120: Imprison (onFoeBeforeMove): não age, sem gastar PP */
     if(action.semiAttack) attackerSideState.semi = null;
     return { side: action.side, type: 'note', text: LF.imprisonBlock(attacker.name, action.type === 'status-move' ? action.move.Name : action.move.moveName) };
   }
   if(action.type === 'status-move'){
-    if(gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
-    if(tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
+    if(!action.viaBounce && gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
+    if(!action.viaBounce && tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
     if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name)){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
-    markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey;
-    choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
+    if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+    if(!action.viaBounce) choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
     // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
     if((statusTargetsFoe(moveNameKey, action.move) || (moveNameKey === 'curse' && hasTypeP(attacker, 'Ghost'))) && !defenderSideState.protected && !getSemi(defSide)
       && goodAsGoldBlocks(attacker, attackerActiveIdx, defSide, defenderSideState.activePokeIdx))
       return { side: action.side, type: 'move-text', attackerName: attacker.name, moveName: action.move.Name, text: LF.statusAbsorbImmune(defender.name, 'Good as Gold') };
     // Precisão: battleMoveAccuracy (Gravity ×6840/4096). Alvo sob Telekinesis e a própria Telekinesis sempre acertam.
-    const _tSureS = moveNameKey === 'telekinesis' || toxicSure(attacker, moveNameKey) || teleSureHit(defSide, defenderSideState.activePokeIdx, moveNameKey, getSemi(defSide));
+    const _tSureS = action.viaBounce || moveNameKey === 'telekinesis' || toxicSure(attacker, moveNameKey) || teleSureHit(defSide, defenderSideState.activePokeIdx, moveNameKey, getSemi(defSide));
     const acc = _tSureS ? 101 : sandVeilAcc(battleMoveAccuracy(moveNameKey, action.move, defSide, defenderSideState.activePokeIdx), attacker, defSide, defenderSideState.activePokeIdx);
     const accRoll = battleRandom() * 100;
     if(battleAccuracyEnabled && acc < 101 && accRoll >= acc){
@@ -8605,6 +8727,12 @@ function _executeAction(action, ordered, actionIdx){
     { const _foeT = statusTargetsFoe(moveNameKey, action.move), _all = FIELD_ALL_STATUS.has(moveNameKey);   // prioridade: Armor Tail / Queenly Majesty / Psychic Terrain
       if(_foeT || _all){ const _pg = priorityGuardHolder(attacker, action.move.Name, [defender]); if(_pg) return _failS(_pg.ability + ' de ' + _pg.name); }
       if(_foeT && psychicTerrainBlocks(attacker, action.move.Name, defSide, defenderSideState.activePokeIdx, action.side)) return _failS(LF.psyTerrainBlock(defender.name)); }
+    if(!action.viaBounce && MB_GENERIC.has(moveNameKey) && magicBounceOf(action.side, attackerActiveIdx, defSide, defenderSideState.activePokeIdx)){   /* Beta 120: Magic Bounce — o alvo usa o golpe de volta no usuário */
+      const _hz = !!HAZARD_SET_MOVES[moveNameKey], _ds0 = getSemi(defSide);
+      const _pv0 = _hz ? { blocked: false } : protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
+      if(!_pv0.blocked && (_hz || !(_ds0 && _ds0.kind !== 'charge' && normKey(attacker.ability||'') !== 'no guard' && normKey(defender.ability||'') !== 'no guard')))
+        return mbWrapS(_executeAction({ side: defSide, type: 'status-move', move: action.move, noPP: true, viaBounce: true, priority: action.priority, speed: 0 }, ordered, actionIdx), LF.bounced(defender.name, action.move.Name));
+    }
     if(SAP_FOE_STATUS.has(statusKeyFor(action.move, attackerActiveIdx))){   // habilidade que absorve (Sap Sipper, Water Absorb, Flash Fire...): proteção e semi-invulnerável vêm antes
       const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
       if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by };
@@ -8672,6 +8800,9 @@ function _executeAction(action, ordered, actionIdx){
       if(!_h.fail && moveNameKey === 'roost'){ const _ro = roostStart(action.side, attackerActiveIdx); if(_ro) _h.text += ' ' + _ro; }   // Beta 104
       return _h.fail ? _failS(_h.fail) : Object.assign(_txtS(_h.text), { healHead: true });
     }
+    if(moveNameKey === 'haze') return _txtS(hazeApply());   /* Beta 118 */
+    if(moveNameKey === 'imprison'){ const _im = imprisonApply(action.side, attackerActiveIdx); return _im.fail ? _failS(_im.fail) : _txtS(_im.text); }   /* Beta 120 */
+    if(moveNameKey === 'magnetic flux'){ const _mf = magneticFluxApply(action.side); return _mf.fail ? _failS(_mf.fail) : _txtS(_mf.text); }   /* Beta 120 */
     if(moveNameKey === 'gravity'){
       if(gravityOn()) return _failS('a Gravity já está ativa');
       return _txtS(activateGravity().join(' '));
@@ -8701,7 +8832,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'encore' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'spite' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -8727,6 +8858,7 @@ function _executeAction(action, ordered, actionIdx){
           (sd2) => !!ordered && ordered.some((x, k) => k > actionIdx && x.side === sd2 && (x.type === 'move' || x.type === 'status-move')));
         return _di.fail ? _failS(_di.fail) : _txtS(_di.text);
       }
+      if(moveNameKey === 'spite'){ const _sp = spiteApply(defSide, _dIdx); return _sp.fail ? _failS(_sp.fail) : _txtS(_sp.text); }   /* Beta 120: Spite (bypasssub) */
       if(moveNameKey === 'taunt' || moveNameKey === 'torment'){   // ignoram o substituto (bypasssub)
         const _tt = tauntTormentApply(moveNameKey, action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker),
           (sd2) => !!ordered && ordered.some((x, k) => k > actionIdx && x.side === sd2 && (x.type === 'move' || x.type === 'status-move')));
@@ -8822,9 +8954,10 @@ function _executeAction(action, ordered, actionIdx){
         const _tr = transformApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
         return _tr.fail ? _failS(_tr.fail) : _txtS(_tr.text);
       }
-      if(moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy'){   // Beta 116: substituto bloqueia
+      if(moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract'){   // Beta 116: substituto bloqueia · Beta 118: Spicy Extract
         if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
         const _pt = moveNameKey === 'topsy-turvy' ? topsyTurvyApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker))
+          : moveNameKey === 'spicy extract' ? spicyExtractApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker))
           : pureTypeApply(action.side, attackerActiveIdx, defSide, _dIdx, moveNameKey === 'soak' ? 'Water' : 'Psychic', action.move.Name, attackerIgnoresAbility(attacker));
         return _pt.fail ? _failS(_pt.fail) : _txtS(_pt.text);
       }
@@ -8926,6 +9059,16 @@ function _executeAction(action, ordered, actionIdx){
           const _ds = getSemi(defSide);
           if(_ds && _ds.kind !== 'charge' && normKey(attacker.ability||'') !== 'no guard' && normKey(defender.ability||'') !== 'no guard')
             return { side: action.side, type: 'move-miss', attackerName: attacker.name, moveName: action.move.Name, semiDodge: defender.name };
+          if(MB_REFLECT.has(moveNameKey) && magicBounceOf(action.side, attackerActiveIdx, defSide, defenderSideState.activePokeIdx)){   /* Beta 120: Magic Bounce reflete os golpes de status genéricos (Showdown: flags.reflectable) */
+            const _mbs = battle.sides[action.side], _pre = LF.bounced(defender.name, action.move.Name) + ' ';
+            if(subUp(_mbs.sub, defender) > 0 && !SOUND_STAT_MOVES.has(moveNameKey)) return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: action.move.Name, boostText: _pre + 'o substituto de ' + attacker.name + ' bloqueou' };
+            const _wr0 = fn => fn();
+            const _bt = applyStatusPlan({ self: [], team: [], target: _plan.target }, { user: { side: defSide, name: defender.name, wrap: _wr0 }, target: { side: action.side, name: attacker.name, wrap: _wr0 }, targetOpts: { byFoe: true, src: { sd: defSide, idx: defenderSideState.activePokeIdx } } });
+            const _bdg = moveNameKey === 'defog' && (clearHazards('A') | clearHazards('B'));
+            const _bds = moveNameKey === 'defog' ? clearScreens(action.side).concat(safeguardClear(action.side)) : [];
+            const _bdt = moveNameKey === 'defog' ? steelRollerClear() : '';
+            return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: action.move.Name, boostText: _pre + _bt + (_bdg ? '; armadilhas removidas' : '') + (_bds.length ? '; telas removidas (' + _bds.join(', ') + ')' : '') + (_bdt ? '; terreno removido' : '') };
+          }
           { const _ea = electricStatusAbsorb(action.side, attackerActiveIdx, defSide, defenderSideState.activePokeIdx, action.move); if(_ea) return _txtS(_ea); }   // Volt Absorb / Motor Drive / Lightning Rod
           if(pranksterDarkBlocks(action, defender, true)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: LF.pranksterDark(defender.name) };   // Prankster x Dark
           if(subUp(defenderSideState.sub, attacker) > 0 && !SOUND_STAT_MOVES.has(moveNameKey))
@@ -8955,7 +9098,6 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'magic room') return _txtS(magicRoomToggle());
     if(moveNameKey === 'wonder room') return _txtS(wonderRoomToggle());   // Beta 115
     if(moveNameKey === 'trick room') return _txtS(trickRoomToggle());   /* Beta 118 */
-    if(moveNameKey === 'imprison'){ const _ip = imprisonApply(action.side, attackerActiveIdx); return _ip.fail ? _failS(_ip.fail) : _txtS(_ip.text); }   /* Beta 118 */
     if(moveNameKey === 'tailwind'){ const _tw = tailwindApply(action.side); return _tw.fail ? _failS(_tw.fail) : _txtS(_tw.text); }   /* Beta 118 */
     if(moveNameKey === 'safeguard'){ const _sg = safeguardApply(action.side); return _sg.fail ? _failS(_sg.fail) : _txtS(_sg.text); }   // Beta 115
     if(moveNameKey === 'recycle'){ const _rc = recycleApply(action.side, attackerActiveIdx); return _rc.fail ? _failS(_rc.fail) : _txtS(_rc.text); }   // Beta 113
@@ -9035,8 +9177,8 @@ function _executeAction(action, ordered, actionIdx){
     return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.moveName };
   }
 
-  if(!action.move.isStruggle) markRevealed(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey));
-  attackerSideState.lastMoveKey = moveNameKey;
+  if(!action.move.isStruggle && !action.viaDancer) markRevealed(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey));
+  if(!action.viaDancer) attackerSideState.lastMoveKey = moveNameKey;   /* Beta 120: Dancer não vira o último golpe */
   if(!action.move.isStruggle) choiceLockSet(action.side, attackerActiveIdx, action.move.moveKey);
   { const _pf = primalMoveFail(action.move); if(_pf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pf }; }
   { const _fr = battleMoveFailReason(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
@@ -10141,7 +10283,7 @@ function runTurn(ctx, startIdx){
     }
     // Beta 75 — ordem dinâmica (Gen 8+; Showdown battle.ts go(): updateSpeed() + queue.sort() antes de cada golpe):
     //  a velocidade ATUAL (Icy Wind, Tailwind, paralisia, Mega...) reordena as ações que faltam; prioridade não muda.
-    if(actIdx > 0 && action.type !== 'switch' && ordered.length - actIdx > 1){
+    if(actIdx > 0 && action.type !== 'switch' && !action.viaDancer && ordered.length - actIdx > 1){
       const _rest = ordered.slice(actIdx);
       _rest.forEach(a => { if(battle.sides[a.side].activePokeIdx === actionTargets[a.side]) a.speed = getEffectiveSpeed(a.side, battle.sides[a.side].activePokeIdx); });
       const _re = determineActionOrder(_rest);
@@ -10149,7 +10291,7 @@ function runTurn(ctx, startIdx){
     }
     const s = battle.sides[action.side];
 
-    if(s.activePokeIdx !== actionTargets[action.side]){ turnLog.actions.push({ side: action.side, type: 'skip', reason: 'switched' }); continue; }
+    if(action.viaDancer ? s.activePokeIdx !== action.pokeIdx : s.activePokeIdx !== actionTargets[action.side]){ if(!action.viaDancer) turnLog.actions.push({ side: action.side, type: 'skip', reason: 'switched' }); continue; }
     if(s.hp[s.activePokeIdx] <= 0){ turnLog.actions.push({ side: action.side, type: 'skip', reason: 'fainted', name: getSidePrepared(action.side).name }); continue; }
     if(action.type !== 'switch') destinyBondClear(action.side, s.activePokeIdx, action);   // Destiny Bond acaba quando o usuário age de novo
     glaiveRushClear(action.side, s.activePokeIdx, action);   // Glaive Rush: Wide Open some na próxima ação do usuário (antes de recarga, flinch, sono...)
@@ -10163,8 +10305,9 @@ function runTurn(ctx, startIdx){
       continue;
     }
 
-    if(s.flinched && (action.type === 'move' || action.type === 'status-move') && getStatusOf(action.side, s.activePokeIdx) !== 'Asleep' && truantLoafs(action.side, s.activePokeIdx)){ s.flinched = false; s.semi = null; turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(getSidePrepared(action.side).name) }); continue; }   // Truant vem antes do flinch
-    if(s.flinched){ s.flinched = false; s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, s.activePokeIdx, action.move); turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
+    if(action.viaDancer && (s.flinched || s._flT === battle.turn)){ turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }   /* Beta 120: flinch vale o turno todo para o Dancer */
+    if(s.flinched && !action.viaDancer && (action.type === 'move' || action.type === 'status-move') && getStatusOf(action.side, s.activePokeIdx) !== 'Asleep' && truantLoafs(action.side, s.activePokeIdx)){ s.flinched = false; s.semi = null; turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(getSidePrepared(action.side).name) }); continue; }   // Truant vem antes do flinch
+    if(s.flinched){ s.flinched = false; s._flT = battle.turn; s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, s.activePokeIdx, action.move); turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
 
     if (action.type === 'move' || action.type === 'status-move') {
       const activeIdx = s.activePokeIdx;
@@ -10215,7 +10358,7 @@ function runTurn(ctx, startIdx){
           continue;
         }
       }
-      if (getStatusOf(action.side, activeIdx) !== 'Asleep' && truantLoafs(action.side, activeIdx)) {   // Truant: falha sem gastar PP
+      if (!action.viaDancer && getStatusOf(action.side, activeIdx) !== 'Asleep' && truantLoafs(action.side, activeIdx)) {   // Truant: falha sem gastar PP
         turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(activePoke.name) });
         chargeAfterAction(action.side, activeIdx, action, false);
         s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
@@ -10256,6 +10399,9 @@ function runTurn(ctx, startIdx){
       const _sc = stanceChangeLine(action.side, _ai, normKey(_st ? (action.move.Name || '') : baseMoveNameFromKey(action.move.moveKey || '')), !_st);
       if(_sc){ turnLog.actions.push({ side: action.side, type: 'note', text: _sc, _formNote: true }); if(!_st && !action.move.isStruggle){ const _fm = getBattleMoveByKey(getSidePrepared(action.side), action.move.moveKey); if(_fm) action.move = _fm; } }
     }
+    if(action.viaDancer){ const _lf = dancerLockFail(action.side, s.activePokeIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey);   /* Beta 120 */
+      if(_lf){ turnLog.actions.push({ side: action.side, type: 'note', text: LF.dancerFail(getSidePrepared(action.side).name, action.danceName, _lf) }); continue; }
+      turnLog.actions.push({ side: action.side, type: 'note', text: LF.dancer(getSidePrepared(action.side).name, action.danceName) }); }
     const _preSnap = snapView();
     battle._preLines = null;
     const _chIdx = battle.sides[action.side].activePokeIdx;
@@ -10273,7 +10419,7 @@ function runTurn(ctx, startIdx){
       if(action.type === 'move' && CRASH_MOVES.has(normKey(baseMoveNameFromKey(_mn))) && (['move-miss','blocked','move-absorb'].includes(res.type) || (res.type === 'move' && !(res.typeEff > 0))))
         crashLines(action.side, _ai).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // dano de queda
       if(normKey(baseMoveNameFromKey(_mn)) === 'uproar') uproarAfter(action.side, _ai, _ok, _mn).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));
-      if(action.type === 'move' && !action.viaSleepTalk && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(_mn)))) rampAfter(action.side, _ai, _ok, _mn).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // Rampaging
+      if(action.type === 'move' && !action.viaSleepTalk && !action.viaDancer && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(_mn)))) rampAfter(action.side, _ai, _ok, _mn).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // Rampaging
       if(_ok){ const _ts = throatSprayLine(action.side, _ai, _mn); if(_ts) turnLog.actions.push({ side: action.side, type: 'note', text: _ts }); }
     }
     trackFaints();
@@ -10283,6 +10429,14 @@ function runTurn(ctx, startIdx){
       res.weatherChanges.forEach(ch => turnLog.actions.push({ side: action.side, ...ch }));
     }
     postStepEffects(turnLog);   // Sitrus Berry / formas / Protosynthesis
+    if((action.type === 'move' || action.type === 'status-move') && !action.viaDancer && !action.viaSleepTalk && res){   /* Beta 120: Dancer */
+      const _dn = action.type === 'status-move' ? action.move.Name : baseMoveNameFromKey(action.move.moveKey || '');
+      if(DANCE_MOVES.has(normKey(_dn)) && mresFromRes(res) === true){
+        const _ins = [];
+        dancersFor(action.side, _chIdx).forEach(d => { const mv = dancerMoveFor(d.idx, _dn); if(mv) _ins.push({ side: d.sd, type: mv.type, pokeIdx: d.idx, move: mv.move, priority: action.priority, speed: 0, noPP: true, viaDancer: true, danceName: (mv.move.Name || mv.move.moveName || _dn) }); });
+        if(_ins.length) ordered.splice(actIdx + 1, 0, ..._ins);
+      }
+    }
     if(res.pivot || res.eject){
       // Eject Button troca o portador primeiro (o dono escolhe); depois o pivô (U-turn, Baton Pass...) troca quem usou.
       const _q = [];
@@ -11058,12 +11212,14 @@ const LF = {
   obliviousCure: (n, what) => `Oblivious de <b>${n}</b> curou ${what}!`,
   tauntStart: (n) => `<b>${n}</b> caiu na provocação! (Taunt: sem golpes de status)`,
   tauntEnd: (n) => `O Taunt de <b>${n}</b> acabou!`,
-  imprisonStart: n => `<b>${n}</b> selou os golpes que conhece: os oponentes não podem usá-los (Imprison)!`,
-  imprisonBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Imprison!`,
   tauntBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Taunt!`,
   disableStart: (n, mv) => `<b>${mv}</b> de <b>${n}</b> foi desativado! (Disable)`,
   disableEnd: (n) => `<b>${n}</b> não está mais sob Disable!`,
   disableBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Disable!`,
+  imprisonBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Imprison!`,
+  dancer: (n, mv) => `<b>${n}</b> dançou junto com <b>${mv}</b>! (Dancer)`,
+  dancerFail: (n, mv, why) => `<b>${n}</b> tentou dançar junto com <b>${mv}</b> (Dancer), mas falhou: ${why}.`,
+  imprison: n => `<b>${n}</b> selou os golpes que conhece: os oponentes não podem usá-los!`,
   cursedBody: (o, n, mv) => `Cursed Body de <b>${o}</b>: <b>${mv}</b> de <b>${n}</b> foi desativado!`,
   aromaVeil: (h, n) => `o Aroma Veil de <b>${h}</b> protegeu <b>${n}</b>`,
   tormentStart: (n) => `<b>${n}</b> está sob Torment! (não pode repetir o mesmo golpe seguido)`,
@@ -11159,6 +11315,7 @@ const LF = {
   saltCure: n => `<b>${n}</b> está sendo curado no sal (Salt Cure)!`,
   saltCureTick: (n, d, hp, max) => `<b>${n}</b> sofreu ${d} de Salt Cure (${hp}/${max}).`,
   clearSmog: n => `Os stages de <b>${n}</b> voltaram ao normal!`,
+  haze: () => `Os stages de todos os Pokémon em campo voltaram ao normal!`,
   syrupTick: (n, ch) => `<b>${n}</b> está coberto de xarope (Syrup Bomb): ${ch}.`,
   aquaRing: n => `<b>${n}</b> se cercou de um véu de água!`,
   leechDrain: (n, d, hp, max) => `<b>${n}</b> teve o HP sugado pelo Leech Seed: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
@@ -11213,6 +11370,7 @@ const LF = {
   pranksterDark: t => `${t} é do tipo Dark: não é afetado por golpe acelerado pelo Prankster`,
   memento: (n, t, txt) => `<b>${t}</b>: ${txt}. <b>${n}</b> desmaiou!`,
   afterYou: t => `<b>${t}</b> vai agir logo em seguida!`,
+  spite: (t, mv, n) => `O <b>${mv}</b> de <b>${t}</b> perdeu ${n} PP!`,
   bounced: (t, mv) => `<b>${t}</b> refletiu o ${mv} com Magic Bounce!`,
   finalGambitFaint: n => `<b>${n}</b> desmaiou (Final Gambit)!`,
   stealAbility: (n, t, item, ab) => `<b>${n}</b> roubou o item <b>${item}</b> de <b>${t}</b> (${ab})!`,
@@ -15165,7 +15323,7 @@ function dMkAct(sd, slot, ch){
   if(!ch || idx == null) return null;
   const base = { side: sd, slot, idx, speed: dSpeed(sd, idx), tgt: ch.tgt };
   if(ch.type === 'switch') return Object.assign(base, { type: 'switch', priority: SWITCH_PRIORITY, to: ch.idx });
-  if(ch.type === 'status-move'){ const sm = dStatusMove(ch.key); return sm ? Object.assign(base, { type: 'status-move', priority: effMovePriority(dP(idx), sm.Name), pranksterBoosted: pranksterBoosts(dP(idx), sm.Name), move: sm }) : null; }
+  if(ch.type === 'status-move'){ const sm = dStatusMove(ch.key); return sm ? Object.assign(base, { type: 'status-move', priority: effMovePriority(dP(idx), sm.Name) + mmFrac(dP(idx)), pranksterBoosted: pranksterBoosts(dP(idx), sm.Name), move: sm }) : null; }
   const m = getBattleMoveByKey(dP(idx), ch.key);
   return m ? Object.assign(base, { type: 'move', priority: effMovePriority(dP(idx), m.moveKey), move: m }) : null;
 }
@@ -15192,7 +15350,7 @@ function dRunTurn(){
     else a = dMkAct(sd, slot, dHuman(sd) ? battle.dp[sd][slot] : cpuChooseWithMega(sd, dS(sd).active.filter(i => i != null && dAlive(sd, i) && !dS(sd).rech[i] && !dS(sd).semis[i] && !uproarLockOf(sd, i)), () => dCpuChoose(sd, slot)));
     if(a && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack && !a.noPP){   // Encore: só o golpe do Encore (Struggle se bloqueado)
       const f = dEncoreForced(sd, idx), _k = x => normKey(baseMoveNameFromKey(x.moveKey || x.Name || ''));
-      if(f && _k(f.move) !== _k(a.move)){ a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
+      if(f && _k(f.move) !== _k(a.move)){ a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name) + (f.type === 'status-move' ? mmFrac(dP(idx)) : 0); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
       // Beta 98: rede de segurança — nenhum golpe utilizável (sem PP / bloqueados) => Struggle (alvo: oponente aleatório)
       if(!(a.move && a.move.isStruggle) && dP(idx).struggle){ const _sv = S.activePokeIdx; S.activePokeIdx = idx; const _np = sideHasNoPP(sd); S.activePokeIdx = _sv;
         if(_np){ const fo = dActives(dOpp(sd)), fr = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
@@ -15244,6 +15402,18 @@ function dContinue(start){
     }
     const r = dExec(a, order);
     a.done = true;
+    if((a.type === 'move' || a.type === 'status-move') && !a.viaDancer && !a.viaSleepTalk && battle.mres && battle.mres[a.idx] && battle.mres[a.idx].t === battle.turn && battle.mres[a.idx].r === true){   /* Beta 120: Dancer */
+      const dn = a.type === 'status-move' ? a.move.Name : baseMoveNameFromKey(a.move.moveKey || '');
+      if(DANCE_MOVES.has(normKey(dn))){
+        const ins = [];
+        dancersFor(a.side, a.idx).forEach((d, k) => {
+          const mv = dancerMoveFor(d.idx, dn), sl = dS(d.sd).active.indexOf(d.idx); if(!mv || sl < 0) return;
+          const tgt = (a.side === d.sd && a.tgt && a.tgt.sd !== d.sd) ? { sd: a.tgt.sd, slot: a.tgt.slot } : { sd: a.side, slot: a.slot };
+          ins.push({ side: d.sd, slot: sl, idx: d.idx, type: mv.type, move: mv.move, priority: a.priority, speed: 0, tgt, noPP: true, viaDancer: true, danceName: (mv.move.Name || mv.move.moveName || dn), _first: k + 1 });
+        });
+        if(ins.length) order.splice(i + 1, 0, ...ins);
+      }
+    }
     dTrackFaints();
     postStepEffects();   // Sitrus Berry / formas / Protosynthesis
     // Eject Button primeiro (o portador sai); depois o pivô de quem atacou (U-turn, Volt Switch, Flip Turn...)
@@ -15286,8 +15456,9 @@ function _dExec(a, order){
   const _sp = () => { if(a.type === 'move' && !a.semiAttack) solarPrevented(sd, idx, a.move); };
   destinyBondClear(sd, idx, a);   // Destiny Bond acaba quando o usuário age de novo
   if(a.type === 'status-move' && normKey((a.move && a.move.Name) || '') === 'chilly reception') dLog(LF.chillyJoke(dP(idx).name));   // Beta 115: escolhido direto => avisa antes (mesmo se falhar)
-  if(S.flinch[idx] && (a.type === 'move' || a.type === 'status-move') && getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.truantLoaf(dP(idx).name)); battle._chAbort = true; return null; }   // Truant vem antes do flinch
-  if(S.flinch[idx]){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }
+  if(a.viaDancer && (S.flinch[idx] || (S._flT && S._flT[idx] === battle.turn))){ dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }   /* Beta 120: flinch vale o turno todo para o Dancer */
+  if(S.flinch[idx] && !a.viaDancer && (a.type === 'move' || a.type === 'status-move') && getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.truantLoaf(dP(idx).name)); battle._chAbort = true; return null; }   // Truant vem antes do flinch
+  if(S.flinch[idx]){ S.flinch[idx] = false; (S._flT || (S._flT = {}))[idx] = battle.turn; S.semis[idx] = null; _sp(); dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }
   if((a.type === 'move' || a.type === 'status-move') && throatChopBlocks(sd, idx, a.type === 'move' ? a.move.moveKey : a.move.Name)){   // Throat Chop
     dLog(LF.throatChopBlock(dP(idx).name)); if(a.type === 'move' && normKey(baseMoveNameFromKey(a.move.moveKey)) === 'uproar') uproarAfter(sd, idx, false).forEach(t => dLog(t)); return null; }
   if((a.type === 'move' || a.type === 'status-move') && (healBlockMoveBlocks(sd, idx, a.type === 'move' ? a.move.moveKey : a.move.Name)
@@ -15306,7 +15477,7 @@ function _dExec(a, order){
     if(S.frozenCounter[idx] >= 3 || battleRandom() < 0.25 || thawMove){ S.status[idx] = 'Healthy'; S.frozenCounter[idx] = 0; dLog(LF.thaw(dP(idx).name)); }
     else { dLog(LF.stillFrozen(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
   }
-  if(getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ dLog(LF.truantLoaf(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }   // Truant: falha sem gastar PP
+  if(!a.viaDancer && getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ dLog(LF.truantLoaf(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }   // Truant: falha sem gastar PP
   // Confusão: depois de sono, congelamento e flinch; antes da paixão e da paralisia (Beta 103, ordem do Showdown)
   { const cc = confusionCheck(sd, idx);
     if(cc && cc.snapped) dLog(LF.snapOut(dP(idx).name));
@@ -15316,6 +15487,9 @@ function _dExec(a, order){
   // Beta 103: paralisia por último (Showdown onBeforeMove: confusão 3 → paixão 2 → paralisia 1)
   if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
   battle._curAtt = { sd, slot: a.slot };
+  if(a.viaDancer){ const lf = dancerLockFail(sd, idx, a.type === 'status-move' ? a.move.Name : a.move.moveKey);   /* Beta 120 */
+    if(lf){ dLog(LF.dancerFail(dP(idx).name, a.danceName, lf)); battle._curAtt = null; battle._chAbort = true; return null; }
+    dLog(LF.dancer(dP(idx).name, a.danceName)); }
   { const _st = a.type === 'status-move', _sc = stanceChangeLine(sd, idx, normKey(_st ? (a.move.Name || '') : baseMoveNameFromKey(a.move.moveKey || '')), !_st); if(_sc){ dLog(_sc); (battle._tl.form || (battle._tl.form = {}))[battle._tl.lines.length - 1] = true; } }   // Stance Change (Beta 94: marcada — sem pausa vazia antes da linha)
   const _L0 = battle._tl ? battle._tl.lines.length : 0; battle._upDone = false; battle._mvOk = false; battle._hadTarget = false;
   let _r;
@@ -15327,7 +15501,7 @@ function _dExec(a, order){
     battle._mvLines = nl.slice();
     const ok = a.type === 'move' ? !!battle._mvOk : (nl.length > 0 && !nl.some(l => MOVE_FAIL_RX.test(l)));
     if(a.type === 'move' && normKey(baseMoveNameFromKey(mn)) === 'uproar' && !battle._upDone) uproarAfter(sd, idx, false).forEach(t => dLog(t));
-    if(a.type === 'move' && !a.viaSleepTalk && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(mn))) && dS(sd).active.includes(idx)) rampAfter(sd, idx, !!battle._mvOk, mn).forEach(t => dLog(t));   // Rampaging
+    if(a.type === 'move' && !a.viaSleepTalk && !a.viaDancer && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(mn))) && dS(sd).active.includes(idx)) rampAfter(sd, idx, !!battle._mvOk, mn).forEach(t => dLog(t));   // Rampaging
     if(a.type === 'move' && CRASH_MOVES.has(normKey(baseMoveNameFromKey(mn))) && battle._hadTarget && !battle._mvOk) crashLines(sd, idx).forEach(t => dLog(t));   // dano de queda
     if(ok && dS(sd).active.includes(idx)){ const ts = throatSprayLine(sd, idx, mn); if(ts) dLog(ts); }
   }
@@ -15349,7 +15523,7 @@ function _dMoveAct(a, order){
   const nm = dNm(sd, idx), mn = m.moveName;
   let note = '';
   if(!a.viaSleepTalk && disableBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.disableBlock(att.name, mn)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
-  if(!a.viaSleepTalk && imprisonBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.imprisonBlock(att.name, mn)); return null; }   /* Beta 118: Imprison */
+  if(!a.viaSleepTalk && !m.isStruggle && imprisonBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.imprisonBlock(att.name, mn)); return null; }   /* Beta 120: Imprison (onFoeBeforeMove): não age, sem gastar PP */
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.moveKey)){ dLog(LF.healBlockCant(att.name, mn)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
   if(!a.semiAttack && gravityBlocks(m.moveKey)){ dLog(LF.moveFail(att.name, mn, 'bloqueado pela Gravity')); return null; }
   if(a.semiAttack && !S.semis[idx]) return null;   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
@@ -15370,10 +15544,10 @@ function _dMoveAct(a, order){
     }
   }
   if(!a.noPP && !consumePP(sd, idx, baseMoveNameFromKey(m.moveKey))){ dLog(LF.nop(att.name, mn, 'sem PP')); return null; }
-  if(!m.isStruggle) markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
+  if(!m.isStruggle && !a.viaDancer) markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
   if(mk === 'gigaton hammer' && S.lastMove[idx] === 'gigaton hammer'){ dLog(LF.moveFail(att.name, mn, 'não pode ser usado em turnos seguidos')); return null; }
   if(TYPE_LOSE_MOVES[mk]){ const bf = burnUpFail(sd, idx, mk); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
-  S.lastMove[idx] = mk;
+  if(!a.viaDancer) S.lastMove[idx] = mk;   /* Beta 120: Dancer não vira o último golpe */
   if(!m.isStruggle) choiceLockSet(sd, idx, m.moveKey);
   { const pf = primalMoveFail(m); if(pf){ dLog(LF.moveFail(att.name, mn, pf)); return null; } }
   if(EXPLOSIVE_MOVES.has(mk)){
@@ -15799,16 +15973,21 @@ function _dHit(a, tSd, tIdx, o){
 }
 
 /* ---------- golpes de status ---------- */
+/* Beta 120: Mycelium Might — golpe de STATUS ignora as habilidades ignoráveis (como o Mold Breaker), também via Sleep Talk */
 function dStatusAct(a){
+  const svM = __moldMove; if(a && mmFrac(dP(a.idx))) __moldMove = { idx: a.idx };
+  try { return _dStatusAct(a); } finally { __moldMove = svM; }
+}
+function _dStatusAct(a){
   const sd = a.side, S = dS(sd), idx = a.idx, att = dP(idx), m = a.move, mk = normKey(m.Name), nm = dNm(sd, idx), o = dOpp(sd);
-  if(!a.viaSleepTalk && disableBlocks(sd, idx, m.Name)){ dLog(LF.disableBlock(att.name, m.Name)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
+  if(!a.viaSleepTalk && !a.viaBounce && disableBlocks(sd, idx, m.Name)){ dLog(LF.disableBlock(att.name, m.Name)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
+  if(!a.viaSleepTalk && !a.viaBounce && imprisonBlocks(sd, idx, m.Name)){ dLog(LF.imprisonBlock(att.name, m.Name)); return null; }   /* Beta 120: Imprison (onFoeBeforeMove): não age, sem gastar PP */
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.Name)){ dLog(LF.healBlockCant(att.name, m.Name)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
-  if(gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
-  if(tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
-  if(!a.viaSleepTalk && imprisonBlocks(sd, idx, m.Name)){ dLog(LF.imprisonBlock(att.name, m.Name)); return null; }   /* Beta 118: Imprison */
+  if(!a.viaBounce && gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
+  if(!a.viaBounce && tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
-  markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk;
-  choiceLockSet(sd, idx, m.Name);
+  if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+  if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
   { const foeT = statusTargetsFoe(mk, m), all = FIELD_ALL_STATUS.has(mk);   // prioridade: Armor Tail / Queenly Majesty / Psychic Terrain
@@ -15831,6 +16010,26 @@ function dStatusAct(a){
       }
     }
     if(gt && !dS(gt.sd).prot[gt.idx] && !(dS(gt.sd).semis || {})[gt.idx] && goodAsGoldBlocks(att, idx, gt.sd, gt.idx)){ dLog(LF.moveText(att.name, m.Name, LF.statusAbsorbImmune(dP(gt.idx).name, 'Good as Gold'))); return null; }
+  }
+  if(!a.viaBounce && MB_GENERIC.has(mk)){   /* Beta 120: Magic Bounce — o alvo usa o golpe de volta no usuário (proteção e semi-invulnerável vêm antes) */
+    let bt = null;
+    if(HAZARD_SET_MOVES[mk]){ const f = dActives(o).find(x => magicBounceOf(sd, idx, o, x.idx)); if(f) bt = { sd: o, idx: f.idx }; }
+    else {
+      let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null, ti = t ? dS(t.sd).active[t.slot] : null;
+      if(ti == null || !dAlive(t.sd, ti)){ const f = dActives(o)[0]; t = f ? { sd: o, slot: f.slot } : null; ti = f ? f.idx : null; }
+      if(t && t.sd === o){ const rd = dRedirFor(o, sd, idx); if(rd != null && dAlive(o, rd)) ti = rd; }
+      if(t && ti != null && magicBounceOf(sd, idx, t.sd, ti)){
+        const T = dS(t.sd), tp = dP(ti), spv = protectionVerdict(mk, { status: true, foeStatus: true, priority: effMovePriority(att, m.Name), spread: false, contact: false }, { prot: T.prot[ti] || null, wide: T.wide, quick: T.quick, crafty: T.crafty, mat: T.mat });
+        const tsm = T.semis[ti];
+        if(!spv.blocked && !(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard')) bt = { sd: t.sd, idx: ti };
+      }
+    }
+    if(bt){
+      dLog(LF.moveText(att.name, m.Name, LF.bounced(dP(bt.idx).name, m.Name)));
+      const bS = dS(bt.sd);
+      dStatusAct({ side: bt.sd, idx: bt.idx, slot: bS.active.indexOf(bt.idx), type: 'status-move', move: m, noPP: true, viaBounce: true, priority: a.priority, speed: 0, tgt: { sd, slot: S.active.indexOf(idx) } });
+      return null;
+    }
   }
   if(mk === 'destiny bond'){ const db = destinyBondUse(sd, idx); if(db.fail) return fail(db.fail); dLog(LF.moveText(att.name, m.Name, db.text)); return null; }
   if(mk === 'perish song'){ const ps = perishSongApply(sd, idx); if(ps.fail) return fail(ps.fail); dLog(LF.moveText(att.name, m.Name, ps.text)); return null; }
@@ -15916,6 +16115,9 @@ function dStatusAct(a){
     if(mk === 'roost'){ const ro = roostStart(sd, idx); if(ro) h.text += ' ' + ro; }   // Beta 104
     dLog(LF.moveText(att.name, m.Name, h.text), LF.moveHead(att.name, m.Name)); return null;
   }
+  if(mk === 'haze'){ dLog(LF.moveText(att.name, m.Name, hazeApply())); return null; }   /* Beta 118 */
+  if(mk === 'imprison'){ const im = imprisonApply(sd, idx); if(im.fail) return fail(im.fail); dLog(LF.moveText(att.name, m.Name, im.text)); return null; }   /* Beta 120 */
+  if(mk === 'magnetic flux'){ const mf = magneticFluxApply(sd); if(mf.fail) return fail(mf.fail); dLog(LF.moveText(att.name, m.Name, mf.text)); return null; }   /* Beta 120 */
   if(mk === 'gravity'){
     if(gravityOn()) return fail('a Gravity já está ativa');
     const gl = activateGravity(); dLog(LF.moveText(att.name, m.Name, gl[0])); gl.slice(1).forEach(t => dLog(t)); return null;
@@ -15949,7 +16151,7 @@ function dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
+  if(mk === 'encore' || mk === 'spite' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -15975,7 +16177,7 @@ function dStatusAct(a){
       const j = order.findIndex((x, k) => k > cur && x.side === en.sd && x.idx === en.idx && !x.done && (x.type === 'move' || x.type === 'status-move'));
       if(j < 0) volOf(en.sd, en.idx).encore.turns++;
       else { const x = order[j], f = dEncoreForced(en.sd, en.idx), _k = y => normKey(baseMoveNameFromKey(y.moveKey || y.Name || ''));
-        if(f && _k(f.move) !== _k(x.move)){ x.type = f.type; x.move = f.move; x.priority = effMovePriority(dP(en.idx), f.move.moveKey || f.move.Name);
+        if(f && _k(f.move) !== _k(x.move)){ x.type = f.type; x.move = f.move; x.priority = effMovePriority(dP(en.idx), f.move.moveKey || f.move.Name) + (f.type === 'status-move' ? mmFrac(dP(en.idx)) : 0);
           if(f.type === 'move' && x.tgt && x.tgt.sd === en.sd){ const fo = dActives(dOpp(en.sd)); x.tgt = fo.length ? { sd: dOpp(en.sd), slot: fo[Math.floor(battleRandom() * fo.length)].slot } : null; } } }
       dLog(LF.moveText(att.name, m.Name, en.text)); return null;
     }
@@ -15987,6 +16189,11 @@ function dStatusAct(a){
         (s2, i2) => order.some((x, k) => k > cur && x.side === s2 && x.idx === i2 && !x.done && (x.type === 'move' || x.type === 'status-move')));
       if(di.fail) return fail(di.fail);
       dLog(LF.moveText(att.name, m.Name, di.text)); return null;
+    }
+    if(mk === 'spite'){   /* Beta 120: Spite (bypasssub) */
+      const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
+      if(!a.viaBounce && battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
+      const sp = spiteApply(t.sd, tIdx); if(sp.fail) return fail(sp.fail); dLog(LF.moveText(att.name, m.Name, sp.text)); return null;
     }
     if(mk === 'taunt' || mk === 'torment'){   // ignoram o substituto (bypasssub)
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
@@ -16045,12 +16252,13 @@ function dStatusAct(a){
       if(tr.fail) return fail(tr.fail);
       dLog(LF.moveText(att.name, m.Name, tr.text)); return null;
     }
-    if(mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy'){   // Beta 116: substituto bloqueia; Topsy-Turvy sempre acerta (ACCURACY_OVERRIDES)
+    if(mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract'){   // Beta 116: substituto bloqueia; Topsy-Turvy sempre acerta (ACCURACY_OVERRIDES) · Beta 118: Spicy Extract
       if(mk === 'magic powder'){ const pi = powderImmune(tp, t.sd, tIdx, attackerIgnoresAbility(att)); if(pi) return fail(LF.powderImmune(tp.name, pi)); }   // pó
       if(subUp(T.subs[tIdx], att) > 0 && t.sd !== sd) return fail('o substituto de ' + tp.name + ' bloqueou');
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
       if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
       const pt = mk === 'topsy-turvy' ? topsyTurvyApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att))
+        : mk === 'spicy extract' ? spicyExtractApply(sd, idx, t.sd, tIdx, attackerIgnoresAbility(att))
         : pureTypeApply(sd, idx, t.sd, tIdx, mk === 'soak' ? 'Water' : 'Psychic', m.Name, attackerIgnoresAbility(att));
       if(pt.fail) return fail(pt.fail);
       dLog(LF.moveText(att.name, m.Name, pt.text)); return null;
@@ -16204,6 +16412,7 @@ function dStatusAct(a){
           if(spv.blocked){ dLog(LF.blocked({ attackerName: att.name, moveName: m.Name, defenderName: tp.name, by: spv.by })); return null; } }
         const tsm = T.semis[tg.idx];
         if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
+        if(!plan.cg && !plan.hb && !plan.td && MB_REFLECT.has(mk) && magicBounceOf(sd, idx, tg.sd, tg.idx)) return { sd: tg.sd, idx: tg.idx, bounce: true };   /* Beta 120: Magic Bounce */
         if(goodAsGoldBlocks(att, idx, tg.sd, tg.idx)){ dLog(LF.moveText(att.name, m.Name, LF.statusAbsorbImmune(tp.name, 'Good as Gold'))); return null; }   // Beta 103
         { const ea = electricStatusAbsorb(sd, idx, tg.sd, tg.idx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
         if(pranksterDarkBlocks(a, tp, tg.sd !== sd)){ fail(LF.pranksterDark(tp.name)); return null; }   // Prankster x Dark
@@ -16221,6 +16430,7 @@ function dStatusAct(a){
         list.forEach(t => {
           if(!dAlive(t.sd, t.idx)) return;
           const g = checkT({ sd: t.sd, slot: t.slot }, t.idx, spr); if(!g) return;
+          if(g.bounce){ parts.push(dBounceApply(sd, idx, g, plan, m)); return; }   /* Beta 120 */
           if(plan.hb){   // Beta 114: Heal Block — substituto bloqueia
             if(subUp(dS(g.sd).subs[g.idx], att) > 0){ parts.push('o substituto de ' + dP(g.idx).name + ' bloqueou'); return; }
             const r = healBlockApply(sd, idx, g.sd, g.idx, attackerIgnoresAbility(att)); parts.push(r.fail ? '(' + r.fail + ')' : r.text); return;
@@ -16253,6 +16463,7 @@ function dStatusAct(a){
         if(t.sd === o){ const rd = dRedirFor(o, sd, idx); if(rd != null && dAlive(o, rd)) tIdx = rd; }
         { const lr = dLightningRodStatus(sd, idx, m, t.sd, tIdx); if(lr != null) tIdx = lr; }   // Lightning Rod atrai
         tg = checkT(t, tIdx, false); if(!tg) return null;
+        if(tg.bounce){ dLog(LF.boost(att.name, m.Name, dBounceApply(sd, idx, tg, plan, m))); return null; }   /* Beta 120 */
       }
       const txt = applyStatusPlan(plan, {
         user: { side: sd, name: att.name, wrap: fn => dWith(sd, idx, fn) },
@@ -16298,7 +16509,6 @@ function dStatusAct(a){
   }
   if(mk === 'follow me' || mk === 'rage powder'){ battle.redir[sd] = idx; (battle.redirPowder || (battle.redirPowder = {}))[sd] = mk === 'rage powder'; dLog(`${H}! Atrai a atenção dos oponentes.`); return null; }
   if(mk === 'trick room'){ dLog(LF.moveText(att.name, m.Name, trickRoomToggle())); return null; }   /* Beta 118: igual ao Singles */
-  if(mk === 'imprison'){ const ip = imprisonApply(sd, idx); if(ip.fail) return fail(ip.fail); dLog(LF.moveText(att.name, m.Name, ip.text)); return null; }   /* Beta 118 */
   if(mk === 'tailwind'){ const tw = tailwindApply(sd); if(tw.fail) return fail(tw.fail); dLog(LF.moveText(att.name, m.Name, tw.text)); return null; }   /* Beta 118: + Wind Rider / Wind Power */
   if(mk === 'thunder wave' && a.tgt){   // Thunder Wave: ainda sem paralisia; a absorção (e a Lightning Rod) já valem
     let ti = dS(a.tgt.sd).active[a.tgt.slot], ts = a.tgt.sd;
@@ -17239,8 +17449,8 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
-CALCULADORA PD — BETA 118
-Mudanças em relação à Beta 117
+CALCULADORA PD — BETA 121
+Mudanças em relação à Beta 120
 ########################################################################
 
 A aba Calculadora não foi alterada (mesmos números da Beta 70).
@@ -17262,9 +17472,9 @@ Tudo abaixo é da batalha (Singles e Doubles).
     (Pixilate). A barra de Stats também mostra os stats da Mega.
   - Menu da batalha: nova opção "Iniciar batalha em tela cheia",
     ligada por padrão.
-  - Novos ícones: Imprison, Soak e Magic Powder. Forest's Curse,
-    Trick-or-Treat, Soak, Magic Powder e Imprison agora aparecem na
-    lista longa de condições do Pokémon.
+  - Novos ícones: Imprison (o da Beta 120 não tinha), Soak e Magic
+    Powder. Forest's Curse, Trick-or-Treat, Soak, Magic Powder e
+    Imprison agora aparecem na lista longa de condições do Pokémon.
 
 ========================================================================
 2. GOLPES
@@ -17273,8 +17483,6 @@ Tudo abaixo é da batalha (Singles e Doubles).
     primeiro. Usar de novo com ele ativo desfaz o efeito.
   - Tailwind (Singles e Doubles): 4 turnos, Speed ×2 para o lado.
     Wind Rider ganha Atk +1 e Wind Power fica carregado.
-  - Imprison: os oponentes não podem usar golpes que o usuário também
-    conhece (não gasta PP). Usar de novo falha.
   - Role Play (Gen V+): ignora precisão, exceto contra alvo
     semi-invulnerável (Fly, Dig...). Passa pelo Protect, Detect e
     Spiky Shield; falha contra Crafty Shield. Falha com as listas de
@@ -17297,9 +17505,111 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ========================================================================
 4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
 ========================================================================
-  Haze, Spite, Copycat, Guard/Power Swap, Guard/Power Split,
-  Speed Swap, Power Trick, Quash, Instruct, Lock-On, Spicy Extract,
-  Swallow, Magnetic Flux e Fling.
+  Copycat, Guard/Power Swap, Guard/Power Split, Speed Swap, Power
+  Trick, Quash, Instruct, Lock-On, Swallow e Fling.
+
+########################################################################
+CALCULADORA PD — BETA 120
+Mudanças em relação à Beta 119
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles). Nenhum Pokémon da
+planilha tem Dancer nem Mycelium Might hoje: já ficam prontos para
+quando chegarem.
+
+  - Dancer (novo): quando alguém usa uma dança com sucesso, cada
+    Pokémon em campo com Dancer copia a dança logo em seguida, do mais
+    lento para o mais rápido. Danças: Swords Dance, Dragon Dance,
+    Quiver Dance, Feather Dance, Fiery Dance, Petal Dance, Teeter Dance,
+    Lunar Dance, Victory Dance, Clangorous Soul, Revelation Dance e
+    Aqua Step (Rain Dance NÃO entra, como pedido).
+    - Não gasta PP e não vira o "último golpe" (Encore, Torment etc.).
+    - Preso por Choice / Encore / Petal Dance em outro golpe: tenta e
+      falha. Flinch vale para as cópias do resto do turno. Taunt faz
+      as danças de status falharem; Assault Vest ainda copia.
+    - Lunar Dance é copiada mesmo depois do usuário desmaiar. Petal
+      Dance copiada não prende o Pokémon.
+    - Alvo: se quem dança é aliado de quem usou e o alvo era um
+      oponente, mira o mesmo alvo; senão mira quem usou.
+    - Dança refletida por Magic Bounce não ativa o Dancer.
+  - Mycelium Might (novo): golpes de status agem por último dentro da
+    mesma prioridade e ignoram a habilidade do alvo (como Mold Breaker).
+  - Imprison (novo): enquanto o usuário estiver em campo, os oponentes
+    não podem usar golpes que ele também conhece (botão bloqueado; se
+    já tinham escolhido, não agem e não gastam PP). Se tudo ficar
+    bloqueado, usam Struggle. Sleep Talk não é bloqueado. Falha se já
+    estiver ativo. Baton Pass não passa.
+  - Magnetic Flux (novo): Def +1 e SpD +1 em quem tem Plus ou Minus no
+    lado do usuário; falha se ninguém tiver.
+  - Spite (novo): o último golpe do alvo perde 4 PP. Falha se o alvo
+    ainda não usou golpe ou se o golpe está sem PP.
+  - Magic Bounce: agora reflete TODOS os golpes refletíveis do Showdown.
+    Antes não refletiam: Baby-Doll Eyes, Charm, Cotton Spore, Defog,
+    Eerie Impulse, Fake Tears, Feather Dance, Metal Sound, Noble Roar,
+    Scary Face, Screech, String Shot, Sweet Scent, Tearful Look, Tickle,
+    Toxic Thread, Confuse Ray, Sweet Kiss, Swagger, Flatter, Yawn,
+    Block, Mean Look, Forest's Curse, Trick-or-Treat, Heal Pulse,
+    Spikes, Toxic Spikes, Stealth Rock, Sticky Web, Roar, Whirlwind e
+    Spite. Defog refletido limpa as telas do lado de quem usou.
+  - CPU (difícil): não escolhe mais Burn Up / Double Shock depois de
+    perder o tipo Fire / Electric.
+
+Diferenças do Showdown (de propósito ou simplificação):
+  - Encore prende o Dancer (texto passado por você; no Showdown não).
+  - Doubles: golpe em área refletido atinge os dois Pokémon do lado de
+    quem usou (como no Showdown); em Singles o teste de precisão é um
+    só (antes de refletir).
+
+Ainda sem efeito na batalha: Copycat, Guard/Power Swap, Guard/Power
+Split, Speed Swap, Power Trick, Quash, Instruct, Lock-On, Swallow,
+Fling e (só Singles) Trick Room e Tailwind.
+
+########################################################################
+CALCULADORA PD — BETA 119
+Mudanças em relação à Beta 118
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Prankster x Armor Tail / Queenly Majesty (conferido no código do
+    Showdown; o mod Champions não muda essas habilidades): golpes que
+    afetam o CAMPO TODO com prioridade NÃO são mais barrados: Rain
+    Dance, Sunny Day, Sandstorm, Snowscape, Chilly Reception, terrenos,
+    Gravity, Magic Room, Wonder Room, Trick Room, Fairy Lock, Court
+    Change, Haze e Teatime. Só Perish Song continua barrado (Flower
+    Shield e Rototiller também seriam, mas não existem no jogo).
+    Golpes que miram o oponente (Thunder Wave etc.) continuam barrados.
+    Singles e Doubles.
+
+########################################################################
+CALCULADORA PD — BETA 118
+Mudanças em relação à Beta 117
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles), conferido no código do
+Showdown (o mod Champions não muda estes golpes).
+
+  - Haze (novo): zera os stages de TODOS os Pokémon em campo (os dois
+    lados). Nunca falha; ignora Protect e substituto. Não mexe em
+    Focus Energy, status, confusão nem telas.
+    Queenly Majesty / Armor Tail não barram mais o Haze com prioridade
+    (Prankster), como no Showdown.
+  - Spicy Extract (novo): o alvo ganha Atk +2 e perde Def −2. Nunca erra
+    (só contra semi-invulnerável). Protect e substituto bloqueiam;
+    Magic Bounce reflete; Sap Sipper absorve (Atk +1).
+    Contrary inverte; Clear Body & cia. só barram a queda de Def;
+    Mirror Armor devolve só a queda de Def para quem usou (o Atk +2
+    fica). Defiant / Competitive ativam (só se quem usou for oponente).
+  - Weak Armor, Gooey e Tangling Hair: conferidos, já funcionavam assim
+    (por hit em golpes multi-hit).
+  - Dancer: nenhum Pokémon da planilha tem essa habilidade (sem efeito
+    a implementar por enquanto).
+
+Ainda sem efeito na batalha: Spite, Imprison, Copycat, Guard/Power Swap,
+Guard/Power Split, Speed Swap, Power Trick, Quash, Instruct, Lock-On,
+Swallow, Magnetic Flux, Fling e (só Singles) Trick Room e Tailwind.
 
 ########################################################################
 CALCULADORA PD — BETA 117
