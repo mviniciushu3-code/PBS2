@@ -266,8 +266,8 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev){ padding-top:2px; padding-bottom:2px; }
   #tabBattle .battle-preview-box:has(> .dbl-tgt-back.in-prev) > div:first-of-type{ padding:0 18px 0 var(--tgt-back-pad, 70px); }
   #tabBattle .bt-moves-slot > .dbl-tgt-wrap > .dbl-tgt-top:has(> .in-grid){ justify-content:flex-start; }   /* Beta 113: Voltar abaixo dos cards, à esquerda */
-  .dbl-tgt-top > .dbl-tgt-back.in-grid{ width:auto !important; margin:1px 0 -1px !important; font-size:11px !important; padding:0 9px !important; line-height:12px; height:14px; }
-  #tabBattle .bt-moves-slot > .dbl-tgt-wrap:has(.in-grid){ gap:3px; }
+  .dbl-tgt-top > .dbl-tgt-back.in-grid{ width:150px !important; margin:1px 0 -1px !important; font-size:12px !important; padding:0 12px !important; line-height:20px; height:22px; display:flex; align-items:center; justify-content:center; gap:6px; }   /* Beta 118: bem mais largo (63 → 150px) e um pouco mais alto (14 → 22px) */
+  #tabBattle .bt-moves-slot > .dbl-tgt-wrap:has(.in-grid){ gap:3px; margin-top:-8px; }   /* Beta 118: os cards de alvo sobem 8px (mesmo tamanho) para caber o Voltar maior; o bloco não muda */
   @media (max-width: 780px){ #tabBattle .bt-btn-slot > .bt-ghost{ display:none; } }   /* Beta 113: celular — sem o espaço reservado do Voltar: o bloco do dano fica da altura do Singles */
   .dbl-tgt-back{ display:block; margin:8px auto 0 0; font-size:12px !important; padding:6px 16px !important; }   /* Beta 104: de volta ao tamanho da Beta 102 */   /* Beta 77: à esquerda, acima do Confirmar */   /* Beta 76: acima do Confirmar, um pouco maior */
   .dbl-tgt-cell.sel{ box-shadow:0 0 0 2px var(--mint) inset; border-color:var(--mint); background:rgba(111,227,180,.12); }
@@ -1159,7 +1159,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 117; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 118; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1588,6 +1588,9 @@ const MONO_ICONS = {
   elecBoost: '<path d="M10 3 3.5 12.5H9L8 21l7-10.5H9.5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
   noiceFace: '<path d="M12 5c-5.1 0-8.6 3.7-8.6 8.3 0 4.6 3.7 7.7 8.6 7.7s8.6-3.1 8.6-7.7C20.6 8.7 17.1 5 12 5z"/><path d="M12 5c-.3-1.6.6-2.9 2-3"/><path d="M6.6 13.2c0-2.6 2.4-4.3 5.4-4.3s5.4 1.7 5.4 4.3c0 2.7-2.4 5-5.4 5s-5.4-2.3-5.4-5z"/><circle cx="9.8" cy="12.4" r=".9" fill="currentColor"/><circle cx="14.2" cy="12.4" r=".9" fill="currentColor"/><path d="M11 14.6h2l-1 1.4z" fill="currentColor"/>',
   yawn: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5q1.5 1.3 3 0M13.5 9.5q1.5 1.3 3 0"/><ellipse cx="12" cy="15.5" rx="2" ry="2.5"/>',
+  imprison: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M4 12h16"/>',   // Beta 118: Imprison (cela)
+  soak: '<path d="M12 2.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/><path d="M8.5 14.5c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0"/>',   // Beta 118: Soak (gota com onda)
+  magicPowder: '<path d="M8 10h8l1.5 9.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 10l1-2h4l1 2"/><circle cx="8" cy="4" r=".8" fill="currentColor"/><circle cx="12" cy="3" r=".8" fill="currentColor"/><circle cx="16" cy="4.5" r=".8" fill="currentColor"/>',   // Beta 118: Magic Powder (saquinho de pó)
   pumpkin: '<path d="M12 7.5c-5 0-8.5 2.8-8.5 6.8S7 21 12 21s8.5-2.7 8.5-6.7S17 7.5 12 7.5z"/><path d="M12 7.5c-2.2 2.6-2.2 10.9 0 13.5M12 7.5c2.2 2.6 2.2 10.9 0 13.5"/><path d="M12 7.5V4.5l2.5-1.5"/>',
   forestCurse: '<path d="M12 2 5 11.5h4L5.5 17h13L15 11.5h4z"/><path d="M12 17v5"/>',
   typePlus: '<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.5" cy="8" r="1.2"/><path d="M13 10.5v6M10 13.5h6"/>',
@@ -3650,7 +3653,8 @@ function setHazard(side, key){ const hz = hazardsOf(side); if(hz[key] >= HAZARD_
 function clearHazards(side){ const hz = hazardsOf(side); const had = HAZARD_KEYS.some(k => hz[k] > 0); HAZARD_KEYS.forEach(k => { hz[k] = 0; }); return had; }
 function courtChangeHazards(){ const a = hazardsOf('A'), b = hazardsOf('B'); battle.sides.A.hazards = Object.assign({}, b); battle.sides.B.hazards = Object.assign({}, a);
   const A = battle.sides.A, B = battle.sides.B;   // Beta 115: também troca as telas e o Safeguard (Showdown courtchange)
-  const sc = A.screens; A.screens = B.screens || {}; B.screens = sc || {}; const sg = A.safeguard || 0; A.safeguard = B.safeguard || 0; B.safeguard = sg; }
+  const sc = A.screens; A.screens = B.screens || {}; B.screens = sc || {}; const sg = A.safeguard || 0; A.safeguard = B.safeguard || 0; B.safeguard = sg;
+  if(battle.format !== 'doubles' && battle.tailwind){ const tw = battle.tailwind.A; battle.tailwind.A = battle.tailwind.B; battle.tailwind.B = tw; } }   /* Beta 118: Tailwind (o Doubles troca no próprio Court Change) */
 function hazardSetText(side, key){
   const n = hazardsOf(side)[key], tt = sideTitle(side), mx = HAZARD_MAX[key];
   return `${HAZARD_NAME[key]} espalhado no campo de <b>${tt}</b>${mx > 1 ? ` (camada ${n}/${mx})` : ''}!`;
@@ -4015,7 +4019,7 @@ let __battleStabTypes = null;   // tipos efetivos do Pokémon sendo preparado na
 //  Tipos base atuais (sem o adicionado) = getTypes(true) do Showdown.
 function baseTypesNow(p){ return p ? [p.type1, p.type2].filter(Boolean) : []; }
 function typeLabel(arr){ const t = (arr || []).filter(x => x && x !== '???'); return t.length ? t.join('/') : 'sem tipo'; }   // '???' não conta
-function setBattleTypes(sd, idx, types){ const v = volOf(sd, idx); v.types = types.slice(); delete v.addType; refreshBattlePrepared(); }   // setType: apaga o tipo adicionado
+function setBattleTypes(sd, idx, types, src){ const v = volOf(sd, idx); v.types = types.slice(); delete v.addType; if(src) v.typeSrc = src; else delete v.typeSrc; refreshBattlePrepared(); }   // setType: apaga o tipo adicionado
 function clearTypeChange(sd, idx){ if(!sd) return false; const v = volPeek(sd, idx); if(!v.types && !v.addType) return false; delete v.types; delete v.addType; return true; }   // troca de forma
 // Burn Up: falha se o usuário não é Fire (e aí nem descongela). Depois de acertar, o tipo Fire vira '???' (Fire puro => sem tipo).
 // Beta 104: Double Shock = o mesmo com o tipo Electric (Showdown doubleshock: onTryMove falha sem Electric; self.onHit setType ???).
@@ -4049,7 +4053,7 @@ function pureTypeApply(aSd, aIdx, tSd, tIdx, type, mvName, attIgnores){
   const p = battle.sharedPrepared[i]; if(!p) return { fail: 'sem alvo' };
   if(['multitype','rks system'].includes(normKey(p.ability || '')) || /^(arceus|silvally)/.test(baseNameOf(spName(p)))) return { fail: pre + p.name + ' não pode mudar de tipo' };
   if(baseTypesNow(p).join('/') === type && !p.type3) return { fail: pre + p.name + ' já é só do tipo ' + type };
-  setBattleTypes(sd, i, [type]);
+  setBattleTypes(sd, i, [type], mvName);   /* Beta 118: guarda a origem (ícone de Soak / Magic Powder) */
   return { text: pre + LF.pureType(p.name, type, mvName) };
 }
 // Beta 116: Topsy-Turvy (Gen VII+): inverte TODOS os stages do alvo (+2 vira -2). Todos em 0: falha. Sempre acerta (menos semi-invulnerável).
@@ -4420,7 +4424,7 @@ function entrainmentCore(aSd, aIdx, tSd, tIdx){
 //  Ganhar Truant por qualquer um deles segue o onStart do Truant (setFieldAbility).
 // Beta 107: + Gulp Missile, Orichalcum Pulse e Hadron Engine (lista do usuário; no Showdown essas três podem ser trocadas)
 const ABIL_FAIL_SKILLSWAP = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','gulp missile','hadron engine','hunger switch','ice face','illusion','multitype','neutralizing gas','orichalcum pulse','poison puppeteer','power construct','protosynthesis','quark drive','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','wonder guard','zen mode','zero to hero']);
-const ABIL_FAIL_ROLEPLAY = new Set(['as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','trace','wonder guard','zen mode','zero to hero']);
+const ABIL_FAIL_ROLEPLAY = new Set(['gulp missile','as one','battle bond','comatose','commander','disguise','embody aspect','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','poison puppeteer','power construct','power of alchemy','protosynthesis','quark drive','receiver','rks system','schooling','shields down','stance change','tera shell','tera shift','teraform zero','trace','wonder guard','zen mode','zero to hero']);
 const abKeyBase = a => normKey(a || '').replace(/ \(.*\)$/, '');
 function skillSwapApply(aSd, aIdx, tSd, tIdx){
   const up = battle.sharedPrepared[aIdx], tp = battle.sharedPrepared[tIdx];
@@ -4438,9 +4442,10 @@ function rolePlayApply(aSd, aIdx, tSd, tIdx){
   if(!ta) return { fail: tp.name + ' está sem habilidade' };
   if(normKey(ta) === normKey(up.ability || '')) return { fail: 'as duas habilidades são iguais' };
   if(ABIL_FAIL_ROLEPLAY.has(abKeyBase(ta))) return { fail: tp.name + ' tem ' + ta };
-  if(ABIL_CANT_SUPPRESS.has(abKeyBase(up.ability))) return { fail: up.name + ' tem ' + up.ability };
+  if(ABIL_CANT_SUPPRESS.has(abKeyBase(up.ability)) || abKeyBase(up.ability) === 'commander') return { fail: up.name + ' tem ' + up.ability };   /* Beta 118: + Commander (lista do usuário) */
+  const old = up.ability || '—';
   setFieldAbility(aSd, aIdx, ta, 'Role Play');
-  return { text: LF.abilityChanged(up.name, ta, 'Role Play de ' + tp.name), extra: abilityGainLines(aSd, aIdx) };
+  return { text: LF.abilityChanged(up.name, ta, 'Role Play de ' + tp.name + '; antes: ' + old), extra: abilityGainLines(aSd, aIdx) };   /* Beta 118: mostra a habilidade anterior (Gen V+); a Illusion do usuário acaba (illusionSyncLines) */
 }
 function worrySeedApply(aSd, aIdx, tSd, tIdx){
   const ap = battle.sharedPrepared[aIdx], tp0 = battle.sharedPrepared[tIdx];
@@ -5002,6 +5007,28 @@ function magicRoomToggle(){
 //  Dano: golpe físico usa o valor da SpD do alvo com os stages de Def (e vice-versa). Snow (Def ×1,5 de Ice) e Sand (SpD ×1,5 de Rock)
 //  seguem o stat CONSULTADO (Showdown onModifyDef / onModifySpD). Body Press: valor da Def com os stages de SpD (Showdown onModifyMove).
 //  Beast Boost e Sword / Beads of Ruin não existem no Champions.
+// ===== Beta 118 — Trick Room (5 turnos; usar de novo desfaz) e Tailwind (4 turnos no lado do usuário; falha se já ativo; Speed ×2).
+//  Contam o turno em que foram usados. Wind Rider (Atk +1) e Wind Power (carga) de quem está em campo do lado do Tailwind. Singles e Doubles.
+function trickRoomToggle(){
+  if(battle.trickRoom > 0){ battle.trickRoom = 0; return LF.trickRoomEnd(); }
+  battle.trickRoom = 5; return LF.trickRoomStart();
+}
+function tailwindApply(sd){
+  if(!battle.tailwind) battle.tailwind = { A: 0, B: 0 };
+  if(battle.tailwind[sd] > 0) return { fail: 'o Tailwind já está ativo' };
+  battle.tailwind[sd] = 4;
+  const ex = [];
+  fieldMons(sd).forEach(i => { const ab = abOf(sd, i), n = battle.sharedPrepared[i].name;
+    if(ab === 'wind rider') withMon(sd, i, () => { if(canChangeStage(sd, 'Atk', 1)) ex.push(`<b>${n}</b> ${fmtStageChange(changeStage(sd, 'Atk', 1))} (Wind Rider).`); });
+    else if(ab === 'wind power'){ volOf(sd, i).charge = true; ex.push(LF.electricBoost(n, 'Wind Power')); } });
+  return { text: [LF.tailwindStart(sideTitle(sd))].concat(ex).join(' ') };
+}
+function tickSpeedFields(){
+  const out = [];
+  if(battle.trickRoom > 0){ battle.trickRoom--; if(battle.trickRoom === 0) out.push(LF.trickRoomEnd()); }
+  if(battle.tailwind) ['A','B'].forEach(sd => { if(battle.tailwind[sd] > 0){ battle.tailwind[sd]--; if(battle.tailwind[sd] === 0) out.push(LF.tailwindEnd(sideTitle(sd))); } });
+  return out;
+}
 function wonderRoomOn(){ return !!battle && battle.wonderRoom > 0; }
 function wonderRoomToggle(){
   if(wonderRoomOn()){ battle.wonderRoom = 0; refreshBattlePrepared(); return LF.wonderRoomEnd(); }
@@ -5391,6 +5418,11 @@ function condList(side, idx){
   const sub = battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0);
   add(sub > 0, COND_ICON_SUB, 'Substituto', 'recebe os golpes no lugar do Pokémon', sub > 0 ? sub + ' HP' : '');
   add(v.gastro, icoE('gastro'), 'Gastro Acid', 'habilidade suprimida');
+  add(v.addType === 'Grass', icoE('forestCurse'), "Forest's Curse", 'ganhou o tipo Grass; some ao sair de campo');   /* Beta 118 */
+  add(v.addType === 'Ghost', icoE('pumpkin'), 'Trick-or-Treat', 'ganhou o tipo Ghost; some ao sair de campo');   /* Beta 118 */
+  add(!!v.types && v.typeSrc === 'Soak', icoE('soak'), 'Soak', 'virou só Water; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
+  add(!!v.types && v.typeSrc === 'Magic Powder', icoE('magicPowder'), 'Magic Powder', 'virou só Psychic; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
+  add(!!v.imprison, icoE('imprison'), 'Imprison', 'os oponentes não podem usar golpes que ele também conhece; acaba quando ele sai de campo');   /* Beta 118 */
   add(v.truant && truantOn(side, idx), icoE('truant'), 'Truant', 'vai vadiar na próxima tentativa de golpe');
   add(!!v.ramp, icoE('rampage'), 'Rampaging', v.ramp ? 'preso em ' + baseMoveNameFromKey(v.ramp.key) + '; no fim fica confuso de cansaço' : '');
   add(v.traced, '🔁', 'Trace', v.traced ? 'copiou ' + v.traced : 'habilidade copiada de um oponente');
@@ -6007,7 +6039,8 @@ function megaStepRun(acts, speedOf, emit){
   return out;
 }
 // Botão de Mega no card (humanos; no modo Arceus também ⚡ = na hora, e "Reverter" quando já é Mega).
-function megaBarHtml(side){
+function megaBarHtml(side){ return megaRealDo(() => megaBarHtml0(side)); }   /* Beta 118: o botão vê o estado real (sem a prévia) */
+function megaBarHtml0(side){
   if(!battle || battle.finished) return '';
   const S = battle.sides[side], idx = S.activePokeIdx, p = battle.sharedPrepared[idx];
   if(!p || !(S.hp[idx] > 0)) return '';
@@ -7305,6 +7338,7 @@ function tickEnvironment(turnLog){
   tickScreens().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Reflect / Light Screen / Aurora Veil
   if(battle.magicRoom > 0){ battle.magicRoom--; if(battle.magicRoom === 0){ turnLog.actions.push({ type: 'note', text: LF.magicRoomEnd() }); changed = true; } }
   if(battle.wonderRoom > 0){ battle.wonderRoom--; if(battle.wonderRoom === 0){ turnLog.actions.push({ type: 'note', text: LF.wonderRoomEnd() }); changed = true; } }   // Beta 115
+  tickSpeedFields().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   /* Beta 118: Trick Room / Tailwind */
   if(battle.plasmaTurn != null || (battle.electrify && Object.keys(battle.electrify).length)){ battle.plasmaTurn = null; battle.electrify = {}; changed = true; }   // só valem no turno
   if(changed) refreshBattlePrepared();
 }
@@ -7349,6 +7383,7 @@ function getEffectiveSpeed(side, idx){
   { const _s = battle.sides[side]; if(_s && idx === _s.activePokeIdx && _s.stages) spe = stageVal(spe, _s.stages.Spe || 0); }
   { const _m = abilitySpeedMult(side, idx); if(_m !== 1) spe = Math.floor(spe * _m); }   // Chlorophyll / Protosynthesis
   if (getStatusOf(side, idx) === 'Paralyzed') spe = Math.floor(spe / 2);
+  if(battle.tailwind && battle.tailwind[side] > 0) spe *= 2;   /* Beta 118: Tailwind no Singles */
   return spe;
 }
 
@@ -7386,7 +7421,7 @@ function determineActionOrder(actions){
     .map((a, i) => ({ a, tb: tiebreakers[i] }))
     .sort((x, y) => {
       if(x.a.priority !== y.a.priority) return y.a.priority - x.a.priority;
-      if(x.a.speed !== y.a.speed) return y.a.speed - x.a.speed;
+      if(x.a.speed !== y.a.speed) return (battle && battle.trickRoom > 0) ? x.a.speed - y.a.speed : y.a.speed - x.a.speed;   /* Beta 118: Trick Room no Singles */
       return x.tb < y.tb ? -1 : 1;
     })
     .map(x => x.a);
@@ -7530,6 +7565,16 @@ const TAUNT_TURNS = 3;
 function tauntOf(sd, idx){ return (volPeek(sd, idx).taunt || 0) > 0; }
 function tormentOf(sd, idx){ return !!volPeek(sd, idx).torment; }
 function isStatusMoveName(name){ const mi = findMoveInfo(baseMoveNameFromKey(name || '')); return !!mi && (!!mi.IsStatus || mi.Category === 'Status'); }
+// ===== Beta 118 — Imprison (Showdown): volátil no usuário; enquanto ele estiver em campo, os OPONENTES não conseguem usar golpes que
+//  ele também conhece (escolhem, mas falham antes de agir, sem gastar PP; logo depois do Taunt). Falha se já estiver ativo.
+//  Golpe chamado (Sleep Talk etc.) passa. Struggle passa. Acaba quando o usuário sai de campo (o volátil some).
+function monKnowsMove(idx, k){ const p = battle.sharedPrepared[idx]; if(!p || !k) return false; return (p.moveResults || []).some(m => normKey(baseMoveNameFromKey(m.moveKey)) === k) || (p.statusMoves || []).some(m => normKey(m.Name) === k); }
+function imprisonBlocks(sd, idx, name){
+  if(!battle) return false; const k = normKey(baseMoveNameFromKey(name || '')); if(!k || k === 'struggle') return false;
+  const o = sd === 'A' ? 'B' : 'A';
+  return fieldMons(o).some(i => volPeek(o, i).imprison && monKnowsMove(i, k));
+}
+function imprisonApply(sd, idx){ const v = volOf(sd, idx); if(v.imprison) return { fail: 'o Imprison já está ativo' }; v.imprison = true; return { text: LF.imprisonStart(battle.sharedPrepared[idx].name) }; }
 function tauntBlocks(sd, idx, name){ return !!battle && tauntOf(sd, idx) && isStatusMoveName(name); }
 function tormentBlocks(sd, idx, name){
   if(!battle || !tormentOf(sd, idx)) return false;
@@ -8532,6 +8577,10 @@ function _executeAction(action, ordered, actionIdx){
     if(action.semiAttack) attackerSideState.semi = null;   // 2º turno de Fly/Dig...: volta ao chão
     return { side: action.side, type: 'note', text: LF.disableBlock(attacker.name, action.type === 'status-move' ? action.move.Name : action.move.moveName) };
   }
+  if(!action.viaSleepTalk && imprisonBlocks(action.side, attackerActiveIdx, action.type === 'status-move' ? action.move.Name : action.move.moveKey)){   /* Beta 118: Imprison (onFoeBeforeMove): falha sem gastar PP */
+    if(action.semiAttack) attackerSideState.semi = null;
+    return { side: action.side, type: 'note', text: LF.imprisonBlock(attacker.name, action.type === 'status-move' ? action.move.Name : action.move.moveName) };
+  }
   if(action.type === 'status-move'){
     if(gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
     if(tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
@@ -8905,6 +8954,9 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'calm mind'){ return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Calm Mind', boostText: applyStageList(action.side, [['SpA',1],['SpD',1]]) }; }
     if(moveNameKey === 'magic room') return _txtS(magicRoomToggle());
     if(moveNameKey === 'wonder room') return _txtS(wonderRoomToggle());   // Beta 115
+    if(moveNameKey === 'trick room') return _txtS(trickRoomToggle());   /* Beta 118 */
+    if(moveNameKey === 'imprison'){ const _ip = imprisonApply(action.side, attackerActiveIdx); return _ip.fail ? _failS(_ip.fail) : _txtS(_ip.text); }   /* Beta 118 */
+    if(moveNameKey === 'tailwind'){ const _tw = tailwindApply(action.side); return _tw.fail ? _failS(_tw.fail) : _txtS(_tw.text); }   /* Beta 118 */
     if(moveNameKey === 'safeguard'){ const _sg = safeguardApply(action.side); return _sg.fail ? _failS(_sg.fail) : _txtS(_sg.text); }   // Beta 115
     if(moveNameKey === 'recycle'){ const _rc = recycleApply(action.side, attackerActiveIdx); return _rc.fail ? _failS(_rc.fail) : _txtS(_rc.text); }   // Beta 113
     if(moveNameKey === 'teatime'){   // Beta 113
@@ -9521,7 +9573,7 @@ function snapshotBattle(){
     terrainInfo: battle.terrainInfo ? JSON.parse(JSON.stringify(battle.terrainInfo)) : null,
     gravity: battle.gravity || 0,
     wish: JSON.parse(JSON.stringify(battle.wish || {})), hwish: JSON.parse(JSON.stringify(battle.hwish || {})),   // Beta 111: Wish / Healing Wish pendentes
-    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, wonderRoom: battle.wonderRoom || 0, illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
+    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
     lastItem: JSON.parse(JSON.stringify(battle.lastItem || {})),
     megaOv: JSON.parse(JSON.stringify(battle.megaOv || {})), megaUsed: Object.assign({ A: false, B: false }, battle.megaUsed || {}), megaPend: JSON.parse(JSON.stringify(battle.megaPend || { A: {}, B: {} })), lrBase: JSON.parse(JSON.stringify(battle.lrBase || {})),
@@ -9551,7 +9603,7 @@ function restoreSnapshot(snap){
   battle.terrainInfo = snap.terrainInfo ? JSON.parse(JSON.stringify(snap.terrainInfo)) : null;
   battle.gravity = snap.gravity || 0;
   battle.wish = JSON.parse(JSON.stringify(snap.wish || {})); battle.hwish = JSON.parse(JSON.stringify(snap.hwish || {}));
-  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.wonderRoom = snap.wonderRoom || 0;
+  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
   battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {})); /* Illusion: o disfarce volta junto com o Undo */ battle.plasmaTurn = null; battle.electrify = {};
   battle.itemOv = JSON.parse(JSON.stringify(snap.itemOv || {}));
   battle.lastItem = JSON.parse(JSON.stringify(snap.lastItem || {}));
@@ -10968,9 +11020,11 @@ function lockBattleBlocks(){
   root.querySelectorAll('.bt-card[data-lk]').forEach(card => {
     if(!card.offsetParent) return;
     const k = tab + ':' + vw + ':' + card.dataset.lk + ':card';
-    if(card.dataset.ko === '1'){ if(_lockH[k]) card.style.minHeight = _lockH[k] + 'px'; return; }
+    // Beta 118: o card NUNCA diminui (qualquer estado: golpe escolhido, alvos, confirmado, troca, animação, nocaute...) — fica com a maior altura que já teve
+    const k2 = k + (battleEditMoves ? ':edit' : '');
     card.style.minHeight = '';
-    _lockH[k] = Math.ceil(card.getBoundingClientRect().height);
+    const h = Math.ceil(card.getBoundingClientRect().height), m = Math.max(_lockH[k2] || 0, h); _lockH[k2] = m;
+    if(m > h) card.style.minHeight = m + 'px';
   });
 }
 { const _rbi0 = renderBattleInner; renderBattleInner = function(){ const r = _rbi0.apply(this, arguments); try { lockBattleBlocks(); } catch(e){} return r; }; }
@@ -11004,6 +11058,8 @@ const LF = {
   obliviousCure: (n, what) => `Oblivious de <b>${n}</b> curou ${what}!`,
   tauntStart: (n) => `<b>${n}</b> caiu na provocação! (Taunt: sem golpes de status)`,
   tauntEnd: (n) => `O Taunt de <b>${n}</b> acabou!`,
+  imprisonStart: n => `<b>${n}</b> selou os golpes que conhece: os oponentes não podem usá-los (Imprison)!`,
+  imprisonBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Imprison!`,
   tauntBlock: (n, mv) => `<b>${n}</b> não pode usar <b>${mv}</b> por causa do Taunt!`,
   disableStart: (n, mv) => `<b>${mv}</b> de <b>${n}</b> foi desativado! (Disable)`,
   disableEnd: (n) => `<b>${n}</b> não está mais sob Disable!`,
@@ -11062,6 +11118,10 @@ const LF = {
   plasma: () => `Uma chuva de íons caiu: golpes Normal viram Electric no resto do turno! (Plasma Fists)`,
   magicRoomStart: () => `Criou uma área bizarra: os itens não fazem efeito (Magic Room, 5 turnos)!`,
   magicRoomEnd: () => `A área bizarra se desfez: os itens voltaram a fazer efeito.`,
+  trickRoomStart: () => `As dimensões foram distorcidas (<b>Trick Room</b>, 5 turnos): os mais lentos agem primeiro!`,
+  trickRoomEnd: () => `As dimensões distorcidas voltaram ao normal (fim do <b>Trick Room</b>).`,
+  tailwindStart: side => `O <b>Tailwind</b> sopra a favor de ${side} (4 turnos): Speed ×2!`,
+  tailwindEnd: side => `O <b>Tailwind</b> de ${side} acabou.`,
   wonderRoomStart: () => `Criou uma área estranha: a Def e a SpD de todos foram trocadas (Wonder Room, 5 turnos)!`,
   wonderRoomEnd: () => `A área estranha se desfez: a Def e a SpD voltaram ao normal.`,
   safeguardUp: side => `Um véu místico (<b>Safeguard</b>) protege o lado de ${side} por 5 turnos!`,
@@ -11310,6 +11370,11 @@ function battleLogHtml(){
 // Beta 87: Mega marcada para o turno => a prévia de dano já usa a forma Mega (como o PD dos golpes, battleLivePD)
 function battlePreviewForAction(side, action, targetIdx){
   const _mp = (action && action.move && !action.move.isStruggle) ? megaPendPrepared(side) : null;
+  if(!_mp && battle._mvOn && action && action.move && !action.move.isStruggle){   /* Beta 118: dentro da prévia da Mega o golpe vem da forma mostrada */
+    const _cp = getSidePrepared(side), _k = normKey(baseMoveNameFromKey(action.move.moveKey || ''));
+    const _m = _cp && (getBattleMoveByKey(_cp, action.move.moveKey) || (_cp.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === _k));
+    if(_m && _m !== action.move) return battlePreviewForActionBase(side, Object.assign({}, action, { move: _m }), targetIdx, null);
+  }
   if(!_mp) return battlePreviewForActionBase(side, action, targetIdx, null);
   const m0 = action.move, mk = normKey(baseMoveNameFromKey(m0.moveKey || ''));
   const mm = getBattleMoveByKey(_mp, m0.moveKey) || (_mp.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === mk);
@@ -11515,12 +11580,36 @@ function topCardMovesHtml(side, c){
   </div>`;
 }
 
+// Beta 118: prévia da Mega — com o botão marcado, TODOS os cards (dos dois lados) mostram o Pokémon como se já fosse Mega:
+//  nome, sprite, habilidade, Stats, tipos e BP dos golpes (Pixilate etc.), dano, PD, RES e Speed. O botão de Mega usa o estado real.
+function megaViewList(){
+  const out = []; if(!battle || !battle.megaPend || battle.finished) return out;
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
+    const to = megaPendTo(sd, i); if(to === null) return;
+    if(!battle._mpCache) battle._mpCache = {};
+    const k = i + '|' + (to || '(base)');
+    if(!(k in battle._mpCache)){ try { battle._mpCache[k] = preparedAsForm(i, to); } catch(e){ battle._mpCache[k] = null; } }
+    if(battle._mpCache[k]) out.push({ i, to, mp: battle._mpCache[k] });
+  }));
+  return out;
+}
+function withMegaView(fn){
+  if(!battle || battle._mvOn) return fn();
+  const L = megaViewList(); if(!L.length) return fn();
+  const P = battle.sharedPrepared; if(!battle.megaOv) battle.megaOv = {};
+  const sv = L.map(x => ({ x, real: P[x.i], had: x.i in battle.megaOv, ov: battle.megaOv[x.i] }));
+  const apply = () => sv.forEach(({ x }) => { P[x.i] = x.mp; if(x.to) battle.megaOv[x.i] = x.mp.realName || x.mp.name; else delete battle.megaOv[x.i]; });
+  const restore = () => sv.forEach(o => { P[o.x.i] = o.real; if(o.had) battle.megaOv[o.x.i] = o.ov; else delete battle.megaOv[o.x.i]; });
+  battle._mvOn = { apply, restore }; apply();
+  try { return fn(); } finally { restore(); battle._mvOn = null; }
+}
+function megaRealDo(fn){ const m = battle && battle._mvOn; if(!m) return fn(); m.restore(); try { return fn(); } finally { m.apply(); } }
 function battleSideCardHtml(side, slot){
   if(battle && battle.format === 'doubles' && slot !== undefined){
     if(battle.sides[side].active[slot] == null) return `<div class="bt-card dbl-empty-card">${monoIcon('pokeball')}<span>sem Pokémon disponível</span></div>`;   // Beta 77: o card continua lá, vazio
-    return dblProject(side, slot, () => withIllusionView(side, battle.sides[side].activePokeIdx, () => battleSideCardInner(side)));   /* Beta 116: Illusion */
+    return withMegaView(() => dblProject(side, slot, () => withIllusionView(side, battle.sides[side].activePokeIdx, () => battleSideCardInner(side))));   /* Beta 116: Illusion; Beta 118: prévia da Mega */
   }
-  return withIllusionView(side, battle.sides[side].activePokeIdx, () => battleSideCardInner(side));   /* Beta 116: Illusion — card da CPU como o imitado */
+  return withMegaView(() => withIllusionView(side, battle.sides[side].activePokeIdx, () => battleSideCardInner(side)));   /* Beta 116: Illusion — card da CPU como o imitado; Beta 118: prévia da Mega */
 }
 function battleSideCardInner(side){
   const s = battle.sides[side];
@@ -12021,6 +12110,10 @@ function renderSetup(){
         <input type="checkbox" id="hideMyLeadChk" ${battleSetup.hideMyLead?'checked':''}>
         🔒 Ocultar minha lead da CPU
       </label>
+      <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);" title="Ligado: ao clicar em Iniciar Batalha a página entra em tela cheia">
+        <input type="checkbox" id="startFsChk" ${battleSetup.startFs !== false ? 'checked' : ''}>
+        Iniciar batalha em tela cheia
+      </label>
       <label style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);">
         <input type="checkbox" id="hideCpuLeadChk" ${battleSetup.hideCpuLead?'checked':''}>
         🔒 Ocultar lead da CPU de mim
@@ -12068,6 +12161,7 @@ function renderSetup(){
   document.getElementById('battleMode').addEventListener('change', (e) => { battleSetup.mode = e.target.value; renderBattle(); });
   document.getElementById('battleCpuLogic').addEventListener('change', (e) => { battleSetup.cpuLogic = e.target.value; });
   document.getElementById('mpLockBattleChk')?.addEventListener('change', (e) => { movepoolLockBattle = e.target.checked; try { localStorage.setItem('pd_mpBattle', movepoolLockBattle ? '1' : '0'); } catch(_){} });   // Beta 76: no menu antes da batalha
+  document.getElementById('startFsChk')?.addEventListener('change', (e) => { battleSetup.startFs = e.target.checked; });   /* Beta 118 */
   document.getElementById('hideMyLeadChk').addEventListener('change', (e) => { battleSetup.hideMyLead = e.target.checked; if(!e.target.checked) battleSetup.hideCpuLead = true; renderBattle(); });
   document.getElementById('hideCpuLeadChk').addEventListener('change', (e) => { battleSetup.hideCpuLead = e.target.checked; if(!e.target.checked) battleSetup.hideMyLead = true; renderBattle(); });
   document.getElementById('infiniteModeSel').addEventListener('change', (e) => { battleSetup.infiniteMode = Number(e.target.value); });
@@ -12111,7 +12205,7 @@ function renderSetup(){
     if(battleSetup.B.length > 0) battleSetup.leadB = battleSetup.B[Math.floor(Math.random() * battleSetup.B.length)];
     renderBattle();
   });
-  document.getElementById('battleStartBtn').addEventListener('click', () => { if(typeof btStart === 'function') btStart(); else initBattle(); });
+  document.getElementById('battleStartBtn').addEventListener('click', () => { if(battleSetup.startFs !== false && !pageFullscreenOn()) togglePageFullscreen(); if(typeof btStart === 'function') btStart(); else initBattle(); });   /* Beta 118: tela cheia ao iniciar (padrão ligado) */
 }
 
 // Em Doubles as duas leads de cada lado nunca podem ser o mesmo Pokémon (mesma regra vale para trocas).
@@ -12439,9 +12533,22 @@ function activateInfinite(side, idx, turnLog){
   turnLog.actions.push({ side, type: 'auto-switch', toName: battle.sharedPrepared[idx].name });
   applyEntryWeather(side, true, true).forEach(ch => turnLog.actions.push({ side, ...ch }));
 }
+// Beta 118 — Modo aleatório: equipe nova => os stages POSITIVOS de quem está em campo voltam a 0 (os negativos ficam);
+//  Trick Room e Tailwind acabam. Tudo aparece no log.
+function infiniteBoostReset(emit){
+  const out = [];
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => withMon(sd, i, () => {
+    const st = battle.sides[sd].stages || {}, up = STAGE_KEYS.filter(k => (st[k] || 0) > 0);
+    if(up.length){ up.forEach(k => { st[k] = 0; }); out.push(`Nova equipe: os stats positivos de <b>${battle.sharedPrepared[i].name}</b> voltaram a 0 (${up.join(', ')}).`); }
+  })));
+  if(battle.trickRoom > 0){ battle.trickRoom = 0; out.push(`Nova equipe: o <b>Trick Room</b> acabou.`); }
+  if(battle.tailwind) ['A','B'].forEach(sd => { if(battle.tailwind[sd] > 0){ battle.tailwind[sd] = 0; out.push(`Nova equipe: o <b>Tailwind</b> de ${sideTitle(sd)} acabou.`); } });
+  if(emit) out.forEach(t => emit(t));
+}
 // Beta 77 — Modo infinito: equipe nova = +1 Mega para ela; as armadilhas (hazards) só duram enquanto a mesma equipe está de pé.
-function infiniteTeamReset(side){
+function infiniteTeamReset(side, emit){
   if(battle.megaUsed) battle.megaUsed[side] = false;
+  infiniteBoostReset(emit);
   ['A','B'].forEach(sd => { const S = battle.sides[sd]; if(S) S.hazards = { spikes: 0, tspikes: 0, sr: 0, web: 0, steel: 0 }; });
 }
 function infiniteRefill(side, N, turnLog, deferLead){
@@ -12449,7 +12556,7 @@ function infiniteRefill(side, N, turnLog, deferLead){
   if(N === 1 && side === 'B'){
     const faintedIdx = S.activePokeIdx;
     const idx = addInfiniteMon(side); if(idx === null) return false;
-    dropMon(side, faintedIdx); infiniteTeamReset(side); activateInfinite(side, idx, turnLog); return true;
+    dropMon(side, faintedIdx); infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t })); activateInfinite(side, idx, turnLog); return true;
   }
   if(S.roster.some(i => S.hp[i] > 0)) return false;
   if(N >= 3) battle.score[other]++;
@@ -12457,7 +12564,7 @@ function infiniteRefill(side, N, turnLog, deferLead){
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(side); if(i !== null) created.push(i); }
   if(!created.length) return false;
   old.forEach(i => dropMon(side, i));
-  infiniteTeamReset(side);
+  infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t }));
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
   if(deferLead && created.length > 1){ turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon! Escolha a lead.` }); return true; }   // jogador escolhe a lead na troca
   activateInfinite(side, created[0], turnLog);
@@ -12910,7 +13017,7 @@ function renderBattleInner(){
       ${battleManual.terrain ? envSelectHtml('terrain') : terrainChip}
       ${(() => { const _ar = auraResolve(); if(_ar.bar) return auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;');
         return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
-      ${_dbl ? dblFieldChips() : ''}
+      ${dblFieldChips()}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
       ${battle.wonderRoom > 0 ? `<div class="env-chip"><span class="env-label">Wonder Room</span><span class="env-value">${battle.wonderRoom}t</span></div>` : ''}
       <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
@@ -14476,7 +14583,7 @@ function resetAllState(){
   moveOrderState = {}; cpuPreviewMove = {}; openStatsPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
   lastMoveClick = null;
   battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
-  battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre', randomOn: battleSetup.randomOn, rnd: battleSetup.rnd };
+  battleSetup = { startFs: battleSetup.startFs, mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre', randomOn: battleSetup.randomOn, rnd: battleSetup.rnd };
 }
 
 const PRESET_TEAMS = [
@@ -14511,7 +14618,7 @@ const PRESET_TEAMS = [
     if(!novos.length){ warnBox.textContent = 'Nenhum Pokémon válido encontrado.'; return; }
     currentPokemons = currentPokemons.filter(p => p && !p.battleOnly).concat(novos);
     battle = null; if(typeof btResetAll === 'function') btResetAll();   // o time mudou: fecha as abas de batalha
-    battleSetup = { mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre', randomOn: battleSetup.randomOn, rnd: battleSetup.rnd };
+    battleSetup = { startFs: battleSetup.startFs, mode: battleSetup.mode, format: battleSetup.format, leadA2: null, leadB2: null, cpuLogic: battleSetup.cpuLogic, A: [], B: [], leadA: null, leadB: null, hideMyLead: battleSetup.hideMyLead, hideCpuLead: battleSetup.hideCpuLead, infiniteMode: battleSetup.infiniteMode, randomA: battleSetup.randomA, randomB: battleSetup.randomB, tier: battleSetup.tier || 'livre', randomOn: battleSetup.randomOn, rnd: battleSetup.rnd };
     warnBox.textContent = '';
     computeAndRender();
   }));
@@ -15242,6 +15349,7 @@ function _dMoveAct(a, order){
   const nm = dNm(sd, idx), mn = m.moveName;
   let note = '';
   if(!a.viaSleepTalk && disableBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.disableBlock(att.name, mn)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
+  if(!a.viaSleepTalk && imprisonBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.imprisonBlock(att.name, mn)); return null; }   /* Beta 118: Imprison */
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.moveKey)){ dLog(LF.healBlockCant(att.name, mn)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
   if(!a.semiAttack && gravityBlocks(m.moveKey)){ dLog(LF.moveFail(att.name, mn, 'bloqueado pela Gravity')); return null; }
   if(a.semiAttack && !S.semis[idx]) return null;   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
@@ -15697,6 +15805,7 @@ function dStatusAct(a){
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.Name)){ dLog(LF.healBlockCant(att.name, m.Name)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
   if(gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
   if(tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
+  if(!a.viaSleepTalk && imprisonBlocks(sd, idx, m.Name)){ dLog(LF.imprisonBlock(att.name, m.Name)); return null; }   /* Beta 118: Imprison */
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
   markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk;
   choiceLockSet(sd, idx, m.Name);
@@ -16188,8 +16297,9 @@ function dStatusAct(a){
     S.hh[al] = true; dLog(`${H}! Vai ajudar <b>${dP(al).name}</b>.`); return null;
   }
   if(mk === 'follow me' || mk === 'rage powder'){ battle.redir[sd] = idx; (battle.redirPowder || (battle.redirPowder = {}))[sd] = mk === 'rage powder'; dLog(`${H}! Atrai a atenção dos oponentes.`); return null; }
-  if(mk === 'trick room'){ if(battle.trickRoom > 0){ battle.trickRoom = 0; dLog(`${H}! A dimensão voltou ao normal.`); } else { battle.trickRoom = 5; dLog(`${H}! A dimensão ficou distorcida (5 turnos).`); } return null; }
-  if(mk === 'tailwind'){ if(battle.tailwind[sd] > 0) return fail('já ativo'); battle.tailwind[sd] = 4; dLog(`${H}! Vento a favor para o time (4 turnos).`); return null; }
+  if(mk === 'trick room'){ dLog(LF.moveText(att.name, m.Name, trickRoomToggle())); return null; }   /* Beta 118: igual ao Singles */
+  if(mk === 'imprison'){ const ip = imprisonApply(sd, idx); if(ip.fail) return fail(ip.fail); dLog(LF.moveText(att.name, m.Name, ip.text)); return null; }   /* Beta 118 */
+  if(mk === 'tailwind'){ const tw = tailwindApply(sd); if(tw.fail) return fail(tw.fail); dLog(LF.moveText(att.name, m.Name, tw.text)); return null; }   /* Beta 118: + Wind Rider / Wind Power */
   if(mk === 'thunder wave' && a.tgt){   // Thunder Wave: ainda sem paralisia; a absorção (e a Lightning Rod) já valem
     let ti = dS(a.tgt.sd).active[a.tgt.slot], ts = a.tgt.sd;
     if(ti != null && dAlive(ts, ti)){ const lr = dLightningRodStatus(sd, idx, m, ts, ti); if(lr != null){ ti = lr; ts = dOpp(sd); }
@@ -16324,8 +16434,6 @@ function dEndTurn(){
   hungerSwitchLines().forEach(t => dLog(t));   // Hunger Switch (Morpeko)
   dTickEnv();
   postStepEffects();
-  if(battle.trickRoom > 0){ battle.trickRoom--; if(battle.trickRoom === 0) dLog('A distorção de Trick Room terminou.'); }
-  ['A','B'].forEach(sd => { if(battle.tailwind[sd] > 0){ battle.tailwind[sd]--; if(battle.tailwind[sd] === 0) dLog(`O Tailwind de ${sd === 'A' ? 'Player 1' : (battle.mode === 'pvc' ? 'CPU' : 'Player 2')} terminou.`); } });
   dTrackFaints();
   dAfterTurn();
 }
@@ -16346,7 +16454,7 @@ function dInfiniteRefill(sd, N){
   const old = [...S.roster], created = [];
   for(let k = 0; k < N; k++){ const i = addInfiniteMon(sd); if(i !== null) created.push(i); }
   if(!created.length) return false;
-  infiniteTeamReset(sd);
+  infiniteTeamReset(sd, t => dLog(t));
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
   if(dHuman(sd)){   // jogador: a nova equipe passa pela tela de seleção (lead / VGC: 4 de 6)
     old.forEach(i => { dropMon(sd, i); }); S.active = [null, null];
@@ -16613,7 +16721,8 @@ function dCanFight(){
 function dblLinesHtml(t){ return (t.lines || []).map(l => String(l).startsWith('<div class="action-line"') ? l : `<div class="action-line">${l}</div>`).join(''); }
 function dblFieldChips(){
   const c = (l, v) => `<div class="env-chip"><span class="env-label">${l}</span><span class="env-value">${v}</span></div>`;
-  return (battle.trickRoom > 0 ? c('Trick Room', battle.trickRoom + 't') : '') + (battle.tailwind.A > 0 ? c('Tailwind A', battle.tailwind.A + 't') : '') + (battle.tailwind.B > 0 ? c('Tailwind B', battle.tailwind.B + 't') : '');
+  const tw = battle.tailwind || {};   /* Beta 118: também no Singles */
+  return (battle.trickRoom > 0 ? c('Trick Room', battle.trickRoom + 't') : '') + (tw.A > 0 ? c('Tailwind A', tw.A + 't') : '') + (tw.B > 0 ? c('Tailwind B', tw.B + 't') : '');
 }
 // Escolha de alvo (única peça que o Singles não tem: em Doubles existem 2 inimigos e 1 aliado possíveis).
 function dblExtraHtml(side, slot){
@@ -17128,6 +17237,69 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 118
+Mudanças em relação à Beta 117
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. TELA
+========================================================================
+  - O card do Pokémon NUNCA diminui de tamanho, em nenhum estado
+    (golpe escolhido, tela de alvos, confirmado, troca, animação do
+    turno, nocaute, escolha do substituto...). Ele fica com a maior
+    altura que já teve. Única exceção: a tela de escolha dos leads.
+  - Doubles, tela de alvos: o botão Voltar ficou bem mais largo
+    (63 → 150px) e um pouco mais alto (14 → 22px). Os cards de alvo
+    subiram 8px para caber, com o mesmo tamanho. O bloco não mudou.
+  - Botão Mega Evoluir: ao clicar, TODOS os cards já mostram o
+    Pokémon como Mega (habilidade nova, tipo dos golpes, dano
+    estimado, PD, RES). Ex.: o Hyper Voice da Altaria vira Fairy
+    (Pixilate). A barra de Stats também mostra os stats da Mega.
+  - Menu da batalha: nova opção "Iniciar batalha em tela cheia",
+    ligada por padrão.
+  - Novos ícones: Imprison, Soak e Magic Powder. Forest's Curse,
+    Trick-or-Treat, Soak, Magic Powder e Imprison agora aparecem na
+    lista longa de condições do Pokémon.
+
+========================================================================
+2. GOLPES
+========================================================================
+  - Trick Room (Singles e Doubles): 5 turnos, os mais lentos agem
+    primeiro. Usar de novo com ele ativo desfaz o efeito.
+  - Tailwind (Singles e Doubles): 4 turnos, Speed ×2 para o lado.
+    Wind Rider ganha Atk +1 e Wind Power fica carregado.
+  - Imprison: os oponentes não podem usar golpes que o usuário também
+    conhece (não gasta PP). Usar de novo falha.
+  - Role Play (Gen V+): ignora precisão, exceto contra alvo
+    semi-invulnerável (Fly, Dig...). Passa pelo Protect, Detect e
+    Spiky Shield; falha contra Crafty Shield. Falha com as listas de
+    habilidades do alvo e do usuário que você passou (Gulp Missile
+    incluída; Commander incluída no usuário) e quando as duas
+    habilidades são iguais. O log mostra a habilidade anterior. A
+    Illusion do usuário some e a forma do Forecast volta ao normal.
+    Diferença do Showdown: ele também falha com As One, Embody
+    Aspect, Hunger Switch, Poison Puppeteer, Tera Shell, Tera Shift e
+    Teraform Zero (não estavam na sua lista; mantive como no
+    Showdown).
+
+========================================================================
+3. MODO ALEATÓRIO
+========================================================================
+  - Sempre que uma nova equipe é gerada: os stages positivos voltam a
+    0 e os negativos ficam; Trick Room e Tailwind acabam. O log mostra
+    tudo isso ("Nova equipe: ...").
+
+========================================================================
+4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
+========================================================================
+  Haze, Spite, Copycat, Guard/Power Swap, Guard/Power Split,
+  Speed Swap, Power Trick, Quash, Instruct, Lock-On, Spicy Extract,
+  Swallow, Magnetic Flux e Fling.
 
 ########################################################################
 CALCULADORA PD — BETA 117

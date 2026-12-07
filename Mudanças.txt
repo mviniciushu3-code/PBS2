@@ -2,6 +2,69 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 118
+Mudanças em relação à Beta 117
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. TELA
+========================================================================
+  - O card do Pokémon NUNCA diminui de tamanho, em nenhum estado
+    (golpe escolhido, tela de alvos, confirmado, troca, animação do
+    turno, nocaute, escolha do substituto...). Ele fica com a maior
+    altura que já teve. Única exceção: a tela de escolha dos leads.
+  - Doubles, tela de alvos: o botão Voltar ficou bem mais largo
+    (63 → 150px) e um pouco mais alto (14 → 22px). Os cards de alvo
+    subiram 8px para caber, com o mesmo tamanho. O bloco não mudou.
+  - Botão Mega Evoluir: ao clicar, TODOS os cards já mostram o
+    Pokémon como Mega (habilidade nova, tipo dos golpes, dano
+    estimado, PD, RES). Ex.: o Hyper Voice da Altaria vira Fairy
+    (Pixilate). A barra de Stats também mostra os stats da Mega.
+  - Menu da batalha: nova opção "Iniciar batalha em tela cheia",
+    ligada por padrão.
+  - Novos ícones: Imprison, Soak e Magic Powder. Forest's Curse,
+    Trick-or-Treat, Soak, Magic Powder e Imprison agora aparecem na
+    lista longa de condições do Pokémon.
+
+========================================================================
+2. GOLPES
+========================================================================
+  - Trick Room (Singles e Doubles): 5 turnos, os mais lentos agem
+    primeiro. Usar de novo com ele ativo desfaz o efeito.
+  - Tailwind (Singles e Doubles): 4 turnos, Speed ×2 para o lado.
+    Wind Rider ganha Atk +1 e Wind Power fica carregado.
+  - Imprison: os oponentes não podem usar golpes que o usuário também
+    conhece (não gasta PP). Usar de novo falha.
+  - Role Play (Gen V+): ignora precisão, exceto contra alvo
+    semi-invulnerável (Fly, Dig...). Passa pelo Protect, Detect e
+    Spiky Shield; falha contra Crafty Shield. Falha com as listas de
+    habilidades do alvo e do usuário que você passou (Gulp Missile
+    incluída; Commander incluída no usuário) e quando as duas
+    habilidades são iguais. O log mostra a habilidade anterior. A
+    Illusion do usuário some e a forma do Forecast volta ao normal.
+    Diferença do Showdown: ele também falha com As One, Embody
+    Aspect, Hunger Switch, Poison Puppeteer, Tera Shell, Tera Shift e
+    Teraform Zero (não estavam na sua lista; mantive como no
+    Showdown).
+
+========================================================================
+3. MODO ALEATÓRIO
+========================================================================
+  - Sempre que uma nova equipe é gerada: os stages positivos voltam a
+    0 e os negativos ficam; Trick Room e Tailwind acabam. O log mostra
+    tudo isso ("Nova equipe: ...").
+
+========================================================================
+4. AINDA NÃO FAZEM NADA NA BATALHA (próximas versões)
+========================================================================
+  Haze, Spite, Copycat, Guard/Power Swap, Guard/Power Split,
+  Speed Swap, Power Trick, Quash, Instruct, Lock-On, Spicy Extract,
+  Swallow, Magnetic Flux e Fling.
+
+########################################################################
 CALCULADORA PD — BETA 117
 Mudanças em relação à Beta 116
 ########################################################################
