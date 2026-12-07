@@ -2,6 +2,76 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 122
+Mudanças em relação à Beta 121
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 121).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. TELA
+========================================================================
+  - Removida a regra da Beta 121 de "o card nunca diminui" (ela deixava
+    os cards maiores). Voltou o comportamento da Beta 117: só o card
+    nocauteado mantém a altura que tinha.
+  - Modo Arceus: depois de desligar, ou depois de excluir os golpes
+    adicionados, o bloco dos golpes volta exatamente ao tamanho
+    original (antes ficava esticado).
+  - Cards de golpe mais baixos: 84 → 72px de altura.
+  - Doubles, tela de alvos: o Voltar ficou mais alto (22 → 32px) e
+    mais estreito (150 → 104px). O bloco dos golpes acaba logo abaixo
+    do Voltar. A tela de alvos ocupa sempre o mesmo espaço do bloco dos
+    golpes: nomes longos não aumentam mais o card (antes às vezes
+    crescia 8px e ficava assim).
+  - Botão Mega Evoluir: o nome, o sprite e os ícones de condição do
+    card NÃO mudam mais (continuam os do Pokémon real até ele
+    evoluir de fato). Habilidade, golpes, dano, PD e RES continuam
+    mostrando a Mega.
+  - Barra de Aura desligada (Off): a aura no topo da log agora só
+    mostra o valor, sem poder editar. Para editar, ligue a Barra de
+    Aura no Modo Arceus.
+  - Tela cheia no PC: o computador não é mais confundido com celular
+    (só aparelho de toque com tela pequena). Assim o zoom não fica
+    preso num ponto. No celular com layout de PC, a pinça agora
+    permite arrastar a tela para os lados.
+  - Segurar o card do golpe no PC: testado e abrindo o detalhe. O
+    erro provavelmente vinha da escala errada da tela cheia (corrigida
+    acima).
+
+========================================================================
+2. ROLE PLAY
+========================================================================
+  - Conferido regra por regra (listas de habilidades que não podem
+    ser copiadas ou trocadas, proteção, Crafty Shield, semi-invulnerável,
+    habilidades iguais, Forecast, Illusion). Nada faltando.
+
+========================================================================
+3. MAGIC BOUNCE
+========================================================================
+  - O golpe refletido testa a precisão de novo, normalmente (antes
+    acertava sempre). Ex.: Hypnosis refletido pode errar.
+  - O reflexo acontece ANTES do teste de precisão do golpe original.
+  - Reflete mesmo quando quem tem Magic Bounce seria imune (ex.: Sleep
+    Powder em Pokémon Grass com Magic Bounce é refletido).
+  - Não ativa se quem tem Magic Bounce se protegeu, ou se está
+    semi-invulnerável (Fly, Dig...), inclusive contra Spikes e outras
+    armadilhas.
+  - Armadilhas: só um Magic Bounce ativa por lado.
+  - Golpes em área (ex.: String Shot, Growl): afetam normalmente quem
+    não tem Magic Bounce, e cada um com Magic Bounce reflete
+    separadamente.
+  - Parting Shot refletido: quem usou perde os stats e quem tem Magic
+    Bounce é que sai de campo.
+  - Mold Breaker, Teravolt, Turboblaze e Mycelium Might impedem o
+    reflexo.
+  - Golpes copiados pelo Dancer também podem ser refletidos.
+  - Strength Sap refletido cura quem tem Magic Bounce pelo Ataque de
+    quem usou; Spicy Extract é refletido.
+  - Não existe Magic Coat nem Instruct na calculadora, então essas
+    partes da regra não se aplicam.
+
+########################################################################
 CALCULADORA PD — BETA 121
 Mudanças em relação à Beta 120
 ########################################################################
