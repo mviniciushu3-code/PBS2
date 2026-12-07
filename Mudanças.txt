@@ -2,6 +2,19 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 117
+Mudanças em relação à Beta 116
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Chilly Reception (conferido no código do Showdown; o mod Champions
+    não muda este golpe): se a neve não puder começar (já está nevando
+    ou clima extremo) E não houver ninguém no banco para trocar, o golpe
+    agora FALHA ("mas falhou!"). Antes aparecia como usado. Conta como
+    falha para Stomping Tantrum / Temper Flare. Singles e Doubles.
+
+########################################################################
 CALCULADORA PD — BETA 116
 Mudanças em relação à Beta 115
 ########################################################################

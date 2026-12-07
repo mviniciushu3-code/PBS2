@@ -1159,7 +1159,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 116; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 117; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -8921,6 +8921,7 @@ function _executeAction(action, ordered, actionIdx){
     }
     if(moveNameKey === 'chilly reception'){   // Beta 115: neve (5 turnos; 8 com Icy Rock) e o usuário troca — mesmo se já estava nevando
       const _ok = setBattleWeather('snow', action.side, battle.turn); if(_ok) refreshBattlePrepared();
+      if(!_ok && !getAvailableSwitchTargets(action.side).length) return _failS(weatherMoveFailReason());   /* Beta 117: sem neve nova e sem troca => falha (Showdown) */
       const _res = _ok ? { side: action.side, type: 'weather-change', name: attacker.name, weather: 'snow' } : _txtS('(' + weatherMoveFailReason() + ')');
       if(getAvailableSwitchTargets(action.side).length) _res.pivot = { passStages: false, passSub: false, via: 'Chilly Reception' };
       return _res;
@@ -16175,6 +16176,7 @@ function dStatusAct(a){
   }
   if(mk === 'chilly reception'){   // Beta 115: neve e troca (mesmo se já estava nevando; sem banco: só a neve)
     if(dWith(sd, idx, () => setBattleWeather('snow', sd, battle.turn))){ refreshBattlePrepared(); dLog(LF.weatherChange(att.name, 'snow')); }
+    else if(!dBench(sd).length) return fail(weatherMoveFailReason());   /* Beta 117: sem neve nova e sem troca => falha (Showdown) */
     else dLog(LF.moveText(att.name, m.Name, '(' + weatherMoveFailReason() + ')'));
     return dBench(sd).length ? { pivot: { pass: false, via: 'Chilly Reception' } } : null;
   }
@@ -17126,6 +17128,19 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 117
+Mudanças em relação à Beta 116
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 70).
+
+  - Chilly Reception (conferido no código do Showdown; o mod Champions
+    não muda este golpe): se a neve não puder começar (já está nevando
+    ou clima extremo) E não houver ninguém no banco para trocar, o golpe
+    agora FALHA ("mas falhou!"). Antes aparecia como usado. Conta como
+    falha para Stomping Tantrum / Temper Flare. Singles e Doubles.
 
 ########################################################################
 CALCULADORA PD — BETA 116
