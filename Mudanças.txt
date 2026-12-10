@@ -2,6 +2,33 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 128
+Mudanças em relação à Beta 127
+########################################################################
+
+A aba Calculadora NÃO mudou. Correção da Batalha (Doubles).
+
+========================================================================
+1. ADRENALINE ORB + SYMBIOSIS (correção da Beta 127)
+========================================================================
+  - A Symbiosis já existia desde a Beta 124. Na Beta 127 as notas
+    diziam por engano que ela não estava implementada.
+  - Faltava a ordem da regra: quando o Intimidate faz mais de um
+    Pokémon consumir a Adrenaline Orb, TODOS consomem a sua Orb
+    primeiro e só DEPOIS a Symbiosis passa o item. Antes, a Symbiosis
+    ficava na fila e só passava o item depois da próxima ação.
+  - Agora a Symbiosis passa o item logo depois do Intimidate, na mesma
+    entrada, e também depois de White Herb consumida pelo Intimidate.
+  - Exemplos testados (Doubles):
+      * Snorlax (Symbiosis, Leftovers) + Kingler (Hyper Cutter,
+        Adrenaline Orb), Intimidate do Gyarados: Kingler consome a Orb
+        (Spe +1) e em seguida o Snorlax passa a Leftovers para ele.
+      * Snorlax (Symbiosis, Adrenaline Orb) + Kingler (Adrenaline Orb):
+        os dois consomem a Orb (Spe +1 cada); o Snorlax não tem mais
+        item para passar, então a Symbiosis não ativa.
+  - Mist (golpe) continua não existindo na batalha.
+
+########################################################################
 CALCULADORA PD — BETA 127
 Mudanças em relação à Beta 126
 ########################################################################

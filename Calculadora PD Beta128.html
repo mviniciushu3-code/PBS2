@@ -1183,7 +1183,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 127; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 128; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -4377,6 +4377,7 @@ function adrenalineOrbLine(o, j, atkRes, tn){
 }
 function intimidateLines(sd, idx){
   const user = battle.sharedPrepared[idx], o = sd === 'A' ? 'B' : 'A', out = [], un = `<b>${user.name}</b>`;
+  const _symPrev = battle._symQ || []; battle._symQ = [];   // Beta 127: Symbiosis só depois que TODOS consumiram a Adrenaline Orb / White Herb
   for(const j of fieldMons(o)){
     const t = battle.sharedPrepared[j]; if(!t) continue;
     const tn = `<b>${t.name}</b>`, ab = normKey(t.ability || '');
@@ -4401,6 +4402,7 @@ function intimidateLines(sd, idx){
       }
     });
   }
+  const _symL = symbiosisFlush(); battle._symQ = _symPrev.concat(battle._symQ || []); _symL.forEach(s => out.push(s));   // Beta 127
   return out;
 }
 // Efeitos de ENTRADA da habilidade (ao entrar ou ao ganhar a habilidade por Trace): clima, terreno e Intimidate.
@@ -18192,6 +18194,33 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 128
+Mudanças em relação à Beta 127
+########################################################################
+
+A aba Calculadora NÃO mudou. Correção da Batalha (Doubles).
+
+========================================================================
+1. ADRENALINE ORB + SYMBIOSIS (correção da Beta 127)
+========================================================================
+  - A Symbiosis já existia desde a Beta 124. Na Beta 127 as notas
+    diziam por engano que ela não estava implementada.
+  - Faltava a ordem da regra: quando o Intimidate faz mais de um
+    Pokémon consumir a Adrenaline Orb, TODOS consomem a sua Orb
+    primeiro e só DEPOIS a Symbiosis passa o item. Antes, a Symbiosis
+    ficava na fila e só passava o item depois da próxima ação.
+  - Agora a Symbiosis passa o item logo depois do Intimidate, na mesma
+    entrada, e também depois de White Herb consumida pelo Intimidate.
+  - Exemplos testados (Doubles):
+      * Snorlax (Symbiosis, Leftovers) + Kingler (Hyper Cutter,
+        Adrenaline Orb), Intimidate do Gyarados: Kingler consome a Orb
+        (Spe +1) e em seguida o Snorlax passa a Leftovers para ele.
+      * Snorlax (Symbiosis, Adrenaline Orb) + Kingler (Adrenaline Orb):
+        os dois consomem a Orb (Spe +1 cada); o Snorlax não tem mais
+        item para passar, então a Symbiosis não ativa.
+  - Mist (golpe) continua não existindo na batalha.
 
 ########################################################################
 CALCULADORA PD — BETA 127
