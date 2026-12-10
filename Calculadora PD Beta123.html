@@ -1165,7 +1165,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 122; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 123; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -6541,8 +6541,20 @@ function abilityTypeImmunity(attacker, defender, moveType, moveKey){
 //    (dano > 0 no Pokémon; acertar o substituto não conta) — Showdown: pokemon.attackedBy (p.source === target, damage > 0, thisTurn).
 //  Os BP Mods da Calculadora (bpMods) continuam valendo; o Technician só vale com BP base ≤ 60 (Showdown: onBasePower).
 const REVENGE_MOVES = new Set(['avalanche', 'revenge']);
+/* Beta 123 — FOCUS PUNCH (Showdown moves.ts focuspunch, Gen V+; o mod Champions não muda):
+   · Começo do turno (depois das trocas e da Mega, antes dos golpes): "X está se concentrando!" (priorityChargeCallback).
+   · Se um golpe de DANO (de qualquer um, até do aliado) causar dano no próprio Pokémon antes de ele agir, ele perde a concentração:
+     "X perdeu a concentração e não conseguiu se mover!" — sem gastar PP e sem virar o último golpe (Encore etc.). Golpe de status,
+     dano no substituto e dano de confusão não contam.
+   · Enquanto se concentra não pode ser flinchado (onTryAddVolatile flinch).
+   · Encore que obriga o Focus Punch quando outro golpe foi escolhido: sem a mensagem e nunca perde a concentração. */
+function isFocusPunchAct(a){ return !!a && a.type === 'move' && !a.semiAttack && !a.viaDancer && !a._encoreSwap && !!a.move && normKey(baseMoveNameFromKey(a.move.moveKey || '')) === 'focus punch'; }
+function focusPunchStart(sd, idx){ volOf(sd, idx).focusPunch = { turn: battle.turn, lost: false }; return LF.focusStart(battle.sharedPrepared[idx].name); }
+function focusPunchOn(sd, idx){ const f = volPeek(sd, idx).focusPunch; return !!f && f.turn === battle.turn; }
+function focusPunchLost(sd, idx){ const f = volPeek(sd, idx).focusPunch; return !!f && f.turn === battle.turn && f.lost; }
 function battleHitRecord(srcSd, srcIdx, tSd, tIdx){
   if(!battle) return;
+  { const _fp = volPeek(tSd, tIdx).focusPunch; if(_fp && _fp.turn === battle.turn) _fp.lost = true; }   /* Beta 123: Focus Punch perde a concentração */
   if(!battle.hitLog || battle.hitLog.turn !== battle.turn) battle.hitLog = { turn: battle.turn, list: [] };
   battle.hitLog.list.push({ srcSd, srcIdx, tSd, tIdx });
 }
@@ -7292,10 +7304,21 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     baseVal, steps, allSteps, weatherMult: d.weatherMult, isCrit, roll, stab: d.stabMult, t1, t2, t3, burned, multi: d.multiHits, damage: Math.max(0, val) };
   return { damage: Math.max(0, val), typeEff: t1 * t2 * t3, calc };
 }
+/* Beta 123: prévia de dano com crítico GARANTIDO (Flower Trick, Frost Breath, Storm Throw, Surging Strikes, Wicked Blow, Zippy Zap),
+   igual à execução (rollCrit): não vale se o alvo tem Battle Armor / Shell Armor e quem ataca não ignora a habilidade (Mold Breaker,
+   Teravolt, Turboblaze); com Neutralizing Gas em campo a habilidade do alvo já está anulada. Crítico desligado na barra: sem crítico. */
+function previewSureCrit(attacker, defender, moveResult){
+  if(!battleCritEnabled || !moveResult || moveResult.isStruggle) return false;
+  const mk = normKey(baseMoveNameFromKey(moveResult.moveKey || ''));
+  if(!CRITICO_PADRAO_MOVES.has(mk) || DIRECT_DAMAGE_MOVES.has(mk)) return false;
+  if(defender && ['battle armor','shell armor'].includes(normKey(defender.ability || '')) && !attackerIgnoresAbility(attacker)) return false;
+  return true;
+}
 function estimateDamageRange(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
+  const _cr = previewSureCrit(attacker, defender, moveResult);
   return {
-    min: computeBattleDamage(attacker, defender, moveResult, 0.85, false, atkStages, defStages, overrideBP, atkStatus).damage,
-    max: computeBattleDamage(attacker, defender, moveResult, 1.0, false, atkStages, defStages, overrideBP, atkStatus).damage,
+    min: computeBattleDamage(attacker, defender, moveResult, 0.85, _cr, atkStages, defStages, overrideBP, atkStatus).damage,
+    max: computeBattleDamage(attacker, defender, moveResult, 1.0, _cr, atkStages, defStages, overrideBP, atkStatus).damage,
   };
 }
 // ===== Beta 95: PRÉVIA de dano (Dano estimado / % dos golpes) com multistrike igual à Batalha =====
@@ -7315,13 +7338,13 @@ function multiHitPlan(attacker, moveResult){
   return counts ? { counts, tri } : null;
 }
 function battleDamageSpread(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
-  const plan = multiHitPlan(attacker, moveResult);
+  const plan = multiHitPlan(attacker, moveResult), _cr = previewSureCrit(attacker, defender, moveResult);   /* Beta 123: crítico garantido */
   if(!plan){
-    const rolls = ROLL_MULTS.map(m => computeBattleDamage(attacker, defender, moveResult, m, false, atkStages, defStages, overrideBP, atkStatus).damage);
+    const rolls = ROLL_MULTS.map(m => computeBattleDamage(attacker, defender, moveResult, m, _cr, atkStages, defStages, overrideBP, atkStatus).damage);
     return { min: Math.min(...rolls), max: Math.max(...rolls), rolls, dist: null, hits: null };
   }
   const d = moveResult.detail || {}, kmin = Math.min(...plan.counts.map(c => c[0])), kmax = Math.max(...plan.counts.map(c => c[0]));
-  const hitRolls = h => ROLL_MULTS.map(m => computeBattleDamage(attacker, defender, moveResult, m, false, atkStages, defStages,
+  const hitRolls = h => ROLL_MULTS.map(m => computeBattleDamage(attacker, defender, moveResult, m, _cr, atkStages, defStages,
     plan.tri ? calcBpFinal(plan.tri[h], d.bpMods || []) : overrideBP, atkStatus, true).damage);
   const per = []; const r0 = hitRolls(0);
   for(let h = 0; h < kmax; h++) per.push(plan.tri && h > 0 ? hitRolls(h) : r0);
@@ -8583,6 +8606,7 @@ function singlesFlinchOK(ordered, actionIdx, defSide){
   if(!ordered || actionIdx == null) return false;
   const pos = ordered.findIndex(a => a.side === defSide); if(pos < 0 || pos <= actionIdx) return false;
   const a = ordered[pos]; if(!(a.type === 'move' || a.type === 'status-move')) return false;
+  if(focusPunchOn(defSide, battle.sides[defSide].activePokeIdx)) return false;   /* Beta 123: concentrado (Focus Punch) não flincha */
   return a.pokeIdx === undefined || a.pokeIdx === battle.sides[defSide].activePokeIdx;
 }
 // Inner Focus (Showdown abilities.ts innerfocus: onTryAddVolatile flinch => null; breakable): não hesita.
@@ -8604,6 +8628,7 @@ function kingsRockChance(att, sd, idx, info, mk, def){
   return normKey(att.ability || '') === 'serene grace' ? 20 : 10;
 }
 function dFlinchOK(tSd, tIdx){
+  if(focusPunchOn(tSd, tIdx)) return false;   /* Beta 123: concentrado (Focus Punch) não flincha */
   const ord = (D.ctx && D.ctx.order) || [];
   return ord.some(z => z.side === tSd && z.idx === tIdx && !z.done && (z.type === 'move' || z.type === 'status-move') && dS(tSd).active[z.slot] === tIdx);
 }
@@ -10274,7 +10299,7 @@ function resolveBattleTurn(){
   // Encore: quem está sob Encore só usa o golpe do Encore (Struggle se ele estiver bloqueado)
   { const _mkOf = x => normKey(baseMoveNameFromKey((x.move && (x.move.moveKey || x.move.Name)) || ''));
     actions.forEach((a, k) => { if((a.type !== 'move' && a.type !== 'status-move') || a.semiAttack || a.noPP) return;
-      const f = encoreForcedAction(a.side); if(f && _mkOf(f) !== _mkOf(a)) actions[k] = Object.assign({}, a, { type: f.type, move: f.move, priority: f.priority, pranksterBoosted: f.pranksterBoosted }); }); }
+      const f = encoreForcedAction(a.side); if(f && _mkOf(f) !== _mkOf(a)) actions[k] = Object.assign({}, a, { _encoreSwap: true, type: f.type, move: f.move, priority: f.priority, pranksterBoosted: f.pranksterBoosted }); }); }
   // Beta 98: rede de segurança — golpe escolhido sem PP/bloqueado e nenhum outro golpe utilizável => Struggle
   actions.forEach((a, k) => { if((a.type !== 'move' && a.type !== 'status-move') || a.semiAttack || a.noPP || (a.move && a.move.isStruggle)) return;
     const p = getSidePrepared(a.side); if(p && p.struggle && sideHasNoPP(a.side)){ const st = buildAction(a.side, 'move', p.struggle.moveKey); if(st) actions[k] = st; } });
@@ -10306,6 +10331,13 @@ function runTurn(ctx, startIdx){
         ordered.splice(actIdx, _rest.length, ...determineActionOrder(_rest));
         actIdx--; continue;
       }
+    }
+    // Beta 123: Focus Punch — "está se concentrando!" depois das trocas e da Mega, antes do 1º golpe (Showdown priorityChargeMove)
+    if(!ctx.focusDone && action.type !== 'switch'){
+      ctx.focusDone = true;
+      ordered.slice(actIdx).forEach(a => { if(!isFocusPunchAct(a)) return; const S = battle.sides[a.side];
+        if(S.activePokeIdx !== actionTargets[a.side] || !(S.hp[S.activePokeIdx] > 0)) return;
+        turnLog.actions.push({ side: a.side, type: 'note', text: focusPunchStart(a.side, S.activePokeIdx) }); });
     }
     // Beta 75 — ordem dinâmica (Gen 8+; Showdown battle.ts go(): updateSpeed() + queue.sort() antes de cada golpe):
     //  a velocidade ATUAL (Icy Wind, Tailwind, paralisia, Mega...) reordena as ações que faltam; prioridade não muda.
@@ -10412,6 +10444,12 @@ function runTurn(ctx, startIdx){
           s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, activeIdx, action.move);
           continue;
         }
+      }
+      // Beta 123: Focus Punch — tomou dano de golpe antes de agir: perde a concentração (sem PP, não vira o último golpe)
+      if(isFocusPunchAct(action) && focusPunchLost(action.side, activeIdx)){
+        turnLog.actions.push({ side: action.side, type: 'note', text: LF.focusLost(activePoke.name) });
+        chargeAfterAction(action.side, activeIdx, action, false);
+        continue;
       }
     }
 
@@ -10757,6 +10795,29 @@ function pickCpuLead(shared, aLeadIdx, validB, validA){
   return best;
 }
 
+/* Beta 123 — Modo infinito: lead da CPU nas equipes novas (2ª em diante) com a mesma lógica da lead inicial (pickCpuLead).
+   Difícil: melhor matchup contra os Pokémon do oponente que estão em campo (HP e stages atuais); sem nenhum vivo em campo
+   (nocaute duplo), escolhe às cegas contra a equipe viva do oponente (cpuBlindTeamScore). Aleatória: sorteio. Outras: a 1ª. */
+function cpuInfiniteLeadPick(sd, pool){
+  if(!pool.length) return null;
+  const logic = battleSetup.cpuLogic;
+  if(logic === 'random') return pool[Math.floor(Math.random() * pool.length)];
+  if(logic !== 'hard') return pool[0];
+  const sh = battle.sharedPrepared, o = sd === 'A' ? 'B' : 'A', O = battle.sides[o], dbl = battle.format === 'doubles';
+  const zero = {Atk:0,Def:0,SpA:0,SpD:0,Spe:0,Acc:0,Eva:0};
+  const field = (dbl ? (O.active || []) : [O.activePokeIdx]).filter(i => i != null && O.hp[i] > 0 && sh[i]);
+  const stOf = i => (dbl ? (O.stg && O.stg[i]) : O.stages) || zero;
+  const blind = (O.roster || []).filter(i => O.hp[i] > 0 && sh[i]).map(i => ({ p: sh[i], hp: O.hp[i] }));
+  let best = pool[0], bestSc = -Infinity;
+  for(const idx of pool){
+    const p = sh[idx]; if(!p) continue;
+    const sc = field.length
+      ? field.reduce((t, i) => t + matchupScore(p, p.hpMax, p.hpMax, sh[i], O.hp[i], sh[i].hpMax, zero, stOf(i), battleHideMyMoves ? [] : undefined), 0) / field.length
+      : cpuBlindTeamScore(p, p.hpMax, blind);
+    if(sc > bestSc){ bestSc = sc; best = idx; }
+  }
+  return best;
+}
 // Modo Infinito: só funciona vs CPU e com alguma equipe aleatória marcada (minha ou da CPU)
 function infiniteAllowed(){ return battleSetup.mode === 'pvc' && !!(battleSetup.randomA || battleSetup.randomB); }
 function effInfiniteMode(){ return infiniteAllowed() ? (Number(battleSetup.infiniteMode) || 0) : 0; }
@@ -11080,9 +11141,13 @@ function battleCalcLogHtml(){
   }).join('');
 }
 
+/* Beta 123: o ⚡ do banco vale SEMPRE (antes só na tela de substituição depois de um nocaute): no banco normal (Trocar Pokémon /
+   Time do Oponente) e na substituição. Speed do reserva = a que ele teria ao entrar (getEffectiveSpeed: habilidade, paralisia,
+   Tailwind; sem stages). Singles: mais rápido que o Pokémon do adversário em campo (Trick Room inverte). Doubles: mais rápido
+   que TODOS em campo (regra de antes). */
 function benchFasterThanOpp(side, idx){
-  const aw = battle.awaitingReplacement;
-  if(!aw || !aw[side]) return false;
+  if(!battle || battle.finished) return false;
+  const aw = battle.awaitingReplacement || {};
   if(battle.format === 'doubles'){
     // Doubles: ⚡ só se o reserva for mais rápido que TODOS os Pokémon em campo (Trick Room inverte).
     const mine = getEffectiveSpeed(side, idx), sp = [];
@@ -11091,11 +11156,12 @@ function benchFasterThanOpp(side, idx){
     return battle.trickRoom > 0 ? sp.every(v => mine < v) : sp.every(v => mine > v);
   }
   const oppSide = side === 'A' ? 'B' : 'A';
-  if(aw[oppSide] || battle.cpuWaiting) return false;            // os dois escolhem ao mesmo tempo
+  if(aw[side] && (aw[oppSide] || battle.cpuWaiting)) return false;            // os dois escolhem ao mesmo tempo
   const os = battle.sides[oppSide];
   if(os.hp[os.activePokeIdx] <= 0 || !battle.sharedPrepared[os.activePokeIdx]) return false;
   if(battle.mode === 'pvc' && oppSide === 'B' && battleHideCpuMoves) { /* speed continua visível no card da CPU */ }
-  return getEffectiveSpeed(side, idx) > withIllusionView(oppSide, os.activePokeIdx, () => getEffectiveSpeed(oppSide, os.activePokeIdx));   /* Beta 116: Illusion */
+  const _me = getEffectiveSpeed(side, idx), _op = withIllusionView(oppSide, os.activePokeIdx, () => getEffectiveSpeed(oppSide, os.activePokeIdx));   /* Beta 116: Illusion */
+  return battle.trickRoom > 0 ? _me < _op : _me > _op;   /* Beta 123: Trick Room inverte (igual ao raio do card) */
 }
 function battleAllMoveNames(){
   const set = new Set();
@@ -11259,6 +11325,8 @@ const LF = {
   thawByMove: n => `<b>${n}</b> descongelou pelo calor do move!`,
   stillFrozen: n => `<b>${n}</b> está congelado e não pode agir.`,
   paraSkip: n => `<b>${n}</b> está paralisado e não pode agir!`,
+  focusStart: n => `<b>${n}</b> está se concentrando!`,   /* Beta 123: Focus Punch */
+  focusLost: n => `<b>${n}</b> perdeu a concentração e não conseguiu se mover!`,
   semiCharge: (n, mv, kind, boost) => (kind === 'charge'
     ? `<b>${n}</b> usou <b>${mv}</b>! ${n} ${SEMI_CHARGE_TEXT[normKey(mv)] || SEMI_TEXT.charge}.`
     : `<b>${n}</b> usou <b>${mv}</b>! ${n} ${SEMI_TEXT[kind] || 'está se preparando'} (invulnerável).`) + (boost ? ` ${n}: ${boost}.` : ''),
@@ -11279,6 +11347,7 @@ const LF = {
     return `<b>${n}</b> usou <b>${mv || 'Protect'}</b>! ${T[normKey(mv || 'protect')] || 'Está protegido.'}`;
   },
   hazardSet: (n, mv, txt) => `<b>${n}</b> usou <b>${mv}</b>! ${txt}`,
+  infHazardReset: (side, list) => `Nova equipe: as armadilhas do lado de <b>${side}</b> sumiram (${list}).`,   /* Beta 123: modo infinito */
   moveText: (n, mv, txt) => `<b>${n}</b> usou <b>${mv}</b>! ${txt}`,
   heal: a => `<b>${a.name}</b> recuperou <span style="color:var(--mint);">${a.heal} HP</span> por ${a.label}! (${a.hpAfter}/${a.hpMax})`,
   gravityEnd: () => 'A gravidade voltou ao normal.',
@@ -11843,7 +11912,7 @@ function battleSideCardInner(side){
       </button>`;
       const sel = can && action && action.type === 'switch' && action.targetIdx === i;
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
-      return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>
+      return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>${benchFasterThanOpp(side, i) ? '<span class="bench-fast" title="Mais rápido">⚡︎</span>' : ''}
         <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
@@ -12732,7 +12801,13 @@ function infiniteBoostReset(emit){
 function infiniteTeamReset(side, emit){
   if(battle.megaUsed) battle.megaUsed[side] = false;
   infiniteBoostReset(emit);
-  ['A','B'].forEach(sd => { const S = battle.sides[sd]; if(S) S.hazards = { spikes: 0, tspikes: 0, sr: 0, web: 0, steel: 0 }; });
+  /* Beta 123: só as armadilhas do lado que PERDEU (o que ganhou a equipe nova) somem; as do outro lado ficam. Aparece no log. */
+  const S = battle.sides[side];
+  if(S){
+    const hz = S.hazards || {}, gone = Object.keys(HAZARD_NAME).filter(k => (hz[k] || 0) > 0).map(k => HAZARD_NAME[k] + ((k === 'spikes' || k === 'tspikes') && hz[k] > 1 ? ' ×' + hz[k] : ''));
+    S.hazards = { spikes: 0, tspikes: 0, sr: 0, web: 0, steel: 0 };
+    if(gone.length && emit) emit(LF.infHazardReset(sideTitle(side), gone.join(', ')));
+  }
 }
 function infiniteRefill(side, N, turnLog, deferLead){
   const S = battle.sides[side], other = side === 'A' ? 'B' : 'A';
@@ -12750,7 +12825,7 @@ function infiniteRefill(side, N, turnLog, deferLead){
   infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t }));
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
   if(deferLead && created.length > 1){ turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon! Escolha a lead.` }); return true; }   // jogador escolhe a lead na troca
-  activateInfinite(side, created[0], turnLog);
+  activateInfinite(side, (battle.mode === 'pvc' && side === 'B') ? cpuInfiniteLeadPick(side, created) : created[0], turnLog);   /* Beta 123: lead inteligente da CPU */
   return true;
 }
 function updateScoreBar(){
@@ -15376,7 +15451,7 @@ function dRunTurn(){
     else a = dMkAct(sd, slot, dHuman(sd) ? battle.dp[sd][slot] : cpuChooseWithMega(sd, dS(sd).active.filter(i => i != null && dAlive(sd, i) && !dS(sd).rech[i] && !dS(sd).semis[i] && !uproarLockOf(sd, i)), () => dCpuChoose(sd, slot)));
     if(a && (a.type === 'move' || a.type === 'status-move') && !a.semiAttack && !a.noPP){   // Encore: só o golpe do Encore (Struggle se bloqueado)
       const f = dEncoreForced(sd, idx), _k = x => normKey(baseMoveNameFromKey(x.moveKey || x.Name || ''));
-      if(f && _k(f.move) !== _k(a.move)){ a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name) + (f.type === 'status-move' ? mmFrac(dP(idx)) : 0); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
+      if(f && _k(f.move) !== _k(a.move)){ a._encoreSwap = true; a.type = f.type; a.move = f.move; a.priority = effMovePriority(dP(idx), f.move.moveKey || f.move.Name) + (f.type === 'status-move' ? mmFrac(dP(idx)) : 0); a.pranksterBoosted = f.type === 'status-move' ? pranksterBoosts(dP(idx), f.move.Name) : false; }
       // Beta 98: rede de segurança — nenhum golpe utilizável (sem PP / bloqueados) => Struggle (alvo: oponente aleatório)
       if(!(a.move && a.move.isStruggle) && dP(idx).struggle){ const _sv = S.activePokeIdx; S.activePokeIdx = idx; const _np = sideHasNoPP(sd); S.activePokeIdx = _sv;
         if(_np){ const fo = dActives(dOpp(sd)), fr = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
@@ -15418,6 +15493,12 @@ function dContinue(start){
         order.splice(i, rest.length, ...re);
         i--; continue;
       }
+    }
+    // Beta 123: Focus Punch — "está se concentrando!" depois das trocas e da Mega, antes do 1º golpe (Showdown priorityChargeMove)
+    if(!D.ctx.focusDone && a.type !== 'switch'){
+      D.ctx.focusDone = true;
+      order.slice(i).forEach(x => { if(!isFocusPunchAct(x) || dS(x.side).active[x.slot] !== x.idx || !dAlive(x.side, x.idx)) return;
+        battle._curAtt = { sd: x.side, slot: x.slot }; dLog(focusPunchStart(x.side, x.idx)); battle._curAtt = null; });
     }
     // Beta 75 — ordem dinâmica (Gen 8+; Showdown battle.ts go(): updateSpeed() + queue.sort() antes de cada golpe)
     if(i > 0 && a.type !== 'switch' && order.length - i > 1){
@@ -15512,6 +15593,7 @@ function _dExec(a, order){
   { const at = attractBeforeMove(sd, idx); if(at){ at.lines.forEach(t => dLog(t)); if(at.skip){ S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } } }   // Beta 101: paixão (depois da confusão)
   // Beta 103: paralisia por último (Showdown onBeforeMove: confusão 3 → paixão 2 → paralisia 1)
   if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
+  if(isFocusPunchAct(a) && focusPunchLost(sd, idx)){ dLog(LF.focusLost(dP(idx).name)); battle._chAbort = true; return null; }   /* Beta 123: Focus Punch perdeu a concentração (sem PP, não vira o último golpe) */
   battle._curAtt = { sd, slot: a.slot };
   if(a.viaDancer){ const lf = dancerLockFail(sd, idx, a.type === 'status-move' ? a.move.Name : a.move.moveKey);   /* Beta 120 */
     if(lf){ dLog(LF.dancerFail(dP(idx).name, a.danceName, lf)); battle._curAtt = null; battle._chAbort = true; return null; }
@@ -16715,14 +16797,17 @@ function dInfiniteRefill(sd, N){
     return true;
   }
   if(battleSetup.tier === 'vgc-md' && created.length > 4){   // CPU no VGC: leva 4 dos 6
-    const keep = created.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    const keep = [], _pool = created.slice(); while(keep.length < 4 && _pool.length){ const f = cpuInfiniteLeadPick(sd, _pool); keep.push(f); _pool.splice(_pool.indexOf(f), 1); }   /* Beta 123: os 4 pela lógica da lead (era sorteio) */
     created.filter(i => !keep.includes(i)).forEach(i => dropMon(sd, i)); created.length = 0; keep.forEach(i => created.push(i));
   }
   old.forEach(i => { dropMon(sd, i); S.active = S.active.map(x => x === i ? null : x); });
   created.forEach(i => { S.stg[i] = dEmptyStg(); S.entry[i] = 0; S.prevAlive[i] = true; });
   S.active = [null, null]; dSyncActive(sd);
   dLog(`${sd === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon!`);
-  created.slice(0, 2).forEach((i, slot) => { dLogEntry(LF.autoSwitch(sd, entryName(sd, i))); dEnter(sd, slot, i, true); });   // um de cada vez
+  { /* Beta 123: as 2 leads da CPU pela mesma lógica da lead inicial (cpuInfiniteLeadPick); o resto fica no banco */
+    const pool = created.slice(), leads = [];
+    while(leads.length < 2 && pool.length){ const f = cpuInfiniteLeadPick(sd, pool); leads.push(f); pool.splice(pool.indexOf(f), 1); }
+    leads.forEach((i, slot) => { dLogEntry(LF.autoSwitch(sd, entryName(sd, i))); dEnter(sd, slot, i, true); }); }   // um de cada vez
   return true;
 }
 // Fim de batalha (algum lado sem Pokémon). true = acabou.
@@ -17487,6 +17572,82 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 123
+Mudanças em relação à Beta 122
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 122).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. MEGA, SPEED E FOCUS PUNCH
+========================================================================
+  - Turno 34 (Eelektross x Heatran): a ordem estava certa. O Focus
+    Punch tem prioridade −3, então sai depois do Overheat (prioridade 0)
+    mesmo com a Mega mais rápida. A Speed da Mega já conta no mesmo
+    turno: Eelektross 97 → Eelektross-Mega 130 (testado: com Thunder ele
+    age antes do Heatran, Spe 97).
+  - Focus Punch completo (Showdown, Gen V em diante). Antes só tinha a
+    prioridade −3:
+    - No começo do turno (depois das trocas e da Mega, antes dos
+      golpes): "X está se concentrando!".
+    - Se tomar dano de um golpe de dano antes de agir (de qualquer um,
+      até do aliado): "X perdeu a concentração e não conseguiu se
+      mover!". Não gasta PP e não vira o último golpe usado (Encore
+      etc.).
+    - Golpe de status, dano no substituto e dano da confusão não
+      quebram a concentração.
+    - Enquanto está concentrado, não pode ser flinchado.
+    - Encore que obriga o Focus Punch (quando outro golpe foi
+      escolhido): sem a mensagem e nunca perde a concentração.
+  Diferença do Showdown que já existia (não mexi): quando o Encore troca
+  o golpe escolhido, a calculadora usa a prioridade do golpe do Encore;
+  o Showdown usa a do golpe escolhido.
+
+========================================================================
+2. MODO INFINITO
+========================================================================
+  - Equipe nova: só somem as armadilhas (hazards) do lado que perdeu e
+    ganhou os Pokémon novos. As do outro lado ficam.
+  - O log mostra o reset: "Nova equipe: as armadilhas do lado de CPU
+    sumiram (Spikes ×2, Toxic Spikes, Stealth Rock)."
+  - Lead da CPU nas equipes novas (da 2ª em diante): mesma lógica da
+    lead inicial (antes era sempre o 1º Pokémon gerado).
+    - Difícil: o melhor matchup contra os Pokémon do jogador em campo
+      (HP e stages atuais). Se não houver ninguém vivo em campo
+      (nocaute duplo), escolhe às cegas contra a equipe viva do jogador.
+    - Aleatória: sorteio.
+    - Doubles: as 2 leads pela mesma lógica. No VGC, os 4 que a CPU
+      leva também (antes era sorteio).
+
+========================================================================
+3. RAIO DE SPEED NO BANCO
+========================================================================
+  - O raio agora aparece sempre nos Pokémon do banco que são mais
+    rápidos (Trocar Pokémon e Time do Oponente). Antes só aparecia na
+    tela de substituição depois de um nocaute.
+  - Speed do reserva = a que ele teria ao entrar (habilidade, paralisia
+    e Tailwind; sem stages).
+  - Singles: mais rápido que o Pokémon do adversário em campo. Com Trick
+    Room inverte (no banco antes não invertia).
+  - Doubles: mais rápido que todos em campo (regra de antes).
+
+========================================================================
+4. DANO ESTIMADO COM CRÍTICO GARANTIDO
+========================================================================
+  - Golpes que sempre dão crítico (Flower Trick, Frost Breath, Storm
+    Throw, Surging Strikes, Wicked Blow, Zippy Zap): o dano estimado e a
+    % dos golpes já contam o crítico (antes não contavam).
+  - Não conta se o alvo tem Shell Armor ou Battle Armor, a não ser que
+    quem ataca tenha Mold Breaker, Teravolt ou Turboblaze. Com
+    Neutralizing Gas em campo, a Armor do alvo não vale e o crítico
+    conta.
+  - Exemplo testado: Pangoro (Storm Throw) contra Snorlax 218 → 326;
+    contra Torkoal (Shell Armor) fica 60; com Mold Breaker, 90.
+  - Botão Crítico desligado: sem crítico, igual ao que acontece na
+    batalha.
 
 ########################################################################
 CALCULADORA PD — BETA 122

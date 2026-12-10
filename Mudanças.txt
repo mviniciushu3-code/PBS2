@@ -2,6 +2,82 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 123
+Mudanças em relação à Beta 122
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 122).
+Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. MEGA, SPEED E FOCUS PUNCH
+========================================================================
+  - Turno 34 (Eelektross x Heatran): a ordem estava certa. O Focus
+    Punch tem prioridade −3, então sai depois do Overheat (prioridade 0)
+    mesmo com a Mega mais rápida. A Speed da Mega já conta no mesmo
+    turno: Eelektross 97 → Eelektross-Mega 130 (testado: com Thunder ele
+    age antes do Heatran, Spe 97).
+  - Focus Punch completo (Showdown, Gen V em diante). Antes só tinha a
+    prioridade −3:
+    - No começo do turno (depois das trocas e da Mega, antes dos
+      golpes): "X está se concentrando!".
+    - Se tomar dano de um golpe de dano antes de agir (de qualquer um,
+      até do aliado): "X perdeu a concentração e não conseguiu se
+      mover!". Não gasta PP e não vira o último golpe usado (Encore
+      etc.).
+    - Golpe de status, dano no substituto e dano da confusão não
+      quebram a concentração.
+    - Enquanto está concentrado, não pode ser flinchado.
+    - Encore que obriga o Focus Punch (quando outro golpe foi
+      escolhido): sem a mensagem e nunca perde a concentração.
+  Diferença do Showdown que já existia (não mexi): quando o Encore troca
+  o golpe escolhido, a calculadora usa a prioridade do golpe do Encore;
+  o Showdown usa a do golpe escolhido.
+
+========================================================================
+2. MODO INFINITO
+========================================================================
+  - Equipe nova: só somem as armadilhas (hazards) do lado que perdeu e
+    ganhou os Pokémon novos. As do outro lado ficam.
+  - O log mostra o reset: "Nova equipe: as armadilhas do lado de CPU
+    sumiram (Spikes ×2, Toxic Spikes, Stealth Rock)."
+  - Lead da CPU nas equipes novas (da 2ª em diante): mesma lógica da
+    lead inicial (antes era sempre o 1º Pokémon gerado).
+    - Difícil: o melhor matchup contra os Pokémon do jogador em campo
+      (HP e stages atuais). Se não houver ninguém vivo em campo
+      (nocaute duplo), escolhe às cegas contra a equipe viva do jogador.
+    - Aleatória: sorteio.
+    - Doubles: as 2 leads pela mesma lógica. No VGC, os 4 que a CPU
+      leva também (antes era sorteio).
+
+========================================================================
+3. RAIO DE SPEED NO BANCO
+========================================================================
+  - O raio agora aparece sempre nos Pokémon do banco que são mais
+    rápidos (Trocar Pokémon e Time do Oponente). Antes só aparecia na
+    tela de substituição depois de um nocaute.
+  - Speed do reserva = a que ele teria ao entrar (habilidade, paralisia
+    e Tailwind; sem stages).
+  - Singles: mais rápido que o Pokémon do adversário em campo. Com Trick
+    Room inverte (no banco antes não invertia).
+  - Doubles: mais rápido que todos em campo (regra de antes).
+
+========================================================================
+4. DANO ESTIMADO COM CRÍTICO GARANTIDO
+========================================================================
+  - Golpes que sempre dão crítico (Flower Trick, Frost Breath, Storm
+    Throw, Surging Strikes, Wicked Blow, Zippy Zap): o dano estimado e a
+    % dos golpes já contam o crítico (antes não contavam).
+  - Não conta se o alvo tem Shell Armor ou Battle Armor, a não ser que
+    quem ataca tenha Mold Breaker, Teravolt ou Turboblaze. Com
+    Neutralizing Gas em campo, a Armor do alvo não vale e o crítico
+    conta.
+  - Exemplo testado: Pangoro (Storm Throw) contra Snorlax 218 → 326;
+    contra Torkoal (Shell Armor) fica 60; com Mold Breaker, 90.
+  - Botão Crítico desligado: sem crítico, igual ao que acontece na
+    batalha.
+
+########################################################################
 CALCULADORA PD — BETA 122
 Mudanças em relação à Beta 121
 ########################################################################
