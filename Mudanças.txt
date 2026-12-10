@@ -2,6 +2,71 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 129
+Mudanças em relação à Beta 128
+########################################################################
+
+Números da aba Calculadora: sem mudança. Novidades visuais (sprites dos
+itens) na Calculadora e na Batalha; mudança no PD da Batalha.
+
+========================================================================
+1. REGRAS ABSOLUTAS NOVAS / ATUALIZADAS (topo do arquivo)
+========================================================================
+  - Regra 24 atualizada: EXCEÇÃO — a efetividade de tipo NUNCA entra no
+    PD da batalha (veja o item 2).
+  - Regra 25 (nova): VERIFICAR ANTES DE AFIRMAR — antes de dizer que
+    algo foi ou não foi implementado, conferir no código (busca,
+    leitura, teste). Só afirmar o que já foi verificado.
+  - Regra 26 (nova, permanente): o card da CPU e o card do Player 2
+    (PvP) continuam IDÊNTICOS; mudança em um vale para o outro (hoje os
+    dois saem da mesma função de card).
+  - Regra 18: nova exceção — os sprites dos itens são coloridos.
+
+========================================================================
+2. PD DA BATALHA SEM EFETIVIDADE
+========================================================================
+  - O PD (PD+, PD−, PDR) continua saindo do mesmo cálculo do Dano
+    estimado (regra 24), mas os passos de efetividade (Type 1 / Type 2
+    / Type 3) NÃO entram mais no PD.
+  - Teste (Dark Pulse do Sableye): Dano estimado 37 (neutro), 74 (super
+    efetivo) e 18 (resistido); PD+ 46,00 nos três casos.
+  - Metronome, STAB, clima, crítico, queimadura e os demais
+    modificadores continuam entrando nos dois (Metronome ×1,6: Dano
+    estimado 37 → 59, PD+ 46 → 72,42).
+
+========================================================================
+3. HUSTLE (conferido)
+========================================================================
+  - Atk ×1,5 em golpe físico (Calculadora e Batalha).
+  - Precisão ×3277/4096 só em golpe FÍSICO. Golpe especial, golpe de
+    status e golpe OHKO não são afetados (testado: físico 90 → 72;
+    especial 90; status 60; Sheer Cold de um Pokémon que não é Ice 20).
+  - Dano da confusão: o Hustle não entra (regra da Gen 5 em diante).
+
+========================================================================
+4. SPRITES DOS ITENS
+========================================================================
+  - 117 sprites embutidos no arquivo (base64, funciona offline) no
+    objeto ITEM_SPRITES, tirados do repositório PokeAPI/sprites
+    (sprites/items/): 30 itens de segurar, 28 berries e 59 Mega Stones
+    da Regulation M-A. Os 24 sprites que vinham em 160×160 (itens mais
+    novos: Mega Stones novas e Fairy Feather) foram reduzidos para
+    30×30, igual aos outros.
+  - itemSpriteSrc(nome) devolve o sprite (ou null se o item não tiver).
+  - Onde aparece (30×30, pixelado):
+      * Calculadora: ao lado do campo Item de cada Pokémon (o sprite
+        muda enquanto você digita);
+      * Batalha: no card de cada Pokémon, antes do nome do item
+        (Player, CPU e Player 2 do PvP — o mesmo card), inclusive no
+        modo de edição manual do item e no item mostrado pela
+        Illusion. Item sem efeito (Klutz, Embargo, Magic Room) fica com
+        o sprite apagado;
+      * Log da batalha: antes do nome do item quando ele aparece
+        (Leftovers, berries, Mega Stones...).
+  - Item sem sprite: só o nome, sem ícone quebrado.
+  - Nenhuma mecânica de batalha mudou por causa dos sprites.
+
+########################################################################
 CALCULADORA PD — BETA 128
 Mudanças em relação à Beta 127
 ########################################################################
