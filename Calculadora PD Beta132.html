@@ -121,6 +121,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
     --text: #E7E7EC; --text-dim: #9198AA; --mint: #6FE3B4; --amber: #FFB454;
     --coral: #FF6B5C; --darkorange: #B5480F; --darkpurple: #7C3AED;
     --turn-blue: #60A5FA;
+    --ban-cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5' stroke='%23000' stroke-width='4.6'/%3E%3Cpath d='M6 6l12 12' stroke='%23000' stroke-width='4.6'/%3E%3Ccircle cx='12' cy='12' r='8.5' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M6 6l12 12' stroke='%23fff' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E") 12 12, not-allowed;   /* Beta 132: cursor de proibido monocromático (golpe/botão bloqueado), no lugar do do sistema */
     --font-display: 'Poppins', sans-serif;   /* Beta 76: fonte do projeto = Poppins */
     --font-body: 'Poppins', sans-serif;
     --font-mono: 'Poppins', sans-serif;
@@ -168,9 +169,9 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .row{ display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px; }
   select, input[type=text], input[type=number]{ background: var(--panel-2); border:1px solid var(--line); color: var(--text); font-size: 13px; padding: 7px 10px; border-radius: 999px; font-family: var(--font-body); }
   button.primary{ margin-top: 16px; width:100%; padding: 13px; border-radius: 10px; border:none; background: var(--mint); color: #0A1712; font-family: var(--font-display); font-weight:700; font-size: 15px; cursor:pointer; }
-  button.primary:disabled{ background: #384038; color: #6b7a6f; cursor:not-allowed; }
+  button.primary:disabled{ background: #384038; color: #6b7a6f; cursor:var(--ban-cur); }
   button.secondary{ padding: 11px; border-radius: 10px; border:1px solid var(--line); background: var(--panel-2); color: var(--text); font-family: var(--font-display); font-weight:700; font-size: 13px; cursor:pointer; flex:1; }
-  button.secondary:disabled{ opacity:.5; cursor:not-allowed; }
+  button.secondary:disabled{ opacity:.5; cursor:var(--ban-cur); }
   button.secondary.danger{ color: var(--coral); border-color: var(--coral); flex:0 0 auto; padding: 11px 16px; }
   .sort-toggle{ display:flex; align-items:center; gap:8px; margin-top: 14px; }
   .sort-label{ font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
@@ -554,12 +555,24 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .fp-bar{ display:flex; flex-direction:column; gap:2px; flex:0 0 auto; }
   .fp-bar label{ font-family: var(--font-mono); font-size:9px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; }
   .fp-bar-inner{ display:flex; align-items:center; gap:3px; }
+  .sb-step{ width:20px; height:20px; flex-shrink:0; border-radius:4px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; touch-action:manipulation; }
   .fp-step{ width:20px; height:20px; flex-shrink:0; border-radius:4px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; touch-action:manipulation; }
+  .sb-bars .sb-in, .sb-bars .sb-nature-select, .sb-bars .sb-target-input{ border-radius:4px; padding:3px 4px; font-size:11px; font-family: var(--font-mono); background: var(--panel); }   /* Beta 132: mesmo tamanho do Foul Play */
+  .sb-bars .sb-in{ width:50px; text-align:center; }
+  .sb-bars select.sb-in{ width:62px; }
+  .sb-bars .sb-target-input{ width:140px; padding:3px 6px; }
+  .sb-in{ width:50px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 4px; text-align:center; }
+  select.sb-in{ width:62px; }
   .fp-input{ width:50px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 4px; text-align:center; }
+  .sb-nature-select{ width:82px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 4px; }
   .fp-nature-select{ width:82px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 4px; }
+  .fp-bar .sb-target-input{ width:140px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 6px; }
   .fp-target-input{ width:140px; background: var(--panel); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 6px; }
+  .sb-sp-slider{ width:90px; -webkit-appearance:none; appearance:none; height:4px; border-radius:999px; background: var(--text); outline:none; cursor:pointer; }
+  .sb-sp-slider::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background: #fff; border: 1px solid #aaa; cursor:grab; }
   .fp-sp-slider{ width:90px; -webkit-appearance:none; appearance:none; height:4px; border-radius:999px; background: var(--text); outline:none; cursor:pointer; }
   .fp-sp-slider::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background: #fff; border: 1px solid #aaa; cursor:grab; }
+  .sb-sp-value{ font-family: var(--font-mono); font-size:10px; color:var(--text); min-width:20px; text-align:right; font-weight:700; }
   .fp-sp-value{ font-family: var(--font-mono); font-size:10px; color:var(--text); min-width:20px; text-align:right; font-weight:700; }
   .fling-bp-select{ width:70px; background: var(--panel); border:1px solid var(--line); border-radius:6px; color: var(--text); font-family: var(--font-mono); font-size:11px; padding:3px 6px; }
   .alvo-input{ width:140px; }
@@ -600,7 +613,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-toolbar{ display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
   .battle-toggle-rolls, .battle-toolbar-btn{ padding:7px 12px; background:var(--panel-2); border:1px solid var(--line); color:var(--text); border-radius:8px; font-family:var(--font-mono); font-size:11px; cursor:pointer; }
   .battle-toggle-rolls:hover, .battle-toolbar-btn:hover:not(:disabled){ border-color:var(--mint); color:var(--mint); }
-  .battle-toolbar-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .battle-toolbar-btn:disabled{ opacity:.35; cursor:var(--ban-cur); }
   .battle-toolbar-sep{ width:1px; height:24px; background:var(--line); margin:0 4px; }
   .battle-actions-group{ margin-top:12px; }
   .battle-actions-label{ font-family:var(--font-mono); font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
@@ -743,7 +756,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .battle-setup-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:4px; }
   .battle-setup-check{ display:flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); font-family:var(--font-mono); font-size:11px; color:var(--text-dim); cursor:pointer; user-select:none; }
   .battle-setup-check.checked{ border-color:var(--mint); background:rgba(111,227,180,0.08); color:var(--text); }
-  .battle-setup-check.disabled{ opacity:.4; cursor:not-allowed; }
+  .battle-setup-check.disabled{ opacity:.4; cursor:var(--ban-cur); }
   .battle-setup-check input{ margin:0; }
   .battle-setup-count{ font-family:var(--font-mono); font-size:11px; color:var(--mint); font-weight:700; }
 
@@ -1212,7 +1225,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 131; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 132; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1621,6 +1634,7 @@ const MONO_ICONS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  futureSight: '<circle cx="12" cy="10" r="7"/><path d="M6 21h12M8.5 16.2 7 21M15.5 16.2 17 21"/><path d="M9 9.5a3 3 0 0 1 3-3"/>',   // Beta 132: Future Sight (bola de cristal)
   wish: '<path d="m15 2 1.5 3.1 3.4.5-2.5 2.4.6 3.4L15 9.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/><path d="M3 21l8-8M7 21l4-4M3 17l4-4"/>',   // Beta 111: Wish (estrela cadente)
   healBlock: '<path d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8.5a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/><path d="M4 4l16 16"/>',   // Beta 114: Heal Block (coração cortado)
   lunarDance: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>',   // Beta 114: Lunar Dance pendente (lua crescente com brilho)
@@ -2809,6 +2823,8 @@ const ITEM_SPRITES = {
   "zygardite": 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAF2UlEQVR42u1WW2yc1RH+5pz/snbjW9d2YpIQkhST7IaEKDakhpIF8pBWCohGu0URL/AGL43aCiwhulkpqtRWeSiUPlRCIhUI8BZQAi02rRKvAgaUhDixvSYYO1knvsR27KzXl93/P+dMH2wkcnHiSAj1gXk9c87MfGfmmw/4wb4nk7d6gZkpHA7LUCgkd+/eLbdsyYlIKoMUwLfyjrVYx6amJgkARKQB6KvP4/G4SKfTlEwm9WLeo8X4NDU1iVgspgHgT/HfLRtX1j1FwmzwtU9dJ9rP+Npr/+C/n/R/k0AikWDcBAG6GazzVfILz//6wWK3eI9yrIeWB0S5rKzAxFgOYxdHkU53TgvgKMAvv/uvI/+eSwAikYC55cDMTHv37iUA8PLZ/ZUVwT0I2LjNGkSZWmd61s2aXGoYbnmJONfbKwYunIdtWdBKvaGs/DOHDrXl4oBI4PrBF2ouCofDorq6moYHzjbV19379MOP7NDhrSGuaeujY1WrROldGcp2kIQ0ZNsuDw8NGW00uwF3Eyt6sHZ9TbLmiaf9SCRCqVTqGtjFAo0kYrGY7uo4/seqyuCuui0NXmXNUrmipEL6hSpMltgov03BLhcwPmBZkizLkgBkPl/wHNu5n3zntUQiYcLh8HVRFdfr3lgspl98sbG+uKjot5PZnPr081Z7QHbhwntNED2noHIVgG3R0p8yjCL42ofWCkQEInIKnue7jvvLx37+yK5YLKa3bdtmLapiAJDEz9m2BVaE/olOOmnewUimAxVmilb1DeLLns1YXjeJpXU2Br66BG3mAs/3hzDGMIxpBECpVMrc8I+ZmTZs2GAaGxuDAcf6izE6oD2mYK1DZesdiGmBslMaK3QGZy5twkDZGqy8rwMXRzsw2h6AdOfalUCCwVAFU7O6svqfvYODI3FAfJtkrqg4mUwKAOg+2RYqzM6WSSmZmclXBjStMFZn86WNLgITBr8aOISlrw/j1Zfuh9peh3uenYYpaMxPIJhJC5AwEPXzDCMWrHhkZERmMhlTe8fKHTP5mZ1LlpTogFskLFsguF4CxqLspgB42oN9uA9rD7+Ftd29ONG5HRc212F1bRqXv/BBrgQMG5PXwmhzrHfgwlEAIpPJmBtSpuU6lJ+dxan2kxSsDKKofwlEyEZpyENuZgpnYtMoX34Za96sxupP+7Gv9fd4r+9x/OeZpxCsfxXjxw1YarBZmLyuKL+6upoBQDH3gAhgptGRizh7rhetf+3G+aGzyNuXgKyH8QdKceyVKhz+xyq0P7mSd428jZ1/b8VY8GG47gz8KQNmBoOGASASiSwcOJlMGgCwVL5T+yonhBBS2Bz4kQ1/1EHHHyTyFyWsEoLMatiTBtl1Nk7v+zEdfH0jtupWLOsGsiIA+EpqYxjQJwAAV9HnNcwVjUblO++3TN31kzVbbceqNcZoNhDCBQoTwNhxg7JaIFBFAAHCB5wpg+zdLlBGmPiQ0aezupiZNJvTZatu3xeNRimRSphFzbGfnd3vTftzS0IQWANWMVAYJ3T/jTHeqVCYMFCK4QMwfR76J20MFwZh+54hKYkJf04mk7q1tVXclKvT6TRHo1F5sKXl3O2Vy5Y7ZNUrrTySJMEE6QLeZQIJBQiFmUGNmSENnVXIHVboHTJ+UZFle77f8tHnnzXG43Fx4MABvaglkU6nEY1GpS9Fi5eb3moZcWdhxtPa02w8Q6qgSXuM8nUAa0C6QLaLTU8baytg20apLipYj3093D8TSaXoeupkIag5FApxc3NzYZL4Ud+o1ywhpTAkdUGT9pTOj2kFYqXzrM9/yMgcFEJKx9Jaf5DLy4ea2z8eBUALrcUbCoF5NWEAYEdDwy/I4DcM/EyQcOwiQslqQvZrxuxlZaxiHAPRy81tbW8AwI128aKlT/xbme9oaFgL5s3G5xVelqRbikGnVJx+/8gnXZjTO/Or4tbE34IWjUblzRKd98F3Jfaugf/q8YhEIuabL/nB/u/sf8OZ3Qba5CyLAAAAAElFTkSuQmCC'
 };
 function itemSpriteSrc(nome){ if(!nome) return null; return ITEM_SPRITES[normKey(nome)] || null; }   // data URL ou null (sem sprite)
+// Beta 132: sprite + nome do item em linha (prévia do banco / troca forçada / detalhes / escolha do time)
+function itemWithSpr(nome){ return nome ? `<span class="item-spr-done">${itemSpriteImg(nome, 'log')}${nome}</span>` : '—'; }
 function itemSpriteImg(nome, cls){ const s = itemSpriteSrc(nome); return s ? `<img class="item-spr${cls ? ' ' + cls : ''}" src="${s}" alt="" aria-hidden="true" draggable="false">` : ''; }
 // Beta 131: símbolo de PROIBIDO (círculo com faixa diagonal) por cima do sprite do item que NÃO faz efeito
 const ITEM_BAN_SVG = '<svg class="item-ban" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5.2 5.2L18.8 18.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -2849,8 +2865,10 @@ function itemOffReason(side, idx, p, nome){
   document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('[data-item-tip]')) e.preventDefault(); }, true);
 })();
 // Log: coloca o sprite antes do nome do item nos textos do log (só nos nós de texto; item sem sprite fica só com o nome)
-//  Metronome fica de fora do log: o nome também é de GOLPE ("usou Metronome") e o item Metronome não escreve nada no log.
+//  Metronome: o nome também é de GOLPE ("usou Metronome"). Beta 132: o ITEM aparece no log como "Metronome (item)" (itLog) e só essa forma ganha o sprite.
+function itLog(n){ return normKey(n || '') === 'metronome' ? n + ' (item)' : n; }
 const ITEM_SPRITE_RE = (() => { const ks = Object.keys(ITEM_SPRITES).filter(k => k !== 'metronome').sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  ks.push('metronome(?= \\(item\\))');
   return new RegExp('(^|[^A-Za-z0-9\'-])(' + ks.join('|') + ')(?![A-Za-z0-9\'-])(?! (?:Rise|Bomb|Pull))', 'gi'); })();
 const ITEM_LOG_OFF_RE = /(Klutz|Embargo|Magic Room|Unnerve|Gravity)[^.!]*(?:sem efeito|não faz|não fazem|não pode|não pôde|nervosa)|(?:sem efeito|não faz efeito|não pode usar|não pôde)[^.!]*\((Klutz|Embargo|Magic Room|Unnerve|Gravity)\)/i;
 function itemSpritesInLog(root){
@@ -3311,12 +3329,14 @@ function calcularTime(pokemons, opts){
       }
       else if(isSpeedBallMove){
         const _vs = varBPState[wsKey] || {}, _gyro = normKey(moveName) === 'gyro ball';
-        const _tDex = _vs.tName ? DEX[normKey(_vs.tName)] : null;
-        const _uSpe = _vs.uSpe !== undefined ? _vs.uSpe : speFinal;
-        const _tSpe = _vs.tSpe !== undefined ? _vs.tSpe : (_tDex ? calcAtkFinal(Number(_tDex.Spe) || 0, 0, 'Serious', 'Spe', []) : 100);
+        // Beta 132: igual ao Foul Play — Spe do ALVO por Spe Final / Spe Base / Nature / SPs / Alvo (base padrão 100); Spe do usuário = a da Calculadora
+        const _uSpe = speFinal;
+        const _tBase = _vs.tBase !== undefined ? Number(_vs.tBase) : 100, _tSP = _vs.tSP !== undefined ? Number(_vs.tSP) : 0, _tNat = _vs.tNat || 'Serious';
+        const _tCalc = Math.floor((lvStatBase(_tBase) + _tSP) * natureMult(_tNat, 'Spe'));
+        const _tSpe = _vs.tFinal !== undefined ? Number(_vs.tFinal) : _tCalc;
         const _auto = _gyro ? gyroBallBP(_uSpe, _tSpe) : electroBallBP(_uSpe, _tSpe);
         basePowerEfetivo = _vs.bp !== undefined ? _vs.bp : _auto;
-        speedBallInfo = { gyro: _gyro, uSpe: _uSpe, tSpe: _tSpe, tName: _vs.tName || '', auto: _auto, manual: _vs.bp !== undefined };
+        speedBallInfo = { gyro: _gyro, uSpe: _uSpe, tSpe: _tSpe, tBase: _tBase, tSP: _tSP, tNat: _tNat, tName: _vs.tName || '', auto: _auto, manual: _vs.bp !== undefined };
       }
       else if(isLastRespectsMove){ basePowerEfetivo = 50 + fallenValor*50; }
       else if(isRageFistMove){ basePowerEfetivo = Math.min(350, 50 + rageHits*50); }
@@ -4168,7 +4188,7 @@ function recycleApply(sd, idx){
   if(rawHeldItem(sd, idx)) return { fail: p.name + ' já está segurando um item' };
   if(!(battle.lastItem && battle.lastItem[idx])) return { fail: p.name + ' não tem item consumido para recuperar' };
   const nm = restoreLastItem(sd, idx);
-  return { text: `<b>${p.name}</b> recuperou <b>${nm}</b>!` };
+  return { text: `<b>${p.name}</b> recuperou <b>${itLog(nm)}</b>!` };
 }
 // ===== Beta 113 — UNNERVE (Showdown onFoeTryEatItem): os ADVERSÁRIOS em campo não comem berries (Sitrus, Lum, Lansat) enquanto
 //  o Pokémon com Unnerve estiver em campo. Bug Bite / Pluck e Teatime (Gen 8+) não são impedidos. Mensagem ao entrar, antes das armadilhas.
@@ -4229,7 +4249,7 @@ function corrosiveGasApply(aSd, aIdx, tSd, tIdx){
   const nm = rawItemName(tp);
   if(!battle.itemOv) battle.itemOv = {}; battle.itemOv[tIdx] = ''; unburdenMark(tIdx);
   refreshBattlePrepared();
-  return { text: `o ${nm} de <b>${tp.name}</b> foi corroído!` };
+  return { text: `o ${itLog(nm)} de <b>${tp.name}</b> foi corroído!` };
 }
 function corrosiveGasOn(aSd, aIdx, tSd, tIdx){
   if(magicBounceOf(aSd, aIdx, tSd, tIdx)){
@@ -4664,6 +4684,7 @@ function imposterOnEnter(sd, idx){
 // vol.traced = habilidade copiada · vol.gastro = suprimida. prepareBattleSide usa abilityOverrideFor(), então TODO o resto
 // (cálculo, imunidades, Intimidate, clima...) enxerga a habilidade efetiva. Some quando o Pokémon sai de campo.
 function abilityOverrideFor(pokeIdx){
+  if(__fsNoAbIt != null && __fsNoAbIt === pokeIdx) return '';   // Beta 132: Future Sight com o usuário fora de campo
   if(!battle || !battle.sides || __battleInitPrep) return null;
   const sd = fieldSideOf(pokeIdx); if(!sd) return null;
   const v = volPeek(sd, pokeIdx);
@@ -5850,6 +5871,66 @@ function wishTick(sd, slot){
 }
 function wishPending(sd, idx){ const W = (battle.wish || {})[sd], s = wishSlotOf(sd, idx); return !!(W && s >= 0 && W[s]); }
 function hwishPending(sd, idx){ const H = (battle.hwish || {})[sd], s = wishSlotOf(sd, idx); return !!(H && s >= 0 && H[s]); }
+// ===== Beta 132 — Future Sight / Doom Desire (Gen 7+; Showdown condition futuremove) =====
+//  Usado no turno N: acerta no FIM do turno N+2 (residual 3: depois do clima, antes do Wish) a POSIÇÃO do alvo (Doubles: a posição; se
+//  estiver vazia, falha sem mensagem). Dano calculado na hora do hit: SpA do usuário e SpD de quem estiver na posição; tipo do golpe
+//  (efetividade, STAB), pode ser crítico. Usuário fora de campo: sem a habilidade e o item dele (e sem stages). Psychic Terrain conta se
+//  quem estiver na posição do usuário estiver no chão. Falha se a posição já tem Future Sight / Doom Desire pendente. Protect não
+//  bloqueia; substituto recebe o dano. Endure, Sturdy, Focus Sash e Focus Band seguram. Se acertaria o próprio usuário, some.
+const FUTURE_MOVES = new Set(['future sight', 'doom desire']);
+let __fsNoAbIt = null;   // índice do usuário fora de campo durante o cálculo (sem habilidade / item)
+function futurePending(sd, idx){ const F = (battle.future || {})[sd], s = wishSlotOf(sd, idx); return !!(F && s >= 0 && F[s]); }
+function futurePendingInfo(sd, idx){ const F = (battle.future || {})[sd], s = wishSlotOf(sd, idx); return (F && s >= 0 && F[s]) || null; }
+function futureApply(aSd, aIdx, tSd, tIdx, m){
+  const p = battle.sharedPrepared[aIdx], mv = baseMoveNameFromKey(m.moveKey || m.moveName || ''), slot = wishSlotOf(tSd, tIdx);
+  if(slot < 0) return { fail: 'não havia alvo' };
+  const F = (battle.future = battle.future || {})[tSd] = (battle.future[tSd] || {});
+  if(F[slot]) return { fail: 'já há um ataque previsto nessa posição' };
+  F[slot] = { turn: battle.turn + 2, sd: aSd, idx: aIdx, aSlot: wishSlotOf(aSd, aIdx), mv, src: p.name };
+  return { text: LF.futureStart(p.name, mv) };
+}
+// Fim do turno: resolve o ataque previsto da posição (se venceu). Devolve o texto do log ou null (sem mensagem).
+function futureTick(sd, slot){
+  const F = (battle.future || {})[sd], f = F && F[slot]; if(!f || f.turn > battle.turn) return null;
+  delete F[slot];
+  const S = battle.sides[sd], tIdx = battle.format === 'doubles' ? dS(sd).active[slot] : S.activePokeIdx, tp = tIdx != null ? battle.sharedPrepared[tIdx] : null;
+  if(!tp || !(S.hp[tIdx] > 0)) return null;   // posição vazia: falha sem mensagem
+  if(sd === f.sd && tIdx === f.idx) return null;   // acertaria o próprio usuário: some
+  const A = battle.sides[f.sd], onF = fieldSideOf(f.idx) === f.sd && A.hp[f.idx] > 0;
+  let att = battle.sharedPrepared[f.idx];
+  if(!onF){ __fsNoAbIt = f.idx; try { att = prepareBattleSide(f.idx, { weather: fieldWeather(), terrain: battle.terrain }) || att; } finally { __fsNoAbIt = null; } }
+  const mv = att && (att.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === normKey(f.mv));
+  if(!mv) return null;
+  const head = LF.futureHit(tp.name, f.mv, f.src), d = mv.detail || {};
+  let ob;
+  if(!onF && d.moveType === 'Psychic'){   // Psychic Terrain: vale se quem está na posição do usuário estiver no chão
+    const occ = battle.format === 'doubles' ? dS(f.sd).active[f.aSlot] : A.activePokeIdx;
+    const want = battle.terrain === 'psychic' && occ != null && A.hp[occ] > 0 && battleGroundedIdx(f.sd, occ);
+    const has = (d.bpModifierLabels || []).includes('Psychic Terrain (×1.3)');
+    if(want !== has){ const mods = (d.bpMods || []).slice(); if(has){ const mi = mods.indexOf(1.3); if(mi >= 0) mods.splice(mi, 1); } else mods.push(1.3); ob = calcBpFinal(Number(d.basePower) || 0, mods); }
+  }
+  const acc = battleHitAccuracy(mv.moveKey, findMoveInfo(f.mv), sd, tIdx, att);
+  if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc) return `${head} Errou!`;
+  const crit = rollCrit(f.sd, f.idx, mv.moveKey, sd, tIdx), roll = ROLL_MULTS[Math.floor(battleRandom() * 16)];
+  const r = computeBattleDamage(att, tp, mv, roll, crit, onF ? stagesOf(f.sd, f.idx) : {}, stagesOf(sd, tIdx), ob, getStatusOf(f.sd, f.idx));
+  if(!(r.typeEff > 0)) return `${head} Não afeta <b>${tp.name}</b>.`;
+  const effT = (r.typeEff > 1 ? ' É super efetivo!' : r.typeEff < 1 ? ' Não é muito efetivo...' : '') + (crit ? ' Acerto crítico!' : '');
+  const sub = subOf(sd, tIdx);
+  if(sub > 0){   // o substituto recebe o dano
+    const left = Math.max(0, sub - r.damage);
+    if(battle.format === 'doubles'){ S.subs = S.subs || {}; S.subs[tIdx] = left; } else S.sub = left;
+    return `${head}${effT} O substituto de <b>${tp.name}</b> recebeu o dano.${left <= 0 ? ' O substituto quebrou!' : ''}`;
+  }
+  const before = S.hp[tIdx]; let after = Math.max(0, before - r.damage), sv = '';
+  if(after <= 0 && before === tp.hpMax && abOf(sd, tIdx) === 'sturdy' && !(onF && attackerIgnoresAbility(att))){ after = 1; sv = 'Sturdy'; }
+  else if(after <= 0 && before === tp.hpMax && heldItem(sd, tIdx) === 'focus sash'){ after = 1; sv = 'Focus Sash'; useItem(sd, tIdx); }
+  else if(after <= 0 && futureEndureOn(sd, tIdx)){ after = 1; sv = 'Endure'; }
+  else if(after <= 0 && focusBandSaves(sd, tIdx)){ after = 1; sv = 'Focus Band'; }
+  S.hp[tIdx] = after;
+  return `${head}${effT} <span class="dmg">−${before - after} HP</span> (${before} → ${after}/${tp.hpMax})${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}`;
+}
+// Endure do turno (o fim de turno zera o Endure antes dos residuais: a foto fica em battle._eotEndure)
+function futureEndureOn(sd, idx){ const E = battle._eotEndure; if(!E) return false; return battle.format === 'doubles' ? !!(E[sd] && E[sd][idx]) : !!E[sd]; }
 function healingWishApply(sd, idx){
   if(volPeek(sd, idx).healBlock > 0) return { fail: 'Heal Block' };
   const S = battle.sides[sd], p = battle.sharedPrepared[idx];
@@ -6065,6 +6146,7 @@ function condList(side, idx){
   add(v.bound && trapSourceShown(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? v.bound.turns + 't' : '');   // Beta 108: turnos até soltar (1t = solta no fim deste turno)
   add(!!v.aquaRing, icoE('aquaRing'), 'Aqua Ring', 'recupera 1/16 do HP no fim de cada turno (Big Root ×1,3; Heal Block impede); Baton Pass passa');
   add(!!v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup), icoE('syrupBomb'), 'Syrup Bomb', 'Spe −1 no fim de cada turno enquanto quem usou estiver em campo', v.syrup ? Math.max(0, v.syrup.turns - 1) + 't' : '');
+  { const _fi = futurePendingInfo(side, idx); add(!!_fi, icoE('futureSight'), _fi ? _fi.mv : 'Future Sight', _fi ? `ataque previsto por ${_fi.src}: acerta esta posição no fim do turno ${_fi.turn}` : '', _fi ? Math.max(0, _fi.turn - battle.turn + 1) + 't' : ''); }   // Beta 132
   add(wishPending(side, idx), icoE('wish'), 'Wish', 'no fim do próximo turno quem estiver nesta posição recupera metade do HP máx. de quem usou');   // Beta 111
   add(hwishPending(side, idx), icoE('healingWish'), 'Healing Wish', 'quem entrar nesta posição precisando de cura volta com HP cheio e sem status');
   add(ldancePending(side, idx), icoE('lunarDance'), 'Lunar Dance', 'quem entrar nesta posição precisando de cura volta com HP cheio, sem status e com todo o PP');   // Beta 114
@@ -6200,6 +6282,7 @@ function volBadgesHtml(side, idx){
   if(v.aquaRing) b.push([icoE('aquaRing'), 'Aqua Ring: recupera 1/16 do HP por turno']);
   if(v.leech) b.push([icoE('sprout'), 'Leech Seeded: perde 1/8 do HP por turno']);
   if(wishPending(side, idx)) b.push([icoE('wish'), 'Wish: cura no fim do próximo turno']);   // Beta 111
+  { const _fi = futurePendingInfo(side, idx); if(_fi) b.push([icoE('futureSight'), `${_fi.mv} de ${_fi.src}: acerta esta posição em ${Math.max(0, _fi.turn - battle.turn + 1)}t`]); }   // Beta 132
   if(v.saltCure) b.push([icoE('saltCure'), 'Salt Cure: −1/16 por turno (1/8 Water/Steel)']);   // Beta 111
   if(v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup)) b.push([icoE('syrupBomb'), `Syrup Bomb: Spe −1 por turno — ${Math.max(0, v.syrup.turns - 1)}t`]);
   if(v.magnetRise > 0) b.push(['🧲', `Magnet Rise — ${v.magnetRise}t`]);
@@ -6515,7 +6598,7 @@ function hitReactAbilities(aSd, aIdx, tSd, tIdx, isPhys, contact, hit){
 }
 function contactRecoilAbility(def){ const a = normKey((def && def.ability) || ''); return a === 'rough skin' ? 'Rough Skin' : a === 'iron barbs' ? 'Iron Barbs' : null; }
 // ===== Trick / Switcheroo: troca os itens. Itens trocados ficam no mapa battle.itemOv (a aba Calculadora não muda). =====
-function itemOverrideFor(pokeIdx){ if(!battle || __battleInitPrep || !battle.itemOv || !(pokeIdx in battle.itemOv)) return null; return battle.itemOv[pokeIdx]; }
+function itemOverrideFor(pokeIdx){ if(__fsNoAbIt != null && __fsNoAbIt === pokeIdx) return ''; if(!battle || __battleInitPrep || !battle.itemOv || !(pokeIdx in battle.itemOv)) return null; return battle.itemOv[pokeIdx]; }
 function baseSpecies(p){ return normKey(spName(p)).replace(/-mega(-[xyz])?$/, '').replace(/-primal$/, ''); }
 function isMegaStoneName(n){ return /ite( [xyz])?$/.test(n) && !['eviolite','sharp beak'].includes(n) && n.length > 4; }
 // Motivo de falha do Trick (itens que não podem ser trocados), ou null.
@@ -6550,7 +6633,7 @@ function trickApply(aSd, aIdx, tSd, tIdx){
   [[aSd, aIdx], [tSd, tIdx]].forEach(([sd, i]) => { const S = battle.sides[sd]; if(S.itemUsed) delete S.itemUsed[i]; delete volOf(sd, i).choice; });
   refreshBattlePrepared();
   const _seeds = applySeedActivations().map(c => ' ' + LF.seed(c)).join('');   // item novo age na hora (ex.: Seeds com o terreno ativo)
-  return { text: `<b>${pa.name}</b> trocou de item com <b>${pb.name}</b>! ${pa.name} recebeu ${nameB ? '<b>' + nameB + '</b>' : 'nada'}; ${pb.name} recebeu ${nameA ? '<b>' + nameA + '</b>' : 'nada'}.${_seeds}` };
+  return { text: `<b>${pa.name}</b> trocou de item com <b>${pb.name}</b>! ${pa.name} recebeu ${nameB ? '<b>' + itLog(nameB) + '</b>' : 'nada'}; ${pb.name} recebeu ${nameA ? '<b>' + itLog(nameA) + '</b>' : 'nada'}.${_seeds}` };
 }
 // ===== SOL E HABILIDADES DE CLIMA (Singles e Doubles) =====
 //  Cloud Nine / Air Lock em campo anulam o clima para estas habilidades (e para o Forecast).
@@ -7351,21 +7434,21 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
     const aL = locOfPrepared(attacker);
     const stg = atkStages || (aL ? (battle.format === 'doubles' ? dStg(aL.side, aL.idx) : battle.sides[aL.side].stages) : null) || {};
     const n = storedPowerStagesOf(stg); base = storedPowerBP(n);
-    note = `${baseMoveNameFromKey(moveResult.moveKey)}: ${n} estágio${n === 1 ? '' : 's'} aumentado${n === 1 ? '' : 's'} → BP ${base}`;
+    note = `${baseMoveNameFromKey(moveResult.moveKey)}: +${n} stage${n === 1 ? '' : 's'}`;   // Beta 132: texto curto (sem seta)
   } else if(SPEED_BALL_MOVES.has(k)){
     // Beta 131: Gyro Ball / Electro Ball — Speed EFETIVA do usuário e do alvo (stages, paralisia, Choice Scarf / Iron Ball, habilidades,
     //  Tailwind); Trick Room / Stall só mudam a ordem e não entram. Gyro: min(150, ⌊25 × alvo ÷ usuário⌋ + 1), Speed 0 do usuário → 1.
     const aL = locOfPrepared(attacker), dL = defLocOf(defender) || locOfPrepared(defender);
     const uS = aL ? getEffectiveSpeed(aL.side, aL.idx) : (attacker.speFinal || 0), tS = dL ? getEffectiveSpeed(dL.side, dL.idx) : (defender.speFinal || 0);
     const gyro = k === 'gyro ball'; base = gyro ? gyroBallBP(uS, tS) : electroBallBP(uS, tS);
-    note = gyro ? `Gyro Ball: Spe do alvo ${tS} ÷ Spe do usuário ${uS} → BP ${base}` : `Electro Ball: Spe do usuário ${uS} ÷ Spe do alvo ${tS} → BP ${base}`;
+    note = gyro ? `Gyro Ball: Spe alvo ${tS}, usuário ${uS}` : `Electro Ball: Spe usuário ${uS}, alvo ${tS}`;   // Beta 132: texto curto (sem seta)
   } else if(WEIGHT_BASED_MOVES.has(k)){
     const bw = battleWeightOf(defender, attacker);
-    base = WEIGHT_RANGES[weightToRangeIndex(bw.kg)].bp; note = `Peso do alvo ${bw.txt} → BP ${base}`;
+    base = WEIGHT_RANGES[weightToRangeIndex(bw.kg)].bp; note = `Peso do alvo ${bw.txt}`;
   } else if(HEAVY_SLAM_MOVES.has(k)){
     const uw = battleWeightOf(attacker, null), tw = battleWeightOf(defender, attacker);
     base = heavySlamBP(uw.hg, tw.hg);
-    note = `Peso do usuário ${uw.txt} ÷ peso do alvo ${tw.txt} = ${String(Math.round(uw.hg / tw.hg * 100) / 100).replace('.', ',')}× → BP ${base}`;
+    note = `Peso: usuário ${uw.txt}, alvo ${tw.txt}`;
   } else if(EARTHQUAKE_LIKE_MOVES.has(k) && battle.terrain === 'grassy'){
     // Grassy Terrain: Earthquake / Bulldoze / Magnitude ×0,5 só contra alvo no chão e não semi-invulnerável (Showdown onBasePower)
     const dL = defLocOf(defender); if(!dL) return null;
@@ -7400,7 +7483,7 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
   } else if(REVENGE_MOVES.has(k)){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender);
     if(!aL || !dL || !damagedByThisTurn(aL.side, aL.idx, dL.side, dL.idx)) return null;
-    base = (Number(d.basePower) || 60) * 2; note = `${baseMoveNameFromKey(moveResult.moveKey)}: o alvo já causou dano neste turno (BP ×2 → ${base})`;
+    base = (Number(d.basePower) || 60) * 2; note = `${baseMoveNameFromKey(moveResult.moveKey)}: ×2 (o alvo já causou dano)`;
   } else return null;
   const bm = bpModsForBase(d, base, attacker);
   return { bp: calcBpFinal(base, bm.mods), labels: [note].concat(bm.labels) };
@@ -7913,12 +7996,18 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if(fpChain !== 1) fpAtk = pokeRound(fpAtk * fpChain);
     atkVal = Math.max(1, fpAtk);
   }
-  if(atkStages && !_isFoulPlay){
+  // Beta 132 — Unaware (Bulbapedia / Showdown onAnyModifyBoost): quem ATACA com Unaware ignora os stages de Def/SpD do alvo;
+  //  o ALVO com Unaware ignora os stages de Atk/SpA do atacante (Body Press: os de Def). Mold Breaker do atacante ignora o Unaware do alvo.
+  //  Foul Play não muda (o stat usado é o do próprio alvo). Stored Power / Gyro / Electro Ball / Power Trip não passam por aqui.
+  const _aLu = (battle && battle.sides) ? locOfPrepared(attacker) : null, _dLu = (battle && battle.sides) ? defLocOf(defender) : null;
+  const _atkUnaware = (_aLu ? abOf(_aLu.side, _aLu.idx) : normKey(attacker.ability || '')) === 'unaware';
+  const _defUnaware = (_dLu ? abOf(_dLu.side, _dLu.idx) : normKey(defender.ability || '')) === 'unaware' && !attackerIgnoresAbility(attacker) && attacker !== defender;
+  if(atkStages && !_isFoulPlay && !_defUnaware){
     const atkStageKey = _atkSK;
     const stage = atkStages[atkStageKey] || 0;
     if(stage !== 0) atkVal = Math.floor(atkVal * STAGE_MULT[stage]);
   }
-  if(defStages && !IGNORE_DEF_STAGE_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')))){   // Beta 111: Sacred Sword / Darkest Lariat ignoram os stages de defesa
+  if(defStages && !_atkUnaware && !IGNORE_DEF_STAGE_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')))){   // Beta 111: Sacred Sword / Darkest Lariat ignoram os stages de defesa
     const defStageKey = hitsDef ? 'Def' : 'SpD';
     const stage = defStages[defStageKey] || 0;
     if(stage !== 0) defVal = Math.floor(defVal * STAGE_MULT[stage]);
@@ -8146,6 +8235,10 @@ function multiHitPlan(attacker, moveResult){
   return counts ? { counts, tri } : null;
 }
 function battleDamageSpread(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
+  // Beta 132: Steel Roller sem terreno falha => a prévia é 0 (Singles e Doubles). O PD não passa por aqui (continua o mesmo).
+  if(moveResult && normKey(baseMoveNameFromKey(moveResult.moveKey || moveResult.moveName || '')) === 'steel roller' && (!battle.terrain || battle.terrain === 'none')){
+    const z = ROLL_MULTS.map(() => 0); return { min: 0, max: 0, rolls: z, dist: null, hits: null };
+  }
   const plan = multiHitPlan(attacker, moveResult), _cr = previewSureCrit(attacker, defender, moveResult);   /* Beta 123: crítico garantido */
   if(!plan){
     const rolls = ROLL_MULTS.map(m => computeBattleDamage(attacker, defender, moveResult, m, _cr, atkStages, defStages, overrideBP, atkStatus).damage);
@@ -8896,9 +8989,13 @@ function battlePassiveMods(sd, idx, P){
 // Valor de cada stat: clean = sem estágio e sem modificador passivo · final = com estágio e com os modificadores.
 function battleStatView(sd, idx, P){
   P = P || (battle && battle.sharedPrepared[idx]); if(!P) return null;
-  const S = battle.sides[sd], stg = (S && (idx === S.activePokeIdx || (S.active || []).includes(idx))) ? (stagesOf(sd, idx) || {}) : {};
+  const S = battle.sides[sd], _onF = !!(S && (idx === S.activePokeIdx || (S.active || []).includes(idx))), stg = _onF ? (stagesOf(sd, idx) || {}) : {};
   const M = battlePassiveMods(sd, idx, P), out = {};
   const clean = { Atk: P.atkFinalClean, SpA: P.spaFinalClean, Def: P.defNoWxNI || P.defFinalNI || P.defFinal, SpD: P.spdNoWxNI || P.spdFinalNI || P.spdFinal, Spe: P.speFinal };
+  // Beta 132: Wonder Room (em campo) => a Def usa o valor guardado da SpD e vice-versa (Showdown getStat: troca o valor, mantém o
+  //  estágio e os modificadores do stat consultado). A barra mostra o valor ATUAL trocado (azul + ícone) e a RES usa esse valor.
+  const _wrS = _onF && wonderRoomOn();
+  if(_wrS){ const d0 = clean.Def; clean.Def = clean.SpD; clean.SpD = d0; }
   for(const k of ['Atk','Def','SpA','SpD','Spe']){
     const st = stg[k] || 0, c = clean[k] || 0, mods = M[k];
     let v = stageVal(c, st);
@@ -8909,7 +9006,7 @@ function battleStatView(sd, idx, P){
       if(mods.some(m => m.name === 'Tailwind')) v *= 2;
     }
     else { const prod = mods.reduce((a, m) => a * m.mult, 1); if(prod !== 1) v = Math.max(1, pokeRound(v * prod)); }
-    out[k] = { clean: c, stage: st, final: v, mods };
+    out[k] = { clean: c, stage: st, final: v, mods, wr: _wrS && (k === 'Def' || k === 'SpD') };
   }
   return out;
 }
@@ -10134,6 +10231,11 @@ function _executeAction(action, ordered, actionIdx){
   { const _pf = primalMoveFail(action.move); if(_pf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pf }; }
   { const _fr = battleMoveFailReason(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
     if(_fr) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _fr }; }
+  if(FUTURE_MOVES.has(moveNameKey)){   // Beta 132: Future Sight / Doom Desire — só marca a posição do alvo (Protect não bloqueia)
+    const _fu = futureApply(action.side, attackerActiveIdx, defSide, defenderSideState.activePokeIdx, action.move);
+    if(_fu.fail) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _fu.fail };
+    return { side: action.side, type: 'note', text: _fu.text };
+  }
   if(EXPLOSIVE_MOVES.has(moveNameKey) && (normKey(attacker.ability || '') === 'damp' || (normKey(defender.ability || '') === 'damp' && !attackerIgnoresAbility(attacker)))){   // Beta 110: Mold Breaker ignora o Damp dos outros
     const _dp = normKey(defender.ability || '') === 'damp' ? defender.name : attacker.name;
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: 'Damp de ' + _dp + ' impede explosões' };
@@ -10667,6 +10769,7 @@ function snapshotBattle(){
     weatherInfo: battle.weatherInfo ? JSON.parse(JSON.stringify(battle.weatherInfo)) : null,
     terrainInfo: battle.terrainInfo ? JSON.parse(JSON.stringify(battle.terrainInfo)) : null,
     gravity: battle.gravity || 0,
+    future: JSON.parse(JSON.stringify(battle.future || {})),   // Beta 132: Future Sight pendente
     wish: JSON.parse(JSON.stringify(battle.wish || {})), hwish: JSON.parse(JSON.stringify(battle.hwish || {})),   // Beta 111: Wish / Healing Wish pendentes
     iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
@@ -10698,6 +10801,7 @@ function restoreSnapshot(snap){
   battle.weatherInfo = snap.weatherInfo ? JSON.parse(JSON.stringify(snap.weatherInfo)) : null;
   battle.terrainInfo = snap.terrainInfo ? JSON.parse(JSON.stringify(snap.terrainInfo)) : null;
   battle.gravity = snap.gravity || 0;
+  battle.future = JSON.parse(JSON.stringify(snap.future || {}));   // Beta 132
   battle.wish = JSON.parse(JSON.stringify(snap.wish || {})); battle.hwish = JSON.parse(JSON.stringify(snap.hwish || {}));
   battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
   battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {})); /* Illusion: o disfarce volta junto com o Undo */ battle.plasmaTurn = null; battle.electrify = {};
@@ -11425,12 +11529,15 @@ function runTurn(ctx, startIdx){
   battle.sides.A.protected = false;
   battle.sides.B.protected = false;
   battle.sides.A.sideProt = null; battle.sides.B.sideProt = null;
+  battle._eotEndure = { A: !!battle.sides.A.endure, B: !!battle.sides.B.endure };   // Beta 132: Endure ainda segura o Future Sight
   battle.sides.A.endure = false; battle.sides.B.endure = false;
 
   applyEndOfTurnSand(turnLog);
   ['A','B'].forEach(side => { const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx]; if(!pr || s.hp[idx] <= 0) return;   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
     { const _ib = iceBodyHeal(side, idx); if(_ib) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _ib, label: 'Ice Body', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
     { const _rd = rainDishHeal(side, idx); if(_rd) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _rd, label: 'Rain Dish', hpAfter: s.hp[idx], hpMax: pr.hpMax }); } });
+  ['A','B'].forEach(sd => { const ft = futureTick(sd, 0); if(ft) turnLog.actions.push({ side: sd, type: 'note', text: ft, _snap: snapView() }); });   // Beta 132: Future Sight (residual 3)
+  battle._eotEndure = null;
   ['A','B'].forEach(sd => { const w = wishTick(sd, 0); if(w) turnLog.actions.push({ side: sd, type: 'status-heal', name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax }); });   // Beta 111: Wish (residual 4)
   applyEndOfTurnHydration(turnLog);
   ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx, h = grassyHealAmount(sd, i); if(h > 0){ const pr = battle.sharedPrepared[i]; S.hp[i] += h; turnLog.actions.push({ side: sd, type: 'status-heal', name: pr.name, heal: h, label: 'Grassy Terrain', hpAfter: S.hp[i], hpMax: pr.hpMax }); } });   // Grassy Terrain
@@ -12315,6 +12422,8 @@ const LF = {
   blackSludgeDmg: (n, d, hp, max) => `<b>${n}</b> foi ferido pela Black Sludge: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
   syrup: n => `<b>${n}</b> ficou coberto de xarope!`,
   wish: n => `<b>${n}</b> fez um desejo (Wish)!`,
+  futureStart: (n, mv) => `<b>${n}</b> previu um ataque (${mv})!`,   // Beta 132
+  futureHit: (t, mv, src) => `<b>${t}</b> foi atingido pelo ${mv} de <b>${src}</b>!`,
   healingWish: n => `<b>${n}</b> fez um Healing Wish e desmaiou!`,
   lunarDance: n => `<b>${n}</b> fez uma Lunar Dance e desmaiou!`,
   lunarDanceHeal: (n, h, hp, max) => `A Lunar Dance curou <b>${n}</b>! (+${h} HP, ${hp}/${max}, status curado e PP restaurado)`,
@@ -12325,7 +12434,7 @@ const LF = {
   weaknessPolicy: (n, ch) => `<b>${n}</b> usou a <b>Weakness Policy</b>: ${ch}!`,
   mirrorHerb: (n, ch) => `<b>${n}</b> usou a <b>Mirror Herb</b> e copiou as subidas do oponente: ${ch}!`,   // Beta 125
   shedSkin: (n, st) => `<b>${n}</b> curou-se de <b>${st}</b> com Shed Skin!`,
-  symbiosis: (g, it, r) => `<b>${g}</b> passou o item <b>${it}</b> para <b>${r}</b>! (Symbiosis)`,
+  symbiosis: (g, it, r) => `<b>${g}</b> passou o item <b>${itLog(it)}</b> para <b>${r}</b>! (Symbiosis)`,
   embargoEnd: n => `<b>${n}</b> pode usar itens de novo! (Embargo)`,
   allySwitch: (a, b) => `<b>${a}</b> e <b>${b}</b> trocaram de lugar!`,
   healingWishHeal: (n, h, hp, max) => `O Healing Wish curou <b>${n}</b>! (+${h} HP, ${hp}/${max}, status curado)`,
@@ -12349,7 +12458,7 @@ const LF = {
   telepathy: n => `<b>${n}</b> evita os ataques do Pokémon aliado!`,
   floralHeal: (n, h, hp, max) => `<b>${n}</b> recuperou ${h} HP (${hp}/${max}).`,
   terrainRemoved: t => `O terreno <b>${terrainLabel(t)}</b> foi destruído!`,
-  poltergeist: (n, it) => `<b>${n}</b> está prestes a ser atacado pelo seu <b>${it}</b>!`,
+  poltergeist: (n, it) => `<b>${n}</b> está prestes a ser atacado pelo seu <b>${itLog(it)}</b>!`,
   poisonTouch: (n, a) => `<b>${n}</b> foi envenenado pelo Poison Touch de <b>${a}</b>!`,
   noRetreatTrap: n => `<b>${n}</b> não pode mais fugir (No Retreat)!`,
   clangCost: (n, c, hp, max) => `<b>${n}</b> perdeu ${c} HP (${hp}/${max}).`,
@@ -12378,19 +12487,19 @@ const LF = {
   rampEnd: n => `<b>${n}</b> saiu da fúria.`,
   illusionEnd: (disg, real) => `A ilusão de <b>${disg}</b> acabou: era <b>${real}</b>!`,
   flashFireAbsorb: (n, had) => `<b>${n}</b> absorveu o golpe com Flash Fire!${had ? ' (boost já ativo)' : ' Seus golpes de Fire ficam ×1,5.'}`,
-  thief: (n, t, item, mv) => `<b>${n}</b> roubou o item <b>${item}</b> de <b>${t}</b> (${mv})!`,
+  thief: (n, t, item, mv) => `<b>${n}</b> roubou o item <b>${itLog(item)}</b> de <b>${t}</b> (${mv})!`,
   stickyHold: t => `<b>${t}</b> segurou o item com Sticky Hold!`,
   dragHitBlocked: (t, why) => `<b>${t}</b> não foi arrastado (${why}).`,
   liquidOoze: (n, t, dmg, hpA, max) => `<b>${n}</b> sugou o Liquid Ooze de <b>${t}</b> e perdeu <span class="dmg">${dmg} HP</span> (${hpA}/${max})!${hpA <= 0 ? ` <b>${n}</b> foi nocauteado!` : ''}`,
   liquidOozeGuard: (n, t) => `<b>${n}</b> não sofre o Liquid Ooze de <b>${t}</b> (Magic Guard).`,
-  knockOff: (n, t, item) => `<b>${n}</b> derrubou o item <b>${item}</b> de <b>${t}</b>!`,
+  knockOff: (n, t, item) => `<b>${n}</b> derrubou o item <b>${itLog(item)}</b> de <b>${t}</b>!`,
   pranksterDark: t => `${t} é do tipo Dark: não é afetado por golpe acelerado pelo Prankster`,
   memento: (n, t, txt) => `<b>${t}</b>: ${txt}. <b>${n}</b> desmaiou!`,
   afterYou: t => `<b>${t}</b> vai agir logo em seguida!`,
   spite: (t, mv, n) => `O <b>${mv}</b> de <b>${t}</b> perdeu ${n} PP!`,
   bounced: (t, mv) => `<b>${t}</b> refletiu o ${mv} com Magic Bounce!`,
   finalGambitFaint: n => `<b>${n}</b> desmaiou (Final Gambit)!`,
-  stealAbility: (n, t, item, ab) => `<b>${n}</b> roubou o item <b>${item}</b> de <b>${t}</b> (${ab})!`,
+  stealAbility: (n, t, item, ab) => `<b>${n}</b> roubou o item <b>${itLog(item)}</b> de <b>${t}</b> (${ab})!`,
   lum: (n, list) => `<b>${n}</b> comeu a Lum Berry e curou ${list.join(' e ')}!`,
   anticipation: n => `<b>${n}</b> estremeceu! (Anticipation)`,
   hydration: (n, st) => `<b>${n}</b> curou-se de <b>${st}</b> com Hydration!`,
@@ -12581,6 +12690,13 @@ function battlePreviewForActionBase(side, action, targetIdx, megaPrep){
   const effL = eff === 0 ? '×0' : eff === 0.25 ? '×0,25' : eff === 0.5 ? '×0,5' : eff === 1 ? '×1' : eff === 2 ? '×2' : eff === 4 ? '×4' : eff === 8 ? '×8' : eff === 0.125 ? '×0,125' : '×1';
   let overrideBP = undefined;
   overrideBP = moveOverrideBP(side, action.move.moveKey);
+  // Beta 132: Steel Roller sem terreno ativo falha => Dano estimado 0% (o PD do golpe não muda)
+  if(normKey(baseMoveNameFromKey(action.move.moveKey || action.move.moveName || '')) === 'steel roller' && (!battle.terrain || battle.terrain === 'none'))
+    return `<div class="battle-preview-box">
+    <div>Dano estimado contra <b>${opp.name}</b>:</div>
+    <div><span class="dmg-range" style="font-weight:700;">0%</span> - <span class="dmg-range" style="font-weight:700;">0%</span></div>
+    <div class="ko-chance">Falha: não há terreno ativo</div>
+  </div>`;
   const myStatus = getStatusOf(side, battle.sides[side].activePokeIdx);
   const r = battleDamageSpread(active, opp, action.move, battle.sides[side].stages, oppStagesUse, overrideBP, myStatus);   // Beta 95: multistrike igual à Batalha
   const pmin = opp.hpMax > 0 ? Math.floor((r.min / opp.hpMax) * 100) : 0;
@@ -12702,7 +12818,7 @@ function topCardMovesHtml(side, c){
     const dis = canAct && (noPP || ghBlock || grBlock);
     const t = moveTypeOf(m);
     const attrs = canAct ? `data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}"` : `data-cpu-move="${m.moveKey}" data-cpu-side="${side}"`;
-    return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : ''}"${dis || fakeOutBlocks(side, s.activePokeIdx, ppKey) ? ' disabled' : ''}${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}>
+    return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:var(--ban-cur);' : ''}"${dis || fakeOutBlocks(side, s.activePokeIdx, ppKey) ? ' disabled' : ''}${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}>
       ${m.isStruggle ? '' : moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
       <div class="battle-action-sub"${battleShowPD ? '' : ' style="display:none;"'}>${battlePDText(side, m, overrideBP)}</div>
       <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${m.isStruggle ? 'sem PP' : (battlePPEnabled ? ppCur + '/' + ppMax : '')}</span></div>
@@ -12719,7 +12835,7 @@ function topCardMovesHtml(side, c){
     const dis = canAct && (noPP || grBlock);
     const t = sm.Type || '';
     const attrs = canAct ? `data-side="${side}" data-action-type="status-move" data-action-value="${sm.Name}"` : `data-cpu-status="${sm.Name}" data-cpu-side="${side}"`;
-    return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:not-allowed;' : (canAct ? '' : 'cursor:default;')}"${dis ? ' disabled' : ''}${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}>
+    return `<button type="button" class="battle-action-btn cpu-move${typeClsOf(t)}${sel ? ' selected' : ''}" ${attrs} style="${typeVarOf(t)}${dis || grBlock ? 'opacity:.4;cursor:var(--ban-cur);' : (canAct ? '' : 'cursor:default;')}"${dis ? ' disabled' : ''}${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}>
       ${moveDelX(side, 'status', sm.Name)}<div class="battle-action-title">${sm.Name}</div>
       <div class="battle-action-sub">Status</div>
       <div class="btn-foot"><span>${battleShowAccInfo && acc < 101 ? 'Acc ' + acc : ''}</span><span style="${noPP ? 'color:var(--coral)' : ''}">${battlePPEnabled ? ppCur + '/' + ppMax : ''}</span></div>
@@ -12923,7 +13039,7 @@ function battleSideCardInner(side){
       const ghBlock = normKey(ppKey) === 'gigaton hammer' && s.lastMoveKey === 'gigaton hammer';
       const grBlock = gravityBlocks(ppKey) || moveLockBlocks(side, s.activePokeIdx, ppKey);
       const _t = moveTypeOf(m);
-      const btnStyle = (noPP || ghBlock || grBlock) ? `style="${typeVarOf(_t)}opacity:.4;cursor:not-allowed;" aria-disabled="true" data-blocked="1"${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}` : `style="${typeVarOf(_t)}"`;
+      const btnStyle = (noPP || ghBlock || grBlock) ? `style="${typeVarOf(_t)}opacity:.4;cursor:var(--ban-cur);" aria-disabled="true" data-blocked="1"${ghBlock ? ' title="Não pode ser usado em turnos seguidos"' : (grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, ppKey)}"` : '')}` : `style="${typeVarOf(_t)}"`;
       const ppColor = noPP ? 'color:var(--coral)' : '';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_t)}${sel?' selected':''}" data-side="${side}" data-action-type="move" data-action-value="${m.moveKey}" ${btnStyle}>
         ${moveDelX(side, 'damage', m.moveKey)}<div class="battle-action-title">${m.moveName}${rcTag}</div>
@@ -12941,7 +13057,7 @@ function battleSideCardInner(side){
       const sub = subParts.join(' · ');
       const _st = sm.Type || '';
       const grBlock = gravityBlocks(sm.Name) || moveLockBlocks(side, s.activePokeIdx, sm.Name);
-      const btnStyle = (noPP || grBlock) ? `style="${typeVarOf(_st)}opacity:.4;cursor:not-allowed;" aria-disabled="true" data-blocked="1"${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}` : `style="${typeVarOf(_st)}"`;
+      const btnStyle = (noPP || grBlock) ? `style="${typeVarOf(_st)}opacity:.4;cursor:var(--ban-cur);" aria-disabled="true" data-blocked="1"${grBlock ? ` title="${moveBlockTitle(side, s.activePokeIdx, sm.Name)}"` : ''}` : `style="${typeVarOf(_st)}"`;
       const ppColor = noPP ? 'color:var(--coral)' : '';
       const _sAcc = battleShownAccuracy(side, sm.Name, sm);
       allMoveBtns.push(`<button type="button" class="battle-action-btn${typeClsOf(_st)}${sel?' selected':''}" data-side="${side}" data-action-type="status-move" data-action-value="${sm.Name}" ${btnStyle}>
@@ -13034,6 +13150,10 @@ function battleSideCardInner(side){
   //  Light Ball, Guts, clima…). Verde = maior que o valor limpo; vermelho = menor. Entre parênteses: o valor limpo e as fontes.
   const _view = battleStatView(side, s.activePokeIdx, _rp) || {};
   const _sv = (key) => { const o = _view[key]; if(!o) return '—'; const v = o.final, r = o.clean, st = o.stage;
+    // Beta 132: Wonder Room — valor atual trocado em azul + ícone de troca (monocromático); entre parênteses o valor guardado trocado e as fontes
+    if(o.wr){ const tagW = o.mods.map(m => m.name === 'Snow' ? monoIcon('snow') : m.name === 'Sand' ? monoIcon('sand') : `<span style="color:${m.mult >= 1 ? 'var(--mint)' : 'var(--coral)'};">${m.name}</span>`).join(' ');
+      const stW = st ? ` <span style="color:${st > 0 ? 'var(--mint)' : 'var(--coral)'};font-size:10px;">${st > 0 ? '+' : ''}${st}</span>` : '';
+      return `<b style="color:var(--turn-blue);" title="Wonder Room: Def e SpD trocadas">${v}</b><span class="wr-swap" style="color:var(--turn-blue);" title="Wonder Room: Def e SpD trocadas">${monoIcon('repeat')}</span>${stW}${(v !== r || tagW) ? ` <span style="color:var(--text-dim);font-size:10px;">(${r})${tagW ? ' ' + tagW : ''}</span>` : ''}`; }
     if(v === r && !st && !o.mods.length) return `<b style="color:var(--text);">${v}</b>`;
     const col = v > r ? 'var(--mint)' : v < r ? 'var(--coral)' : (st > 0 ? 'var(--mint)' : st < 0 ? 'var(--coral)' : 'var(--text)');
     const tag = o.mods.map(m => m.name === 'Snow' ? monoIcon('snow') : m.name === 'Sand' ? monoIcon('sand') : `<span style="color:${m.mult >= 1 ? 'var(--mint)' : 'var(--coral)'};">${m.name}</span>`).join(' ');
@@ -13097,7 +13217,7 @@ function battleSideCardInner(side){
   const _itOffR = _itGone ? '' : itemOffReason(side, s.activePokeIdx, active, _itShown);   // Beta 131: Klutz / Embargo / Magic Room / Unnerve / Gravity
   // Beta 131: o item aparece SÓ como ícone (também no modo Arceus); segurar / clicar mostra o nome. Item sem efeito: cinza + proibido.
   const _itIllR = _illP ? itemOffReason(side, s.activePokeIdx, Object.assign({}, active, { itemNeg: '' }), _illP.item) : '';
-  const _itSel = battleManual.item ? `<select class="item-sel-overlay" data-manual-field="item" data-idx="${s.activePokeIdx}" aria-label="Item"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : '';
+  const _itSel = battleManual.item ? `<select class="item-sel-overlay" data-manual-field="item" data-idx="${s.activePokeIdx}" aria-label="Item"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).filter(x => x === _itShown || !rndOpts().itemsOptimized || !megaEntryForStone(x) || !!megaFormFor(active.realName || active.name, x)).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : '';   /* Beta 132: Itens otimizados — no modo Arceus só aparecem as Mega Stones que este Pokémon usa */
   const abilityItemHtml = _illP ? `<div class="battle-meta-info">${itemIconHtml(_illP.item || '', _itIllR)} &nbsp;·&nbsp; ${_illP.ability || '—'}</div>` : `<div class="battle-meta-info">
     ${_itGone ? (battleManual.item ? `<span class="item-ico item-ico-txt"${_itTip}>—${_itSel}</span>` : `<span${_itTip} style="cursor:help;">—</span>`) : itemIconHtml(_itShown, _itOffR, _itSel)} &nbsp;·&nbsp;
     ${battleManual.ability ? `<select data-manual-field="ability" data-idx="${s.activePokeIdx}" style="${_selStyle}">${getAllAbilitiesList(active.ability).map(x => `<option value="${x}"${x === active.ability ? ' selected' : ''}>${x}</option>`).join('')}</select>` : (active.ability || '—')}
@@ -13339,6 +13459,8 @@ function renderSetup(){
           ${chk('randomAChk', battleSetup.randomA, 'Minha equipe aleatória')}${chk('randomBChk', battleSetup.randomB, 'Equipe aleatória da CPU')}
           ${chk('rndLeadChk', R.randomLead, 'Lead aleatória', false, 'Ligado: a lead da primeira equipe aleatória é sorteada e a tela de escolha de leads é pulada')}
           ${chk('rndMovesChk', R.moves, 'Golpes aleatórios', false, 'Desligado = só golpes do movepool da espécie')}
+          ${chk('rndItemsRndChk', R.itemsRandom, 'Itens aleatórios', false, 'Qualquer item disponível no tier (por enquanto todos estão livres). Desliga Itens otimizados')}
+          ${chk('rndItemsOptChk', R.itemsOptimized, 'Itens otimizados', false, 'Padrão. Mega Stone só para quem Mega Evolui com ela (também no modo Arceus); berry que reduz super efetivo só para quem é fraco ao tipo (Chilan: menos Ghost). Desliga Itens aleatórios')}
           ${chk('rndAbChk', R.abilities, 'Habilidades aleatórias', false, 'Desligado = só as habilidades originais da espécie')}
           ${chk('rndMegaOneChk', !R.megaUnlimited, 'Apenas uma mega por equipe', false, 'Ligado: depois da primeira Mega sorteada, qualquer outra Mega sorteada é descartada')}
           ${chk('rndMegaItemChk', R.megaItem, 'Mega com item', false, 'Desligado = a Mega só segura a própria Mega Stone')}
@@ -13376,7 +13498,11 @@ function renderSetup(){
   document.getElementById('randomAChk')?.addEventListener('change', (e) => { battleSetup.randomA = e.target.checked; renderBattle(); });
   document.getElementById('randomBChk')?.addEventListener('change', (e) => { battleSetup.randomB = e.target.checked; renderBattle(); });
   const _rnd = (id, k) => document.getElementById(id)?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { [k]: e.target.checked }); if(k === 'megaItem' && e.target.checked) battleSetup.rnd.megaEvolve = false; renderBattle(); });
-  _rnd('rndLeadChk', 'randomLead'); _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); document.getElementById('rndMegaOneChk')?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { megaUnlimited: !e.target.checked }); renderBattle(); });   // Beta 89: "Apenas uma mega por equipe" (= Mega ilimitada desligada) _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');
+  _rnd('rndLeadChk', 'randomLead'); _rnd('rndMovesChk', 'moves'); _rnd('rndAbChk', 'abilities'); document.getElementById('rndMegaOneChk')?.addEventListener('change', (e) => { battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, { megaUnlimited: !e.target.checked }); renderBattle(); });   // Beta 89: "Apenas uma mega por equipe" (= Mega ilimitada desligada)
+  _rnd('rndMegaItemChk', 'megaItem'); _rnd('rndMegaEvoChk', 'megaEvolve');   // Beta 132: estavam presos dentro do comentário acima (os dois checkboxes não faziam nada)
+  // Beta 132: Itens aleatórios × Itens otimizados — marcar um desmarca o outro
+  ['rndItemsRndChk', 'rndItemsOptChk'].forEach(id => document.getElementById(id)?.addEventListener('change', (e) => { const on = e.target.checked, rnd = id === 'rndItemsRndChk';
+    battleSetup.rnd = Object.assign({}, rndOpts(), battleSetup.rnd || {}, rnd ? { itemsRandom: on, itemsOptimized: on ? false : rndOpts().itemsOptimized } : { itemsOptimized: on, itemsRandom: on ? false : rndOpts().itemsRandom }); renderBattle(); }));
   cont.querySelectorAll('.battle-setup-check input').forEach(inp => {
     inp.addEventListener('change', (e) => {
       const side = e.target.dataset.side;
@@ -13800,7 +13926,7 @@ function benchInfoHtml(idx){
   const bs = k => { const o = _vw[k]; if(!o) return b('—'); return o.final === o.clean ? b(o.final) : `<b style="color:${o.final > o.clean ? 'var(--mint)' : 'var(--coral)'};" title="${o.mods.map(m => m.name).join(', ')}">${o.final}</b>`; };
   return `<div class="battle-preview-box bench-prev">
     <div>${b(p.name)} · ${typesOfP(p).filter(Boolean).join('/')} · ${S.hp[idx]}/${p.hpMax} HP · ${S.status[idx] || 'Healthy'}</div>
-    <div>${p.ability || '—'} · ${p.item || '—'} · ${p.nature || '—'}</div>
+    <div>${p.ability || '—'} · ${itemWithSpr(itemGoneIdx(idx, _sd) ? '' : rawItemName(p))} · ${p.nature || '—'}</div>
     <div>Atk ${bs('Atk')} Def ${bs('Def')} SpA ${bs('SpA')} SpD ${bs('SpD')} Spe ${bs('Spe')}</div>
     <div>SP: ${EV_ORDER.map(k => `${k} ${b((p.evs || {})[k] || 0)}`).join(' · ')}</div>
     ${battleShowPDRes ? (() => {   // RES do banco: atual (HP atual) ou máxima, igual à opção do card; clicar alterna
@@ -13951,7 +14077,7 @@ function showBenchInfo(idx){
     <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;">${p.name}</div>
     Tipo: ${b(typesOfP(p).filter(Boolean).join(' / '))}<br>
     HP: ${b(S.hp[idx] + ' / ' + p.hpMax)} · Status: ${b(S.status[idx] || 'Healthy')}<br>
-    Habilidade: ${b(p.ability || '—')} · Item: ${b(p.item || '—')}<br>
+    Habilidade: ${b(p.ability || '—')} · Item: ${b(itemWithSpr(itemGoneIdx(idx, battle.sides.A.roster.includes(idx) ? 'A' : 'B') ? '' : rawItemName(p)))}<br>
     Nature: ${b(p.nature || '—')}<br>
     Atk ${b(p.atkFinalClean)} · Def ${b(p.defFinal)} · SpA ${b(p.spaFinalClean)} · SpD ${b(p.spdFinal)} · Spe ${b(p.speFinal)}<br>
     SP: ${EV_ORDER.map(k => `${k} ${b((p.evs || {})[k] || 0)}`).join(' · ')}<br>
@@ -14727,7 +14853,7 @@ function moveInMovepool(species, move){ const s = movepoolOf(species); return !s
 //  abilities: habilidades aleatórias (ON = qualquer habilidade do jogo; OFF = só as habilidades originais da espécie)
 //  megaUnlimited: várias Megas por equipe (OFF = no máximo uma) · megaItem: a Mega pode segurar qualquer item (OFF = só a própria
 //  Mega Stone) · megaEvolve (só com megaItem OFF): a Mega vem na forma base com a pedra e precisa Mega Evoluir na batalha.
-const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: false };   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
+const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: false, itemsRandom: false, itemsOptimized: true };   // Beta 132: itens aleatórios / itens otimizados (padrão; um anula o outro)   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
 function rndOpts(){ return Object.assign({}, RND_DEFAULT, (battleSetup && battleSetup.rnd) || {}); }
 // Sorteio: com "Golpes aleatórios" desligado, só entram golpes do movepool da espécie (sem movepool: qualquer golpe)
 function randomMoveInPool(name, species){ return rndOpts().moves || moveInMovepool(species, name); }
@@ -14741,6 +14867,24 @@ function randomMoveAllowed(name, types, species){
 }
 function megaEntryOfForm(name){ const k = normKey(name || ''); return MEGA_STONES.find(e => e.mega.some(m => normKey(m) === k)) || null; }
 function isMegaPoke(p){ if(!p) return false; return !!megaEntryOfForm(p.name) || !!megaFormFor(p.name, p.item); }
+// Beta 132 — ITENS no modo aleatório. "Itens aleatórios": qualquer item disponível (por enquanto todos os itens estão livres em todos os
+//  tiers). "Itens otimizados" (padrão): o mesmo sorteio, mas Mega Stone só para quem Mega Evolui com ela e berry que reduz dano super
+//  efetivo só para quem é fraco àquele tipo (Chilan Berry — Normal — fica aleatória, menos para Pokémon Ghost). Os dois desligados:
+//  a lista antiga (RANDOM_ITEMS_POOL).
+function itemOptimizedOk(item, species, types){
+  const k = normKey(item || '');
+  if(megaEntryForStone(item)) return !!megaFormFor(species, item);
+  const rt = RESIST_BERRIES[k];
+  if(rt){ if(k === 'chilan berry') return !(types || []).includes('Ghost'); return calcTypeEffectiveness(rt, types[0], types[1] || '') > 1; }
+  return true;
+}
+function randomItemFor(species, types, R){
+  R = R || rndOpts();
+  if(!R.itemsRandom && !R.itemsOptimized) return RANDOM_ITEMS_POOL[Math.floor(Math.random() * RANDOM_ITEMS_POOL.length)];
+  let pool = getAllItemsList('').filter(Boolean);
+  if(R.itemsOptimized) pool = pool.filter(it => itemOptimizedOk(it, species, types));
+  return pool[Math.floor(Math.random() * pool.length)] || '';
+}
 function generateRandomPokemonForInfinite(ctx){
   ctx = ctx || {}; const R = rndOpts();
   const _ex = ctx.exclude || null;   // Beta 77: espécies que já estão na equipe (sem Pokémon repetido na mesma equipe aleatória)
@@ -14796,7 +14940,7 @@ function generateRandomPokemonForInfinite(ctx){
   const shuffled = [...allMoves].sort(() => Math.random() - 0.5);
   for(const m of shuffled){ if(movesSet.size >= 4) break; addMove(m); }
   const moves = [...movesSet].slice(0, 4);
-  let item = RANDOM_ITEMS_POOL[Math.floor(Math.random() * RANDOM_ITEMS_POOL.length)];
+  let item = randomItemFor(chosen.Name, types, R);   // Beta 132: Itens aleatórios / Itens otimizados
   let name = chosen.Name;
   const _me = megaEntryOfForm(chosen.Name);
   if(_me && !R.megaItem){   // Mega só com a própria pedra
@@ -15135,13 +15279,16 @@ function renderResults(teamResults){
         if(d.isSpeedBallMove && d.speedBallInfo){
           const _i = d.speedBallInfo, _bp = d.basePower;
           const _bpCtl = _i.gyro
-            ? `<input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-bp-input" data-wskey="${wsKey}" value="${_bp}" min="1" max="150" step="1" title="Fórmula: ${_i.auto} BP${_i.manual ? ' (editado à mão)' : ''}">`
-            : `<select class="sb-bp-input" data-wskey="${wsKey}">${ELECTRO_BALL_BP_OPTIONS.concat(ELECTRO_BALL_BP_OPTIONS.includes(_bp) ? [] : [_bp]).map(v => `<option value="${v}" ${v === _bp ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
-          varBPHtml = `<div class="vbp-row">
-            <div class="control" style="width:76px;"><label>BP</label>${_bpCtl}</div>
-            <div class="control" style="width:86px;"><label>Spe usuário</label><input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-uspe-input" data-wskey="${wsKey}" value="${_i.uSpe}" min="0" step="1"></div>
-            <div class="control" style="width:86px;"><label>Spe alvo</label><input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-tspe-input" data-wskey="${wsKey}" value="${_i.tSpe}" min="0" step="1"></div>
-            <div class="control" style="width:150px;"><label>Alvo</label><input type="text" class="sb-target-input" list="sbTargetList-${wsKey}" data-wskey="${wsKey}" value="${_i.tName.replace(/"/g,'&quot;')}" placeholder="Pokémon"><datalist id="sbTargetList-${wsKey}">${Object.values(DEX).filter(p=>normKey(p.Name)!==normKey('Ex.')).map(p=>`<option value="${p.Name}">`).join('')}</datalist></div>
+            ? `<input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-bp-input sb-in" data-wskey="${wsKey}" value="${_bp}" min="1" max="150" step="1" title="Fórmula: ${_i.auto} BP${_i.manual ? ' (editado à mão)' : ''}">`
+            : `<select class="sb-bp-input sb-in" data-wskey="${wsKey}">${ELECTRO_BALL_BP_OPTIONS.concat(ELECTRO_BALL_BP_OPTIONS.includes(_bp) ? [] : [_bp]).map(v => `<option value="${v}" ${v === _bp ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+          const _stp = (w, dir) => `<button type="button" class="sb-step" data-sb="${w}" data-dir="${dir}" data-wskey="${wsKey}" tabindex="-1">${dir < 0 ? '−' : '+'}</button>`;
+          varBPHtml = `<div class="fp-bars sb-bars">
+            <div class="fp-bar"><label>BP</label><div class="fp-bar-inner">${_bpCtl}</div></div>
+            <div class="fp-bar"><label>Spe Final</label><div class="fp-bar-inner">${_stp('final', -1)}<input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-in" data-sb="final" data-wskey="${wsKey}" value="${_i.tSpe}">${_stp('final', 1)}</div></div>
+            <div class="fp-bar"><label>Spe Base</label><div class="fp-bar-inner">${_stp('base', -1)}<input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-in" data-sb="base" data-wskey="${wsKey}" value="${_i.tBase}">${_stp('base', 1)}</div></div>
+            <div class="fp-bar"><label>Nature</label><div class="fp-bar-inner"><select class="sb-nature-select" data-wskey="${wsKey}">${Object.keys(NATURES).sort().map(n=>`<option value="${n}" ${n===_i.tNat?'selected':''}>${n}</option>`).join('')}</select></div></div>
+            <div class="fp-bar"><label>SPs</label><div class="fp-bar-inner">${_stp('sp', -1)}<input type="range" class="sb-sp-slider" min="0" max="32" step="1" value="${_i.tSP}" data-wskey="${wsKey}">${_stp('sp', 1)}<span class="sb-sp-value">${_i.tSP}</span></div></div>
+            <div class="fp-bar"><label>Alvo</label><div class="fp-bar-inner"><input type="text" class="sb-target-input" list="sbTargetList-${wsKey}" data-wskey="${wsKey}" value="${_i.tName.replace(/"/g,'&quot;')}" placeholder="Pokémon"><datalist id="sbTargetList-${wsKey}">${Object.values(DEX).filter(p=>normKey(p.Name)!==normKey('Ex.')).map(p=>`<option value="${p.Name}">`).join('')}</datalist></div></div>
           </div>`;
         }
 
@@ -15338,11 +15485,32 @@ function renderResults(teamResults){
         if(d.isSpeedBallMove){
           const _upd = (k, v) => { const o = Object.assign({}, varBPState[wsKey]); if(v === undefined) delete o[k]; else o[k] = v; if(k !== 'bp') delete o.bp; varBPState[wsKey] = o; computeAndRender(); };
           const _num = v => { const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) ? n : undefined; };
-          row.querySelectorAll('.sb-bp-input, .sb-uspe-input, .sb-tspe-input, .sb-target-input').forEach(el => { el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('keydown', e => e.stopPropagation()); });
+          row.querySelectorAll('.sb-bp-input, .sb-target-input').forEach(el => { el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('keydown', e => e.stopPropagation()); });
           const _bpI = row.querySelector('.sb-bp-input'); if(_bpI) _bpI.addEventListener('change', e => { const n = _num(e.target.value); _upd('bp', n === undefined ? undefined : Math.max(1, d.speedBallInfo && d.speedBallInfo.gyro ? Math.min(150, n) : n)); });
-          const _uI = row.querySelector('.sb-uspe-input'); if(_uI) _uI.addEventListener('change', e => _upd('uSpe', _num(e.target.value)));
-          const _tI = row.querySelector('.sb-tspe-input'); if(_tI) _tI.addEventListener('change', e => _upd('tSpe', _num(e.target.value)));
-          const _nI = row.querySelector('.sb-target-input'); if(_nI) _nI.addEventListener('change', e => { const v = e.target.value.trim(); const o = Object.assign({}, varBPState[wsKey]); if(v) o.tName = v; else delete o.tName; delete o.tSpe; delete o.bp; varBPState[wsKey] = o; delete effectivenessState[d.efetKey]; computeAndRender(); });
+          // Beta 132: Spe do alvo igual ao Foul Play (Final / Base / Nature / SPs / Alvo)
+          const _sv = () => Object.assign({}, varBPState[wsKey]);
+          const _put = o => { delete o.bp; varBPState[wsKey] = o; computeAndRender(); };
+          row.querySelectorAll('.sb-in[data-sb], .sb-nature-select, .sb-sp-slider').forEach(el => { el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('keydown', e => e.stopPropagation()); });
+          row.querySelectorAll('.sb-in[data-sb]').forEach(el => el.addEventListener('change', e => { const o = _sv(), n = _num(e.target.value);
+            if(e.target.dataset.sb === 'base'){ if(n === undefined) delete o.tBase; else o.tBase = n; delete o.tFinal; } else { if(n === undefined) delete o.tFinal; else o.tFinal = n; }
+            _put(o); }));
+          const _natS = row.querySelector('.sb-nature-select'); if(_natS) _natS.addEventListener('change', e => { const o = _sv(); o.tNat = e.target.value; delete o.tFinal; _put(o); });
+          const _spS = row.querySelector('.sb-sp-slider'), _spV = row.querySelector('.sb-sp-value');
+          if(_spS){ _spS.addEventListener('input', e => { if(_spV) _spV.textContent = e.target.value; }); _spS.addEventListener('change', e => { const o = _sv(); o.tSP = Math.max(0, Math.min(32, parseInt(e.target.value, 10) || 0)); delete o.tFinal; _put(o); }); }
+          row.querySelectorAll('.sb-step').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); const o = _sv(), w = btn.dataset.sb, dir = Number(btn.dataset.dir), I = d.speedBallInfo || {};
+            if(w === 'sp'){ o.tSP = Math.max(0, Math.min(32, (I.tSP || 0) + dir)); delete o.tFinal; }
+            else if(w === 'base'){ o.tBase = Math.max(0, (I.tBase !== undefined ? I.tBase : 100) + dir); delete o.tFinal; }
+            else o.tFinal = Math.max(0, (I.tSpe || 0) + dir);
+            _put(o); }));
+          const _nI = row.querySelector('.sb-target-input'); if(_nI) _nI.addEventListener('change', e => { const v = e.target.value.trim(); const o = _sv();
+            if(v){ o.tName = v; const found = DEX[normKey(v)];
+              if(found && typeof found.Spe === 'number'){   // como no Foul Play: Spe base do Dex; se o alvo está no time carregado, SPs + nature da build dele
+                const tb = currentPokemons.find(p => p && normKey(p.name || '') === normKey(v));
+                o.tBase = found.Spe; delete o.tFinal;
+                if(tb){ o.tSP = Math.max(0, Math.min(32, Number((tb.evs || {}).Spe) || 0)); o.tNat = tb.nature || 'Serious'; } else { delete o.tSP; delete o.tNat; }
+              } }
+            else delete o.tName;
+            delete effectivenessState[d.efetKey]; _put(o); });
         }
         if(d.isFlingMove){
           const flingSel = row.querySelector('.fling-bp-select');
@@ -16683,6 +16851,7 @@ function _dMoveAct(a, order){
   battle._hadTarget = tg.list.length > 0;
   if(!tg.list.length){ dLog(`${nm} usou <b>${mn}</b>, mas não havia alvo!`); return null; }
   { const t0 = tg.list[0], fr = battleMoveFailReason(sd, idx, m, t0.sd, t0.idx); if(fr){ dLog(LF.moveFail(att.name, mn, fr)); return null; } }   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
+  if(FUTURE_MOVES.has(mk)){ const t0 = tg.list[0], fu = futureApply(sd, idx, t0.sd, t0.idx, m); dLog(fu.fail ? LF.moveFail(att.name, mn, fu.fail) : fu.text); return null; }   // Beta 132: Future Sight / Doom Desire
   // Armor Tail / Queenly Majesty: um portador em campo protege a si e ao aliado de golpes de prioridade.
   { const _foeSides = [...new Set(tg.list.filter(t => t.sd !== sd).map(t => t.sd))];
     for(const _fs of _foeSides){
@@ -17735,6 +17904,7 @@ function dPivotPick(to){
 
 /* ---------- fim do turno ---------- */
 function dEndTurn(){
+  battle._eotEndure = { A: Object.assign({}, dS('A').endure || {}), B: Object.assign({}, dS('B').endure || {}) };   // Beta 132: Endure ainda segura o Future Sight
   ['A','B'].forEach(sd => { const S = dS(sd); S.wide = false; S.quick = false; S.crafty = false; S.mat = false; S.active.forEach(i => { if(i != null){ S.prot[i] = false; if(S.endure) S.endure[i] = false; S.flinch[i] = false; S.hh[i] = false; } }); });
   battle.redir = { A: null, B: null }; battle.redirPowder = { A: false, B: false };
   // dano de status e habilidades
@@ -17743,6 +17913,7 @@ function dEndTurn(){
     { const q = dP(idx), Q = dS(sd); if(Q.hp[idx] > 0){   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
       const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: q.name, heal: ib, label: 'Ice Body', hpAfter: Q.hp[idx], hpMax: q.hpMax }));
       const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: q.name, heal: rd, label: 'Rain Dish', hpAfter: Q.hp[idx], hpMax: q.hpMax })); } }
+    { const ft = futureTick(sd, dS(sd).active.indexOf(idx)); if(ft) dLog(ft); if(!(dS(sd).hp[idx] > 0)) return; }   // Beta 132: Future Sight (residual 3)
     { const w = wishTick(sd, dS(sd).active.indexOf(idx)); if(w) dLog(LF.heal({ name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax })); }   // Beta 111: Wish (residual 4)
     { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); else { const sk = shedSkinCure(sd, idx); if(sk) dLog(LF.shedSkin(dP(idx).name, sk)); } }   // Hydration / Shed Skin (Beta 125): antes do dano de status
     const S = dS(sd), p = dP(idx), st = getStatusOf(sd, idx); if(S.hp[idx] <= 0) return;
@@ -17778,6 +17949,8 @@ function dEndTurn(){
       else if(w === 'sun' || w === 'harshsun'){ const b = S.hp[idx], d = Math.min(b, Math.max(1, Math.floor(max / 8))); S.hp[idx] = b - d; dLog(`${dNm(sd, idx)} Dry Skin: −${d} HP.${S.hp[idx] <= 0 ? ' Nocauteado!' : ''}`); }
     }
   }));
+  ['A','B'].forEach(sd => [0, 1].forEach(sl => { const ft = futureTick(sd, sl); if(ft) dLog(ft); }));   // Beta 132: Future Sight em posição vazia: falha sem mensagem
+  battle._eotEndure = null;
   yawnTickLines().forEach(y => dLog(y.text));
   roostEnd();   // Beta 104: Roost acaba (o Flying volta)
   perishTick((sd, idx, text) => dLog(text));   // Perish Song
@@ -18416,7 +18589,7 @@ function tpInnerHtml(){
     const mv = (p.moves || []).filter(Boolean).slice(0, 4).join(' · ');
     return `<button type="button" class="tp-card${on ? ' on' : ''}" data-tp-idx="${i}">
       <div class="tp-top">${pkIcon(iconNameOf(p), 'lg')}<div class="tp-name">${p.name}${shinyIco(p)}</div>${tag}</div>
-      <div class="tp-meta">${p.item || '—'} · ${p.abilityUsed || p.ability || '—'}</div>
+      <div class="tp-meta">${itemWithSpr(p.item || '')} · ${p.abilityUsed || p.ability || '—'}</div>
       <div class="tp-moves">${mv}</div></button>`;
   };
   const oppSd = sd === 'A' ? 'B' : 'A';
@@ -18600,6 +18773,143 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 132
+Mudanças em relação à Beta 131
+########################################################################
+
+========================================================================
+1. MODO ALEATÓRIO: ITENS ALEATÓRIOS / ITENS OTIMIZADOS
+========================================================================
+  - Duas opções novas, logo depois de "Golpes aleatórios":
+      * "Itens aleatórios": item 100% aleatório entre os itens
+        disponíveis no tier (por enquanto todos estão livres).
+      * "Itens otimizados" (padrão, já vem marcado):
+          - Mega Stone só para quem Mega Evolui com ela;
+          - berry que reduz golpe super efetivo só para quem é fraco
+            ao tipo dela;
+          - Chilan Berry: aleatória, menos para quem é Ghost;
+          - o resto continua aleatório.
+  - Marcar uma desmarca a outra. Com as duas desmarcadas, o sorteio
+    volta a usar a lista antiga de itens.
+  - Modo Arceus: com "Itens otimizados" ligado, a lista de itens do
+    card só mostra a Mega Stone de quem pode usá-la (o item atual
+    continua na lista).
+  - Correção encontrada no caminho: os checkboxes "Mega com item" e
+    "Mega pedra necessária" não faziam nada (o código deles estava
+    preso dentro de um comentário). Agora funcionam.
+
+========================================================================
+2. METRONOME (ITEM) NO LOG
+========================================================================
+  - Quando o log cita o ITEM Metronome (Knock Off, Thief, Trick,
+    Symbiosis, Poltergeist, Recycle, Corrosive Gas...), ele aparece
+    como "Metronome (item)", com o sprite. O golpe Metronome continua
+    sem sprite.
+
+========================================================================
+3. STEEL ROLLER SEM TERRENO
+========================================================================
+  - Sem terreno ativo o Steel Roller falha; o Dano estimado agora
+    mostra 0% - 0% ("Falha: não há terreno ativo") em Singles e
+    Doubles. O PD do golpe não muda.
+
+========================================================================
+4. SPRITE DO ITEM NO BANCO
+========================================================================
+  - O sprite do item aparece na prévia do Pokémon do banco (ao
+    escolher a troca e na troca forçada), nos detalhes do Pokémon do
+    banco e na escolha do time. Mostra o item ATUAL (se foi perdido,
+    "—").
+
+========================================================================
+5. WONDER ROOM NOS STATS E NA RES
+========================================================================
+  - Com Wonder Room ativo, a barra de Stats mostra a Def e a SpD com
+    os valores atuais trocados, em azul, com um ícone monocromático de
+    troca ao lado (entre parênteses: o valor guardado trocado e as
+    fontes). Os stages continuam com o stat consultado.
+  - A RES (física e especial) passa a usar esses valores trocados.
+  - Banco: não troca (o Wonder Room só vale em campo).
+
+========================================================================
+6. SÍMBOLO DE PROIBIDO DOS GOLPES
+========================================================================
+  - Golpe bloqueado (sem PP, Gravity, Taunt, Choice, Disable...) usava
+    o cursor de "proibido" do sistema, que é colorido. Agora usa um
+    cursor próprio monocromático (círculo com faixa, branco com
+    contorno preto). Vale para todos os botões desativados.
+
+========================================================================
+7. TEXTOS DE BP CURTOS
+========================================================================
+  - Sem a seta. Agora:
+      * "Stored Power: +2 stages" (Power Trip igual);
+      * "Gyro Ball: Spe alvo 147, usuário 156";
+      * "Electro Ball: Spe usuário 156, alvo 147".
+  - Pelo mesmo motivo, os de peso também ficaram curtos ("Peso do
+    alvo X", "Peso: usuário X, alvo Y") e o de Avalanche/Revenge
+    ("×2 (o alvo já causou dano)").
+
+========================================================================
+8. GYRO BALL / ELECTRO BALL NA CALCULADORA (IGUAL AO FOUL PLAY)
+========================================================================
+  - Depois do BP: Spe Final (− / +), Spe Base (− / +), Nature, SPs
+    (barra − / +) e Alvo — tudo do ALVO, como no Foul Play (Spe Base
+    padrão 100).
+  - Escolher o alvo puxa a Spe base do Dex; se ele estiver no time
+    carregado, também os SPs de Spe e a nature da build.
+  - A Spe do usuário é a da própria Calculadora (o campo "Spe
+    usuário" saiu). O BP continua editável à mão.
+
+========================================================================
+9. UNAWARE (Batalha)
+========================================================================
+  - Precisão: já existia (o usuário com Unaware ignora a Eva do alvo;
+    o alvo com Unaware ignora a Acc do atacante).
+  - Dano (novo):
+      * quem ATACA com Unaware ignora os stages de Def/SpD do alvo;
+      * o ALVO com Unaware ignora os stages de Atk/SpA do atacante
+        (Body Press: os de Def);
+      * Mold Breaker (e parecidas) do atacante ignoram o Unaware do
+        alvo.
+  - Não muda Gyro Ball, Electro Ball, Stored Power, Power Trip
+    (Punishment não existe no jogo) nem o dano da confusão.
+  - O PD acompanha (regra 24).
+
+========================================================================
+10. FOCUS BAND
+========================================================================
+  - Conferido: já funcionava como pedido (10% de segurar com 1 HP;
+    multistrike testa cada hit; vale no dano da confusão). Agora vale
+    também no Future Sight.
+
+========================================================================
+11. FUTURE SIGHT / DOOM DESIRE (Batalha, Singles e Doubles)
+========================================================================
+  - Antes não existia (o golpe acertava na hora). Agora, regras da
+    Geração VII em diante:
+      * usado no turno N, acerta no FIM do turno N+2 (depois do
+        clima, antes do Wish);
+      * o dano é calculado na hora do hit: SpA do usuário, SpD de
+        quem estiver na posição; tipo Psychic (efetividade, STAB) e
+        pode ser crítico;
+      * Psychic Terrain conta se quem estiver na posição do usuário
+        estiver no chão;
+      * usuário fora de campo: sem a habilidade, o item e os stages
+        dele;
+      * falha se a posição já tem Future Sight / Doom Desire
+        pendente;
+      * Protect não bloqueia; o substituto recebe o dano; Endure,
+        Sturdy, Focus Sash e Focus Band seguram;
+      * Doubles: mira a POSIÇÃO; se estiver vazia, falha sem
+        mensagem;
+      * se acertaria o próprio usuário, some.
+  - Ícone próprio (bola de cristal, monocromático) na barra de status
+    do Pokémon da posição, com os turnos que faltam.
+  - Teste: hit no fim do 3º turno; com o Espeon (Choice Specs) fora
+    de campo o dano caiu de ~120 para 85 (sem o item).
 
 ########################################################################
 CALCULADORA PD — BETA 131

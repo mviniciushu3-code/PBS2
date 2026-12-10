@@ -2,6 +2,143 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 132
+Mudanças em relação à Beta 131
+########################################################################
+
+========================================================================
+1. MODO ALEATÓRIO: ITENS ALEATÓRIOS / ITENS OTIMIZADOS
+========================================================================
+  - Duas opções novas, logo depois de "Golpes aleatórios":
+      * "Itens aleatórios": item 100% aleatório entre os itens
+        disponíveis no tier (por enquanto todos estão livres).
+      * "Itens otimizados" (padrão, já vem marcado):
+          - Mega Stone só para quem Mega Evolui com ela;
+          - berry que reduz golpe super efetivo só para quem é fraco
+            ao tipo dela;
+          - Chilan Berry: aleatória, menos para quem é Ghost;
+          - o resto continua aleatório.
+  - Marcar uma desmarca a outra. Com as duas desmarcadas, o sorteio
+    volta a usar a lista antiga de itens.
+  - Modo Arceus: com "Itens otimizados" ligado, a lista de itens do
+    card só mostra a Mega Stone de quem pode usá-la (o item atual
+    continua na lista).
+  - Correção encontrada no caminho: os checkboxes "Mega com item" e
+    "Mega pedra necessária" não faziam nada (o código deles estava
+    preso dentro de um comentário). Agora funcionam.
+
+========================================================================
+2. METRONOME (ITEM) NO LOG
+========================================================================
+  - Quando o log cita o ITEM Metronome (Knock Off, Thief, Trick,
+    Symbiosis, Poltergeist, Recycle, Corrosive Gas...), ele aparece
+    como "Metronome (item)", com o sprite. O golpe Metronome continua
+    sem sprite.
+
+========================================================================
+3. STEEL ROLLER SEM TERRENO
+========================================================================
+  - Sem terreno ativo o Steel Roller falha; o Dano estimado agora
+    mostra 0% - 0% ("Falha: não há terreno ativo") em Singles e
+    Doubles. O PD do golpe não muda.
+
+========================================================================
+4. SPRITE DO ITEM NO BANCO
+========================================================================
+  - O sprite do item aparece na prévia do Pokémon do banco (ao
+    escolher a troca e na troca forçada), nos detalhes do Pokémon do
+    banco e na escolha do time. Mostra o item ATUAL (se foi perdido,
+    "—").
+
+========================================================================
+5. WONDER ROOM NOS STATS E NA RES
+========================================================================
+  - Com Wonder Room ativo, a barra de Stats mostra a Def e a SpD com
+    os valores atuais trocados, em azul, com um ícone monocromático de
+    troca ao lado (entre parênteses: o valor guardado trocado e as
+    fontes). Os stages continuam com o stat consultado.
+  - A RES (física e especial) passa a usar esses valores trocados.
+  - Banco: não troca (o Wonder Room só vale em campo).
+
+========================================================================
+6. SÍMBOLO DE PROIBIDO DOS GOLPES
+========================================================================
+  - Golpe bloqueado (sem PP, Gravity, Taunt, Choice, Disable...) usava
+    o cursor de "proibido" do sistema, que é colorido. Agora usa um
+    cursor próprio monocromático (círculo com faixa, branco com
+    contorno preto). Vale para todos os botões desativados.
+
+========================================================================
+7. TEXTOS DE BP CURTOS
+========================================================================
+  - Sem a seta. Agora:
+      * "Stored Power: +2 stages" (Power Trip igual);
+      * "Gyro Ball: Spe alvo 147, usuário 156";
+      * "Electro Ball: Spe usuário 156, alvo 147".
+  - Pelo mesmo motivo, os de peso também ficaram curtos ("Peso do
+    alvo X", "Peso: usuário X, alvo Y") e o de Avalanche/Revenge
+    ("×2 (o alvo já causou dano)").
+
+========================================================================
+8. GYRO BALL / ELECTRO BALL NA CALCULADORA (IGUAL AO FOUL PLAY)
+========================================================================
+  - Depois do BP: Spe Final (− / +), Spe Base (− / +), Nature, SPs
+    (barra − / +) e Alvo — tudo do ALVO, como no Foul Play (Spe Base
+    padrão 100).
+  - Escolher o alvo puxa a Spe base do Dex; se ele estiver no time
+    carregado, também os SPs de Spe e a nature da build.
+  - A Spe do usuário é a da própria Calculadora (o campo "Spe
+    usuário" saiu). O BP continua editável à mão.
+
+========================================================================
+9. UNAWARE (Batalha)
+========================================================================
+  - Precisão: já existia (o usuário com Unaware ignora a Eva do alvo;
+    o alvo com Unaware ignora a Acc do atacante).
+  - Dano (novo):
+      * quem ATACA com Unaware ignora os stages de Def/SpD do alvo;
+      * o ALVO com Unaware ignora os stages de Atk/SpA do atacante
+        (Body Press: os de Def);
+      * Mold Breaker (e parecidas) do atacante ignoram o Unaware do
+        alvo.
+  - Não muda Gyro Ball, Electro Ball, Stored Power, Power Trip
+    (Punishment não existe no jogo) nem o dano da confusão.
+  - O PD acompanha (regra 24).
+
+========================================================================
+10. FOCUS BAND
+========================================================================
+  - Conferido: já funcionava como pedido (10% de segurar com 1 HP;
+    multistrike testa cada hit; vale no dano da confusão). Agora vale
+    também no Future Sight.
+
+========================================================================
+11. FUTURE SIGHT / DOOM DESIRE (Batalha, Singles e Doubles)
+========================================================================
+  - Antes não existia (o golpe acertava na hora). Agora, regras da
+    Geração VII em diante:
+      * usado no turno N, acerta no FIM do turno N+2 (depois do
+        clima, antes do Wish);
+      * o dano é calculado na hora do hit: SpA do usuário, SpD de
+        quem estiver na posição; tipo Psychic (efetividade, STAB) e
+        pode ser crítico;
+      * Psychic Terrain conta se quem estiver na posição do usuário
+        estiver no chão;
+      * usuário fora de campo: sem a habilidade, o item e os stages
+        dele;
+      * falha se a posição já tem Future Sight / Doom Desire
+        pendente;
+      * Protect não bloqueia; o substituto recebe o dano; Endure,
+        Sturdy, Focus Sash e Focus Band seguram;
+      * Doubles: mira a POSIÇÃO; se estiver vazia, falha sem
+        mensagem;
+      * se acertaria o próprio usuário, some.
+  - Ícone próprio (bola de cristal, monocromático) na barra de status
+    do Pokémon da posição, com os turnos que faltam.
+  - Teste: hit no fim do 3º turno; com o Espeon (Choice Specs) fora
+    de campo o dano caiu de ~120 para 85 (sem o item).
+
+########################################################################
 CALCULADORA PD — BETA 131
 Mudanças em relação à Beta 130
 ########################################################################
