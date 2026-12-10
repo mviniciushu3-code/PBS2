@@ -2,6 +2,113 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 127
+Mudanças em relação à Beta 126
+########################################################################
+
+A aba Calculadora NÃO mudou nos números (os itens novos só aparecem na
+lista, sem efeito — regra 23). Tudo abaixo é da Batalha (Singles e
+Doubles).
+
+========================================================================
+1. REGRA ABSOLUTA NOVA: 24 — DANO ESTIMADO E PD 100% VINCULADOS
+========================================================================
+  - O PD (PD+, PD−, PDR) da batalha agora sai do MESMO cálculo do Dano
+    estimado. Qualquer coisa que muda um muda o outro.
+  - Os dois usam os mesmos BP Mods e os mesmos Dmods. A ÚNICA diferença:
+    o PD usa Def/SpD = 100 e não tem roll aleatório (PD+ = roll 1,00 e
+    PD− = roll 0,85, como sempre).
+  - Exemplo do erro corrigido: o Metronome (item) aumentava o Dano
+    estimado mas NÃO mudava o PD. Agora muda nos dois (teste: Metronome
+    ×1,6 → Dano estimado 37 → 59, PD+ 46 → 72,42).
+  - Por ler os Dmods do mesmo cálculo, agora entram também no PD:
+    efetividade de tipo, telas (Reflect / Light Screen / Aurora Veil),
+    Multiscale / Shadow Shield / Fluffy etc. do alvo, berries de
+    resistência, Metronome, Expert Belt, Life Orb, crítico garantido
+    (golpes de crítico certo) e o alvo mostrado pela Illusion.
+  - O detalhe do golpe (Dmod) lista exatamente os mesmos fatores do
+    Dano estimado.
+
+========================================================================
+2. PRECISÃO COMPLETA (Acc / Eva) — conferido no código do Showdown
+========================================================================
+  - Fórmula: Precisão = Acc do golpe × modificadores × estágios.
+  - Modificadores (base 4096, encadeados nesta ordem): Gravity 6840,
+    Tangled Feet 0,5 (confuso), Hustle 3277 (golpe físico), Sand Veil
+    3277 (areia), Snow Cloak 3277 (neve), Victory Star 4506 (cada
+    um), Compound Eyes 5325, Bright Powder 3686, Lax Incense 3686,
+    Wide Lens 4505, Zoom Lens 4915 (alvo já agiu no turno).
+  - Estágios: Acc +n = (3+n)/3, −n = 3/(3+n); Eva é o oposto. O
+    estágio líquido (Acc − Eva) é limitado a −6..+6.
+  - Ignorar: Unaware do alvo ignora a Acc do atacante; Unaware, Keen
+    Eye e Mind's Eye do atacante (e Sacred Sword / Darkest Lariat /
+    Chip Away) ignoram a Eva do alvo. Mold Breaker / Teravolt /
+    Turboblaze ignoram as habilidades do alvo (Sand Veil etc.).
+  - Golpes que nunca erram (No Guard, Lock-On, etc.) continuam
+    acertando sempre.
+  - Os botões dos golpes mostram a precisão já com tudo isso (menos o
+    Zoom Lens, que depende da ordem do turno).
+  - Removidas as funções antigas separadas (Wide Lens, Zoom Lens, Sand
+    Veil, Snow Cloak); tudo passa por battleHitAccuracy (regra 14).
+
+========================================================================
+3. BARRA DE STATS: Acc E Eva
+========================================================================
+  - Nova ordem da linha de estágios: ... Spe, Acc, Eva, Crit.
+  - Verde quando positivo, vermelho quando negativo; entre parênteses
+    as fontes passivas (Wide Lens, Zoom Lens, Compound Eyes, Hustle,
+    Keen Eye, Victory Star, Gravity, Bright Powder, Lax Incense, Sand
+    Veil, Snow Cloak, Tangled Feet, Unaware).
+  - Acc e Eva também podem ser escolhidos nos estágios manuais.
+  - A antiga etiqueta separada do Wide Lens saiu (agora fica no Acc).
+
+========================================================================
+4. GOLPES OHKO (Fissure, Guillotine, Horn Drill, Sheer Cold)
+========================================================================
+  - Agora funcionam na batalha: acertando, o dano é o HP total do alvo.
+  - Precisão = 30% + 1% por nível acima do alvo (Sheer Cold usado por
+    Pokémon que não é Ice: 20%). Falha se o alvo tem nível maior.
+  - Estágios de Acc/Eva e modificadores (Gravity, Wide Lens, Compound
+    Eyes...) NÃO se aplicam. No Guard / Lock-On continuam funcionando;
+    Telekinesis não.
+  - Imunes: imunidade de tipo, Fissure contra alvo que não está no chão,
+    Sheer Cold contra Ice, Sturdy (exceto Mold Breaker), Wonder Guard.
+  - Sem crítico, sem berries e sem Weakness Policy.
+
+========================================================================
+5. ADRENALINE ORB
+========================================================================
+  - Ativa com Intimidate (+1 Spe, consumido).
+  - Ativa mesmo se o Intimidate for bloqueado por habilidade (Hyper
+    Cutter, Clear Body...) ou Mirror Armor.
+  - NÃO é consumido com Spe já em +6, nem com Atk já em −6 (o
+    Intimidate não mudou nada).
+  - Com vários portadores, cada um consome o seu na ordem do
+    Intimidate.
+
+========================================================================
+6. HYPER CUTTER (conferido)
+========================================================================
+  - Bloqueia queda de Atk causada por outros (inclusive Intimidate).
+  - NÃO bloqueia queda causada pelo próprio golpe (ex.: Superpower).
+  - Ignorado por Mold Breaker / Teravolt / Turboblaze.
+
+========================================================================
+7. ITENS / HABILIDADES NOVOS NAS LISTAS
+========================================================================
+  - Itens: Adrenaline Orb, Bright Powder, Lax Incense, Zoom Lens (na
+    Calculadora só aparecem, sem efeito — regra 23).
+  - Habilidades com efeito: Tangled Feet, Victory Star, Compound Eyes.
+
+========================================================================
+8. CORREÇÃO DA BETA 126 (item 6)
+========================================================================
+  - O site do Showdown foi liberado no ambiente. As mecânicas da Beta
+    126 (Quick Claw, Stall, Lagging Tail, Full Incense, Metronome, Wide
+    Lens, Leppa, Oran, Persim, prioridade fracionária) foram conferidas
+    no código-fonte do Showdown e batem.
+
+########################################################################
 CALCULADORA PD — BETA 126
 Mudanças em relação à Beta 125
 ########################################################################
