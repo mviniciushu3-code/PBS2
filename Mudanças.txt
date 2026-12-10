@@ -2,6 +2,140 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 126
+Mudanças em relação à Beta 125
+########################################################################
+
+A aba Calculadora NÃO mudou nos números (os itens novos só aparecem na
+lista, sem efeito — regra 23). Tudo abaixo é da Batalha (Singles e
+Doubles).
+
+========================================================================
+1. REGRAS ABSOLUTAS NOVAS (topo do arquivo)
+========================================================================
+  - Regra 22: CALCULADORA E BATALHA SÃO INDEPENDENTES. A batalha só
+    puxa a BUILD de cada Pokémon (o paste do Showdown: espécie, item,
+    habilidade, natureza, SPs, IVs, tera, golpes). Nada do estado da
+    Calculadora entra na batalha e nada da batalha volta para ela.
+  - Regra 23: item SÓ tem efeito na aba Calculadora se o usuário pedir
+    expressamente. Item novo da batalha pode aparecer na lista da
+    Calculadora, mas sem efeito lá.
+
+========================================================================
+2. BATALHA ISOLADA DA CALCULADORA (regra 22)
+========================================================================
+  - Antes, ao preparar cada Pokémon, a batalha lia sem querer o estado
+    da Calculadora: botões de crítico / efetividade / Multiscale /
+    Fluffy / telas, estágios marcados, HP editado, menus de clima e
+    terreno e o STATUS marcado (inclusive o Burned / Badly Poisoned que
+    a Flame Orb / Toxic Orb marcam na Calculadora). Agora esse preparo
+    roda com um estado da Calculadora VAZIO (battleIsolated) e o clima
+    / terreno vêm do campo da batalha.
+  - A batalha NÃO começa mais com o status marcado na Calculadora: todo
+    mundo entra Healthy (a Flame Orb / Toxic Orb queimam / envenenam no
+    fim do turno, como no jogo). Vale para o início da batalha, para
+    Pokémon adicionados no meio dela e para os times prontos.
+  - As abas de batalha (Batalha 1, 2…) copiam a build sem os campos que
+    só existem na Calculadora.
+  - Como o status agora é só o da batalha, a batalha calcula sozinha:
+      · Guts: Atk ×1,5 com qualquer status não volátil e ignora a
+        redução da queimadura;
+      · Flare Boost: SpA ×1,5 queimado;
+      · Facade: poder ×2 queimado / envenenado / paralisado, e ignora a
+        redução da queimadura (Gen 6+);
+      · Expert Belt (×4915/4096) e Neuroforce (×1,25) no super efetivo,
+        Tinted Lens (×2) no pouco efetivo, Sniper (×1,5) no crítico e
+        Collision Course / Electro Drift (×5461/4096) no super efetivo
+        — pela efetividade e pelo crítico REAIS do golpe (antes vinham
+        dos botões da Calculadora).
+
+========================================================================
+3. BARRA DE STATS COM OS MODIFICADORES PASSIVOS (e a RES junto)
+========================================================================
+  - Habilidades e itens que mudam o stat SEM mudar o estágio agora
+    aparecem na barra de stats: valor final em VERDE (aumentou) ou
+    VERMELHO (diminuiu), com o valor limpo entre parênteses e o nome
+    de cada fonte. Ex.: "Atk 336 (112) Huge Power Choice Band".
+  - Entram: Huge Power / Pure Power, Hustle, Guts (com status), Flare
+    Boost (queimado), Choice Band, Choice Specs, Choice Scarf, Iron
+    Ball, Light Ball (Pikachu), Assault Vest, Eviolite, Fur Coat,
+    Solar Power / Orichalcum Pulse / Flower Gift (sol),
+    Protosynthesis, Chlorophyll / Swift Swim / Sand Rush / Slush Rush,
+    Unburden, Snow (Def de Ice) e Sand (SpD de Rock), paralisia e
+    Tailwind na Speed. A Speed mostrada é a mesma usada na ordem do
+    turno.
+  - A RES (máxima e atual) usa a Def / SpD FINAL dessa barra: Eviolite,
+    Assault Vest, Fur Coat, Flower Gift etc. mudam a RES.
+  - O banco (prévia de quem está fora) mostra os mesmos stats finais e
+    a mesma RES.
+  - Eviolite em Pikachu (e em toda espécie que ainda evolui) agora
+    aparece: Def e SpD ×1,5 em verde, e a RES sobe junto.
+  - Crítico: o "Crit +N" fica verde quando é maior que 0 e mostra de
+    onde vem (Scope Lens +1, Razor Claw +1, Leek +2, Super Luck +1,
+    Focus Energy +2).
+  - Wide Lens: aparece "Precisão ×1,1 (Wide Lens)" na barra.
+
+========================================================================
+4. ITENS NOVOS NA BATALHA
+========================================================================
+  - Metronome (Gen 5+, Showdown): cada uso SEGUIDO e bem-sucedido do
+    mesmo golpe aumenta o dano: ×1 / ×4915 / ×5734 / ×6553 / ×7372 /
+    ×8192 (/4096) = ×1 / ×1,2 / ×1,4 / ×1,6 / ×1,8 / ×2 (máximo).
+    Zera ao trocar de Pokémon, usar outro golpe, golpe sem sucesso no
+    turno anterior (errou, imune, falhou, PROTEGIDO), não agir no turno
+    ou perder o item. O turno de carga (Solar Beam, Fly…) conta como
+    sucesso. Golpe multi-hit conta uma vez. Sleep Talk: conta o golpe
+    CHAMADO. Entra no "Other" do dano como "Metronome ×1.2" etc., e a
+    prévia de dano dos botões já mostra o próximo multiplicador.
+  - Wide Lens: precisão dos golpes do portador ×4505/4096 (~×1,1).
+    Golpes que nunca erram não mudam.
+  - Quick Claw: 20% de chance, sorteada no início de cada turno, de
+    agir PRIMEIRO dentro da mesma prioridade, seja qual for a Speed e
+    mesmo no Trick Room. Log: "X agiu primeiro por causa da Quick
+    Claw!". Dois com a Quick Claw ativada no mesmo turno: entre eles
+    vale a Speed (o Trick Room inverte); empate: aleatório. Funciona
+    mesmo com Stall (a Quick Claw ganha). Não ativa em golpe de status
+    de quem tem Mycelium Might.
+  - Lagging Tail / Full Incense: agem por último dentro da prioridade
+    (igual ao Stall).
+  - Berries de status (comem na hora em que o portador fica com o
+    status; Unnerve impede): Cheri (paralisia), Chesto (sono), Pecha
+    (veneno e veneno grave), Rawst (queimadura), Aspear
+    (congelamento), Persim (confusão).
+  - Oran Berry: com HP <= metade, recupera 10 HP (Ripen: 20). Unnerve e
+    Heal Block impedem.
+  - Leppa Berry: quando um golpe chega a 0 PP, come e devolve 10 PP
+    (Ripen: 20, sem passar do máximo) ao PRIMEIRO golpe com 0 PP, na
+    ordem dos golpes. Comida à força (Fling, Bug Bite, Pluck, Teatime,
+    Stuff Cheeks) sem golpe zerado: o primeiro golpe que não está com
+    o PP cheio. Sem efeito com o PP desligado.
+  - Bug Bite / Pluck / Fling / Teatime / Stuff Cheeks também dão o
+    efeito de todas essas berries para quem come.
+  - Já existiam e continuam iguais: Mental Herb (cura Attract, Taunt,
+    Encore, Torment, Disable e Heal Block; é usada antes do
+    Oblivious), Lum Berry, Shed Shell (troca mesmo preso, inclusive
+    com Ingrain) e Scope Lens (+1 de crítico).
+  - Todos esses itens entram na lista de itens da batalha e na da
+    Calculadora (na Calculadora, sem efeito — regra 23).
+
+========================================================================
+5. HABILIDADE NOVA NA BATALHA
+========================================================================
+  - Stall (Gen 5+): o portador age por ÚLTIMO dentro da mesma
+    prioridade, seja qual for a Speed e mesmo no Trick Room. Vários
+    com Stall / Lagging Tail / Full Incense: entre eles vale a Speed
+    (o Trick Room inverte). A Quick Claw ativada passa na frente.
+
+========================================================================
+6. OBSERVAÇÃO (regra 16)
+========================================================================
+  - O site do Showdown está bloqueado no ambiente onde a Beta 126 foi
+    feita; Quick Claw, Stall, Metronome, Leppa e Wide Lens seguem o
+    código do Showdown que eu conheço (prioridade fracionária ±0,1:
+    a Quick Claw roda depois do Stall e troca o −0,1 por +0,1; mesma
+    fração => Speed, Trick Room inverte, empate aleatório).
+
+########################################################################
 CALCULADORA PD — BETA 125
 Mudanças em relação à Beta 124
 ########################################################################
