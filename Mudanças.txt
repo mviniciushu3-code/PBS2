@@ -2,6 +2,106 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 124
+Mudanças em relação à Beta 123
+########################################################################
+
+A aba Calculadora não foi alterada (mesmos números da Beta 123).
+Tudo abaixo é da batalha (Singles e Doubles). As berries NÃO entram na
+Calculadora: só existem na batalha.
+
+========================================================================
+1. BERRIES DE RESISTÊNCIA (Dmod Other, subcategoria "Berries")
+========================================================================
+  - Occa (Fire), Passho (Water), Wacan (Electric), Rindo (Grass),
+    Yache (Ice), Chople (Fighting), Kebia (Poison), Shuca (Ground),
+    Coba (Flying), Payapa (Psychic), Tanga (Bug), Charti (Rock),
+    Kasib (Ghost), Haban (Dragon), Colbur (Dark), Babiri (Steel),
+    Roseli (Fairy): ×0,5 no golpe super efetivo do tipo da berry.
+  - Chilan Berry (Normal): ×0,5 no primeiro golpe Normal recebido
+    (não precisa ser super efetivo).
+  - Consumíveis: a berry é comida no hit que ela enfraqueceu
+    ("X comeu a Occa Berry: o dano foi enfraquecido (×0,5)!"). A prévia
+    de dano já mostra o ×0,5 e não consome nada.
+  - O ×0,5 aparece no detalhe do Other, na linha "Berries".
+  - Não ativa (Showdown): golpe que acerta o substituto (a não ser que
+    passe por ele), Unnerve do oponente em campo, golpe de dano fixo,
+    Struggle, item sem efeito (Klutz, Embargo, Magic Room).
+  - Ripen: mais ×0,5 (×0,25 no total); Mold Breaker ignora o Ripen.
+  - Cheek Pouch cura ao comer (limitado pelo HP de antes do hit).
+  - Contam para Recycle / Harvest e ativam Unburden.
+  - Berries entram na lista de itens da batalha (edição manual do card).
+
+========================================================================
+2. ASSAULT VEST
+========================================================================
+  - SpD ×1,5 no dano (aparece nos modificadores de defesa do cálculo).
+  - O portador não pode ESCOLHER golpes de status (menos Me First): o
+    botão fica bloqueado ("Assault Vest: golpes de status bloqueados").
+    Se só restarem golpes de status, ele usa Struggle.
+
+========================================================================
+3. EVIOLITE
+========================================================================
+  - Def e SpD ×1,5 se o Pokémon ainda evolui (lista do Showdown).
+  - Formas regionais seguem a evolução de cada forma: Farfetch'd,
+    Corsola e Qwilfish só na forma regional (Galar / Hisui).
+  - Meltan não é afetado. Combee e Salandit machos são afetados.
+  - Transformado: vale a espécie original.
+  - Não aumenta o Body Press do portador.
+
+========================================================================
+4. WEAKNESS POLICY
+========================================================================
+  - Golpe super efetivo que acerta o portador: consumida, Atk +2 e
+    SpA +2.
+  - Contrary: −2 / −2, a não ser que o atacante tenha Mold Breaker (ou
+    Teravolt / Turboblaze).
+  - Não ativa com Atk e SpA já em +6 (Contrary: −6), se o alvo se
+    protegeu, se é imune, se o golpe acertou o substituto, nem com golpe
+    de dano fixo (Seismic Toss, Night Shade, Super Fang, Counter...).
+  - Doubles: cada alvo de golpe em área ativa a sua; o golpe do aliado
+    também ativa.
+
+========================================================================
+5. SYMBIOSIS
+========================================================================
+  - Doubles: quando o aliado consome o item, o Pokémon com Symbiosis
+    passa o próprio item para ele ("X passou o item Y para Z!").
+  - Depois do dano (berry de resistência) e depois do golpe (Gem); se
+    mais de uma Weakness Policy for consumida no mesmo golpe, a troca vem
+    depois de todas. Duas Symbiosis: a mais rápida primeiro.
+  - Não ativa: item tirado por Knock Off / Thief / Incinerate / Corrosive
+    Gas, Eject Button, Air Balloon estourado, aliado nocauteado.
+  - Não passa: Z-Crystal, Mega Stone do próprio portador, Orbs, Plates,
+    Memories, Drives, Masks, Booster Energy (mesma regra do Trick).
+  - Singles: nunca ativa (não há aliado).
+
+========================================================================
+6. EMBARGO (golpe novo, só na batalha)
+========================================================================
+  - Dark, Status, precisão 100, PP 16 (15 do Showdown → 16, como o Heal
+    Block). Não está na planilha.
+  - Por 5 turnos o item segurado do alvo não faz efeito e ele não pode
+    usar Fling. "X não pode mais usar itens! (Embargo)" / "X pode usar
+    itens de novo! (Embargo)".
+  - Acaba se o alvo sair de campo; passa pelo Baton Pass. Falha se o
+    alvo já está sob Embargo.
+  - Substituto e Protect bloqueiam; Magic Bounce reflete.
+  - Sem ícone próprio: no card o item aparece riscado ("sem efeito
+    (Embargo)").
+
+========================================================================
+7. KLUTZ
+========================================================================
+  - O item do portador não faz efeito (Choice, Life Orb, berries, Iron
+    Ball inteiro...). Não impede a Mega Evolução nem trocas de forma.
+  - Não pode usar Fling (Gen V+). O item continua sendo dele: Trick,
+    Knock Off (×1,5) e Thief veem o item.
+  - No card o item aparece riscado ("sem efeito (Klutz)"). Com Magic
+    Room o item também aparece riscado.
+
+########################################################################
 CALCULADORA PD — BETA 123
 Mudanças em relação à Beta 122
 ########################################################################
