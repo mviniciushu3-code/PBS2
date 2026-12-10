@@ -503,6 +503,11 @@ Adamant Nature
   <option value="Grassy Seed"><option value="Electric Seed"><option value="Psychic Seed"><option value="Misty Seed">
   <option value="Eviolite"><option value="Weakness Policy"><option value="Expert Belt">
   <option value="Wise Glasses"><option value="Muscle Band"><option value="Normal Gem">
+  <option value="Occa Berry"><option value="Passho Berry"><option value="Wacan Berry"><option value="Rindo Berry">
+  <option value="Yache Berry"><option value="Chople Berry"><option value="Kebia Berry"><option value="Shuca Berry">
+  <option value="Coba Berry"><option value="Payapa Berry"><option value="Tanga Berry"><option value="Charti Berry">
+  <option value="Kasib Berry"><option value="Haban Berry"><option value="Colbur Berry"><option value="Babiri Berry">
+  <option value="Roseli Berry"><option value="Chilan Berry">
 </datalist>
 
 <script>
@@ -634,6 +639,7 @@ const HARDCODED_STATUS_MOVES = {
   'grassy terrain': { Name:'Grassy Terrain', Type:'Grass', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
   'misty terrain': { Name:'Misty Terrain', Type:'Fairy', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
   'psychic terrain': { Name:'Psychic Terrain', Type:'Psychic', Category:'Status', Accuracy:101, PP:10, IsStatus:true },
+  'embargo': { Name:'Embargo', Type:'Dark', Category:'Status', Accuracy:100, PP:15, IsStatus:true },
 };
 
 const RANDOM_ITEMS_POOL = ['Silk Scarf','Charcoal','Mystic Water','Magnet','Miracle Seed','Never-Melt Ice','Black Belt','Poison Barb','Soft Sand','Sharp Beak','Twisted Spoon','Silver Powder','Hard Stone','Spell Tag','Dragon Fang','Black Glasses','Metal Coat','Fairy Feather','Choice Band','Choice Specs','Choice Scarf','Life Orb','Assault Vest','Leftovers','Focus Sash','Safety Goggles','Heavy-Duty Boots','Air Balloon','White Herb','Sitrus Berry','Grassy Seed','Electric Seed','Psychic Seed','Misty Seed','Eviolite','Weakness Policy','Expert Belt','Wise Glasses','Muscle Band','Normal Gem'];
@@ -666,8 +672,49 @@ function isSitrus(poke){ return normKey((poke.item||'')) === normKey('Sitrus Ber
 function seedDefBonus(poke){ const k = normKey(poke.item||''); return (k==='grassy seed' || k==='electric seed') ? 1 : 0; }
 function seedSpDBonus(poke){ const k = normKey(poke.item||''); return (k==='psychic seed' || k==='misty seed') ? 1 : 0; }
 
+// ===== Berries que reduzem dano (DMod Other, subcategoria "Berries") =====
+const RESIST_BERRIES = {"Fire":"Occa Berry","Water":"Passho Berry","Electric":"Wacan Berry","Grass":"Rindo Berry","Ice":"Yache Berry","Fighting":"Chople Berry","Poison":"Kebia Berry","Ground":"Shuca Berry","Flying":"Coba Berry","Psychic":"Payapa Berry","Bug":"Tanga Berry","Rock":"Charti Berry","Ghost":"Kasib Berry","Dragon":"Haban Berry","Dark":"Colbur Berry","Steel":"Babiri Berry","Fairy":"Roseli Berry","Normal":"Chilan Berry"};
+const RESIST_BERRY_TYPE_BY_ITEM = Object.fromEntries(Object.entries(RESIST_BERRIES).map(([t,b])=>[normKey(b), t]));
+function resistBerryType(item){ return RESIST_BERRY_TYPE_BY_ITEM[normKey(item||'')] || null; }
+// Chilan: qualquer golpe Normal (que acerte). Demais: só golpe super efetivo do tipo da berry.
+function berryAtiva(berryType, moveType, efetividade){
+  if(!berryType || berryType !== moveType || !(efetividade > 0)) return false;
+  return moveType === 'Normal' ? true : efetividade > 1;
+}
+
+// ===== Klutz / Embargo: item com efeito negado =====
+function temKlutz(ability){ return normKey(ability||'') === 'klutz'; }
+const MOLD_BREAKER_LIKE = new Set(['mold breaker','teravolt','turboblaze']);
+
+// ===== Eviolite: Pokémon que ainda podem evoluir =====
+const NFE_SPECIES = new Set(["bulbasaur","ivysaur","charmander","charmeleon","squirtle","wartortle","caterpie","metapod","weedle","kakuna","pidgey","pidgeotto","rattata","spearow","ekans","pikachu","sandshrew","nidoran","nidorina","nidorino","clefairy","vulpix","jigglypuff","zubat","golbat","oddish","gloom","paras","venonat","diglett","meowth","psyduck","mankey","primeape","growlithe","poliwag","poliwhirl","abra","kadabra","machop","machoke","bellsprout","weepinbell","tentacool","geodude","graveler","ponyta","slowpoke","magnemite","magneton","doduo","seel","grimer","shellder","gastly","haunter","onix","drowzee","krabby","voltorb","exeggcute","cubone","koffing","rhyhorn","rhydon","lickitung","chansey","tangela","horsea","seadra","goldeen","staryu","scyther","electabuzz","magmar","magikarp","eevee","porygon","omanyte","kabuto","dratini","dragonair",
+"chikorita","bayleef","cyndaquil","quilava","totodile","croconaw","sentret","hoothoot","ledyba","spinarak","chinchou","pichu","cleffa","igglybuff","togepi","togetic","natu","mareep","flaaffy","marill","hoppip","skiploom","aipom","sunkern","yanma","wooper","murkrow","misdreavus","girafarig","pineco","dunsparce","gligar","snubbull","sneasel","teddiursa","ursaring","slugma","swinub","piloswine","remoraid","houndour","phanpy","porygon2","stantler","tyrogue","smoochum","elekid","magby","larvitar","pupitar",
+"treecko","grovyle","torchic","combusken","mudkip","marshtomp","poochyena","zigzagoon","wurmple","silcoon","cascoon","lotad","lombre","seedot","nuzleaf","taillow","wingull","ralts","kirlia","surskit","shroomish","slakoth","vigoroth","nincada","whismur","loudred","makuhita","azurill","nosepass","skitty","aron","lairon","meditite","electrike","roselia","gulpin","carvanha","wailmer","numel","spoink","trapinch","vibrava","cacnea","swablu","barboach","corphish","baltoy","lileep","anorith","feebas","shuppet","duskull","dusclops","wynaut","snorunt","spheal","sealeo","clamperl","bagon","shelgon","beldum","metang",
+"turtwig","grotle","chimchar","monferno","piplup","prinplup","starly","staravia","bidoof","kricketot","shinx","luxio","budew","cranidos","shieldon","burmy","combee","buizel","cherubi","shellos","drifloon","buneary","glameow","chingling","stunky","bronzor","bonsly","mime jr.","happiny","gible","gabite","munchlax","riolu","hippopotas","skorupi","croagunk","finneon","mantyke","snover",
+"snivy","servine","tepig","pignite","oshawott","dewott","patrat","lillipup","herdier","purrloin","pansage","pansear","panpour","munna","pidove","tranquill","blitzle","roggenrola","boldore","woobat","drilbur","timburr","gurdurr","tympole","palpitoad","sewaddle","swadloon","venipede","whirlipede","cottonee","petilil","sandile","krokorok","darumaka","dwebble","scraggy","yamask","tirtouga","archen","trubbish","zorua","minccino","gothita","gothorita","solosis","duosion","ducklett","vanillite","vanillish","deerling","karrablast","foongus","frillish","joltik","ferroseed","klink","klang","tynamo","eelektrik","elgyem","litwick","lampent","axew","fraxure","cubchoo","shelmet","mienfoo","golett","pawniard","bisharp","rufflet","vullaby","deino","zweilous","larvesta",
+"chespin","quilladin","fennekin","braixen","froakie","frogadier","bunnelby","fletchling","fletchinder","scatterbug","spewpa","litleo","flabebe","floette","skiddo","pancham","espurr","honedge","doublade","spritzee","swirlix","inkay","binacle","skrelp","clauncher","helioptile","tyrunt","amaura","goomy","sliggoo","bergmite","noibat","phantump","pumpkaboo",
+"rowlet","dartrix","litten","torracat","popplio","brionne","pikipek","trumbeak","yungoos","grubbin","charjabug","crabrawler","cutiefly","rockruff","mareanie","mudbray","dewpider","fomantis","morelull","salandit","stufful","bounsweet","steenee","wimpod","sandygast","type: null","jangmo-o","hakamo-o","cosmog","cosmoem","poipole",
+"grookey","thwackey","scorbunny","raboot","sobble","drizzile","skwovet","rookidee","corvisquire","blipbug","dottler","nickit","gossifleur","wooloo","chewtle","yamper","rolycoly","carkol","applin","silicobra","arrokuda","toxel","sizzlipede","clobbopus","sinistea","milcery","hatenna","hattrem","impidimp","morgrem","snom","cufant","dreepy","drakloak","kubfu","duraludon",
+"sprigatito","floragato","fuecoco","crocalor","quaxly","quaxwell","lechonk","tarountula","nymble","pawmi","pawmo","tandemaus","fidough","smoliv","dolliv","nacli","naclstack","charcadet","tadbulb","wattrel","maschiff","shroodle","bramblin","toedscool","capsakid","rellor","flittle","tinkatink","tinkatuff","wiglett","finizen","varoom","greavard","frigibax","arctibax","gimmighoul","poltchageist","dipplin"]);
+const NFE_FULLY_EVOLVED_EXCEPT = new Set(["porygon-z","meltan"]);
+// Espécies em que só uma forma regional (ou específica) evolui
+const NFE_FORM_RULES = {
+  "farfetch'd": k => k.includes('galar'), "corsola": k => k.includes('galar'), "qwilfish": k => k.includes('hisui'),
+  "mr. mime": k => k.includes('galar'), "linoone": k => k.includes('galar'), "basculin": k => k.includes('white'),
+  "pikachu": k => k === 'pikachu' || k === 'pikachu-f',
+};
+function podeEvoluir(dexName, isMega){
+  if(isMega || !dexName) return false;
+  const k = normKey(dexName).replace(/[’`]/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(NFE_FULLY_EVOLVED_EXCEPT.has(k) || /-(mega|primal|gmax)/.test(k)) return false;
+  const base = NFE_SPECIES.has(k) ? k : k.split('-')[0];
+  const rule = NFE_FORM_RULES[base];
+  if(rule) return rule(k);
+  return NFE_SPECIES.has(k) || NFE_SPECIES.has(base);
+}
+
 let DEX = {}, MOVES = {}, STATUS_MOVES = {}, currentPokemons = [];
-let critState={}, weatherState={}, terrainState={}, glaiveRushState={}, burnState={}, multiHitState={}, helpingHandState={}, bpCustomMultState={}, otherMultState={}, auroraVeilState={}, multiscaleState={}, friendGuardState={}, filterState={}, fluffyState={}, auraGuardState={}, flashFireAtivadoState={}, defesaCustomState={}, auraState={}, fallenState={}, chargeAtivadoState={}, steelySpiritState={}, acrobaticsNoItemState={}, knockOffItemState={}, lowKickState={}, lowKickTargetState={}, effectivenessState={}, stageState={}, hpState={}, hpPercentState={}, hpMaxOverrideState={}, hpUnlockedState={}, evUnlockedState={}, hpResBonusState={}, rageFistState={}, foulPlayBaseState={}, foulPlayNatureState={}, foulPlayFinalState={}, foulPlayTargetNameState={}, foulPlaySPState={}, hsBpIdx={}, hsUserPokeName={}, hsTargetPokeName={}, hsUserWeightOverride={}, hsTargetWeightOverride={}, flingBPState={}, risingVoltageTargetGroundedState={};
+let critState={}, weatherState={}, terrainState={}, glaiveRushState={}, burnState={}, multiHitState={}, helpingHandState={}, bpCustomMultState={}, otherMultState={}, auroraVeilState={}, multiscaleState={}, friendGuardState={}, filterState={}, fluffyState={}, auraGuardState={}, flashFireAtivadoState={}, defesaCustomState={}, auraState={}, fallenState={}, chargeAtivadoState={}, steelySpiritState={}, acrobaticsNoItemState={}, knockOffItemState={}, lowKickState={}, lowKickTargetState={}, effectivenessState={}, stageState={}, hpState={}, hpPercentState={}, hpMaxOverrideState={}, hpUnlockedState={}, evUnlockedState={}, hpResBonusState={}, rageFistState={}, foulPlayBaseState={}, foulPlayNatureState={}, foulPlayFinalState={}, foulPlayTargetNameState={}, foulPlaySPState={}, hsBpIdx={}, hsUserPokeName={}, hsTargetPokeName={}, hsUserWeightOverride={}, hsTargetWeightOverride={}, flingBPState={}, risingVoltageTargetGroundedState={}, berryState={};
 let openHPPanels = new Set(), deleteMode = false, deletedMoveKeys = {};
 let displayMode = 'pd', resRankFiltro = 'all', rankFiltro = 'all', openEVPanels = new Set();
 let openMoveRows = new Set(), openDmodSelect = new Set(), openBuilds = new Set(), openRollsPanels = new Set();
@@ -795,12 +842,12 @@ function efetividadeParaTipos(sel, ehDualType){
   }
 }
 
-function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive, moveType}){
+function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive, moveType, itemEfetivo, battleMode}){
   const comps = [];
   const superEfetivo = efetividadeMult > 1;
   const naoMuitoEfetivo = efetividadeMult < 1 && efetividadeMult > 0;
   const ability = poke.abilityUsed;
-  const item = (poke.item||'').trim();
+  const item = (itemEfetivo !== undefined ? itemEfetivo : (poke.item||'')).trim();
   const moveNome = moveInfo.Name;
   if(auroraVeilState[wsKey] && !criticalActive && ability !== 'Infiltrator') comps.push({nome:'Aurora Veil', mult:2732/4096});
   if((moveNome==='Collision Course'||moveNome==='Electro Drift') && superEfetivo) comps.push({nome:moveNome, mult:5461/4096});
@@ -816,6 +863,10 @@ function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalAc
   if(ability==='Tinted Lens' && naoMuitoEfetivo) comps.push({nome:'Tinted Lens', mult:2});
   if(normKey(item)==='expert belt' && superEfetivo) comps.push({nome:'Expert Belt', mult:4915/4096});
   if(normKey(item)==='life orb') comps.push({nome:'Life Orb', mult:5324/4096});
+  // Berries (item do ALVO): na calculadora é um toggle manual; na batalha é aplicado pelo motor com o item real do defensor.
+  if(!battleMode && berryState[wsKey] && berryAtiva(moveType, moveType, efetividadeMult)){
+    comps.push({nome: RESIST_BERRIES[moveType], mult:0.5, categoria:'Berries'});
+  }
   const xOtherManual = otherMultState[wsKey] !== undefined ? otherMultState[wsKey] : 1;
   if(xOtherManual !== 1) comps.push({nome:'xOther (manual)', mult:xOtherManual});
   const mult = comps.reduce((acc,c)=>acc*c.mult, 1);
@@ -1135,6 +1186,11 @@ function calcularTime(pokemons, opts){
       poke.abilityUsed = def;
     }
     const abilityDano = findCanonicalAbility(HABILIDADES_QUE_AFETAM_DANO, poke.abilityUsed);
+    // Klutz: o item continua "segurado" (Acrobatics, Knock Off, Mega), mas seus efeitos não se aplicam.
+    const klutzAtivo = temKlutz(poke.abilityUsed);
+    const itemEf = klutzAtivo ? '' : (poke.item||'').trim();
+    const itemEfK = normKey(itemEf);
+    const pokeItemEf = { item: itemEf };
     const abilityConhecida = abilityDano && ABILITIES_COM_EFEITO_IMPLEMENTADO.has(abilityDano);
     const abilityPendente = abilityDano && !abilityConhecida;
 
@@ -1162,7 +1218,7 @@ function calcularTime(pokemons, opts){
     if(hpAtual > hpMax) hpAtual = hpMax;
     hpState[pokeIdx] = { current: hpAtual, max: hpMax };
 
-    const sitrus = isSitrus(poke);
+    const sitrus = isSitrus(pokeItemEf);
     const bonusSel = hpResBonusState[pokeIdx] || { p25: sitrus, p50: false };
     const bonusFrac = (bonusSel.p25 ? 0.25 : 0) + (bonusSel.p50 ? 0.50 : 0);
     const hpBonusRes = Math.floor(hpMax * bonusFrac);
@@ -1172,8 +1228,8 @@ function calcularTime(pokemons, opts){
     const spdFinalLimpo = calcAtkFinal(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', []);
     const stageDefBase = poke.stageDef !== undefined ? poke.stageDef : 0;
     const stageSpDBase = poke.stageSpD !== undefined ? poke.stageSpD : 0;
-    const seedDef = seedDefBonus(poke);
-    const seedSpD = seedSpDBonus(poke);
+    const seedDef = seedDefBonus(pokeItemEf);
+    const seedSpD = seedSpDBonus(pokeItemEf);
     const stageDefResolved = Math.min(6, stageDefBase + seedDef);
     const stageSpDResolved = Math.min(6, stageSpDBase + seedSpD);
 
@@ -1184,8 +1240,12 @@ function calcularTime(pokemons, opts){
     const sandSpDBoost = (pokemonWeatherResolvedForStats === 'sand' && isRock) ? 1.5 : 1;
     const snowDefBoost = (pokemonWeatherResolvedForStats === 'snow' && isIce) ? 1.5 : 1;
 
-    const defFinalSteps = calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, []);
-    const spdFinalSteps = calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, []);
+    const eviolite = itemEfK === 'eviolite' && podeEvoluir(dexEntry.Name, dexEntry.IsMega);
+    const assaultVest = itemEfK === 'assault vest';
+    const defChain = eviolite ? [1.5] : [];
+    const spdChain = [...(eviolite ? [1.5] : []), ...(assaultVest ? [1.5] : [])];
+    const defFinalSteps = calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, defChain);
+    const spdFinalSteps = calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, spdChain);
     const defFinal = defFinalSteps.final;
     const spdFinal = spdFinalSteps.final;
 
@@ -1205,6 +1265,9 @@ function calcularTime(pokemons, opts){
     const resBoostParts = [];
     if(snowDefBoost !== 1) resBoostParts.push('Snow Def ×1.5');
     if(sandSpDBoost !== 1) resBoostParts.push('Sand SpD ×1.5');
+    if(eviolite) resBoostParts.push('Eviolite Def/SpD ×1.5');
+    if(assaultVest) resBoostParts.push('Assault Vest SpD ×1.5');
+    if(klutzAtivo && poke.item) resBoostParts.push(`Klutz (${poke.item} sem efeito)`);
     const resBoostIndicator = resBoostParts.join(' · ');
 
     const moveResults = [];
@@ -1274,7 +1337,7 @@ function calcularTime(pokemons, opts){
       if(MULTIHIT_FIXO_3.has(moveNameKey)) multiHitsPadrao = 3;
       else if(MULTIHIT_FIXO_2.has(moveNameKey)) multiHitsPadrao = 2;
       else if(moveNameKey === normKey('Population Bomb')){
-        const iB = poke.item && ['Wide Lens','Zoom Lens'].some(it=>normKey(poke.item)===normKey(it));
+        const iB = itemEf && ['Wide Lens','Zoom Lens'].some(it=>itemEfK===normKey(it));
         const aB = ['No Guard','Compound Eyes','Victory Star'].includes(abilityDano);
         multiHitsPadrao = (iB||aB) ? 10 : 5;
       }
@@ -1375,7 +1438,7 @@ function calcularTime(pokemons, opts){
         if(gutsAtivo && statName==='Atk'){ attackChain.push(1.5); attackChainLabels.push({name:'Guts', mult:1.5}); }
         if(flareBoostAtivo && statName==='SpA'){ attackChain.push(1.5); attackChainLabels.push({name:'Flare Boost', mult:1.5}); }
       }
-      const itemK = normKey(poke.item||'');
+      const itemK = itemEfK;
       if(isPhysical && itemK === 'choice band'){ attackChain.push(1.5); attackChainLabels.push({name:'Choice Band', mult:1.5}); }
       if(!isPhysical && itemK === 'choice specs'){ attackChain.push(1.5); attackChainLabels.push({name:'Choice Specs', mult:1.5}); }
 
@@ -1408,7 +1471,7 @@ function calcularTime(pokemons, opts){
       let moveType = moveInfo.Type;
       let bpModifiers = [];
       let bpModifierLabels = [];
-      const grounded = ehGrounded(dexEntry, poke.abilityUsed, poke.item);
+      const grounded = ehGrounded(dexEntry, poke.abilityUsed, itemEf);
       let isSpreadMove = moveInfo.IsSpread || SPREAD_MOVES_FALLBACK.has(moveNameKey);
       if(moveNameKey === normKey('Expanding Force') && terrenoGolpe !== 'psychic') isSpreadMove = false;
 
@@ -1460,7 +1523,7 @@ function calcularTime(pokemons, opts){
         else { bpModifierLabels.push('Rising Voltage (alvo não-grounded)'); }
       }
       if(grounded && terrenoGolpe === 'misty' && moveNameKey === normKey('Misty Explosion')){ bpModifiers.push(1.5); bpModifierLabels.push('Misty Explosion em Misty Terrain (×1.5)'); }
-      if(poke.item && TYPE_BOOST_ITEMS[moveType] && normKey(poke.item) === normKey(TYPE_BOOST_ITEMS[moveType])){ bpModifiers.push(1.2); bpModifierLabels.push(`${poke.item} (×1.2)`); }
+      if(itemEf && TYPE_BOOST_ITEMS[moveType] && itemEfK === normKey(TYPE_BOOST_ITEMS[moveType])){ bpModifiers.push(1.2); bpModifierLabels.push(`${itemEf} (×1.2)`); }
       if(helpingHandState[wsKey]){ bpModifiers.push(1.5); bpModifierLabels.push('Helping Hand (×1.5)'); }
       if(moveNameKey === normKey('Solar Beam') && ['rain','sand','snow','heavyrain'].includes(climaGolpe)){ bpModifiers.push(0.5); bpModifierLabels.push('Solar Beam sob clima ruim (×0.5)'); }
       const auraDefault = abilityDano==='Fairy Aura'?'fairy':abilityDano==='Dark Aura'?'dark':abilityDano==='Aura Break'?'break':'none';
@@ -1485,9 +1548,9 @@ function calcularTime(pokemons, opts){
       const chargeDef = (abilityDano==='Electromorphosis' && moveType==='Electric');
       const chargeActive = (chargeAtivadoState[wsKey] !== undefined) ? chargeAtivadoState[wsKey] : chargeDef;
       if(moveType==='Electric' && chargeActive){ bpModifiers.push(2); bpModifierLabels.push('Charge (×2)'); }
-      if(poke.item && normKey(poke.item)==='wise glasses' && !isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Wise Glasses (×1.1)'); }
-      if(poke.item && normKey(poke.item)==='muscle band' && isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Muscle Band (×1.1)'); }
-      if(poke.item && normKey(poke.item)==='normal gem' && moveType==='Normal'){ bpModifiers.push(5325/4096); bpModifierLabels.push('Normal Gem (×1.3)'); }
+      if(itemEfK==='wise glasses' && !isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Wise Glasses (×1.1)'); }
+      if(itemEfK==='muscle band' && isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Muscle Band (×1.1)'); }
+      if(itemEfK==='normal gem' && moveType==='Normal'){ bpModifiers.push(5325/4096); bpModifierLabels.push('Normal Gem (×1.3)'); }
       if(abilityDano==='Supreme Overlord' && fallenValor>0){ const sm=1+0.1*fallenValor; bpModifiers.push(sm); bpModifierLabels.push(`Supreme Overlord (Fallen ${fallenValor}, ×${fmt2(sm)})`); }
       const xBP = bpCustomMultState[wsKey];
       if(xBP!==undefined && xBP!==1){ bpModifiers.push(xBP); bpModifierLabels.push(`xBP (×${xBP})`); }
@@ -1527,7 +1590,7 @@ function calcularTime(pokemons, opts){
 
       const moveKey = pokeIdx+'::'+moveKeyBase;
       const criticalNormal = critState[moveKey] !== undefined ? critState[moveKey] : CRITICO_PADRAO_MOVES.has(moveNameKey);
-      const otherNormal = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalNormal, moveType});
+      const otherNormal = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalNormal, moveType, itemEfetivo: itemEf, battleMode: !!opts.battleMode});
       const otherMult = otherNormal.mult;
       const parentalBondActive = abilityDano==='Parental Bond';
       const burnParaDR = burnEfetivo && !gutsAtivo;
@@ -1591,7 +1654,7 @@ function calcularTime(pokemons, opts){
       if(isSpreadMove){
         const sprKey = pokeIdx+'::'+moveKeyBase+'Spr';
         const criticalSpr = critState[sprKey] !== undefined ? critState[sprKey] : CRITICO_PADRAO_MOVES.has(moveNameKey);
-        const otherSpr = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalSpr, moveType});
+        const otherSpr = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalSpr, moveType, itemEfetivo: itemEf, battleMode: !!opts.battleMode});
         const critMultSpr = criticalSpr ? 1.5 : 1.0;
         const burnMultSpr = (burnEfetivo && isPhysical && !gutsAtivo) ? 0.5 : 1.0;
         const dmodExibidoSpr = stabMult * weatherMult * critMultSpr * burnMultSpr * glaiveMult * otherSpr.mult * 0.75;
@@ -1624,6 +1687,7 @@ function calcularTime(pokemons, opts){
       stageDefResolved, stageSpDResolved,
       seedDef, seedSpD,
       resBoostIndicator,
+      klutzAtivo, itemEfetivo: itemEf, isNFE: podeEvoluir(dexEntry.Name, dexEntry.IsMega),
     });
   });
 
@@ -1801,11 +1865,14 @@ function getMovePriority(moveKey){
   return MOVE_PRIORITY_TABLE[normKey(baseMoveNameFromKey(moveKey))] || 0;
 }
 
-function prepareBattleSide(pokeIdx){
-  const poke = currentPokemons[pokeIdx];
-  if(!poke) return null;
+function prepareBattleSide(pokeIdx, itemOverride){
+  const original = currentPokemons[pokeIdx];
+  if(!original) return null;
+  // itemOverride: recalcula o Pokémon com outro item (item consumido, Embargo...). Clone para não alterar o time.
+  const poke = itemOverride === undefined ? original
+    : { ...original, item: itemOverride, evs: { ...(original.evs||{}) }, moves: [ ...(original.moves||[]) ] };
   try{
-    const opts = { weather: document.getElementById('weatherSelect').value, terrain: document.getElementById('terrainSelect').value };
+    const opts = { weather: document.getElementById('weatherSelect').value, terrain: document.getElementById('terrainSelect').value, battleMode: true };
     const { teamResults } = calcularTime([poke], opts);
     if(!teamResults[0]) return null;
     const pr = teamResults[0];
@@ -1829,6 +1896,8 @@ function prepareBattleSide(pokeIdx){
       atkFinalClean: pr.atkFinalClean, spaFinalClean: pr.spaFinalClean,
       resFisica: pr.resFisica, resEspecial: pr.resEspecial,
       item: poke.item || '',
+      effItem: pr.itemEfetivo || '',
+      isNFE: !!pr.isNFE,
       ability: poke.abilityUsed || '',
       moveResults: pr.moveResults.filter(m => m.pd && !m.moveKey.endsWith('Spr')),
       statusMoves,
@@ -1866,9 +1935,17 @@ function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkSt
     const ehTipoFogo = attacker.type1 === 'Fire' || attacker.type2 === 'Fire';
     if (!ehTipoFogo && !BURN_IMMUNE_ABILITIES.has(attacker.ability)) { val = Math.trunc(val * 0.5); }
   }
+  const typeEff = t1 * t2;
+  const berryType = resistBerryType(defender.effItem);
+  const berryUsed = berryAtiva(berryType, d.moveType, typeEff);
+  let valBerry = val;
   if(d.otherMult !== 1) val = Math.trunc(val * d.otherMult);
-  if(d.multiHits > 1) val *= d.multiHits;
-  return { damage: Math.max(0, val), typeEff: t1 * t2 };
+  if(berryUsed) valBerry = Math.trunc(valBerry * d.otherMult * 0.5);
+  else valBerry = val;
+  // A berry só reduz o primeiro acerto (é consumida); os demais acertos de um multi-hit não são reduzidos.
+  if(d.multiHits > 1) val = valBerry + val * (d.multiHits - 1);
+  else val = valBerry;
+  return { damage: Math.max(0, val), typeEff, berryUsed, berryName: berryUsed ? defender.effItem : null };
 }
 function estimateDamageRange(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
   return {
@@ -1894,7 +1971,67 @@ function getEffectiveSpeed(side, idx){
   return spe;
 }
 
-function getSidePrepared(side){ return battle.sharedPrepared[battle.sides[side].activePokeIdx]; }
+// ===== Itens na batalha =====
+// s.items[idx] = item segurado agora ('' se consumido). s.embargo = turnos restantes de Embargo no Pokémon ativo.
+function getHeldItem(side, idx){
+  const s = battle.sides[side];
+  if(s.items && idx in s.items) return s.items[idx] || '';
+  const p = battle.sharedPrepared[idx];
+  return p ? (p.item || '') : '';
+}
+function itemNegadoMotivo(side, idx){
+  const p = battle.sharedPrepared[idx];
+  if(p && temKlutz(p.ability)) return 'Klutz';
+  const s = battle.sides[side];
+  if(idx === s.activePokeIdx && (s.embargo || 0) > 0) return 'Embargo';
+  return null;
+}
+function getEffectiveItem(side, idx){
+  return itemNegadoMotivo(side, idx) ? '' : getHeldItem(side, idx);
+}
+function getPreparedWithItem(idx, item){
+  const base = battle.sharedPrepared[idx];
+  if(!base) return null;
+  if(normKey(item||'') === normKey(base.item||'')) return base;
+  if(!battle.itemPrepCache) battle.itemPrepCache = {};
+  const key = idx + '|' + normKey(item||'');
+  if(!battle.itemPrepCache[key]){
+    const p = prepareBattleSide(idx, item || '');
+    battle.itemPrepCache[key] = (p && p.moveResults.length) ? p : base;
+  }
+  return battle.itemPrepCache[key];
+}
+function getPreparedFor(side, idx){
+  // Com Klutz o cálculo já ignora o item; com Embargo recalcula sem item.
+  const motivo = itemNegadoMotivo(side, idx);
+  return getPreparedWithItem(idx, motivo === 'Embargo' ? '' : getHeldItem(side, idx));
+}
+function getSidePrepared(side){ return getPreparedFor(side, battle.sides[side].activePokeIdx); }
+function consumeItem(side, idx){
+  const s = battle.sides[side];
+  if(!s.items) s.items = {};
+  const consumed = getHeldItem(side, idx);
+  s.items[idx] = '';
+  return consumed;
+}
+// Symbiosis: logo após um aliado consumir o item, o Pokémon com Symbiosis (segurando item) passa o seu item para ele.
+// Só considera aliados EM CAMPO no mesmo lado. Nesta batalha 1x1 não há aliado em campo, então nunca dispara;
+// a função fica pronta caso a batalha passe a ter mais de um Pokémon ativo por lado.
+const SYMBIOSIS_BLOCKED_ITEM = /(-?ium z$|\bz-crystal\b)/i;
+function trySymbiosis(side, consumerIdx){
+  const s = battle.sides[side];
+  const activeSlots = Array.isArray(s.activeSlots) ? s.activeSlots : [s.activePokeIdx];
+  const allies = activeSlots.filter(i => i !== consumerIdx && s.hp[i] > 0)
+    .filter(i => normKey(battle.sharedPrepared[i]?.ability || '') === 'symbiosis' && getHeldItem(side, i))
+    .sort((a, b) => getEffectiveSpeed(side, b) - getEffectiveSpeed(side, a));
+  if(allies.length === 0 || getHeldItem(side, consumerIdx)) return null;
+  const giver = allies[0];
+  const item = getHeldItem(side, giver);
+  if(SYMBIOSIS_BLOCKED_ITEM.test(item)) return null;
+  s.items[giver] = '';
+  s.items[consumerIdx] = item;
+  return { giverName: battle.sharedPrepared[giver].name, receiverName: battle.sharedPrepared[consumerIdx].name, item };
+}
 function getAvailableSwitchTargets(side){
   const s = battle.sides[side];
   return s.roster.filter(idx => idx !== s.activePokeIdx && s.hp[idx] > 0);
@@ -1911,6 +2048,7 @@ function buildAction(side, actionType, actionData){
   if(actionType === 'status-move'){
     const sm = STATUS_MOVES[normKey(actionData)] || HARDCODED_STATUS_MOVES[normKey(actionData)];
     if(!sm) return null;
+    if(assaultVestBloqueia(side, sm.Name)) return null;
     return { side, type: 'status-move', priority: getMovePriority(sm.Name), speed: getEffectiveSpeed(side, battle.sides[side].activePokeIdx), move: sm };
   }
   if(actionType === 'switch'){
@@ -1919,6 +2057,11 @@ function buildAction(side, actionType, actionData){
     return { side, type: 'switch', priority: SWITCH_PRIORITY, speed: getEffectiveSpeed(side, battle.sides[side].activePokeIdx), targetIdx: idx };
   }
   return null;
+}
+
+function assaultVestBloqueia(side, statusMoveName){
+  const idx = battle.sides[side].activePokeIdx;
+  return normKey(getEffectiveItem(side, idx)) === 'assault vest' && normKey(statusMoveName) !== 'me first';
 }
 
 function determineActionOrder(actions){
@@ -2016,7 +2159,7 @@ function cpuChooseAction(side){
   if(switches.length > 0){
     const currentScore = matchupScore(active, myHp, active.hpMax, opp, oppHp, opp.hpMax, myStages, oppStages);
     for(const idx of switches){
-      const target = battle.sharedPrepared[idx];
+      const target = getPreparedFor(side, idx);
       const targetHp = battle.sides[side].hp[idx];
       const targetScore = matchupScore(target, targetHp, target.hpMax, opp, oppHp, opp.hpMax, {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, oppStages);
       if(targetScore > bestSwitchScore){ bestSwitchScore = targetScore; bestSwitch = { idx, score: targetScore, currentScore }; }
@@ -2079,6 +2222,7 @@ function executeAction(action, ordered, actionIdx){
     s.lastProtectTurn = -10;
     s.lastProtectAcc = 101;
     s.toxicCounter[action.targetIdx] = 0;
+    s.embargo = 0;
     const weatherChanges = applyEntryWeather(action.side);
     const toName = getSidePrepared(action.side).name;
     return { side: action.side, type: 'switch', fromName, toName, weatherChanges };
@@ -2132,8 +2276,17 @@ function executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'grassy terrain'){ battle.terrain = 'grassy'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'grassy' }; }
     if(moveNameKey === 'misty terrain'){ battle.terrain = 'misty'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'misty' }; }
     if(moveNameKey === 'psychic terrain'){ battle.terrain = 'psychic'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'psychic' }; }
+    if(moveNameKey === 'embargo'){
+      if(defenderSideState.protected) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: 'Embargo', defenderName: defender.name };
+      if((defenderSideState.embargo || 0) > 0) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: 'Embargo', reason: 'alvo já está sob Embargo' };
+      defenderSideState.embargo = 5;
+      return { side: action.side, type: 'embargo', attackerName: attacker.name, defenderName: defender.name, item: getHeldItem(defSide, defenderSideState.activePokeIdx) };
+    }
     return { side: action.side, type: 'status-noeffect', attackerName: attacker.name, moveName: action.move.Name };
   }
+
+  const currentMove = attacker.moveResults.find(m => m.moveKey === action.move.moveKey);
+  if(currentMove) action = { ...action, move: currentMove };
 
   if(!consumePP(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey))){
     return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.moveName };
@@ -2141,6 +2294,12 @@ function executeAction(action, ordered, actionIdx){
 
   if(defenderSideState.protected){
     return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.moveName, defenderName: defender.name };
+  }
+
+  if(moveNameKey === 'fling'){
+    const motivo = itemNegadoMotivo(action.side, attackerActiveIdx);
+    if(motivo) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: 'Fling', reason: `${motivo} impede o uso de Fling` };
+    if(!getHeldItem(action.side, attackerActiveIdx)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: 'Fling', reason: 'sem item para arremessar' };
   }
 
   if(moveNameKey === 'fake out'){
@@ -2197,15 +2356,42 @@ function executeAction(action, ordered, actionIdx){
 
   const res = computeBattleDamage(attacker, defender, action.move, roll, isCrit, attackerSideState.stages, defenderSideState.stages, overrideBP, attackerStatus);
   const s = battle.sides[defSide];
-  const hpBefore = s.hp[s.activePokeIdx];
+  const defIdxHit = s.activePokeIdx;
+  const itemEvents = [];
+  // Berry de resistência: consumida ao reduzir o golpe. Symbiosis só age depois do dano.
+  let berryConsumed = null;
+  if(res.berryUsed){ berryConsumed = consumeItem(defSide, defIdxHit); }
+  const hpBefore = s.hp[defIdxHit];
   let newHp = hpBefore - res.damage;
   let focusSashConsumed = false;
-  const hasFocusSash = normKey(defender.item) === normKey('focus sash');
+  const hasFocusSash = normKey(defender.effItem) === normKey('focus sash');
   if(newHp <= 0 && hasFocusSash && hpBefore === defender.hpMax){
     newHp = 1;
     focusSashConsumed = true;
+    consumeItem(defSide, defIdxHit);
   }
-  s.hp[s.activePokeIdx] = Math.max(0, newHp);
+  s.hp[defIdxHit] = Math.max(0, newHp);
+  if(berryConsumed || focusSashConsumed){
+    const sym = trySymbiosis(defSide, defIdxHit);
+    if(sym) itemEvents.push({ type: 'symbiosis', ...sym });
+  }
+
+  // Weakness Policy: golpe super efetivo que causou dano e o portador sobreviveu.
+  let weaknessPolicy = null;
+  if(normKey(defender.effItem) === 'weakness policy' && res.typeEff > 1 && res.damage > 0 && s.hp[defIdxHit] > 0){
+    const contrary = normKey(defender.ability) === 'contrary' && !MOLD_BREAKER_LIKE.has(normKey(attacker.ability));
+    const st = s.stages;
+    const delta = contrary ? -2 : 2;
+    const travado = contrary ? (st.Atk <= -6 && st.SpA <= -6) : (st.Atk >= 6 && st.SpA >= 6);
+    if(!travado){
+      st.Atk = Math.max(-6, Math.min(6, st.Atk + delta));
+      st.SpA = Math.max(-6, Math.min(6, st.SpA + delta));
+      consumeItem(defSide, defIdxHit);
+      weaknessPolicy = { delta, name: defender.name };
+      const sym = trySymbiosis(defSide, defIdxHit);
+      if(sym) itemEvents.push({ type: 'symbiosis', ...sym });
+    }
+  }
   const causesRecharge = RECHARGE_MOVES.has(normKey(baseMoveNameFromKey(action.move.moveKey)));
   if(causesRecharge) battle.sides[action.side].recharge = true;
 
@@ -2242,6 +2428,7 @@ function executeAction(action, ordered, actionIdx){
     rollIdx, causesRecharge,
     isCrit, focusSashConsumed, thawedDefender,
     drainHeal, attackerMaxHp: attacker.hpMax,
+    berryConsumed, weaknessPolicy, itemEvents,
   };
 }
 
@@ -2275,6 +2462,8 @@ function serializeSideStatus(s){
     sleepCounter: JSON.parse(JSON.stringify(s.sleepCounter || {})),
     frozenCounter: JSON.parse(JSON.stringify(s.frozenCounter || {})),
     toxicCounter: JSON.parse(JSON.stringify(s.toxicCounter || {})),
+    items: JSON.parse(JSON.stringify(s.items || {})),
+    embargo: s.embargo || 0,
   };
 }
 function restoreSideStatus(s, data){
@@ -2282,6 +2471,8 @@ function restoreSideStatus(s, data){
   s.sleepCounter = JSON.parse(JSON.stringify(data.sleepCounter || {}));
   s.frozenCounter = JSON.parse(JSON.stringify(data.frozenCounter || {}));
   s.toxicCounter = JSON.parse(JSON.stringify(data.toxicCounter || {}));
+  if(data.items) s.items = JSON.parse(JSON.stringify(data.items));
+  s.embargo = data.embargo || 0;
 }
 function snapshotBattle(){
   return {
@@ -2362,7 +2553,7 @@ function tryPickCpuReplacement(side){
   let best = null, bestScore = -Infinity;
   for(const idx of s.roster){
     if(s.hp[idx] <= 0 || idx === s.activePokeIdx) continue;
-    const p = battle.sharedPrepared[idx];
+    const p = getPreparedFor(side, idx);
     const sc = matchupScore(p, s.hp[idx], p.hpMax, opp, oppHp, opp.hpMax, {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, battle.sides[side==='A'?'B':'A'].stages);
     if(sc > bestScore){ bestScore = sc; best = idx; }
   }
@@ -2499,6 +2690,14 @@ function resolveBattleTurn(){
 
   applyEndOfTurnStatusDamage(turnLog);
 
+  for(const sd of ['A','B']){
+    const so = battle.sides[sd];
+    if((so.embargo || 0) > 0){
+      so.embargo--;
+      if(so.embargo === 0 && so.hp[so.activePokeIdx] > 0) turnLog.actions.push({ side: sd, type: 'embargo-end', name: getSidePrepared(sd).name });
+    }
+  }
+
   battle.log.push(turnLog);
 
   const aFainted = battle.sides.A.hp[battle.sides.A.activePokeIdx] <= 0;
@@ -2539,6 +2738,7 @@ function resolveBattleTurn(){
           battle.sides.B.lastProtectTurn = -10;
           battle.sides.B.lastProtectAcc = 101;
           battle.sides.B.toxicCounter[pick] = 0;
+          battle.sides.B.embargo = 0;
           const weatherCh = applyEntryWeather('B');
           weatherCh.forEach(ch => turnLog.actions.push({ side: 'B', ...ch }));
           aw.B = false;
@@ -2579,6 +2779,7 @@ function confirmReplacement(side, idx){
   s.lastProtectTurn = -10;
   s.lastProtectAcc = 101;
   s.toxicCounter[idx] = 0;
+  s.embargo = 0;
   const weatherChanges = applyEntryWeather(side);
   if(battle.awaitingReplacement) battle.awaitingReplacement[side] = false;
   if(battle.pendingReplacement) battle.pendingReplacement[side] = null;
@@ -2752,6 +2953,10 @@ function initBattle(){
   if(battleSetup.mode === 'pvc'){ leadB = pickCpuLead(shared, leadA, validB); }
   else if(leadB === null || !validB.includes(leadB)){ leadB = validB[0]; }
 
+  const itemsA = {}, itemsB = {};
+  for(const idx of validA) itemsA[idx] = shared[idx].item || '';
+  for(const idx of validB) itemsB[idx] = shared[idx].item || '';
+
   battle = {
     mode: battleSetup.mode,
     infiniteMode: battleSetup.infiniteMode,
@@ -2761,8 +2966,8 @@ function initBattle(){
     terrain: 'none',
     healMode: null,
     sides: {
-      A: { roster: validA.slice(), hp: hpA, activePokeIdx: leadA, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppA, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusA, sleepCounter: sleepA, frozenCounter: frozenA, toxicCounter: toxicA },
-      B: { roster: validB.slice(), hp: hpB, activePokeIdx: leadB, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppB, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusB, sleepCounter: sleepB, frozenCounter: frozenB, toxicCounter: toxicB },
+      A: { roster: validA.slice(), hp: hpA, activePokeIdx: leadA, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppA, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusA, sleepCounter: sleepA, frozenCounter: frozenA, toxicCounter: toxicA, items: itemsA, embargo: 0 },
+      B: { roster: validB.slice(), hp: hpB, activePokeIdx: leadB, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppB, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusB, sleepCounter: sleepB, frozenCounter: frozenB, toxicCounter: toxicB, items: itemsB, embargo: 0 },
     },
     turn: 1, log: [], finished: false, winner: null,
     pendingAction: { A: null, B: null },
@@ -2820,6 +3025,8 @@ function battleLogHtml(){
       if(a.type === 'status-change') return `<div class="action-line">${a.side === 'A' ? 'Você' : 'Oponente'} mudou status de <b>${a.name}</b> (${a.oldStatus} → ${a.newStatus})</div>`;
       if(a.type === 'heal') return `<div class="action-line">${a.side === 'A' ? 'Você' : 'Oponente'} usou <b>${a.healType}</b> em <b>${a.name}</b> (${a.hpAfter}/${a.hpMax})</div>`;
       if(a.type === 'weather-change') return `<div class="action-line"><b>${a.name}</b> mudou o clima para <b>${weatherLabel(a.weather)}</b>!</div>`;
+      if(a.type === 'embargo') return `<div class="action-line"><b>${a.attackerName}</b> usou <b>Embargo</b>! <b>${a.defenderName}</b> não pode usar itens por 5 turnos${a.item ? ` (${a.item} sem efeito)` : ''}.</div>`;
+      if(a.type === 'embargo-end') return `<div class="action-line">O Embargo de <b>${a.name}</b> acabou.</div>`;
       if(a.type === 'terrain-change') return `<div class="action-line"><b>${a.name}</b> mudou o terreno para <b>${terrainLabel(a.terrain)}</b>!</div>`;
       const pctLost = a.defenderMax > 0 ? Math.round((a.damage / a.defenderMax) * 100) : 0;
       const dmgText = battleShowDamageAsPercent ? `${pctLost}%` : `${a.damage} dano`;
@@ -2830,6 +3037,9 @@ function battleLogHtml(){
       const critStr = a.isCrit ? ' CRIT!' : '';
       const focusSashStr = a.focusSashConsumed ? ` ${a.defenderName} sobreviveu com Focus Sash!` : '';
       const thawStr = a.thawedDefender ? ` ${a.defenderName} descongelou!` : '';
+      const berryStr = a.berryConsumed ? ` ${a.defenderName} comeu a <b>${a.berryConsumed}</b> e reduziu o dano!` : '';
+      const wpStr = a.weaknessPolicy ? ` <b>Weakness Policy</b> de ${a.weaknessPolicy.name}: Atk e SpA ${a.weaknessPolicy.delta > 0 ? '+2' : '−2'}!` : '';
+      const symStr = (a.itemEvents || []).filter(e => e.type === 'symbiosis').map(e => ` ${e.giverName} passou ${e.item} para ${e.receiverName} (Symbiosis)!`).join('');
       let drainStr = '';
       if(a.drainHeal && a.drainHeal > 0){
         if(battleShowDamageAsPercent){
@@ -2839,7 +3049,7 @@ function battleLogHtml(){
           drainStr = ` <span style="color:var(--mint);">(+${a.drainHeal} HP)</span>`;
         }
       }
-      return `<div class="action-line"><b>${a.attackerName}</b> usou <b>${a.moveName}</b>! <span class="dmg">${dmgText}</span>${critStr}${rollStr}${eff}. ${a.defenderAfter}/${a.defenderMax} HP.${drainStr}${focusSashStr}${thawStr}${faint}${rechargeTag}</div>`;
+      return `<div class="action-line"><b>${a.attackerName}</b> usou <b>${a.moveName}</b>! <span class="dmg">${dmgText}</span>${critStr}${rollStr}${eff}. ${a.defenderAfter}/${a.defenderMax} HP.${drainStr}${berryStr}${focusSashStr}${wpStr}${symStr}${thawStr}${faint}${rechargeTag}</div>`;
     }).join('');
     return `<div class="battle-log-entry"><span class="turn-label">Turno ${t.turn}</span>${lines}</div>`;
   }).join('');
@@ -2929,7 +3139,7 @@ function battleSideCardHtml(side){
         const movesStr = p.moveResults.map(m => m.moveName).join(', ');
         const statsStr = `Atk ${p.atkFinalClean} · SpA ${p.spaFinalClean} · Def ${p.defFinal} · SpD ${p.spdFinal} · Spe ${p.speFinal}`;
         const statusStr = s.status && s.status[i] ? ` · Status: ${s.status[i]}` : '';
-        const titleAttr = `${p.name} ${h}/${p.hpMax} (${pct}%)\nAbility: ${p.ability||'—'} · Item: ${p.item||'—'}${statusStr}\nMoves: ${movesStr}\nStats: ${statsStr}`;
+        const titleAttr = `${p.name} ${h}/${p.hpMax} (${pct}%)\nAbility: ${p.ability||'—'} · Item: ${getHeldItem(side, i)||'—'}${statusStr}\nMoves: ${movesStr}\nStats: ${statsStr}`;
         return `<div class="opp-roster-item${isActive?' active':''}${isDead?' dead':''}" title="${titleAttr.replace(/"/g,'&quot;')}">
           <span>${p.name}${isActive?' ◀':''}</span>
           <span>${h}/${p.hpMax} (${pct}%)</span>
@@ -3032,11 +3242,13 @@ function battleSideCardHtml(side){
       const ppMax = sm.PP || 20;
       const ppCur = battlePPEnabled ? (ppPool[ppKey] !== undefined ? ppPool[ppKey] : ppMax) : ppMax;
       const noPP = battlePPEnabled && ppCur <= 0;
+      const avBlock = assaultVestBloqueia(side, sm.Name);
       const subParts = [];
+      if(avBlock) subParts.push('Assault Vest');
       if(battlePPEnabled) subParts.push(`PP ${ppCur}/${ppMax}`);
       if(sm.Accuracy < 101) subParts.push(`Acc ${sm.Accuracy}%`);
       const sub = subParts.join(' · ');
-      const btnStyle = noPP ? 'style="opacity:.4;cursor:not-allowed;" disabled' : '';
+      const btnStyle = (noPP || avBlock) ? 'style="opacity:.4;cursor:not-allowed;" disabled' : '';
       const ppColor = noPP ? 'color:var(--coral)' : '';
       allMoveBtns.push(`<button type="button" class="battle-action-btn${sel?' selected':''}" data-side="${side}" data-action-type="status-move" data-action-value="${sm.Name}" ${btnStyle}>
         <div class="battle-action-title">${sm.Name}</div>
@@ -3140,8 +3352,13 @@ function battleSideCardHtml(side){
       </div>`
     : '';
 
+  const heldNow = getHeldItem(side, s.activePokeIdx);
+  const origItem = battle.sharedPrepared[s.activePokeIdx]?.item || '';
+  const negMotivo = itemNegadoMotivo(side, s.activePokeIdx);
+  let itemTxt = heldNow || (origItem ? `<span style="text-decoration:line-through;opacity:.6;">${origItem}</span> (consumido)` : '—');
+  if(heldNow && negMotivo) itemTxt = `<span style="opacity:.6;">${heldNow}</span> <span style="color:var(--coral);">(${negMotivo}${negMotivo === 'Embargo' ? ' ' + s.embargo + 't' : ''})</span>`;
   const abilityItemHtml = `<div class="battle-meta-info">
-    <span style="color:var(--mint);">⚡</span> ${active.ability || '—'} &nbsp;·&nbsp; <span style="color:var(--amber);">🎒</span> ${active.item || '—'}
+    <span style="color:var(--mint);">⚡</span> ${active.ability || '—'} &nbsp;·&nbsp; <span style="color:var(--amber);">🎒</span> ${itemTxt}
   </div>`;
 
   const oppSide = side === 'A' ? 'B' : 'A';
@@ -3566,6 +3783,10 @@ function spawnInfiniteCpuPokemon(){
   battle.sides.B.protected = false;
   battle.sides.B.lastProtectTurn = -10;
   battle.sides.B.lastProtectAcc = 101;
+  battle.sides.B.embargo = 0;
+  if(!battle.sides.B.items) battle.sides.B.items = {};
+  delete battle.sides.B.items[faintedIdx];
+  battle.sides.B.items[newIdx] = prepared.item || '';
   applyEntryWeather('B');
   return newIdx;
 }
@@ -3814,6 +4035,14 @@ function renderResults(teamResults){
         const filterAtual = !!filterState[wsKey];
         const fluffyOn = !!fluffyState[wsKey];
         const auraGuardOn = !!auraGuardState[wsKey];
+        const berryOn = !!berryState[wsKey];
+        const berryNome = RESIST_BERRIES[d.moveType] || null;
+        const berryCondTxt = d.moveType === 'Normal' ? 'qualquer golpe Normal' : 'só se super efetivo';
+        const berryHtml = berryNome ? `<div class="dmod-subcat" style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+                <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);">Berries</span>
+                <label class="crit-toggle" title="Item do alvo: ×0,5 no DMod Other (${berryCondTxt})"><input type="checkbox" class="berry-check" data-wskey="${wsKey}" ${berryOn?'checked':''}> ${berryNome} (×0,5)</label>
+                ${berryOn && d.moveType !== 'Normal' && !(d.efetividadeMult > 1) ? `<span style="font-family:var(--font-mono);font-size:10px;color:var(--amber);">sem efeito: golpe não é super efetivo</span>` : ''}
+              </div>` : '';
         const dmodSelectAberto = openDmodSelect.has(wsKey);
         const rollsAberto = openRollsPanels.has(wsKey);
         const flashFireAtivadoAtual = !!flashFireAtivadoState[wsKey];
@@ -3997,6 +4226,7 @@ function renderResults(teamResults){
               <label class="crit-toggle"><input type="checkbox" class="fluffy-check" data-wskey="${wsKey}" ${fluffyOn?'checked':''}> Fluffy</label>
               <label class="crit-toggle"><input type="checkbox" class="auraguard-check" data-wskey="${wsKey}" ${auraGuardOn?'checked':''}> Aura Guard</label>
               <label class="crit-toggle"><input type="checkbox" class="glaive-check" data-wskey="${wsKey}" ${glaiveAtual?'checked':''}> Glaive Rush</label>
+              ${berryHtml}
             </div>
             <div class="control-row" style="margin-bottom:12px;">
               <div class="control" style="max-width:120px;"><label>Multi (hits)</label><select class="multi-select" data-wskey="${wsKey}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===multiValor?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -4018,7 +4248,11 @@ function renderResults(teamResults){
               if(d.critMult!==1) c.push(`Crítico ${fmt2(d.critMult)}`);
               if(d.burnMult!==1) c.push(`Burn ${fmt2(d.burnMult)}`);
               if(d.glaiveMult!==undefined && d.glaiveMult!==1) c.push(`Glaive Rush ${fmt2(d.glaiveMult)}`);
-              if(d.otherMult!==undefined && d.otherMult!==1) c.push(`Other ${fmt2(d.otherMult,3)}`);
+              if(d.otherMult!==undefined && d.otherMult!==1){
+                const berriesComps = (d.otherComps||[]).filter(x=>x.categoria==='Berries');
+                const berriesTxt = berriesComps.length ? ` [Berries: ${berriesComps.map(x=>`${x.nome} ×${fmt2(x.mult)}`).join(', ')}]` : '';
+                c.push(`Other ${fmt2(d.otherMult,3)}${berriesTxt}`);
+              }
               return c.length ? c.join(' × ') + ` = <b>${fmt2(d.dmodExibido,3)}</b>` : `<b>${fmt2(d.dmodExibido,3)}</b>`;
             })()}<br>
             <span style="opacity:.7">DMod real (com efetividade ${effectivenessLabel(d.efetividadeMult)}) = ${fmt2(d.dmodReal,3)}</span><br>
@@ -4241,6 +4475,8 @@ function renderResults(teamResults){
         if(filEl) filEl.addEventListener('change', (e)=>{ filterState[wsKey] = e.target.checked; computeAndRender(); });
         const fluffyEl = row.querySelector('.fluffy-check');
         if(fluffyEl) fluffyEl.addEventListener('change', (e)=>{ fluffyState[wsKey] = e.target.checked; computeAndRender(); });
+        const berryEl = row.querySelector('.berry-check');
+        if(berryEl) berryEl.addEventListener('change', (e)=>{ berryState[wsKey] = e.target.checked; computeAndRender(); });
         const auraGuardEl = row.querySelector('.auraguard-check');
         if(auraGuardEl) auraGuardEl.addEventListener('change', (e)=>{ auraGuardState[wsKey] = e.target.checked; computeAndRender(); });
         const ffaEl = row.querySelector('.flash-fire-ativado-check');
