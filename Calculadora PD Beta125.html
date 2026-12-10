@@ -1160,12 +1160,16 @@ Adamant Nature
   <option value="Throat Spray"><option value="Binding Band"><option value="Grip Claw"><option value="Scope Lens"><option value="Razor Claw"><option value="King's Rock"><option value="Leek"><option value="Lansat Berry"><option value="Ring Target"><option value="Air Balloon"><option value="Eject Button"><option value="Red Card"><option value="White Herb"><option value="Sitrus Berry">
   <option value="Grassy Seed"><option value="Electric Seed"><option value="Psychic Seed"><option value="Misty Seed">
   <option value="Eviolite"><option value="Weakness Policy"><option value="Expert Belt">
+  <option value="Iron Ball"><option value="Light Ball"><option value="Flame Orb"><option value="Toxic Orb"><option value="Mirror Herb">
+  <option value="Occa Berry"><option value="Passho Berry"><option value="Wacan Berry"><option value="Rindo Berry"><option value="Yache Berry"><option value="Chople Berry">
+  <option value="Kebia Berry"><option value="Shuca Berry"><option value="Coba Berry"><option value="Payapa Berry"><option value="Tanga Berry"><option value="Charti Berry">
+  <option value="Kasib Berry"><option value="Haban Berry"><option value="Colbur Berry"><option value="Babiri Berry"><option value="Roseli Berry"><option value="Chilan Berry">
   <option value="Wise Glasses"><option value="Muscle Band"><option value="Normal Gem">
   <option value="Heat Rock"><option value="Damp Rock"><option value="Smooth Rock"><option value="Icy Rock"><option value="Terrain Extender">
 </datalist>
 
 <script>
-const APP_VERSION = 124; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 125; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -2019,6 +2023,7 @@ let __megaAutoOff = false;   // true enquanto a BATALHA prepara um Pokémon (a b
 let __battleGroundFn = null;
 function ehGrounded(dexEntry, abilityUsedRaw, itemRaw){
   if(typeof __battleGroundFn === 'function') return __battleGroundFn(dexEntry, abilityUsedRaw, itemRaw);
+  if(itemRaw && normKey(itemRaw) === 'iron ball' && normKey(abilityUsedRaw || '') !== 'klutz') return true;   // Beta 125: Iron Ball aterra (Klutz anula)
   if(dexEntry.Type1 === 'Flying' || dexEntry.Type2 === 'Flying') return false;
   if(abilityUsedRaw === 'Levitate') return false;
   if(itemRaw && normKey(itemRaw) === normKey('Air Balloon')) return false;
@@ -2027,6 +2032,27 @@ function ehGrounded(dexEntry, abilityUsedRaw, itemRaw){
 // Beta 111: na batalha, Acrobatics ×2 = o Pokémon NÃO segura item (Showdown: !pokemon.item). Item consumido (berry, Focus Sash, gema,
 //  seeds, White Herb...), derrubado (Knock Off) ou roubado conta como sem item; Magic Room NÃO tira o item (sem ×2). null = fora da batalha.
 let __battleAcroNoItem = null;
+let __evioSpecies = null;   // Beta 125: Eviolite na batalha — espécie ORIGINAL de quem está transformado (a Calculadora nunca usa)
+// Beta 125: item que a Calculadora considera (Klutz anula o efeito dos itens novos: Eviolite, Choice Scarf, Assault Vest, Iron Ball, Light Ball, Orbs)
+function calcItemKey(poke){ return normKey((poke && (poke.abilityUsed !== undefined ? poke.abilityUsed : poke.ability)) || '') === 'klutz' ? '' : normKey((poke && poke.item) || ''); }
+function isNfeSpecies(name){ return NFE_SPECIES.has(normKey(name || '').replace(/\u2019/g, "'")); }
+// Beta 125: Calculadora — escolher Flame Orb / Toxic Orb marca Burned / Badly Poisoned (se o Pokémon não for imune e estiver Healthy);
+//  trocar para outro item desfaz o status que a Orb marcou. Imunes: Fire / Water Veil / Water Bubble / Thermal Exchange (queimadura);
+//  Poison / Steel (menos com Corrosion), Immunity, Pastel Veil (veneno); Comatose e Purifying Salt (os dois). Klutz anula a Orb.
+function orbStatusFor(poke){
+  const it = calcItemKey(poke), dex = findDexEntry(poke && poke.name), ab = normKey((poke && (poke.abilityUsed !== undefined ? poke.abilityUsed : poke.ability)) || '');
+  if(!dex || (it !== 'flame orb' && it !== 'toxic orb') || ab === 'comatose' || ab === 'purifying salt') return null;
+  const T = [dex.Type1, dex.Type2];
+  if(it === 'flame orb') return (T.includes('Fire') || ['water veil','water bubble','thermal exchange'].includes(ab)) ? null : 'Burned';
+  return (((T.includes('Poison') || T.includes('Steel')) && ab !== 'corrosion') || ab === 'immunity' || ab === 'pastel veil') ? null : 'Badly Poisoned';
+}
+function orbAutoStatusSync(poke){
+  if(!poke) return;
+  const want = orbStatusFor(poke), cur = poke.status || 'Healthy';
+  if(poke._orbSt && cur === poke._orbSt && want !== poke._orbSt){ poke.status = 'Healthy'; delete poke._orbSt; }
+  if(want && (poke.status || 'Healthy') === 'Healthy'){ poke.status = want; poke._orbSt = want; }
+}
+function isPikachuSpecies(name){ return /^pikachu(-|$)/.test(normKey(name || '')); }
 function computarAcrobaticsDefault(poke, terrainResolved){
   const item = (poke.item||'').trim();
   if(!item) return true;
@@ -2805,13 +2831,21 @@ function calcularTime(pokemons, opts){
     const sandSpDBoost = (pokemonWeatherResolvedForStats === 'sand' && isRock) ? 1.5 : 1;
     const snowDefBoost = (pokemonWeatherResolvedForStats === 'snow' && isIce) ? 1.5 : 1;
 
-    const defFinalSteps = calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, []);
-    const spdFinalSteps = calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, []);
+    // Beta 125: Eviolite (Def e SpD ×1,5 se a espécie ainda evolui) e Assault Vest (SpD ×1,5): multiplicadores do stat (depois do stage e do clima)
+    const _itC = calcItemKey(poke), _evio = _itC === 'eviolite' && isNfeSpecies(__evioSpecies || dexEntry.Name);
+    const defItemMults = _evio ? [1.5] : [], spdItemMults = (_evio ? [1.5] : []).concat(_itC === 'assault vest' ? [1.5] : []);
+    const defFinalSteps = calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, defItemMults);
+    const spdFinalSteps = calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, spdItemMults);
+    // Sem os itens (a batalha aplica o item DEPOIS dos stages da batalha)
+    const defFinalNI = defItemMults.length ? calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, []).final : defFinalSteps.final;
+    const spdFinalNI = spdItemMults.length ? calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, []).final : spdFinalSteps.final;
     const defFinal = defFinalSteps.final;
     const spdFinal = spdFinalSteps.final;
     // Sem o bônus de clima (Snow: Def ×1,5 p/ Ice · Sand: SpD ×1,5 p/ Rock) — usado para destacar o bônus em verde nos Stats da batalha
-    const defFinalNoWx = snowDefBoost !== 1 ? calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], 1, []).final : defFinal;
-    const spdFinalNoWx = sandSpDBoost !== 1 ? calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], 1, []).final : spdFinal;
+    const defFinalNoWx = snowDefBoost !== 1 ? calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], 1, defItemMults).final : defFinal;
+    const spdFinalNoWx = sandSpDBoost !== 1 ? calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], 1, spdItemMults).final : spdFinal;
+    const defNoWxNI = snowDefBoost !== 1 ? calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], 1, []).final : defFinalNI;
+    const spdNoWxNI = sandSpDBoost !== 1 ? calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], 1, []).final : spdFinalNI;
 
     const resFisica = calcRes(hpParaRes, defFinal);
     const resEspecial = calcRes(hpParaRes, spdFinal);
@@ -2820,6 +2854,9 @@ function calcularTime(pokemons, opts){
     const atkFinalClean = calcAtkFinal(dexEntry.Atk, poke.evs['Atk'], poke.nature, 'Atk', []);
     const spaFinalClean = calcAtkFinal(dexEntry.SpA, poke.evs['SpA'], poke.nature, 'SpA', []);
     const speFinalClean = calcAtkFinal(dexEntry.Spe, poke.evs['Spe'], poke.nature, 'Spe', []);
+    // Beta 125: Speed INTERNA (oculta por enquanto): Speed final × itens que mudam a Speed (Choice Scarf ×1,5 · Iron Ball ×0,5)
+    const speItemMult = (_itC === 'choice scarf' ? 1.5 : 1) * (_itC === 'iron ball' ? 0.5 : 1);
+    const speFinal = speItemMult !== 1 ? Math.max(1, pokeRound(speFinalClean * speItemMult)) : speFinalClean;
     const pokemonStageResolved = poke.pokemonStage !== undefined ? poke.pokemonStage : 0;
     const pokemonWeatherDefault = WEATHER_ABILITY_MAP[poke.abilityUsed] || opts.weather;
     const pokemonWeatherResolved = poke.pokemonWeather !== undefined ? poke.pokemonWeather : pokemonWeatherDefault;
@@ -2829,6 +2866,8 @@ function calcularTime(pokemons, opts){
     const resBoostParts = [];
     if(snowDefBoost !== 1) resBoostParts.push('Snow Def ×1.5');
     if(sandSpDBoost !== 1) resBoostParts.push('Sand SpD ×1.5');
+    if(_evio) resBoostParts.push('Eviolite Def/SpD ×1.5');
+    if(_itC === 'assault vest') resBoostParts.push('Assault Vest SpD ×1.5');
     const resBoostIndicator = resBoostParts.join(' · ');
 
     const moveResults = [];
@@ -3005,6 +3044,7 @@ function calcularTime(pokemons, opts){
       const itemK = normKey(poke.item||'');
       if(isPhysical && itemK === 'choice band'){ attackChain.push(1.5); attackChainLabels.push({name:'Choice Band', mult:1.5}); }
       if(!isPhysical && itemK === 'choice specs'){ attackChain.push(1.5); attackChainLabels.push({name:'Choice Specs', mult:1.5}); }
+      if(!isBodyPressLike && calcItemKey(poke) === 'light ball' && isPikachuSpecies(dexEntry.Name)){ attackChain.push(2); attackChainLabels.push({name:'Light Ball', mult:2}); }   // Beta 125: Pikachu — Atk e SpA ×2
 
       let statSteps, atkFinal, afterNature, afterStage, afterHustle, afterChain;
       if(isFoulPlayMove){
@@ -3250,7 +3290,8 @@ function calcularTime(pokemons, opts){
       resFisica, resEspecial, resFisicaDR, resEspecialDR,
       defFinal, spdFinal, defFinalNoWx, spdFinalNoWx, moveResults,
       baseStats: {HP:dexEntry.HP, Atk:dexEntry.Atk, Def:dexEntry.Def, SpA:dexEntry.SpA, SpD:dexEntry.SpD, Spe:dexEntry.Spe},
-      evs: poke.evs || {}, atkFinalClean, spaFinalClean, speFinalClean,
+      evs: poke.evs || {}, atkFinalClean, spaFinalClean, speFinalClean, speFinal, speItemMult,
+      defFinalNI, spdFinalNI, defNoWxNI, spdNoWxNI,
       defFinalLimpo, spdFinalLimpo,
       stageDefBase, stageSpDBase,
       stageDefResolved, stageSpDResolved,
@@ -3527,7 +3568,7 @@ function applyProtectContact(kind, A){
   }
   if(kind === 'poison' || kind === 'burn'){
     const ab = normKey(A.ability || ''), T = [A.t1, A.t2];
-    const imm = kind === 'poison' ? (T.includes('Poison') || T.includes('Steel') || ['immunity','pastel veil','comatose'].includes(ab))
+    const imm = kind === 'poison' ? ((!A.corr && (T.includes('Poison') || T.includes('Steel'))) || ['immunity','pastel veil','comatose'].includes(ab))   // Beta 125: Corrosion de quem usou Baneful Bunker
                                   : (T.includes('Fire') || ['water veil','water bubble','thermal exchange','comatose'].includes(ab));
     const st = kind === 'poison' ? 'Poisoned' : 'Burned';
     if(imm || A.status() !== 'Healthy' || (A.blocked && A.blocked(st))) return '';   /* Beta 116: Safeguard, Misty Terrain, Leaf Guard etc. (Showdown trySetStatus) */
@@ -5857,6 +5898,41 @@ function weaknessPolicyLine(aSd, aIdx, tSd, tIdx, hit){
 //  Não vale para Knock Off / Thief / Incinerate / Corrosive Gas (não são consumo) nem Eject Button (o aliado sai). Berry de resistência:
 //  depois do dano; Gem: depois do golpe (a fila é resolvida depois de cada ação). Mais de uma Symbiosis: a mais rápida primeiro.
 //  Itens que não podem ser tirados do portador (Z-Crystal, Mega Stone do portador, Orbs, Plates, Memories, Drives, Masks, Booster Energy...) não passam.
+// Mirror Herb (Showdown onFoeAfterBoost): quando um OPONENTE sobe stats, o portador anota as subidas (a quantidade que de fato subiu) e,
+//  depois do golpe / da entrada / no fim do turno, consome a erva e ganha as MESMAS subidas (todas as do mesmo golpe — ex.: Clangorous Soul
+//  + Throat Spray). A subida que a própria Mirror Herb dá não é copiada por outra Mirror Herb. Item sem efeito (Klutz, Embargo, Magic Room): nada.
+function mirrorHerbNote(sd, idx, stat, n){
+  if(!battle || !battle.sides || battle._mhApplying || idx == null) return;
+  const o = sd === 'A' ? 'B' : 'A';
+  fieldMons(o).forEach(j => {
+    if(heldItem(o, j) !== 'mirror herb' || !(battle.sides[o].hp[j] > 0)) return;
+    const q = battle._mhQ || (battle._mhQ = {}), k = o + ':' + j, e = q[k] || (q[k] = { sd: o, idx: j, boosts: {} });
+    e.boosts[stat] = (e.boosts[stat] || 0) + n;
+  });
+}
+function mirrorHerbFlush(){
+  const q = (battle && battle._mhQ) || null; if(!q) return [];
+  battle._mhQ = null;
+  const out = [];
+  Object.values(q).forEach(e => {
+    const S = battle.sides[e.sd], p = battle.sharedPrepared[e.idx];
+    if(!p || !(S.hp[e.idx] > 0) || !fieldMons(e.sd).includes(e.idx) || heldItem(e.sd, e.idx) !== 'mirror herb') return;
+    const st = Object.keys(e.boosts).filter(k => e.boosts[k] > 0); if(!st.length) return;
+    battle._mhApplying = true;
+    let ch = '';
+    try { ch = withMon(e.sd, e.idx, () => st.map(k => fmtStageChange(changeStage(e.sd, k, e.boosts[k]))).join(', ')); } finally { battle._mhApplying = false; }
+    useItem(e.sd, e.idx);
+    out.push(LF.mirrorHerb(p.name, ch));
+  });
+  return out;
+}
+// Shed Skin (Showdown onResidual 5.3): no fim do turno, 1/3 de chance (regra do usuário) de curar o status não volátil, ANTES do dano de queimadura/veneno.
+function shedSkinCure(sd, idx){
+  const S = battle.sides[sd], st = getStatusOf(sd, idx);
+  if(!(S.hp[idx] > 0) || abOf(sd, idx) !== 'shed skin' || st === 'Healthy' || !(battleRandom() < 1 / 3)) return null;
+  S.status[idx] = 'Healthy'; if(S.sleepCounter) S.sleepCounter[idx] = 0; if(S.frozenCounter) S.frozenCounter[idx] = 0; if(S.toxicCounter) S.toxicCounter[idx] = 0; if(S.restSleep) delete S.restSleep[idx];
+  return st;
+}
 function symbiosisQueue(sd, idx){
   if(!battle || battle.format !== 'doubles') return;
   const nm = normKey(rawItemName(battle.sharedPrepared[idx]) || '');
@@ -5951,8 +6027,10 @@ function weatherEndsThisTurn(){
   return battle.turn - wi.start + 1 >= wi.dur;
 }
 // Velocidade por habilidade: Chlorophyll ×2 no sol; Protosynthesis ×1,5 se o stat aumentado for Spe.
+//  Beta 125: + itens (Choice Scarf ×1,5 · Iron Ball ×0,5), vindos da Speed interna da Calculadora (Klutz / Embargo / Magic Room anulam).
 function abilitySpeedMult(sd, idx){
   let m = 1;
+  { const _p = battle.sharedPrepared[idx]; if(_p && _p.speItemMult && _p.speItemMult !== 1 && !itemGoneIdx(idx, sd)) m *= _p.speItemMult; }
   if(abOf(sd, idx) === 'chlorophyll' && sunOnFor(sd, idx)) m *= 2;
   if(abOf(sd, idx) === 'swift swim' && rainOnFor(sd, idx)) m *= 2;   // chuva efetiva (Umbrella ignora)
   if(abOf(sd, idx) === 'sand rush' && sandOn()) m *= 2;
@@ -6049,6 +6127,7 @@ function postStepEffects(turnLog){
   if(battle.format === 'doubles'){ heals.forEach(h => dLog(LF.heal(h))); lums.forEach(t => dLog(t)); lines.forEach(t => dLog(t)); return; }
   if(!turnLog) return;
   heals.forEach(h => turnLog.actions.push(h)); lums.forEach(t => turnLog.actions.push({ type: 'note', text: t })); lines.forEach(t => turnLog.actions.push({ type: 'note', text: t }));
+  mirrorHerbFlush().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Beta 125: Mirror Herb (Singles: depois de cada ação e no fim do turno; Doubles: dContinue / dEndTurn)
 }
 
 // Símbolo da Mega Evolução: a imagem do emblema (CSS .mega-ico, embutida uma vez só no <style>).
@@ -6373,6 +6452,7 @@ function prepareBattleSide(pokeIdx, env){
   try{
     if(_tf){ poke.name = _tf.name; poke.evs = _tf.evs; poke.nature = _tf.nature; poke.moves = _tf.moves.slice(); poke._btlMoveOrder = _tf.moveOrder.slice(); poke.abilityUsed = _tf.ability; }
     __megaAutoOff = true; __battlePrepIdx = (battle && !__battleInitPrep) ? pokeIdx : null;
+    __evioSpecies = _tf ? savedName : null;   // Beta 125: Eviolite — transformado usa a espécie original
     if(_form){
       poke.name = _form.name;
       const _de = findDexEntry(_form.name);
@@ -6434,7 +6514,8 @@ function prepareBattleSide(pokeIdx, env){
       transformed: _tf ? _tf.display : '',   // Beta 110: sprite / ícone do alvo copiado (o nome continua o do usuário)
       defFinal: pr.defFinal, spdFinal: pr.spdFinal,
       defNoWx: pr.defFinalNoWx, spdNoWx: pr.spdFinalNoWx,
-      speFinal: pr.speFinalClean,
+      speFinal: pr.speFinalClean, speItemMult: pr.speItemMult || 1,   // Beta 125: Choice Scarf / Iron Ball (multiplicam depois dos stages)
+      defFinalNI: pr.defFinalNI, spdFinalNI: pr.spdFinalNI, defNoWxNI: pr.defNoWxNI, spdNoWxNI: pr.spdNoWxNI,   // Beta 125: Def/SpD sem Eviolite / Assault Vest
       atkFinalClean: pr.atkFinalClean, spaFinalClean: pr.spaFinalClean,
       resFisica: pr.resFisica, resEspecial: pr.resEspecial,
       item: _gemGone ? 'Normal Gem' : (poke.item || ''), itemReal: _itemReal, magicRoom: _mrHide, itemNeg: _klHide ? (normKey(poke.abilityUsed || '') === 'klutz' ? 'Klutz' : 'Embargo') : '',
@@ -6462,7 +6543,7 @@ function prepareBattleSide(pokeIdx, env){
     if(_tf){ poke.evs = _tfSaved.evs; poke.nature = _tfSaved.nature; poke.moves = _tfSaved.moves; if(_tfSaved.order === undefined) delete poke._btlMoveOrder; else poke._btlMoveOrder = _tfSaved.order; }
     if(_wxForm) poke.ability = _savedAbRaw;
     if(_itOv !== null || _mrHide || _klHide) poke.item = savedItem;
-    __megaAutoOff = false; __battlePrepIdx = null; __battleAcroNoItem = null;
+    __megaAutoOff = false; __battlePrepIdx = null; __battleAcroNoItem = null; __evioSpecies = null;
     if(env){
       if(savedW === undefined) delete poke.pokemonWeather; else poke.pokemonWeather = savedW;
       if(savedT === undefined) delete poke.pokemonTerrain; else poke.pokemonTerrain = savedT;
@@ -7227,11 +7308,13 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   const isPhysical = d.isPhysical !== undefined ? d.isPhysical : (d.statName === 'Atk' || d.statName === 'Def');
   let atkVal = moveResult.atkFinal;
   const hitsDef = isPhysical || PSY_DEF_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')));   // Beta 98: Psyshock/Psystrike/Secret Sword
-  let defVal = hitsDef ? defender.defFinal : defender.spdFinal;
+  // Beta 125: a base vem SEM Eviolite / Assault Vest (os itens entram depois dos stages, como no Showdown: mulD abaixo)
+  const _dF = defender.defFinalNI || defender.defFinal, _sF = defender.spdFinalNI || defender.spdFinal;
+  let defVal = hitsDef ? _dF : _sF;
   const _wr = wonderRoomOn();
   if(_wr){   // Beta 115: Wonder Room troca os VALORES (o clima segue o stat consultado)
-    const _dNo = defender.defNoWx || defender.defFinal, _sNo = defender.spdNoWx || defender.spdFinal;
-    defVal = hitsDef ? (defender.defFinal !== _dNo ? pokeRound(_sNo * 1.5) : _sNo) : (defender.spdFinal !== _sNo ? pokeRound(_dNo * 1.5) : _dNo);
+    const _dNo = defender.defNoWxNI || defender.defNoWx || _dF, _sNo = defender.spdNoWxNI || defender.spdNoWx || _sF;
+    defVal = hitsDef ? (_dF !== _dNo ? pokeRound(_sNo * 1.5) : _sNo) : (_sF !== _sNo ? pokeRound(_dNo * 1.5) : _dNo);
   }
   const _defBase = defVal;
   // Beta 115: Body Press usa os stages de Def (antes usava os de Atk por engano); no Wonder Room, os de SpD (Showdown onModifyMove)
@@ -7280,7 +7363,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if(hitsDef && normKey(defender.ability || '') === 'fur coat' && !attackerIgnoresAbility(attacker)) mulD(2, 'Fur Coat');
     const dp = dL && volPeek(dL.side, dL.idx).proto;
     if(dp && dp.stat === (hitsDef ? 'Def' : 'SpD') && !attackerIgnoresAbility(attacker)) mulD(5325/4096, 'Protosynthesis');
-    if(dL && !hitsDef && heldItem(dL.side, dL.idx) === 'assault vest') mulD(1.5, 'Assault Vest');   // Beta 124
+    if(dL && (hitsDef === !!_wr) && heldItem(dL.side, dL.idx) === 'assault vest') mulD(1.5, 'Assault Vest');   // Beta 124 · Beta 125: no Wonder Room vale o stat guardado (SpD) consultado
     if(dL && evioliteOn(dL.side, dL.idx)) mulD(1.5, 'Eviolite');   // Beta 124: Def e SpD (o Body Press do portador não aumenta)
   }
   const chart = TYPE_CHART[d.moveType] || {};
@@ -7297,7 +7380,10 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   if(d.moveType === 'Ground' && battle && battle.sides){
     const _loc = defLocOf(defender), _ta = normKey(baseMoveNameFromKey(moveResult.moveKey || '')) === 'thousand arrows';
     if(_loc){
-      if(_ta || battleGroundedIdx(_loc.side, _loc.idx)){ if(defender.type1 === 'Flying') t1 = 1; if(defender.type2 === 'Flying') t2 = 1; }
+      const _v = volPeek(_loc.side, _loc.idx), _fly = [defender.type1, defender.type2, defender.type3].includes('Flying');
+      // Beta 125: Iron Ball (Gen V+, Showdown onEffectiveness): Flying no chão SÓ pela Iron Ball leva ×1 do golpe Ground, sejam quais forem os outros tipos
+      if(_fly && heldItem(_loc.side, _loc.idx) === 'iron ball' && !gravityOn() && !_v.ingrain && !_v.smacked){ t1 = 1; t2 = 1; t3 = 1; }
+      else if(_ta || battleGroundedIdx(_loc.side, _loc.idx)){ if(defender.type1 === 'Flying') t1 = 1; if(defender.type2 === 'Flying') t2 = 1; }
       else t1 = 0;
     }
   }
@@ -8615,6 +8701,7 @@ function changeStage(side, stat, delta, opts){
   const after = Math.max(-6, Math.min(6, before + eff));
   S.stages[stat] = after;
   const r = { stat, requested: delta, delta: eff, before, after, contrary, changed: after !== before };
+  if(after > before) mirrorHerbNote(side, S.activePokeIdx, stat, after - before);   // Beta 125: Mirror Herb do oponente anota a subida
   // Defiant / Competitive: stat REDUZIDO por um oponente => Atk +2 / SpA +2
   if(opts && opts.byFoe && r.changed && after < before){
     const p = getSidePrepared(side), ab = normKey((p && p.ability) || ''), re = [];
@@ -8765,10 +8852,11 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
   const serene = normKey(attacker.ability || '') === 'serene grace';
   const dT = typesOfP(defender), dAb = normKey(defender.ability || ''), bAb = _ig ? '' : dAb;
   const _pvAlly = () => !_ig && fieldMons(dSide).some(i => abOf(dSide, i) === 'pastel veil');
+  const _corr = normKey(attacker.ability || '') === 'corrosion';   // Beta 125: Corrosion envenena Poison / Steel
   const IMM = {
     Burned: () => dT.includes('Fire') || dAb === 'comatose' || ['water veil','water bubble','thermal exchange'].includes(bAb),   // Beta 109: Mold Breaker ignora (Comatose não)
-    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 110: Pastel Veil do aliado também
-    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
+    Poisoned: () => (!_corr && (dT.includes('Poison') || dT.includes('Steel'))) || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 110: Pastel Veil do aliado também · Beta 125: Corrosion
+    'Badly Poisoned': () => (!_corr && (dT.includes('Poison') || dT.includes('Steel'))) || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
     Paralyzed: () => dT.includes('Electric') || dAb === 'comatose' || bAb === 'limber',
     Frozen: () => dT.includes('Ice') || dAb === 'comatose' || bAb === 'magma armor' || sunOnFor(dSide, dIdx),   // sol: não congela
     Asleep: () => dAb === 'comatose' || ['insomnia','vital spirit','sweet veil'].includes(bAb)
@@ -9372,7 +9460,8 @@ function _executeAction(action, ordered, actionIdx){
           name: attacker.name, hpMax: attacker.hpMax, ability: attacker.ability, t1: attacker.type1, t2: attacker.type2,
           hp: () => attackerSideState.hp[attackerActiveIdx], setHp: v => { attackerSideState.hp[attackerActiveIdx] = v; },
           status: () => getStatusOf(action.side, attackerActiveIdx), setStatus: st => { attackerSideState.status[attackerActiveIdx] = st; },
-          blocked: st => !!statusBlockReason(action.side, attackerActiveIdx, st, null) || safeguardOn(action.side),   /* Beta 116 */
+          corr: normKey(defender.ability || '') === 'corrosion',   /* Beta 125: Baneful Bunker de quem tem Corrosion */
+          blocked: st => !!statusBlockReason(action.side, attackerActiveIdx, st, normKey(defender.ability || '') === 'corrosion' ? { ability: 'Corrosion' } : null) || safeguardOn(action.side),   /* Beta 116 */
           stage: (stat, d) => fmtStageChange(changeStage(action.side, stat, d))
         });
         _fnt = attackerSideState.hp[attackerActiveIdx] <= 0;
@@ -10194,9 +10283,10 @@ function applyEndOfTurnSand(turnLog){
 function applyEndOfTurnHydration(turnLog){
   for(const side of ['A', 'B']){
     const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx];
-    const old = pr ? hydrationCure(side, idx) : null; if(!old) continue;
-    turnLog.actions.push({ side, type: 'note', text: LF.hydration(pr.name, old) });
-    if(window._stSnap && window._stSnap[side]) window._stSnap[side][idx] = 'Healthy';
+    const old = pr ? hydrationCure(side, idx) : null;
+    if(old){ turnLog.actions.push({ side, type: 'note', text: LF.hydration(pr.name, old) }); if(window._stSnap && window._stSnap[side]) window._stSnap[side][idx] = 'Healthy'; continue; }
+    const sk = pr ? shedSkinCure(side, idx) : null;   // Beta 125: Shed Skin (mesmo passo do Hydration)
+    if(sk){ turnLog.actions.push({ side, type: 'note', text: LF.shedSkin(pr.name, sk) }); if(window._stSnap && window._stSnap[side]) window._stSnap[side][idx] = 'Healthy'; }
   }
 }
 // Leftovers: no fim do turno recupera 1/16 do HP máx. (mín. 1). Showdown: residual 5.4 — depois do Hydration (5.3), antes do Ingrain (7).
@@ -11532,6 +11622,8 @@ const LF = {
   embargoStart: n => `<b>${n}</b> não pode mais usar itens! (Embargo)`,   // Beta 124
   resistBerry: (n, b, ripen) => `<b>${n}</b> comeu a <b>${b}</b>: o dano foi enfraquecido (×${ripen ? '0,25, Ripen' : '0,5'})!`,
   weaknessPolicy: (n, ch) => `<b>${n}</b> usou a <b>Weakness Policy</b>: ${ch}!`,
+  mirrorHerb: (n, ch) => `<b>${n}</b> usou a <b>Mirror Herb</b> e copiou as subidas do oponente: ${ch}!`,   // Beta 125
+  shedSkin: (n, st) => `<b>${n}</b> curou-se de <b>${st}</b> com Shed Skin!`,
   symbiosis: (g, it, r) => `<b>${g}</b> passou o item <b>${it}</b> para <b>${r}</b>! (Symbiosis)`,
   embargoEnd: n => `<b>${n}</b> pode usar itens de novo! (Embargo)`,
   allySwitch: (a, b) => `<b>${a}</b> e <b>${b}</b> trocaram de lugar!`,
@@ -12696,7 +12788,7 @@ function envSelectHtml(kind){
   return `${_envIc ? `<span class="env-sel-ic">${_envIc.replace(/<\/svg>.*$/s, '</svg>')}</span>` : ''}<select data-manual-env="${kind}" style="font-family:var(--font-mono);font-size:11px;">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">${(kind === 'weather' ? battle.weather : battle.terrain) !== 'none' ? envTurnsText(kind === 'weather' ? battle.weatherInfo : battle.terrainInfo).replace(' · ', '') : ''}</span>`;
 }
 function getAllItemsList(cur){
-  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, ...Object.keys(RESIST_BERRIES).map(k => k.replace(/\b\w/g, c => c.toUpperCase())), 'Assault Vest', 'Eviolite', 'Weakness Policy', 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', "King's Rock", 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Black Sludge', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
+  const set = new Set([...RANDOM_ITEMS_POOL, ...MEGA_STONE_NAMES, ...Object.keys(RESIST_BERRIES).map(k => k.replace(/\b\w/g, c => c.toUpperCase())), 'Assault Vest', 'Eviolite', 'Weakness Policy', 'Iron Ball', 'Light Ball', 'Flame Orb', 'Toxic Orb', 'Mirror Herb', 'Choice Scarf', 'Eject Button', 'Red Card', 'Binding Band', 'Grip Claw', 'Throat Spray', 'Scope Lens', 'Razor Claw', "King's Rock", 'Leek', 'Lansat Berry', 'Ring Target', 'Light Clay', 'Shell Bell', 'Big Root', 'Black Sludge', 'Rocky Helmet', 'Lum Berry', 'Focus Sash','Life Orb','Leftovers','Sitrus Berry','Choice Band','Choice Specs','Choice Scarf','Assault Vest','White Herb','Safety Goggles', ...currentPokemons.map(p => p && p.item).filter(Boolean), cur].filter(Boolean));
   return [...set].sort();
 }
 function getAllAbilitiesList(cur){
@@ -14923,6 +15015,7 @@ function renderResults(teamResults){
       const newItem = e.target.value.trim();
       const oldItem = currentPokemons[idx].item;
       currentPokemons[idx].item = newItem;
+      orbAutoStatusSync(currentPokemons[idx]);   // Beta 125: Flame Orb / Toxic Orb marcam Burned / Badly Poisoned
       const wasSitrus = normKey(oldItem) === normKey('Sitrus Berry');
       const nowSitrus = normKey(newItem) === normKey('Sitrus Berry');
       if(nowSitrus && !wasSitrus){
@@ -15657,6 +15750,7 @@ function dContinue(start){
     }
     dTrackFaints();
     postStepEffects();   // Sitrus Berry / formas / Protosynthesis
+    mirrorHerbFlush().forEach(t => dLog(t));   // Beta 125: Mirror Herb (depois do golpe / da entrada)
     symbiosisFlush().forEach(t => dLog(t));   // Beta 124: Symbiosis (depois da ação: berry, Gem, Weakness Policy...)
     // Eject Button primeiro (o portador sai); depois o pivô de quem atacou (U-turn, Volt Switch, Flip Turn...)
     if(r && r.eject){
@@ -15910,10 +16004,11 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
   const serene = normKey(att.ability || '') === 'serene grace';
   const dT = typesOfP(def), dAb = normKey(def.ability || ''), bAb = _ig ? '' : dAb;
   const _pvAlly = () => !_ig && fieldMons(tSd).some(i => abOf(tSd, i) === 'pastel veil');
+  const _corr = normKey(att.ability || '') === 'corrosion';   // Beta 125: Corrosion envenena Poison / Steel
   const IMM = {
     Burned: () => dT.includes('Fire') || dAb === 'comatose' || ['water veil','water bubble','thermal exchange'].includes(bAb),   // Beta 109: Mold Breaker ignora (Comatose não)
-    Poisoned: () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 110: Pastel Veil do aliado também
-    'Badly Poisoned': () => dT.includes('Poison') || dT.includes('Steel') || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
+    Poisoned: () => (!_corr && (dT.includes('Poison') || dT.includes('Steel'))) || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 110: Pastel Veil do aliado também · Beta 125: Corrosion
+    'Badly Poisoned': () => (!_corr && (dT.includes('Poison') || dT.includes('Steel'))) || dAb === 'comatose' || ['immunity','pastel veil'].includes(bAb) || _pvAlly(),   // Beta 101: "Badly Poison" na coluna N (Poison Fang)
     Paralyzed: () => dT.includes('Electric') || dAb === 'comatose' || bAb === 'limber',
     Frozen: () => dT.includes('Ice') || dAb === 'comatose' || bAb === 'magma armor' || sunOnFor(tSd, tIdx),   // sol: não congela
     Asleep: () => dAb === 'comatose' || ['insomnia','vital spirit','sweet veil'].includes(bAb),
@@ -15968,7 +16063,8 @@ function _dHit(a, tSd, tIdx, o){
           name: att.name, hpMax: att.hpMax, ability: att.ability, t1: att.type1, t2: att.type2,
           hp: () => S.hp[idx], setHp: v => { S.hp[idx] = v; },
           status: () => getStatusOf(sd, idx), setStatus: st => { S.status[idx] = st; S.toxicCounter[idx] = 0; },
-          blocked: st => !!statusBlockReason(sd, idx, st, null) || safeguardOn(sd),   /* Beta 116 */
+          corr: normKey(def.ability || '') === 'corrosion',   /* Beta 125: Baneful Bunker de quem tem Corrosion */
+          blocked: st => !!statusBlockReason(sd, idx, st, normKey(def.ability || '') === 'corrosion' ? { ability: 'Corrosion' } : null) || safeguardOn(sd),   /* Beta 116 */
           stage: (stat, d) => dWith(sd, idx, () => fmtStageChange(changeStage(sd, stat, d)))
         });
         fnt = S.hp[idx] <= 0;
@@ -16861,7 +16957,7 @@ function dEndTurn(){
       const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: q.name, heal: ib, label: 'Ice Body', hpAfter: Q.hp[idx], hpMax: q.hpMax }));
       const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: q.name, heal: rd, label: 'Rain Dish', hpAfter: Q.hp[idx], hpMax: q.hpMax })); } }
     { const w = wishTick(sd, dS(sd).active.indexOf(idx)); if(w) dLog(LF.heal({ name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax })); }   // Beta 111: Wish (residual 4)
-    { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); }   // Hydration: antes do dano de status
+    { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); else { const sk = shedSkinCure(sd, idx); if(sk) dLog(LF.shedSkin(dP(idx).name, sk)); } }   // Hydration / Shed Skin (Beta 125): antes do dano de status
     const S = dS(sd), p = dP(idx), st = getStatusOf(sd, idx); if(S.hp[idx] <= 0) return;
     { const gh = grassyHealAmount(sd, idx); if(gh > 0){ S.hp[idx] += gh; dLog(LF.heal({ name: p.name, heal: gh, label: 'Grassy Terrain', hpAfter: S.hp[idx], hpMax: p.hpMax })); } }   // Grassy Terrain (antes do Leftovers)
     { const lh = leftoversHeal(sd, idx); if(lh) dLog(LF.heal({ name: p.name, heal: lh, label: 'Leftovers', hpAfter: S.hp[idx], hpMax: p.hpMax })); }   // Leftovers (antes do Ingrain)
@@ -16909,6 +17005,7 @@ function dEndTurn(){
   hungerSwitchLines().forEach(t => dLog(t));   // Hunger Switch (Morpeko)
   dTickEnv();
   postStepEffects();
+  mirrorHerbFlush().forEach(t => dLog(t));   // Beta 125: Mirror Herb (fim do turno)
   symbiosisFlush().forEach(t => dLog(t));   // Beta 124: Symbiosis (berries do fim do turno)
   dTrackFaints();
   dAfterTurn();
@@ -17716,6 +17813,97 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 125
+Mudanças em relação à Beta 124
+########################################################################
+
+A aba Calculadora MUDOU nesta versão (pedido do usuário): itens com
+efeito novo e Speed interna. O resto dos números é o mesmo da Beta 124.
+
+========================================================================
+1. CALCULADORA — ITENS COM EFEITO
+========================================================================
+  - Eviolite: Def e SpD ×1,5 se a espécie ainda evolui (lista do
+    Showdown; Farfetch'd, Corsola e Qwilfish só na forma regional;
+    Meltan não). Aparece junto da RES ("Eviolite Def/SpD ×1.5").
+    Não aumenta o Body Press do portador.
+  - Assault Vest: SpD ×1,5 ("Assault Vest SpD ×1.5").
+  - Choice Scarf: Speed ×1,5 (na Speed interna, item 3).
+  - Iron Ball: Speed ×0,5 e o portador fica no chão (recebe o boost do
+    terreno nos próprios golpes, mesmo sendo Flying / Levitate).
+  - Light Ball: Pikachu (todas as formas) com Atk e SpA ×2 (aparece no
+    Atk Final como "×Light Ball").
+  - Klutz anula todos esses itens (e as Orbs do item 4).
+  - Weakness Policy, as 18 berries de resistência, Iron Ball, Light
+    Ball, Flame Orb, Toxic Orb e Mirror Herb entram na lista de itens da
+    Calculadora. Weakness Policy e as berries NÃO têm efeito na
+    Calculadora (só na batalha, como na Beta 124).
+
+========================================================================
+2. SPEED INTERNA (oculta)
+========================================================================
+  - Todo Pokémon tem agora um valor interno de Speed no código: a Speed
+    final × os itens que mudam a Speed (Choice Scarf ×1,5, Iron Ball
+    ×0,5). Por enquanto não aparece na tela.
+  - Na batalha esse multiplicador entra na Speed (depois dos stages,
+    junto das habilidades): Choice Scarf e Iron Ball agora mudam a ordem
+    dos golpes e o raio de Speed. Klutz, Embargo e Magic Room anulam.
+
+========================================================================
+3. IRON BALL NA BATALHA
+========================================================================
+  - Speed ×0,5 e o portador fica no chão: golpes Ground, Spikes, Toxic
+    Spikes, Sticky Web e terreno passam a valer, mesmo sendo Flying, com
+    Levitate, Magnet Rise ou Telekinesis.
+  - Gen V em diante: um Flying no chão SÓ por causa da Iron Ball leva ×1
+    do golpe Ground, sejam quais forem os outros tipos (ex.: Skarmory
+    leva ×1, não ×2). Com Gravity, Ingrain ou Smack Down vale a conta
+    normal.
+  - Klutz, Embargo e Magic Room anulam tudo da Iron Ball.
+
+========================================================================
+4. FLAME ORB / TOXIC ORB
+========================================================================
+  - Calculadora: escolher Flame Orb marca Burned e Toxic Orb marca Badly
+    Poisoned automaticamente, se o Pokémon estiver Healthy e não for
+    imune (Fire / Water Veil / Water Bubble / Thermal Exchange; Poison /
+    Steel sem Corrosion, Immunity, Pastel Veil; Comatose e Purifying
+    Salt). Trocar para outro item desfaz o status que a Orb marcou.
+    Como a batalha começa com o status da Calculadora, quem segura a Orb
+    já entra na batalha com o status.
+  - Batalha (já existia, conferido): a Orb age no fim do turno, depois do
+    dano de queimadura/veneno (não toma dano no turno em que recebe o
+    status) e depois da cura por Hydration / Shed Skin. A Toxic Orb
+    envenena o próprio portador Poison ou Steel com Corrosion.
+
+========================================================================
+5. MIRROR HERB (batalha)
+========================================================================
+  - Quando um oponente sobe stats, o portador consome a Mirror Herb e
+    ganha as mesmas subidas (todas as do mesmo golpe, ex.: Clangorous
+    Soul + Throat Spray). Vale a subida que de fato aconteceu.
+  - Acontece depois do golpe (ou da entrada) e no fim do turno.
+  - A subida da própria Mirror Herb não é copiada por outra Mirror Herb.
+
+========================================================================
+6. SHED SKIN (batalha)
+========================================================================
+  - No fim do turno, 1/3 de chance de curar o status não volátil, ANTES
+    do dano de queimadura/veneno ("X curou-se de Y com Shed Skin!").
+
+========================================================================
+7. CORROSION (batalha)
+========================================================================
+  - Já valia para golpes de status (Toxic, Poison Powder...) e Toxic Orb.
+  - Agora também: efeito secundário de golpe de dano (ex.: Sludge Bomb)
+    e o veneno do Baneful Bunker de quem tem Corrosion envenenam Poison e
+    Steel.
+  - Continua sem passar por Safeguard, Immunity etc. Toxic Spikes não
+    muda. Golpe refletido por Magic Bounce não ganha a Corrosion.
+  - Ainda não existem na batalha: Psycho Shift e o status do Fling
+    (Toxic Orb / Poison Barb).
 
 ########################################################################
 CALCULADORA PD — BETA 124

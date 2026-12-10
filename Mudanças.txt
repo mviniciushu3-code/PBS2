@@ -2,6 +2,97 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 125
+Mudanças em relação à Beta 124
+########################################################################
+
+A aba Calculadora MUDOU nesta versão (pedido do usuário): itens com
+efeito novo e Speed interna. O resto dos números é o mesmo da Beta 124.
+
+========================================================================
+1. CALCULADORA — ITENS COM EFEITO
+========================================================================
+  - Eviolite: Def e SpD ×1,5 se a espécie ainda evolui (lista do
+    Showdown; Farfetch'd, Corsola e Qwilfish só na forma regional;
+    Meltan não). Aparece junto da RES ("Eviolite Def/SpD ×1.5").
+    Não aumenta o Body Press do portador.
+  - Assault Vest: SpD ×1,5 ("Assault Vest SpD ×1.5").
+  - Choice Scarf: Speed ×1,5 (na Speed interna, item 3).
+  - Iron Ball: Speed ×0,5 e o portador fica no chão (recebe o boost do
+    terreno nos próprios golpes, mesmo sendo Flying / Levitate).
+  - Light Ball: Pikachu (todas as formas) com Atk e SpA ×2 (aparece no
+    Atk Final como "×Light Ball").
+  - Klutz anula todos esses itens (e as Orbs do item 4).
+  - Weakness Policy, as 18 berries de resistência, Iron Ball, Light
+    Ball, Flame Orb, Toxic Orb e Mirror Herb entram na lista de itens da
+    Calculadora. Weakness Policy e as berries NÃO têm efeito na
+    Calculadora (só na batalha, como na Beta 124).
+
+========================================================================
+2. SPEED INTERNA (oculta)
+========================================================================
+  - Todo Pokémon tem agora um valor interno de Speed no código: a Speed
+    final × os itens que mudam a Speed (Choice Scarf ×1,5, Iron Ball
+    ×0,5). Por enquanto não aparece na tela.
+  - Na batalha esse multiplicador entra na Speed (depois dos stages,
+    junto das habilidades): Choice Scarf e Iron Ball agora mudam a ordem
+    dos golpes e o raio de Speed. Klutz, Embargo e Magic Room anulam.
+
+========================================================================
+3. IRON BALL NA BATALHA
+========================================================================
+  - Speed ×0,5 e o portador fica no chão: golpes Ground, Spikes, Toxic
+    Spikes, Sticky Web e terreno passam a valer, mesmo sendo Flying, com
+    Levitate, Magnet Rise ou Telekinesis.
+  - Gen V em diante: um Flying no chão SÓ por causa da Iron Ball leva ×1
+    do golpe Ground, sejam quais forem os outros tipos (ex.: Skarmory
+    leva ×1, não ×2). Com Gravity, Ingrain ou Smack Down vale a conta
+    normal.
+  - Klutz, Embargo e Magic Room anulam tudo da Iron Ball.
+
+========================================================================
+4. FLAME ORB / TOXIC ORB
+========================================================================
+  - Calculadora: escolher Flame Orb marca Burned e Toxic Orb marca Badly
+    Poisoned automaticamente, se o Pokémon estiver Healthy e não for
+    imune (Fire / Water Veil / Water Bubble / Thermal Exchange; Poison /
+    Steel sem Corrosion, Immunity, Pastel Veil; Comatose e Purifying
+    Salt). Trocar para outro item desfaz o status que a Orb marcou.
+    Como a batalha começa com o status da Calculadora, quem segura a Orb
+    já entra na batalha com o status.
+  - Batalha (já existia, conferido): a Orb age no fim do turno, depois do
+    dano de queimadura/veneno (não toma dano no turno em que recebe o
+    status) e depois da cura por Hydration / Shed Skin. A Toxic Orb
+    envenena o próprio portador Poison ou Steel com Corrosion.
+
+========================================================================
+5. MIRROR HERB (batalha)
+========================================================================
+  - Quando um oponente sobe stats, o portador consome a Mirror Herb e
+    ganha as mesmas subidas (todas as do mesmo golpe, ex.: Clangorous
+    Soul + Throat Spray). Vale a subida que de fato aconteceu.
+  - Acontece depois do golpe (ou da entrada) e no fim do turno.
+  - A subida da própria Mirror Herb não é copiada por outra Mirror Herb.
+
+========================================================================
+6. SHED SKIN (batalha)
+========================================================================
+  - No fim do turno, 1/3 de chance de curar o status não volátil, ANTES
+    do dano de queimadura/veneno ("X curou-se de Y com Shed Skin!").
+
+========================================================================
+7. CORROSION (batalha)
+========================================================================
+  - Já valia para golpes de status (Toxic, Poison Powder...) e Toxic Orb.
+  - Agora também: efeito secundário de golpe de dano (ex.: Sludge Bomb)
+    e o veneno do Baneful Bunker de quem tem Corrosion envenenam Poison e
+    Steel.
+  - Continua sem passar por Safeguard, Immunity etc. Toxic Spikes não
+    muda. Golpe refletido por Magic Bounce não ganha a Corrosion.
+  - Ainda não existem na batalha: Psycho Shift e o status do Fling
+    (Toxic Orb / Poison Barb).
+
+########################################################################
 CALCULADORA PD — BETA 124
 Mudanças em relação à Beta 123
 ########################################################################
