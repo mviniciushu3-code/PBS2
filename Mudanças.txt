@@ -2,6 +2,121 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 124
+Mudanças em relação à Beta 123
+########################################################################
+
+A aba Calculadora não foi alterada (o seletor Fallen continua valendo
+lá). Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. SUPREME OVERLORD
+========================================================================
+  - Ao entrar em campo, o Pokémon conta os aliados nocauteados da
+    equipe. Cada um dá +10% no poder dos golpes (somado): 1 = ×1,1,
+    2 = ×1,2 ... até 5 = ×1,5 (máximo do Showdown; com 6 Pokémon na
+    equipe nunca passa de 5).
+  - É a MESMA contagem do Last Respects. No modo infinito ela zera
+    junto quando chega a equipe nova (só do lado que perdeu).
+  - O número fica fixo enquanto ele está em campo: nocautes depois que
+    ele entrou só contam quando ele sair e voltar (Showdown).
+  - Também conta quando ele ganha a habilidade em campo (Skill Swap,
+    Role Play, fim do Neutralizing Gas...). Sem a habilidade efetiva
+    (trocada, Gastro Acid, Neutralizing Gas) não vale.
+  - Log na entrada (só com 1 ou mais nocauteados): "Kingambit ganhou
+    força com os que caíram! (Supreme Overlord: 2 aliados nocauteados,
+    golpes ×1,2)". O log de cálculo mostra o BP Mod
+    "Supreme Overlord (Fallen 2, ×1.2)".
+  - Last Respects e Rage Fist: o bônus multiplica também o BP deles na
+    batalha (antes o BP da batalha ignorava o Supreme Overlord).
+  - Antes desta versão, na batalha, o Supreme Overlord usava o seletor
+    Fallen da aba Calculadora (0 por padrão), e não os nocautes reais.
+  - Arredondamento igual ao Showdown: Kowtow Cleave 85 → 94 (×1,1),
+    102 (×1,2), 127 (×1,5).
+
+========================================================================
+2. INSTRUCT
+========================================================================
+  O alvo repete NA HORA o último golpe que ele mesmo usou.
+  - Golpe chamado pelo Dancer, Magic Bounce ou Sleep Talk não conta
+    como último golpe.
+  - Gasta PP. O dano conta para Counter, Mirror Coat e Metal Burst
+    (mesmo que o alvo tenha escolhido golpe de status no turno).
+  - Se o alvo ainda não agiu no turno (mas já agiu antes), repete o
+    golpe do turno anterior e depois, na vez dele, usa normalmente o
+    golpe escolhido.
+  - Mesmo alvo (slot) do golpe original, se houver Pokémon nele. Slot
+    vazio: o golpe acha outro alvo, como sempre.
+  - O Instruct nunca erra pela precisão (só erra quem está
+    semi-invulnerável: Fly, Dig...). Protect bloqueia. Passa pelo
+    substituto. Não é refletido. Good as Gold bloqueia.
+  - No Doubles pode mirar o aliado ou um oponente.
+
+  FALHA quando:
+  - o alvo ainda não usou nenhum golpe (ou trocou e não usou depois);
+  - o alvo está no meio de Focus Punch, Beak Blast ou Shell Trap
+    (escolheu um deles neste turno), de um golpe de carga (Solar Beam
+    carregando) ou preso num golpe em sequência (Outrage, Thrash,
+    Petal Dance, Uproar...) — Raging Fury PODE ser repetido;
+  - o golpe está sem PP ou o alvo não conhece mais o golpe;
+  - o último golpe foi: Instruct, Bide, Focus Punch, Beak Blast, Shell
+    Trap, Sketch, Transform, Mimic, King's Shield, Struggle, golpe de
+    recarga (Hyper Beam, Giga Impact...), golpe com turno de carga
+    (Dig, Fly, Solar Beam, Meteor Beam, Electro Shot...), golpe que
+    chama outro (Sleep Talk, Metronome, Copycat, Assist, Me First,
+    Mirror Move, Nature Power), golpe em sequência (Outrage, Thrash,
+    Petal Dance, Uproar, Rollout, Ice Ball), Belch, Celebrate, Hold
+    Hands, Dynamax Cannon e os Torques (lista "failinstruct" do
+    Showdown).
+  - Sky Drop (alvo carregado), Dynamax e chefe de Tera Raid não existem
+    na batalha.
+
+  O GOLPE REPETIDO É UMA AÇÃO SEPARADA:
+  - Sono: tenta acordar de novo e conta para o acordar garantido.
+  - Confusão, paixão e paralisia: sorteio próprio em cada ação.
+  - Truant: pode vadiar numa ação e agir na outra.
+  - Flinch: depois de hesitar uma vez no turno, hesita em TODAS as
+    ações seguintes do mesmo turno (vale também para o Dancer).
+  - Torment não impede. Assault Vest não impede golpe de status.
+  - Disable, Heal Block, Gravity, Throat Chop, Taunt e Imprison: o alvo
+    tenta, mas o golpe falha SEM gastar PP.
+  - Fake Out, First Impression e Mat Block: o alvo tenta e o golpe
+    falha GASTANDO PP.
+  - Prioridade: a do próprio golpe (a do Pokémon que repete). Quick
+    Attack repetido continua falhando no Psychic Terrain; golpe sem
+    prioridade repetido funciona no Psychic Terrain, contra Dark
+    (status) e contra Armor Tail / Queenly Majesty, mesmo que quem usou
+    Instruct tenha Prankster. O Instruct com Prankster em si continua
+    falhando contra um oponente Dark, no Psychic Terrain (oponente no
+    chão) e contra Armor Tail / Queenly Majesty.
+  - Golpe de dança repetido ativa o Dancer.
+  - Raging Fury repetido no mesmo turno não gasta um turno da fúria.
+  - Log: "Oranguru usou Instruct! Snorlax vai repetir o último golpe
+    por instrução de Oranguru! (Instruct)". Na falha:
+    "Oranguru usou Instruct, mas falhou! (motivo)".
+
+========================================================================
+3. TESTES
+========================================================================
+  Rodados no navegador (Singles e Doubles), com uma planilha de teste:
+  - Instruct Singles: 42 casos (todas as regras acima: falhas, PP,
+    alvo que já agiu / ainda não agiu, sono, paralisia, confusão,
+    Truant, flinch, Torment, Assault Vest, Disable, Taunt, Heal Block,
+    Gravity, Throat Chop, Imprison, Fake Out, First Impression,
+    Psychic Terrain, Prankster x Dark, Protect, substituto, precisão,
+    Desfazer).
+  - Instruct Doubles: 14 casos (aliado, mesmo slot, slot vazio,
+    Counter com o dano repetido, flinch do Fake Out nas duas ações,
+    Prankster + Psychic Terrain, Queenly Majesty, Prankster x Dark,
+    Dancer, Mat Block, Good as Gold).
+  - Supreme Overlord: 16 casos (0 / 1 / 2 / 5 nocauteados, máximo 5,
+    contagem fixa em campo, sair e voltar, habilidade trocada, Doubles,
+    Last Respects junto, reset do modo infinito, Calculadora sem
+    mudança).
+  - Partidas aleatórias contra a CPU (Singles e Doubles, cerca de 760
+    turnos): nenhum erro.
+
+########################################################################
 CALCULADORA PD — BETA 123
 Mudanças em relação à Beta 122
 ########################################################################

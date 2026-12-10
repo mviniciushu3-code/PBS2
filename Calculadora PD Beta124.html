@@ -1165,7 +1165,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 123; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 124; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -3118,7 +3118,8 @@ function calcularTime(pokemons, opts){
       if(poke.item && normKey(poke.item)==='wise glasses' && !isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Wise Glasses (×1.1)'); }
       if(poke.item && normKey(poke.item)==='muscle band' && isPhysical){ bpModifiers.push(4505/4096); bpModifierLabels.push('Muscle Band (×1.1)'); }
       if(poke.item && normKey(poke.item)==='normal gem' && moveType==='Normal'){ bpModifiers.push(5325/4096); bpModifierLabels.push('Normal Gem (×1.3)'); }
-      if(abilityDano==='Supreme Overlord' && fallenValor>0){ const sm=1+0.1*fallenValor; bpModifiers.push(sm); bpModifierLabels.push(`Supreme Overlord (Fallen ${fallenValor}, ×${fmt2(sm)})`); }
+      { const _soF = __battlePrepIdx != null ? supremeOverlordFallen(__battlePrepIdx) : (__battleInitPrep ? 0 : fallenValor);   // Beta 124: na batalha vale a contagem de quando entrou
+        if(abilityDano==='Supreme Overlord' && _soF>0){ const sm=1+0.1*_soF; bpModifiers.push(sm); bpModifierLabels.push(`Supreme Overlord (Fallen ${_soF}, ×${fmt2(sm)})`); } }
       const xBP = bpCustomMultState[wsKey];
       if(xBP!==undefined && xBP!==1){ bpModifiers.push(xBP); bpModifierLabels.push(`xBP (×${xBP})`); }
 
@@ -3725,7 +3726,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform','spite']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform','spite','instruct']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -4327,6 +4328,7 @@ function abilityStartChanges(sd, idx, afterFaint){
   if(normKey(ab || '') === 'screen cleaner'){ const g = clearScreens('A').concat(clearScreens('B')); if(g.length) out.push({ type: 'note', text: LF.screenCleaner(p.name, [...new Set(g)]) }); }
   if(normKey(ab || '') === 'anticipation' && anticipationShudders(sd, idx)) out.push({ type: 'note', text: LF.anticipation(p.name) });
   if(normKey(ab || '') === 'hospitality') hospitalityLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Beta 115
+  { const _so = supremeOverlordStart(sd, idx, ab); if(_so) out.push({ type: 'note', text: _so }); }   // Beta 124: Supreme Overlord
   iceFaceRestoreLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Ice Face: entrou na neve em Noice Face
   return out;
 }
@@ -7460,6 +7462,23 @@ function tickEnvironment(turnLog){
 }
 
 const LAST_RESPECTS_MAX_BP = 5050;
+/* Beta 124 — SUPREME OVERLORD (Showdown abilities.ts supremeoverlord): ao entrar (ou ao ganhar a habilidade) conta os aliados
+   nocauteados da equipe (a MESMA contagem do Last Respects: faintCount do lado, que zera na equipe nova do modo infinito), no
+   máximo 5. Cada um dá +10% no poder dos golpes (BP Mod ×1,1 ... ×1,5). O número fica fixo enquanto ele está em campo
+   (nocautes depois da entrada não contam até ele sair e voltar). Sem a habilidade efetiva (Neutralizing Gas, Gastro Acid,
+   Skill Swap...) não vale. */
+const SUPREME_OVERLORD_MAX = 5;
+function supremeOverlordStart(sd, idx, ab){
+  const v = volOf(sd, idx), was = v.overlord || 0;
+  if(normKey(ab || '') !== 'supreme overlord'){ if(was){ delete v.overlord; refreshBattlePrepared(); } return ''; }
+  const n = Math.min(SUPREME_OVERLORD_MAX, battle.sides[sd].faintCount || 0);
+  v.overlord = n; if(n !== was) refreshBattlePrepared();
+  return n > 0 ? LF.supremeOverlord(battle.sharedPrepared[idx].name, n) : '';
+}
+function supremeOverlordFallen(idx){
+  if(!battle || !battle.sides) return 0;
+  const sd = fieldSideOf(idx); return sd ? Math.min(SUPREME_OVERLORD_MAX, volPeek(sd, idx).overlord || 0) : 0;
+}
 function trackFaints(){
   ['A','B'].forEach(sd => {
     const S = battle.sides[sd]; if(!S.prevAlive) S.prevAlive = {};
@@ -7477,9 +7496,15 @@ function getRageFistBP(side){
 }
 function moveOverrideBP(side, moveKey){
   const k = normKey(baseMoveNameFromKey(moveKey));
-  if(k === 'last respects') return getLastRespectsBP(side);
-  if(k === 'rage fist') return getRageFistBP(side);
+  if(k === 'last respects') return supremeOverlordBP(side, getLastRespectsBP(side));
+  if(k === 'rage fist') return supremeOverlordBP(side, getRageFistBP(side));
   return undefined;
+}
+// Beta 124: o BP do Last Respects / Rage Fist na batalha substitui o da Calculadora; o Supreme Overlord multiplica esse BP também.
+function supremeOverlordBP(side, bp){
+  const p = getSidePrepared(side), idx = battle.sides[side].activePokeIdx;
+  if(!p || normKey(p.ability || '') !== 'supreme overlord') return bp;
+  const n = supremeOverlordFallen(idx); return n > 0 ? calcBpFinal(bp, [1 + 0.1 * n]) : bp;
 }
 function getLastRespectsBP(side){
   const s = battle.sides[side];
@@ -7773,6 +7798,64 @@ function dancerLockFail(sd, idx, name){
   if(rl && normKey(baseMoveNameFromKey(rl.moveKey || rl.name || '')) !== k) return 'está preso em ' + (rl.name || 'outro golpe');
   return null;
 }
+// ===== Beta 124: INSTRUCT (Showdown data/moves.ts instruct; o texto do usuário vence onde diverge) =====
+//  O alvo repete NA HORA o último golpe que ele mesmo usou (golpe chamado pelo Dancer, Magic Bounce ou Sleep Talk não conta).
+//  É uma ação separada: gasta PP, passa de novo por sono (conta para acordar), confusão, paixão, paralisia e Truant; o flinch
+//  vale para todas as ações do resto do turno. Prioridade do golpe repetido = a dele mesmo (o Prankster de quem usou Instruct não
+//  conta). Mesmo alvo (slot) do golpe original, se houver Pokémon nele. Se o alvo ainda não agiu neste turno, repete o golpe do
+//  turno anterior e depois usa normalmente o golpe escolhido. Torment e Assault Vest não impedem; Disable, Heal Block, Gravity,
+//  Throat Chop, Taunt e Imprison fazem o golpe falhar sem gastar PP; Fake Out, First Impression e Mat Block falham gastando PP.
+//  Instruct: precisão infinita (só erra semi-invulnerável), Protect bloqueia, passa pelo substituto, não é refletido.
+const INSTRUCT_FAIL_MOVES = new Set([
+  // flag failinstruct do Showdown (inclui os golpes em sequência: Outrage, Thrash, Petal Dance, Uproar, Rollout, Ice Ball; Raging Fury não)
+  'assist','beak blast','belch','bide','blazing torque','bounce','celebrate','chatter','combat torque','copycat','dig','dive','dynamax cannon','fly',
+  'focus punch','freeze shock','geomancy','hold hands','ice ball','ice burn','instruct',"king's shield",'magical torque','me first','meteor assault',
+  'metronome','mimic','mirror move','nature power','noxious torque','obstruct','outrage','petal dance','phantom force','razor wind','rollout',
+  'shadow force','shell trap','sketch','skull bash','sky attack','sky drop','sleep talk','solar beam','solar blade','struggle','thrash','transform',
+  'uproar','wicked torque',
+  // turno de carga (flag charge) e recarga (flag recharge)
+  'electro shot','meteor beam','blast burn','eternabeam','frenzy plant','giga impact','hydro cannon','hyper beam','prismatic laser','roar of time','rock wrecker',
+]);
+const INSTRUCT_FOCUS_MOVES = new Set(['focus punch','beak blast','shell trap']);
+// Último golpe usado de verdade (base para o Instruct). tgt: alvo escolhido no Doubles ({ sd, slot }).
+function instructRecord(sd, idx, mk, tgt){ volOf(sd, idx).instrLast = { mk, tgt: tgt ? { sd: tgt.sd, slot: tgt.slot } : null }; }
+// later: ações que ainda vão acontecer neste turno. Devolve { fail } ou { type, move, name, tgt }.
+function instructPlan(sd, idx, later){
+  const p = battle.sharedPrepared[idx]; if(!p) return { fail: 'sem alvo' };
+  const rec = volPeek(sd, idx).instrLast;
+  if(!rec || !rec.mk) return { fail: p.name + ' ainda não usou nenhum golpe' };
+  const nmOf = k => ((findMoveInfo(k) || STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k] || {}).Name) || k;
+  const name = nmOf(rec.mk);
+  if(INSTRUCT_FAIL_MOVES.has(rec.mk)) return { fail: 'Instruct não funciona com ' + name };
+  const S = battle.sides[sd], dbl = battle.format === 'doubles';
+  const sm = dbl ? (S.semis || {})[idx] : (S.semi && S.semi.idx === idx ? S.semi : null);
+  if(sm) return { fail: p.name + ' está no meio de ' + (sm.name || nmOf(sm.base)) };
+  if(dbl ? (S.rech || {})[idx] : (S.activePokeIdx === idx && S.recharge)) return { fail: p.name + ' precisa recarregar' };
+  const lk = uproarLockOf(sd, idx);
+  if(lk && normKey(baseMoveNameFromKey(lk.moveKey || '')) !== 'raging fury') return { fail: p.name + ' está preso em ' + lk.name };
+  const fp = (later || []).find(x => x && !x.done && x.side === sd && (dbl ? x.idx === idx : true) && x.type === 'move' && !x.viaInstruct && !x.viaDancer
+    && INSTRUCT_FOCUS_MOVES.has(normKey(baseMoveNameFromKey((x.move && x.move.moveKey) || ''))));
+  if(fp) return { fail: p.name + ' está se concentrando para ' + (fp.move.moveName || baseMoveNameFromKey(fp.move.moveKey)) };
+  const dm = (p.moveResults || []).find(m => !m.isStruggle && normKey(baseMoveNameFromKey(m.moveKey || '')) === rec.mk);
+  const st = dm ? null : (p.statusMoves || []).find(m => normKey(m.Name) === rec.mk);
+  if(!dm && !st) return { fail: p.name + ' não conhece mais ' + name };
+  const pk = encorePoolKey(sd, idx, rec.mk);
+  if(battlePPEnabled && pk && ((S.pp[idx] || {})[pk] || 0) <= 0) return { fail: name + ' está sem PP' };
+  return dm ? { type: 'move', move: dm, name: dm.moveName || name, tgt: rec.tgt } : { type: 'status-move', move: st, name: st.Name, tgt: rec.tgt };
+}
+// Ação do golpe repetido (Singles e Doubles). Prioridade e Prankster: os do próprio alvo.
+function instructAction(sd, idx, pl, by){
+  const p = battle.sharedPrepared[idx], nm = pl.type === 'status-move' ? pl.move.Name : pl.move.moveKey;
+  const a = { side: sd, pokeIdx: idx, idx, type: pl.type, move: pl.move, priority: effMovePriority(p, nm) + (pl.type === 'status-move' ? mmFrac(p) : 0),
+    pranksterBoosted: pl.type === 'status-move' ? pranksterBoosts(p, pl.move.Name) : false, speed: 0, viaInstruct: true, instructBy: by };
+  if(battle.format === 'doubles'){
+    const S = battle.sides[sd]; a.slot = S.active.indexOf(idx); a._first = 0.5;   // vai logo em seguida (a ordem dinâmica não desfaz)
+    a.tgt = pl.tgt ? { sd: pl.tgt.sd, slot: pl.tgt.slot } : null;   // mesmo slot do golpe original (slot vazio: o golpe escolhe outro alvo, como sempre)
+  }
+  return a;
+}
+// Flinch: depois de hesitar uma vez no turno, o Pokémon hesita em TODAS as ações seguintes do mesmo turno (Instruct / Dancer).
+function flinchedThisTurn(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? !!(S._flT && S._flT[idx] === battle.turn) : (S.activePokeIdx === idx && S._flT === battle.turn && (S._flTIdx == null || S._flTIdx === idx)); }
 // ===== Beta 120: IMPRISON (Showdown imprison: volatile 'imprison' no usuário, noCopy) =====
 //  Enquanto o usuário estiver em campo, os OPONENTES não podem escolher nem usar golpes que ele conhece agora (moveset atual,
 //  inclusive o copiado por Transform). Vale também para quem entrar depois. Struggle nunca é bloqueado. Sem outra opção: Struggle.
@@ -7967,6 +8050,7 @@ function rampAfter(sd, idx, ok, key){
     if(ok && battle.sides[sd].hp[idx] > 0){ v.ramp = { key, left: (battleRandom() < 0.5 ? 2 : 3) - 1, lastTurn: battle.turn }; return [LF.rampStart(p.name)]; }
     return [];
   }
+  if(ok && v.ramp.lastTurn === battle.turn) return [];   /* Beta 124: Raging Fury de novo no mesmo turno (Instruct) não gasta um turno da fúria */
   v.ramp.lastTurn = battle.turn;
   if(ok){ v.ramp.left--; return v.ramp.left <= 0 ? rampEnd(sd, idx, true) : []; }
   return rampEnd(sd, idx, v.ramp.left <= 1);
@@ -8753,7 +8837,7 @@ function _executeAction(action, ordered, actionIdx){
     if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name)){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
-    if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+    if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey; if(!action.viaSleepTalk) instructRecord(action.side, attackerActiveIdx, moveNameKey, null); }   /* Beta 124: Instruct */   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
     if(!action.viaBounce) choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
     // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
     if((statusTargetsFoe(moveNameKey, action.move) || (moveNameKey === 'curse' && hasTypeP(attacker, 'Ghost'))) && !defenderSideState.protected && !getSemi(defSide)
@@ -8775,7 +8859,7 @@ function _executeAction(action, ordered, actionIdx){
         return _txtS(LF.bounced(defender.name, action.move.Name) + ' Mas errou ' + attacker.name + '!');
     }
     // Precisão: battleMoveAccuracy (Gravity ×6840/4096). Alvo sob Telekinesis e a própria Telekinesis sempre acertam.
-    const _tSureS = _mbS || moveNameKey === 'telekinesis' || toxicSure(attacker, moveNameKey) || teleSureHit(defSide, defenderSideState.activePokeIdx, moveNameKey, getSemi(defSide));
+    const _tSureS = _mbS || moveNameKey === 'telekinesis' || moveNameKey === 'instruct' || toxicSure(attacker, moveNameKey) || teleSureHit(defSide, defenderSideState.activePokeIdx, moveNameKey, getSemi(defSide));
     const acc = _tSureS ? 101 : sandVeilAcc(battleMoveAccuracy(moveNameKey, action.move, defSide, defenderSideState.activePokeIdx), attacker, defSide, defenderSideState.activePokeIdx);
     const accRoll = battleRandom() * 100;
     if(battleAccuracyEnabled && acc < 101 && accRoll >= acc){
@@ -8883,7 +8967,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'spite' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'instruct' || moveNameKey === 'heal block' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'spite' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -8892,6 +8976,12 @@ function _executeAction(action, ordered, actionIdx){
         return { side: action.side, type: 'move-miss', attackerName: attacker.name, moveName: action.move.Name, semiDodge: defender.name };
       { const _ea = electricStatusAbsorb(action.side, attackerActiveIdx, defSide, _dIdx, action.move); if(_ea) return _txtS(_ea); }   // Volt Absorb / Motor Drive / Lightning Rod
       if(pranksterDarkBlocks(action, defender, true)) return _failS(LF.pranksterDark(defender.name));   // Prankster x Dark
+      if(moveNameKey === 'instruct'){   /* Beta 124: Instruct (passa pelo substituto): o alvo repete o último golpe logo em seguida */
+        const _pl = instructPlan(defSide, _dIdx, ordered ? ordered.slice(actionIdx + 1) : []);
+        if(_pl.fail) return _failS(_pl.fail);
+        if(ordered) ordered.splice(actionIdx + 1, 0, instructAction(defSide, _dIdx, _pl, attacker.name));
+        return _txtS(LF.instruct(defender.name, attacker.name));
+      }
       if(moveNameKey === 'encore'){   // ignora o substituto (bypasssub)
         const _en = encoreApply(action.side, attackerActiveIdx, defSide, _dIdx, attackerIgnoresAbility(attacker));
         if(_en.fail) return _failS(_en.fail);
@@ -9084,7 +9174,7 @@ function _executeAction(action, ordered, actionIdx){
     { const _pk = protectKind(moveNameKey);
       if(_pk){
         const _pn = action.move.Name;
-        if(moveNameKey === 'mat block' && battle.turn !== (attackerSideState.currentEntryTurn || 0) + 1)
+        if(moveNameKey === 'mat block' && (battle.turn !== (attackerSideState.currentEntryTurn || 0) + 1 || action.viaInstruct))   /* Beta 124: repetido pelo Instruct: falha (gasta PP) */
           return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: _pn, reason: 'não é o primeiro turno em campo' };
         let _streak = 0;
         if(_pk !== 'none'){
@@ -9230,6 +9320,7 @@ function _executeAction(action, ordered, actionIdx){
 
   if(!action.move.isStruggle && !action.viaDancer) markRevealed(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey));
   if(!action.viaDancer) attackerSideState.lastMoveKey = moveNameKey;   /* Beta 120: Dancer não vira o último golpe */
+  if(!action.viaDancer && !action.viaSleepTalk && !action.viaBounce) instructRecord(action.side, attackerActiveIdx, moveNameKey, null);   /* Beta 124: Instruct */
   if(!action.move.isStruggle) choiceLockSet(action.side, attackerActiveIdx, action.move.moveKey);
   { const _pf = primalMoveFail(action.move); if(_pf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pf }; }
   { const _fr = battleMoveFailReason(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
@@ -9275,7 +9366,7 @@ function _executeAction(action, ordered, actionIdx){
 
   if(FIRST_TURN_MOVES.has(moveNameKey)){   // Fake Out / First Impression
     const entTurn = attackerSideState.currentEntryTurn || 0;
-    if(battle.turn !== entTurn + 1){
+    if(battle.turn !== entTurn + 1 || action.viaInstruct){   /* Beta 124: repetido pelo Instruct: falha (gasta PP) */
       return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: baseMoveNameFromKey(action.move.moveKey || action.move.Name), reason: 'não é o primeiro turno em campo' };
     }
   }
@@ -10341,7 +10432,7 @@ function runTurn(ctx, startIdx){
     }
     // Beta 75 — ordem dinâmica (Gen 8+; Showdown battle.ts go(): updateSpeed() + queue.sort() antes de cada golpe):
     //  a velocidade ATUAL (Icy Wind, Tailwind, paralisia, Mega...) reordena as ações que faltam; prioridade não muda.
-    if(actIdx > 0 && action.type !== 'switch' && !action.viaDancer && ordered.length - actIdx > 1){
+    if(actIdx > 0 && action.type !== 'switch' && !action.viaDancer && !action.viaInstruct && ordered.length - actIdx > 1){
       const _rest = ordered.slice(actIdx);
       _rest.forEach(a => { if(battle.sides[a.side].activePokeIdx === actionTargets[a.side]) a.speed = getEffectiveSpeed(a.side, battle.sides[a.side].activePokeIdx); });
       const _re = determineActionOrder(_rest);
@@ -10349,7 +10440,7 @@ function runTurn(ctx, startIdx){
     }
     const s = battle.sides[action.side];
 
-    if(action.viaDancer ? s.activePokeIdx !== action.pokeIdx : s.activePokeIdx !== actionTargets[action.side]){ if(!action.viaDancer) turnLog.actions.push({ side: action.side, type: 'skip', reason: 'switched' }); continue; }
+    if((action.viaDancer || action.viaInstruct) ? s.activePokeIdx !== action.pokeIdx : s.activePokeIdx !== actionTargets[action.side]){ if(!action.viaDancer && !action.viaInstruct) turnLog.actions.push({ side: action.side, type: 'skip', reason: 'switched' }); continue; }
     if(s.hp[s.activePokeIdx] <= 0){ turnLog.actions.push({ side: action.side, type: 'skip', reason: 'fainted', name: getSidePrepared(action.side).name }); continue; }
     if(action.type !== 'switch') destinyBondClear(action.side, s.activePokeIdx, action);   // Destiny Bond acaba quando o usuário age de novo
     glaiveRushClear(action.side, s.activePokeIdx, action);   // Glaive Rush: Wide Open some na próxima ação do usuário (antes de recarga, flinch, sono...)
@@ -10364,8 +10455,10 @@ function runTurn(ctx, startIdx){
     }
 
     if(action.viaDancer && (s.flinched || s._flT === battle.turn)){ turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }   /* Beta 120: flinch vale o turno todo para o Dancer */
+    /* Beta 124: flinch vale para TODAS as ações do resto do turno (Instruct): depois de hesitar uma vez, hesita de novo */
+    if(!action.viaDancer && (action.type === 'move' || action.type === 'status-move') && !s.flinched && flinchedThisTurn(action.side, s.activePokeIdx)){ s.semi = null; turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
     if(s.flinched && !action.viaDancer && (action.type === 'move' || action.type === 'status-move') && getStatusOf(action.side, s.activePokeIdx) !== 'Asleep' && truantLoafs(action.side, s.activePokeIdx)){ s.flinched = false; s.semi = null; turnLog.actions.push({ side: action.side, type: 'note', text: LF.truantLoaf(getSidePrepared(action.side).name) }); continue; }   // Truant vem antes do flinch
-    if(s.flinched){ s.flinched = false; s._flT = battle.turn; s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, s.activePokeIdx, action.move); turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
+    if(s.flinched){ s.flinched = false; s._flT = battle.turn; s._flTIdx = s.activePokeIdx; s.semi = null; if(action.type === 'move' && !action.semiAttack) solarPrevented(action.side, s.activePokeIdx, action.move); turnLog.actions.push({ side: action.side, type: 'flinch', name: getSidePrepared(action.side).name }); continue; }
 
     if (action.type === 'move' || action.type === 'status-move') {
       const activeIdx = s.activePokeIdx;
@@ -11469,6 +11562,8 @@ const LF = {
   stealAbility: (n, t, item, ab) => `<b>${n}</b> roubou o item <b>${item}</b> de <b>${t}</b> (${ab})!`,
   lum: (n, list) => `<b>${n}</b> comeu a Lum Berry e curou ${list.join(' e ')}!`,
   anticipation: n => `<b>${n}</b> estremeceu! (Anticipation)`,
+  instruct: (t, u) => `<b>${t}</b> vai repetir o último golpe por instrução de <b>${u}</b>! (Instruct)`,
+  supremeOverlord: (n, k) => `<b>${n}</b> ganhou força com os que caíram! (Supreme Overlord: ${k} ${k === 1 ? 'aliado nocauteado' : 'aliados nocauteados'}, golpes ×${String(1 + k / 10).replace('.', ',')})`,
   hydration: (n, st) => `<b>${n}</b> curou-se de <b>${st}</b> com Hydration!`,
   effectSpore: (holder, att, st) => `Effect Spore de <b>${holder}</b>: <b>${att}</b> agora está <b>${st}</b>!`,
   powderImmune: (n, why) => `${n} não é afetado por pó/esporos (${why})`,
@@ -12905,6 +13000,7 @@ function showMoveDetail(side, moveKey){
 }
 // Descrições dos golpes de status (mostradas ao segurar o golpe). Golpes sem descrição aqui usam o texto da planilha / os stages.
 const STATUS_MOVE_DESC = {
+  'instruct': 'O alvo repete na hora o último golpe que usou (gasta PP; mesmo alvo de antes). Se ele ainda não agiu no turno, repete o do turno anterior e depois usa o golpe escolhido. Nunca erra (só semi-invulnerável), passa pelo substituto; Protect bloqueia. Falha sem golpe anterior, sem PP, com golpe de carga / recarga / em sequência (Raging Fury pode), golpe que chama outro, Struggle, Focus Punch e Instruct.',
   'disable': 'Desativa o último golpe usado pelo alvo por 4 turnos (se o alvo ainda não agiu, o golpe dele falha já neste turno). Falha se ele não usou golpe, se foi Struggle ou se já tem um golpe desativado. Passa pelo substituto. Aroma Veil impede.',
   'attract': 'O alvo se apaixona pelo usuário se tiverem gêneros opostos (falha com o mesmo gênero ou sem gênero, ou se ele já está apaixonado). Apaixonado: 50% de não agir. Acaba quando qualquer um dos dois sai de campo. Passa pelo substituto e ignora imunidade de tipo. Oblivious e Aroma Veil impedem; Mental Herb cura; Destiny Knot devolve a paixão.',
   'heal block': 'Os oponentes não podem se curar por 5 turnos: golpes de cura e de dreno ficam bloqueados; itens, habilidades, Wish e Grassy Terrain não curam. Substituto e Protect bloqueiam; Magic Bounce reflete; Aroma Veil impede; Baton Pass passa.',
@@ -15566,6 +15662,7 @@ function _dExec(a, order){
   if(a.viaDancer && (S.flinch[idx] || (S._flT && S._flT[idx] === battle.turn))){ dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }   /* Beta 120: flinch vale o turno todo para o Dancer */
   if(S.flinch[idx] && !a.viaDancer && (a.type === 'move' || a.type === 'status-move') && getStatusOf(sd, idx) !== 'Asleep' && truantLoafs(sd, idx)){ S.flinch[idx] = false; S.semis[idx] = null; _sp(); dLog(LF.truantLoaf(dP(idx).name)); battle._chAbort = true; return null; }   // Truant vem antes do flinch
   if(S.flinch[idx]){ S.flinch[idx] = false; (S._flT || (S._flT = {}))[idx] = battle.turn; S.semis[idx] = null; _sp(); dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }
+  if(!a.viaDancer && (a.type === 'move' || a.type === 'status-move') && flinchedThisTurn(sd, idx)){ S.semis[idx] = null; _sp(); dLog(LF.flinch(dP(idx).name)); battle._chAbort = true; return null; }   /* Beta 124: flinch vale o resto do turno (Instruct) */
   if((a.type === 'move' || a.type === 'status-move') && throatChopBlocks(sd, idx, a.type === 'move' ? a.move.moveKey : a.move.Name)){   // Throat Chop
     dLog(LF.throatChopBlock(dP(idx).name)); if(a.type === 'move' && normKey(baseMoveNameFromKey(a.move.moveKey)) === 'uproar') uproarAfter(sd, idx, false).forEach(t => dLog(t)); return null; }
   if((a.type === 'move' || a.type === 'status-move') && (healBlockMoveBlocks(sd, idx, a.type === 'move' ? a.move.moveKey : a.move.Name)
@@ -15656,13 +15753,14 @@ function _dMoveAct(a, order){
   if(mk === 'gigaton hammer' && S.lastMove[idx] === 'gigaton hammer'){ dLog(LF.moveFail(att.name, mn, 'não pode ser usado em turnos seguidos')); return null; }
   if(TYPE_LOSE_MOVES[mk]){ const bf = burnUpFail(sd, idx, mk); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
   if(!a.viaDancer) S.lastMove[idx] = mk;   /* Beta 120: Dancer não vira o último golpe */
+  if(!a.viaDancer && !a.viaSleepTalk && !a.viaBounce) instructRecord(sd, idx, mk, a.tgt);   /* Beta 124: Instruct */
   if(!m.isStruggle) choiceLockSet(sd, idx, m.moveKey);
   { const pf = primalMoveFail(m); if(pf){ dLog(LF.moveFail(att.name, mn, pf)); return null; } }
   if(EXPLOSIVE_MOVES.has(mk)){
     const damp = [...dActives('A'), ...dActives('B')].find(x => normKey(dP(x.idx).ability || '') === 'damp' && (x.idx === idx || !attackerIgnoresAbility(dP(idx))));   // Beta 110: Mold Breaker ignora o Damp dos outros
     if(damp){ dLog(LF.moveFail(att.name, mn, 'Damp de ' + dP(damp.idx).name + ' impede explosões')); return null; }
   }
-  if(FIRST_TURN_MOVES.has(mk) && battle.turn !== (S.entry[idx] || 0) + 1){ dLog(LF.moveFail(att.name, baseMoveNameFromKey(m.moveKey), 'não é o primeiro turno em campo')); return null; }   // Fake Out / First Impression
+  if(FIRST_TURN_MOVES.has(mk) && (battle.turn !== (S.entry[idx] || 0) + 1 || a.viaInstruct)){   /* Beta 124: repetido pelo Instruct: falha (gasta PP) */ dLog(LF.moveFail(att.name, baseMoveNameFromKey(m.moveKey), 'não é o primeiro turno em campo')); return null; }   // Fake Out / First Impression
   if(mk === 'uproar' && !a.noPP){ const fo = dActives(dOpp(sd)); if(fo.length){ const f = fo[Math.floor(battleRandom() * fo.length)]; a.tgt = { sd: dOpp(sd), slot: f.slot }; } }   // Uproar: oponente aleatório
   const tg = dResolveTargets(a, m, mk);
   battle._hadTarget = tg.list.length > 0;
@@ -16094,7 +16192,7 @@ function _dStatusAct(a){
   if(!a.viaBounce && gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
   if(!a.viaBounce && tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
-  if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+  if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk; if(!a.viaSleepTalk) instructRecord(sd, idx, mk, a.tgt); }   /* Beta 124: Instruct */   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
@@ -16273,7 +16371,7 @@ function _dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'spite' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
+  if(mk === 'instruct' || mk === 'encore' || mk === 'spite' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -16289,6 +16387,13 @@ function _dStatusAct(a){
     if(tsm && tsm.kind !== 'charge' && normKey(att.ability || '') !== 'no guard' && normKey(tp.ability || '') !== 'no guard'){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name, semiDodge: tp.name })); return null; }
     { const ea = electricStatusAbsorb(sd, idx, t.sd, tIdx, m); if(ea){ dLog(LF.moveText(att.name, m.Name, ea)); return null; } }   // Volt Absorb / Motor Drive / Lightning Rod
     if(pranksterDarkBlocks(a, tp, t.sd !== sd)) return fail(LF.pranksterDark(tp.name));   // Prankster x Dark (aliado Dark é afetado)
+    if(mk === 'instruct'){   /* Beta 124: Instruct (precisão infinita, passa pelo substituto): o alvo repete o último golpe logo em seguida */
+      const order = (D.ctx && D.ctx.order) || [], cur = order.indexOf(a);
+      const pl = instructPlan(t.sd, tIdx, order.slice(cur + 1)); if(pl.fail) return fail(pl.fail);
+      const ia = instructAction(t.sd, tIdx, pl, att.name); if(ia.slot < 0) return fail('sem alvo');
+      order.splice(cur >= 0 ? cur + 1 : order.length, 0, ia);
+      dLog(LF.moveText(att.name, m.Name, LF.instruct(tp.name, att.name))); return null;
+    }
     if(mk === 'encore'){   // ignora o substituto (bypasssub)
       const acc = sandVeilAcc(battleMoveAccuracy(mk, m, t.sd, tIdx), att, t.sd, tIdx);
       if(!a._mbOk && battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc){ dLog(LF.miss({ attackerName: att.name, moveName: m.Name })); return null; }
@@ -16506,7 +16611,7 @@ function _dStatusAct(a){
     } }
   { const pk = protectKind(mk);
     if(pk){
-      if(mk === 'mat block' && battle.turn !== (S.entry[idx] || 0) + 1) return fail('não é o primeiro turno em campo');
+      if(mk === 'mat block' && (battle.turn !== (S.entry[idx] || 0) + 1 || a.viaInstruct)) return fail('não é o primeiro turno em campo');   /* Beta 124: Instruct */
       let streak = 0;
       if(pk !== 'none'){
         if(!S.protStreak) S.protStreak = {};
@@ -17572,6 +17677,121 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 124
+Mudanças em relação à Beta 123
+########################################################################
+
+A aba Calculadora não foi alterada (o seletor Fallen continua valendo
+lá). Tudo abaixo é da batalha (Singles e Doubles).
+
+========================================================================
+1. SUPREME OVERLORD
+========================================================================
+  - Ao entrar em campo, o Pokémon conta os aliados nocauteados da
+    equipe. Cada um dá +10% no poder dos golpes (somado): 1 = ×1,1,
+    2 = ×1,2 ... até 5 = ×1,5 (máximo do Showdown; com 6 Pokémon na
+    equipe nunca passa de 5).
+  - É a MESMA contagem do Last Respects. No modo infinito ela zera
+    junto quando chega a equipe nova (só do lado que perdeu).
+  - O número fica fixo enquanto ele está em campo: nocautes depois que
+    ele entrou só contam quando ele sair e voltar (Showdown).
+  - Também conta quando ele ganha a habilidade em campo (Skill Swap,
+    Role Play, fim do Neutralizing Gas...). Sem a habilidade efetiva
+    (trocada, Gastro Acid, Neutralizing Gas) não vale.
+  - Log na entrada (só com 1 ou mais nocauteados): "Kingambit ganhou
+    força com os que caíram! (Supreme Overlord: 2 aliados nocauteados,
+    golpes ×1,2)". O log de cálculo mostra o BP Mod
+    "Supreme Overlord (Fallen 2, ×1.2)".
+  - Last Respects e Rage Fist: o bônus multiplica também o BP deles na
+    batalha (antes o BP da batalha ignorava o Supreme Overlord).
+  - Antes desta versão, na batalha, o Supreme Overlord usava o seletor
+    Fallen da aba Calculadora (0 por padrão), e não os nocautes reais.
+  - Arredondamento igual ao Showdown: Kowtow Cleave 85 → 94 (×1,1),
+    102 (×1,2), 127 (×1,5).
+
+========================================================================
+2. INSTRUCT
+========================================================================
+  O alvo repete NA HORA o último golpe que ele mesmo usou.
+  - Golpe chamado pelo Dancer, Magic Bounce ou Sleep Talk não conta
+    como último golpe.
+  - Gasta PP. O dano conta para Counter, Mirror Coat e Metal Burst
+    (mesmo que o alvo tenha escolhido golpe de status no turno).
+  - Se o alvo ainda não agiu no turno (mas já agiu antes), repete o
+    golpe do turno anterior e depois, na vez dele, usa normalmente o
+    golpe escolhido.
+  - Mesmo alvo (slot) do golpe original, se houver Pokémon nele. Slot
+    vazio: o golpe acha outro alvo, como sempre.
+  - O Instruct nunca erra pela precisão (só erra quem está
+    semi-invulnerável: Fly, Dig...). Protect bloqueia. Passa pelo
+    substituto. Não é refletido. Good as Gold bloqueia.
+  - No Doubles pode mirar o aliado ou um oponente.
+
+  FALHA quando:
+  - o alvo ainda não usou nenhum golpe (ou trocou e não usou depois);
+  - o alvo está no meio de Focus Punch, Beak Blast ou Shell Trap
+    (escolheu um deles neste turno), de um golpe de carga (Solar Beam
+    carregando) ou preso num golpe em sequência (Outrage, Thrash,
+    Petal Dance, Uproar...) — Raging Fury PODE ser repetido;
+  - o golpe está sem PP ou o alvo não conhece mais o golpe;
+  - o último golpe foi: Instruct, Bide, Focus Punch, Beak Blast, Shell
+    Trap, Sketch, Transform, Mimic, King's Shield, Struggle, golpe de
+    recarga (Hyper Beam, Giga Impact...), golpe com turno de carga
+    (Dig, Fly, Solar Beam, Meteor Beam, Electro Shot...), golpe que
+    chama outro (Sleep Talk, Metronome, Copycat, Assist, Me First,
+    Mirror Move, Nature Power), golpe em sequência (Outrage, Thrash,
+    Petal Dance, Uproar, Rollout, Ice Ball), Belch, Celebrate, Hold
+    Hands, Dynamax Cannon e os Torques (lista "failinstruct" do
+    Showdown).
+  - Sky Drop (alvo carregado), Dynamax e chefe de Tera Raid não existem
+    na batalha.
+
+  O GOLPE REPETIDO É UMA AÇÃO SEPARADA:
+  - Sono: tenta acordar de novo e conta para o acordar garantido.
+  - Confusão, paixão e paralisia: sorteio próprio em cada ação.
+  - Truant: pode vadiar numa ação e agir na outra.
+  - Flinch: depois de hesitar uma vez no turno, hesita em TODAS as
+    ações seguintes do mesmo turno (vale também para o Dancer).
+  - Torment não impede. Assault Vest não impede golpe de status.
+  - Disable, Heal Block, Gravity, Throat Chop, Taunt e Imprison: o alvo
+    tenta, mas o golpe falha SEM gastar PP.
+  - Fake Out, First Impression e Mat Block: o alvo tenta e o golpe
+    falha GASTANDO PP.
+  - Prioridade: a do próprio golpe (a do Pokémon que repete). Quick
+    Attack repetido continua falhando no Psychic Terrain; golpe sem
+    prioridade repetido funciona no Psychic Terrain, contra Dark
+    (status) e contra Armor Tail / Queenly Majesty, mesmo que quem usou
+    Instruct tenha Prankster. O Instruct com Prankster em si continua
+    falhando contra um oponente Dark, no Psychic Terrain (oponente no
+    chão) e contra Armor Tail / Queenly Majesty.
+  - Golpe de dança repetido ativa o Dancer.
+  - Raging Fury repetido no mesmo turno não gasta um turno da fúria.
+  - Log: "Oranguru usou Instruct! Snorlax vai repetir o último golpe
+    por instrução de Oranguru! (Instruct)". Na falha:
+    "Oranguru usou Instruct, mas falhou! (motivo)".
+
+========================================================================
+3. TESTES
+========================================================================
+  Rodados no navegador (Singles e Doubles), com uma planilha de teste:
+  - Instruct Singles: 42 casos (todas as regras acima: falhas, PP,
+    alvo que já agiu / ainda não agiu, sono, paralisia, confusão,
+    Truant, flinch, Torment, Assault Vest, Disable, Taunt, Heal Block,
+    Gravity, Throat Chop, Imprison, Fake Out, First Impression,
+    Psychic Terrain, Prankster x Dark, Protect, substituto, precisão,
+    Desfazer).
+  - Instruct Doubles: 14 casos (aliado, mesmo slot, slot vazio,
+    Counter com o dano repetido, flinch do Fake Out nas duas ações,
+    Prankster + Psychic Terrain, Queenly Majesty, Prankster x Dark,
+    Dancer, Mat Block, Good as Gold).
+  - Supreme Overlord: 16 casos (0 / 1 / 2 / 5 nocauteados, máximo 5,
+    contagem fixa em campo, sair e voltar, habilidade trocada, Doubles,
+    Last Respects junto, reset do modo infinito, Calculadora sem
+    mudança).
+  - Partidas aleatórias contra a CPU (Singles e Doubles, cerca de 760
+    turnos): nenhum erro.
 
 ########################################################################
 CALCULADORA PD — BETA 123
