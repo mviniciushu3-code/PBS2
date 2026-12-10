@@ -1548,7 +1548,7 @@ function calcularTime(pokemons, opts){
         statName, baseStat, ev, natureMult: nMult,
         afterBase: statSteps.afterBase, afterNature, afterStage, afterHustle, afterChain,
         chainProduct: statSteps.chainProduct, attackChainLabels,
-        basePower: basePowerEfetivo, bpModifierLabels,
+        basePower: basePowerEfetivo, bpModifierLabels, bpModifiers: bpModifiers.slice(),
         stab, stabMult, weatherMult, critMult, burnMult, glaiveMult, otherMult, otherComps: otherNormal.comps, moveType,
         dmodExibido, dmodReal, efetividadeMult, efetividadeSel, efetKey,
         climaGolpe, terrenoGolpe, stageSel, stageMult, hustleMult,
@@ -1779,6 +1779,304 @@ function renderResRanking(teamResults){
 // BATALHA
 // ============================================================
 
+// ------------------------------------------------------------
+// REGRA ABSOLUTA: CALCULADORA E BATALHA SÃO INDEPENDENTES.
+// A batalha só lê a BUILD de cada Pokémon (o paste do Showdown:
+// nome/forma, item, habilidade, natureza, EVs e golpes), gerada por
+// serializePoke() e relida por parseBlock(). Nada do estado da
+// calculadora (clima, terreno, crítico, estágios, status, HP, toggles,
+// efetividade, xBP/xOther etc.) pode entrar na batalha, e nada da
+// batalha volta para a calculadora. Clima, terreno, estágios, status,
+// itens consumidos e todos os efeitos de item/habilidade da batalha são
+// calculados aqui, a partir do estado da própria batalha.
+// ------------------------------------------------------------
+const CALC_STATE_NAMES = ['critState','weatherState','terrainState','glaiveRushState','burnState','multiHitState','helpingHandState','bpCustomMultState','otherMultState','auroraVeilState','multiscaleState','friendGuardState','filterState','fluffyState','auraGuardState','flashFireAtivadoState','defesaCustomState','auraState','fallenState','chargeAtivadoState','steelySpiritState','acrobaticsNoItemState','knockOffItemState','lowKickState','lowKickTargetState','effectivenessState','stageState','hpState','hpPercentState','hpMaxOverrideState','hpUnlockedState','evUnlockedState','hpResBonusState','rageFistState','foulPlayBaseState','foulPlayNatureState','foulPlayFinalState','foulPlayTargetNameState','foulPlaySPState','hsBpIdx','hsUserPokeName','hsTargetPokeName','hsUserWeightOverride','hsTargetWeightOverride','flingBPState','risingVoltageTargetGroundedState'];
+function withIsolatedCalcState(fn){
+  const saved = [critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState];
+  critState={}; weatherState={}; terrainState={}; glaiveRushState={}; burnState={}; multiHitState={}; helpingHandState={}; bpCustomMultState={}; otherMultState={}; auroraVeilState={}; multiscaleState={}; friendGuardState={}; filterState={}; fluffyState={}; auraGuardState={}; flashFireAtivadoState={}; defesaCustomState={}; auraState={}; fallenState={}; chargeAtivadoState={}; steelySpiritState={}; acrobaticsNoItemState={}; knockOffItemState={}; lowKickState={}; lowKickTargetState={}; effectivenessState={}; stageState={}; hpState={}; hpPercentState={}; hpMaxOverrideState={}; hpUnlockedState={}; evUnlockedState={}; hpResBonusState={}; rageFistState={}; foulPlayBaseState={}; foulPlayNatureState={}; foulPlayFinalState={}; foulPlayTargetNameState={}; foulPlaySPState={}; hsBpIdx={}; hsUserPokeName={}; hsTargetPokeName={}; hsUserWeightOverride={}; hsTargetWeightOverride={}; flingBPState={}; risingVoltageTargetGroundedState={};
+  try { return fn(); }
+  finally {
+    [critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState] = saved;
+  }
+}
+// A build que a batalha usa = o paste do Showdown do Pokémon, e só ele.
+function battleBuildFromPaste(poke){
+  const build = parseBlock(serializePoke(poke));
+  build.formResolved = true;
+  return build;
+}
+
+// Pokémon que ainda evoluem (Eviolite). Comparação por nome completo e,
+// depois, removendo sufixos de forma ("-Alola", "-Galar"...).
+const NFE_SPECIES = new Set([
+  'Bulbasaur','Ivysaur','Charmander','Charmeleon','Squirtle','Wartortle','Caterpie','Metapod','Weedle','Kakuna','Pidgey','Pidgeotto','Rattata','Spearow','Ekans','Pichu','Pikachu','Sandshrew','Nidoran-F','Nidorina','Nidoran-M','Nidorino','Cleffa','Clefairy','Vulpix','Igglybuff','Jigglypuff','Zubat','Golbat','Oddish','Gloom','Paras','Venonat','Diglett','Meowth','Psyduck','Mankey','Primeape','Growlithe','Poliwag','Poliwhirl','Abra','Kadabra','Machop','Machoke','Bellsprout','Weepinbell','Tentacool','Geodude','Graveler','Ponyta','Slowpoke','Magnemite','Magneton',"Farfetch'd-Galar",'Doduo','Seel','Grimer','Shellder','Gastly','Haunter','Onix','Drowzee','Krabby','Voltorb','Exeggcute','Cubone','Lickitung','Koffing','Rhyhorn','Rhydon','Happiny','Chansey','Tangela','Horsea','Seadra','Goldeen','Staryu','Mime Jr.','Mr. Mime-Galar','Scyther','Smoochum','Elekid','Electabuzz','Magby','Magmar','Magikarp','Eevee','Porygon','Porygon2','Omanyte','Kabuto','Munchlax','Dratini','Dragonair',
+  'Chikorita','Bayleef','Cyndaquil','Quilava','Totodile','Croconaw','Sentret','Hoothoot','Ledyba','Spinarak','Chinchou','Togepi','Togetic','Natu','Mareep','Flaaffy','Azurill','Marill','Bonsly','Hoppip','Skiploom','Aipom','Sunkern','Yanma','Wooper','Murkrow','Misdreavus','Girafarig','Pineco','Dunsparce','Gligar','Snubbull','Qwilfish-Hisui','Sneasel','Teddiursa','Ursaring','Slugma','Swinub','Piloswine','Corsola-Galar','Remoraid','Mantyke','Houndour','Phanpy','Stantler','Tyrogue','Larvitar','Pupitar',
+  'Treecko','Grovyle','Torchic','Combusken','Mudkip','Marshtomp','Poochyena','Zigzagoon','Linoone-Galar','Wurmple','Silcoon','Cascoon','Lotad','Lombre','Seedot','Nuzleaf','Taillow','Wingull','Ralts','Kirlia','Surskit','Shroomish','Slakoth','Vigoroth','Nincada','Whismur','Loudred','Makuhita','Nosepass','Skitty','Aron','Lairon','Meditite','Electrike','Budew','Roselia','Gulpin','Carvanha','Wailmer','Numel','Spoink','Trapinch','Vibrava','Cacnea','Swablu','Barboach','Corphish','Baltoy','Lileep','Anorith','Feebas','Shuppet','Duskull','Dusclops','Wynaut','Snorunt','Spheal','Sealeo','Clamperl','Bagon','Shelgon','Beldum','Metang',
+  'Turtwig','Grotle','Chimchar','Monferno','Piplup','Prinplup','Starly','Staravia','Bidoof','Kricketot','Shinx','Luxio','Cranidos','Shieldon','Burmy','Combee','Buizel','Cherubi','Shellos','Drifloon','Buneary','Glameow','Chingling','Stunky','Bronzor','Gible','Gabite','Riolu','Hippopotas','Skorupi','Croagunk','Finneon','Snover',
+  'Snivy','Servine','Tepig','Pignite','Oshawott','Dewott','Patrat','Lillipup','Herdier','Purrloin','Pansage','Pansear','Panpour','Munna','Pidove','Tranquill','Blitzle','Roggenrola','Boldore','Woobat','Drilbur','Timburr','Gurdurr','Tympole','Palpitoad','Sewaddle','Swadloon','Venipede','Whirlipede','Cottonee','Petilil','Basculin-White-Striped','Sandile','Krokorok','Darumaka','Dwebble','Scraggy','Yamask','Tirtouga','Archen','Trubbish','Zorua','Minccino','Gothita','Gothorita','Solosis','Duosion','Ducklett','Vanillite','Vanillish','Deerling','Karrablast','Foongus','Frillish','Joltik','Ferroseed','Klink','Klang','Tynamo','Eelektrik','Elgyem','Litwick','Lampent','Axew','Fraxure','Cubchoo','Shelmet','Mienfoo','Golett','Pawniard','Bisharp','Rufflet','Vullaby','Deino','Zweilous','Larvesta',
+  'Chespin','Quilladin','Fennekin','Braixen','Froakie','Frogadier','Bunnelby','Fletchling','Fletchinder','Scatterbug','Spewpa','Litleo','Flabébe','Floette','Skiddo','Pancham','Espurr','Honedge','Doublade','Spritzee','Swirlix','Inkay','Binacle','Skrelp','Clauncher','Helioptile','Tyrunt','Amaura','Goomy','Sliggoo','Phantump','Pumpkaboo','Bergmite','Noibat',
+  'Rowlet','Dartrix','Litten','Torracat','Popplio','Brionne','Pikipek','Trumbeak','Yungoos','Grubbin','Charjabug','Crabrawler','Cutiefly','Rockruff','Mareanie','Mudbray','Dewpider','Fomantis','Morelull','Salandit','Stufful','Bounsweet','Steenee','Wimpod','Sandygast','Type: Null','Jangmo-o','Hakamo-o','Cosmog','Cosmoem','Poipole','Meltan',
+  'Grookey','Thwackey','Scorbunny','Raboot','Sobble','Drizzile','Skwovet','Rookidee','Corvisquire','Blipbug','Dottler','Nickit','Gossifleur','Wooloo','Chewtle','Yamper','Rolycoly','Carkol','Applin','Silicobra','Arrokuda','Toxel','Sizzlipede','Clobbopus','Sinistea','Hatenna','Hattrem','Impidimp','Morgrem','Milcery','Snom','Cufant','Dreepy','Drakloak','Kubfu','Duraludon',
+  'Sprigatito','Floragato','Fuecoco','Crocalor','Quaxly','Quaxwell','Lechonk','Tarountula','Nymble','Pawmi','Pawmo','Tandemaus','Fidough','Smoliv','Dolliv','Nacli','Naclstack','Charcadet','Tadbulb','Wattrel','Maschiff','Shroodle','Bramblin','Toedscool','Capsakid','Rellor','Flittle','Tinkatink','Tinkatuk','Wiglett','Finizen','Varoom','Glimmet','Greavard','Cetoddle','Frigibax','Arctibax','Gimmighoul','Poltchageist','Dipplin',
+].map(normKey));
+// Formas cuja espécie-base evolui, mas a forma não (ou vice-versa).
+const NFE_FORM_EXCLUDE = new Set(["farfetch'd","mr. mime","corsola","linoone","basculin","qwilfish"].map(normKey));
+function canEvolve(name){
+  let n = normKey(limparNomeParaBusca(name||''));
+  if(!n || /\bmega\b|primal|gmax|-totem/.test(n)) return false;
+  if(NFE_SPECIES.has(n)) return true;
+  if(NFE_FORM_EXCLUDE.has(n)) return false;
+  while(n.includes('-')){
+    n = n.slice(0, n.lastIndexOf('-'));
+    if(NFE_FORM_EXCLUDE.has(n)) return false;
+    if(NFE_SPECIES.has(n)) return true;
+  }
+  return false;
+}
+
+const HIGH_CRIT_MOVES = new Set(['Aeroblast','Air Cutter','Aqua Cutter','Attack Order','Blaze Kick','Crabhammer','Cross Chop','Cross Poison','Drill Run','Esper Wing','Ivy Cudgel','Karate Chop','Leaf Blade','Night Slash','Poison Tail','Psycho Cut','Razor Leaf','Razor Wind','Shadow Blast','Shadow Claw','Sky Attack','Slash','Snipe Shot','Spacial Rend','Stone Edge','Triple Arrows'].map(normKey));
+const CRIT_CHANCE_BY_STAGE = [1/24, 1/8, 1/2, 1];
+const METRONOME_ITEM_MODS = [4096, 4915, 5734, 6553, 7372, 8192];
+const BATTLE_STAT_LABEL = {Atk:'Atk', Def:'Def', SpA:'SpA', SpD:'SpD', Spe:'Spe'};
+
+// Item efetivo de um Pokémon na batalha (vazio se foi consumido/removido).
+function battleItemOf(side, pokeIdx){
+  const p = battle && battle.sharedPrepared[pokeIdx];
+  if(!p) return '';
+  const s = side && battle.sides[side];
+  if(s && s.itemGone && s.itemGone[pokeIdx]) return '';
+  return p.item || '';
+}
+function battleHasItem(side, pokeIdx, itemName){ return normKey(battleItemOf(side, pokeIdx)) === normKey(itemName); }
+function battleConsumeItem(side, pokeIdx){
+  const s = battle.sides[side];
+  if(!s.itemGone) s.itemGone = {};
+  s.itemGone[pokeIdx] = true;
+}
+function battleIsGrounded(prepared, item){
+  if(!prepared) return true;
+  if(prepared.type1 === 'Flying' || prepared.type2 === 'Flying') return false;
+  if(prepared.ability === 'Levitate') return false;
+  if(normKey(item||'') === normKey('Air Balloon')) return false;
+  return true;
+}
+
+// Modificadores passivos (sem mudar estágios) de habilidade/item/clima/status.
+// ctx = { item, status, weather, terrain }
+function battlePassiveStatMods(prepared, stat, ctx){
+  const mods = [];
+  const ab = prepared.ability || '';
+  const it = normKey(ctx.item || '');
+  const st = ctx.status || 'Healthy';
+  const w = ctx.weather || 'none';
+  const t = ctx.terrain || 'none';
+  const baseName = normKey(limparNomeParaBusca(prepared.name).split('-')[0]);
+  const hasType = (ty) => prepared.type1 === ty || prepared.type2 === ty;
+  if(stat === 'Atk'){
+    if(ab === 'Huge Power' || ab === 'Pure Power') mods.push({name: ab, mult: 2});
+    if(ab === 'Hustle') mods.push({name: 'Hustle', mult: 1.5});
+    if(ab === 'Gorilla Tactics') mods.push({name: 'Gorilla Tactics', mult: 1.5});
+    if(ab === 'Guts' && st !== 'Healthy') mods.push({name: 'Guts', mult: 1.5});
+    if(it === 'choice band') mods.push({name: 'Choice Band', mult: 1.5});
+    if(it === 'light ball' && baseName === 'pikachu') mods.push({name: 'Light Ball', mult: 2});
+    if(it === 'thick club' && (baseName === 'cubone' || baseName === 'marowak')) mods.push({name: 'Thick Club', mult: 2});
+  }
+  if(stat === 'SpA'){
+    if(it === 'choice specs') mods.push({name: 'Choice Specs', mult: 1.5});
+    if(ab === 'Solar Power' && (w === 'sun' || w === 'harshsun')) mods.push({name: 'Solar Power', mult: 1.5});
+    if(ab === 'Flare Boost' && st === 'Burned') mods.push({name: 'Flare Boost', mult: 1.5});
+    if(it === 'light ball' && baseName === 'pikachu') mods.push({name: 'Light Ball', mult: 2});
+  }
+  if(stat === 'Def'){
+    if(it === 'eviolite' && canEvolve(prepared.name)) mods.push({name: 'Eviolite', mult: 1.5});
+    if(ab === 'Fur Coat') mods.push({name: 'Fur Coat', mult: 2});
+    if(ab === 'Marvel Scale' && st !== 'Healthy') mods.push({name: 'Marvel Scale', mult: 1.5});
+    if(ab === 'Grass Pelt' && t === 'grassy') mods.push({name: 'Grass Pelt', mult: 1.5});
+    if(w === 'snow' && hasType('Ice')) mods.push({name: 'Neve (Ice)', mult: 1.5});
+  }
+  if(stat === 'SpD'){
+    if(it === 'assault vest') mods.push({name: 'Assault Vest', mult: 1.5});
+    if(it === 'eviolite' && canEvolve(prepared.name)) mods.push({name: 'Eviolite', mult: 1.5});
+    if(w === 'sand' && hasType('Rock')) mods.push({name: 'Areia (Rock)', mult: 1.5});
+  }
+  if(stat === 'Spe'){
+    if(it === 'choice scarf') mods.push({name: 'Choice Scarf', mult: 1.5});
+    if(it === 'iron ball') mods.push({name: 'Iron Ball', mult: 0.5});
+    if(ab === 'Swift Swim' && (w === 'rain' || w === 'heavyrain')) mods.push({name: 'Swift Swim', mult: 2});
+    if(ab === 'Chlorophyll' && (w === 'sun' || w === 'harshsun')) mods.push({name: 'Chlorophyll', mult: 2});
+    if(ab === 'Sand Rush' && w === 'sand') mods.push({name: 'Sand Rush', mult: 2});
+    if(ab === 'Slush Rush' && w === 'snow') mods.push({name: 'Slush Rush', mult: 2});
+    if(ab === 'Surge Surfer' && t === 'electric') mods.push({name: 'Surge Surfer', mult: 2});
+    if(ab === 'Quick Feet' && st !== 'Healthy') mods.push({name: 'Quick Feet', mult: 1.5});
+  }
+  return mods;
+}
+// Valor final de um stat na batalha: limpo -> estágio -> modificadores passivos -> paralisia.
+function battleStatCalc(prepared, stat, stage, ctx){
+  const clean = prepared.cleanStats[stat];
+  const stg = Math.max(-6, Math.min(6, stage || 0));
+  let v = clean;
+  if(stg !== 0) v = Math.floor(v * STAGE_MULT[stg]);
+  const mods = battlePassiveStatMods(prepared, stat, ctx || {});
+  const prod = mods.reduce((a, m) => a * m.mult, 1);
+  if(prod !== 1) v = pokeRound(v * prod);
+  if(stat === 'Spe' && (ctx && ctx.status) === 'Paralyzed' && prepared.ability !== 'Quick Feet'){
+    v = Math.floor(v / 2);
+    mods.push({name: 'Paralisia', mult: 0.5});
+  }
+  return { clean, stage: stg, mods, final: Math.max(1, v) };
+}
+function battleCtxFor(side, pokeIdx){
+  return {
+    item: side ? battleItemOf(side, pokeIdx) : ((battle && battle.sharedPrepared[pokeIdx]) ? battle.sharedPrepared[pokeIdx].item : ''),
+    status: side ? getStatusOf(side, pokeIdx) : 'Healthy',
+    weather: battle ? battle.weather : 'none',
+    terrain: battle ? battle.terrain : 'none',
+  };
+}
+// Stat de um Pokémon de um lado (estágios só valem para o ativo).
+function battleSideStat(side, pokeIdx, stat){
+  const p = battle.sharedPrepared[pokeIdx];
+  const s = battle.sides[side];
+  const stage = (s.activePokeIdx === pokeIdx && s.stages) ? (s.stages[stat] || 0) : 0;
+  return battleStatCalc(p, stat, stage, battleCtxFor(side, pokeIdx));
+}
+function battleCritStage(prepared, item, moveKey){
+  let stg = 0;
+  const parts = [];
+  const it = normKey(item || '');
+  if(it === 'scope lens' || it === 'razor claw'){ stg += 1; parts.push(item); }
+  if(prepared.ability === 'Super Luck'){ stg += 1; parts.push('Super Luck'); }
+  if(moveKey && HIGH_CRIT_MOVES.has(normKey(baseMoveNameFromKey(moveKey)))){ stg += 1; parts.push('golpe de crítico alto'); }
+  return { stage: Math.min(3, stg), parts };
+}
+function battleAccuracyMods(prepared, item){
+  const mods = [];
+  if(normKey(item || '') === 'wide lens') mods.push({name: 'Wide Lens', mult: 4505/4096});
+  if(prepared.ability === 'Compound Eyes') mods.push({name: 'Compound Eyes', mult: 5325/4096});
+  return mods;
+}
+// Metronome (item): bônus para o golpe dado, com base no histórico do lado.
+function battleMetronomeCount(side, moveId){
+  const s = battle && battle.sides[side];
+  if(!s || !s.metro) return 0;
+  const m = s.metro;
+  if(m.lastMove === moveId && m.lastOk) return Math.min(5, (m.num || 0) + 1);
+  return 0;
+}
+
+// Fila de eventos de item/habilidade gerados no meio de uma ação.
+function battleEvent(ev){ if(!battle._evq) battle._evq = []; battle._evq.push(ev); }
+function battleFlushEvents(turnLog){
+  if(!battle._evq || !battle._evq.length) return;
+  battle._evq.forEach(ev => turnLog.actions.push(ev));
+  battle._evq = [];
+}
+
+// Berries / herbs de status. Chamado sempre que um status ou condição volátil é aplicado.
+const STATUS_CURE_BERRIES = {
+  'aspear berry': ['Frozen'],
+  'chesto berry': ['Asleep'],
+  'pecha berry': ['Poisoned','Badly Poisoned'],
+  'rawst berry': ['Burned'],
+  'cheri berry': ['Paralyzed'],
+};
+function battleCheckStatusBerry(side, pokeIdx){
+  const s = battle.sides[side];
+  const st = getStatusOf(side, pokeIdx);
+  if(st === 'Healthy') return null;
+  const it = normKey(battleItemOf(side, pokeIdx));
+  const cures = STATUS_CURE_BERRIES[it];
+  if(it === 'lum berry' || (cures && cures.includes(st))){
+    const itemName = battleItemOf(side, pokeIdx);
+    s.status[pokeIdx] = 'Healthy';
+    s.sleepCounter[pokeIdx] = 0; s.frozenCounter[pokeIdx] = 0; s.toxicCounter[pokeIdx] = 0;
+    battleConsumeItem(side, pokeIdx);
+    const ev = { side, type: 'item', name: battle.sharedPrepared[pokeIdx].name, item: itemName, text: `curou ${st}` };
+    return ev;
+  }
+  return null;
+}
+// Condições voláteis (confusão, atração, Taunt, Encore, Torment, Heal Block, Disable, preso).
+// Nenhum golpe da batalha aplica essas condições ainda; quando aplicar, deve passar por aqui
+// para que Mental Herb / Lum Berry / Persim Berry funcionem.
+function battleApplyVolatile(side, pokeIdx, vol){
+  const s = battle.sides[side];
+  if(!s.volatiles) s.volatiles = {};
+  if(!s.volatiles[pokeIdx]) s.volatiles[pokeIdx] = {};
+  s.volatiles[pokeIdx][vol] = true;
+  const it = normKey(battleItemOf(side, pokeIdx));
+  const itemName = battleItemOf(side, pokeIdx);
+  const name = battle.sharedPrepared[pokeIdx].name;
+  const MENTAL = ['attract','taunt','encore','torment','healblock','disable'];
+  if(it === 'mental herb' && MENTAL.includes(vol)){
+    MENTAL.forEach(v => { delete s.volatiles[pokeIdx][v]; });
+    battleConsumeItem(side, pokeIdx);
+    battleEvent({ side, type: 'item', name, item: itemName, text: 'curou atração/Taunt/Encore/Torment/Heal Block/Disable' });
+  } else if((it === 'lum berry' || it === 'persim berry') && vol === 'confusion'){
+    delete s.volatiles[pokeIdx].confusion;
+    battleConsumeItem(side, pokeIdx);
+    battleEvent({ side, type: 'item', name, item: itemName, text: 'curou a confusão' });
+  }
+}
+function battleIsTrapped(side, pokeIdx){
+  const s = battle.sides[side];
+  return !!(s.volatiles && s.volatiles[pokeIdx] && s.volatiles[pokeIdx].trapped);
+}
+// Oran / Sitrus: depois de qualquer perda de HP.
+function battleCheckHpBerry(side, pokeIdx){
+  const s = battle.sides[side];
+  const p = battle.sharedPrepared[pokeIdx];
+  const hp = s.hp[pokeIdx];
+  if(!p || hp <= 0 || hp > Math.floor(p.hpMax / 2)) return;
+  const it = normKey(battleItemOf(side, pokeIdx));
+  const itemName = battleItemOf(side, pokeIdx);
+  const ripen = p.ability === 'Ripen' ? 2 : 1;
+  let heal = 0;
+  if(it === 'oran berry') heal = 10 * ripen;
+  else if(it === 'sitrus berry') heal = Math.floor(p.hpMax * (ripen === 2 ? 0.5 : 0.25));
+  if(heal <= 0) return;
+  const newHp = Math.min(p.hpMax, hp + heal);
+  s.hp[pokeIdx] = newHp;
+  battleConsumeItem(side, pokeIdx);
+  battleEvent({ side, type: 'item', name: p.name, item: itemName, text: `recuperou ${newHp - hp} HP (${newHp}/${p.hpMax})` });
+}
+// Seeds: +1 estágio quando o terreno correspondente está ativo.
+const SEED_TERRAIN = { 'electric seed': ['electric','Def'], 'grassy seed': ['grassy','Def'], 'psychic seed': ['psychic','SpD'], 'misty seed': ['misty','SpD'] };
+function battleCheckSeeds(){
+  for(const side of ['A','B']){
+    const s = battle.sides[side];
+    const idx = s.activePokeIdx;
+    if(s.hp[idx] <= 0) continue;
+    const it = normKey(battleItemOf(side, idx));
+    const seed = SEED_TERRAIN[it];
+    if(!seed || battle.terrain !== seed[0]) continue;
+    const itemName = battleItemOf(side, idx);
+    s.stages[seed[1]] = Math.min(6, (s.stages[seed[1]] || 0) + 1);
+    battleConsumeItem(side, idx);
+    battleEvent({ side, type: 'item', name: battle.sharedPrepared[idx].name, item: itemName, text: `${seed[1]} +1` });
+  }
+}
+// Fração de prioridade (Quick Claw / Stall / Lagging Tail / Full Incense), como no Showdown:
+// Stall/Lagging Tail/Full Incense = -0.1; Quick Claw (20%, só golpes de prioridade <= 0) = +0.1 e
+// sobrepõe Stall. Dentro da mesma fração a ordem é por Speed (invertida em Trick Room).
+function battleFractionalPriority(action){
+  if(action.type !== 'move' && action.type !== 'status-move') return 0;
+  const s = battle.sides[action.side];
+  const idx = s.activePokeIdx;
+  const p = battle.sharedPrepared[idx];
+  const it = normKey(battleItemOf(action.side, idx));
+  let frac = 0;
+  if(p && p.ability === 'Stall') frac = -0.1;
+  if(it === 'lagging tail' || it === 'full incense') frac = -0.1;
+  if(it === 'quick claw' && action.priority <= 0 && battleRandom() < 0.2){
+    frac = 0.1;
+    action.quickClaw = true;
+  }
+  return frac;
+}
+
+
 function rngAt(seed, counter){
   let t = (seed + counter * 0x6D2B79F5) >>> 0;
   t = Math.imul(t ^ t >>> 15, t | 1);
@@ -1805,76 +2103,173 @@ function prepareBattleSide(pokeIdx){
   const poke = currentPokemons[pokeIdx];
   if(!poke) return null;
   try{
-    const opts = { weather: document.getElementById('weatherSelect').value, terrain: document.getElementById('terrainSelect').value };
-    const { teamResults } = calcularTime([poke], opts);
+    // Só a build (paste do Showdown). Estado da calculadora isolado e ignorado.
+    const build = battleBuildFromPaste(poke);
+    build.formResolved = !!poke.formResolved;
+    const { teamResults } = withIsolatedCalcState(() => calcularTime([build], { weather: 'none', terrain: 'none' }));
     if(!teamResults[0]) return null;
     const pr = teamResults[0];
     const dex = findDexEntry(pr.pokeName);
     if(!dex) return null;
     const statusMoves = [];
     const seenStatus = new Set();
-    for(const moveName of (poke.moves||[])){
+    for(const moveName of (build.moves||[])){
       const k = normKey(moveName);
       if(seenStatus.has(k)) continue;
       seenStatus.add(k);
       const sm = STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k];
       if(sm) statusMoves.push(sm);
     }
+    // Variantes que na batalha são resolvidas em tempo real (item do alvo / terreno).
+    const moveResults = pr.moveResults.filter(m => m.pd && !m.moveKey.endsWith('Spr'))
+      .filter(m => !(m.detail.isKnockOffMove && /#noitem/.test(m.moveKey)))
+      .filter(m => !(m.detail.isRisingVoltageMove && /#rvU/.test(m.moveKey)))
+      .map(m => (m.detail.isRisingVoltageMove ? { ...m, moveName: 'Rising Voltage' } : m));
+    const cleanStats = { Atk: pr.atkFinalClean, Def: pr.defFinalLimpo, SpA: pr.spaFinalClean, SpD: pr.spdFinalLimpo, Spe: pr.speFinalClean };
     return {
       pokeIdx, name: pr.pokeName,
       type1: dex.Type1, type2: dex.Type2 || '',
       hpMax: pr.hpMax,
-      defFinal: pr.defFinal, spdFinal: pr.spdFinal,
-      speFinal: pr.speFinalClean,
-      atkFinalClean: pr.atkFinalClean, spaFinalClean: pr.spaFinalClean,
-      resFisica: pr.resFisica, resEspecial: pr.resEspecial,
-      item: poke.item || '',
-      ability: poke.abilityUsed || '',
-      moveResults: pr.moveResults.filter(m => m.pd && !m.moveKey.endsWith('Spr')),
+      cleanStats,
+      defFinal: cleanStats.Def, spdFinal: cleanStats.SpD, speFinal: cleanStats.Spe,
+      atkFinalClean: cleanStats.Atk, spaFinalClean: cleanStats.SpA,
+      item: build.item || '',
+      ability: build.abilityUsed || build.ability || '',
+      moveResults,
       statusMoves,
     };
   } catch(e){ console.error('[battle] prepare:', e); return null; }
 }
 
-function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus){
+// Tipo/BP/STAB/clima do golpe resolvidos com o estado da BATALHA.
+function battleMoveRuntime(attacker, defender, moveResult, atkCtx, defCtx, overrideBP){
+  const d = moveResult.detail;
+  const id = normKey(baseMoveNameFromKey(moveResult.moveKey));
+  let moveType = d.moveType;
+  const mods = (d.bpModifiers || []).slice();
+  if(d.isAcrobatics && d.acroActive){ const i = mods.indexOf(2); if(i >= 0) mods.splice(i, 1); }
+  const w = atkCtx.weather || 'none', t = atkCtx.terrain || 'none';
+  const atkGrounded = battleIsGrounded(attacker, atkCtx.item);
+  const defGrounded = battleIsGrounded(defender, defCtx.item);
+  if(id === 'weather ball' && moveType === 'Normal'){
+    const WBT = {sun:'Fire',harshsun:'Fire',rain:'Water',heavyrain:'Water',sand:'Rock',snow:'Ice'};
+    if(WBT[w]){ moveType = WBT[w]; mods.push(2); }
+  }
+  if(id === 'terrain pulse' && moveType === 'Normal' && atkGrounded){
+    const TPT = {electric:'Electric',grassy:'Grass',misty:'Fairy',psychic:'Psychic'};
+    if(TPT[t]){ moveType = TPT[t]; mods.push(2); }
+  }
+  if(d.isAcrobatics && !atkCtx.item) mods.push(2);
+  if(d.isKnockOffMove && defCtx.item) mods.push(1.5);
+  if(id === 'facade' && atkCtx.status !== 'Healthy') mods.push(2);
+  if(atkGrounded && t === 'electric' && moveType === 'Electric') mods.push(1.3);
+  if(atkGrounded && t === 'grassy' && moveType === 'Grass') mods.push(1.3);
+  if(atkGrounded && t === 'psychic' && moveType === 'Psychic') mods.push(1.3);
+  if(t === 'grassy' && defGrounded && EARTHQUAKE_LIKE_MOVES.has(id)) mods.push(0.5);
+  if(t === 'misty' && defGrounded && moveType === 'Dragon') mods.push(0.5);
+  if(t === 'psychic' && atkGrounded && id === 'expanding force') mods.push(1.5);
+  if(t === 'electric' && defGrounded && id === 'rising voltage') mods.push(2);
+  if(t === 'misty' && atkGrounded && id === 'misty explosion') mods.push(1.5);
+  if((id === 'solar beam' || id === 'solar blade') && ['rain','sand','snow','heavyrain'].includes(w)) mods.push(0.5);
+  if(attacker.ability === 'Sand Force' && w === 'sand' && ['Ground','Rock','Steel'].includes(moveType)) mods.push(1.3);
+  const basePower = overrideBP !== undefined ? overrideBP : d.basePower;
+  const bp = calcBpFinal(basePower, mods);
+  const stab = attacker.type1 === moveType || attacker.type2 === moveType;
+  const stabMult = stab ? (attacker.ability === 'Adaptability' ? 2.0 : 1.5) : 1.0;
+  let weatherMult = 1.0;
+  if(w === 'sun'){ if(moveType === 'Fire') weatherMult = 1.5; if(moveType === 'Water') weatherMult = 0.5; }
+  else if(w === 'rain'){ if(moveType === 'Water') weatherMult = 1.5; if(moveType === 'Fire') weatherMult = 0.5; }
+  else if(w === 'harshsun'){ if(moveType === 'Fire') weatherMult = 1.5; if(moveType === 'Water') weatherMult = 0; }
+  else if(w === 'heavyrain'){ if(moveType === 'Water') weatherMult = 1.5; if(moveType === 'Fire') weatherMult = 0; }
+  if(id === 'hydro steam' && w === 'sun') weatherMult = 1.5;
+  return { id, moveType, bp, stabMult, weatherMult };
+}
+// Modificadores finais ("other") com o estado da BATALHA.
+function battleOtherMult(attacker, rt, eff, isCrit, atkCtx, metronomeCount){
+  let mult = 1;
+  const it = normKey(atkCtx.item || '');
+  if(attacker.ability === 'Neuroforce' && eff > 1) mult *= 1.25;
+  if(attacker.ability === 'Sniper' && isCrit) mult *= 1.5;
+  if(attacker.ability === 'Tinted Lens' && eff > 0 && eff < 1) mult *= 2;
+  if((rt.id === 'collision course' || rt.id === 'electro drift') && eff > 1) mult *= 5461/4096;
+  if(it === 'expert belt' && eff > 1) mult *= 4915/4096;
+  if(it === 'life orb') mult *= 5324/4096;
+  if(it === 'metronome' && metronomeCount > 0) mult *= METRONOME_ITEM_MODS[Math.min(5, metronomeCount)] / 4096;
+  return mult;
+}
+// Stat ofensivo/defensivo do golpe com estágios + modificadores passivos da batalha.
+function battleOffDefStats(attacker, defender, moveResult, isCrit, atkStages, defStages, atkCtx, defCtx){
   const d = moveResult.detail;
   const isPhysical = d.isPhysical !== undefined ? d.isPhysical : (d.statName === 'Atk' || d.statName === 'Def');
-  let atkVal = moveResult.atkFinal;
-  let defVal = isPhysical ? defender.defFinal : defender.spdFinal;
-  if(atkStages){
-    const atkStageKey = isPhysical ? 'Atk' : 'SpA';
-    const stage = atkStages[atkStageKey] || 0;
-    if(stage !== 0) atkVal = Math.floor(atkVal * STAGE_MULT[stage]);
-  }
-  if(defStages){
-    const defStageKey = isPhysical ? 'Def' : 'SpD';
-    const stage = defStages[defStageKey] || 0;
-    if(stage !== 0) defVal = Math.floor(defVal * STAGE_MULT[stage]);
-  }
-  const chart = TYPE_CHART[d.moveType] || {};
+  const critAtk = (st) => isCrit ? Math.max(0, st || 0) : (st || 0);
+  const critDef = (st) => isCrit ? Math.min(0, st || 0) : (st || 0);
+  let atkVal;
+  if(d.isFoulPlayMove) atkVal = battleStatCalc(defender, 'Atk', critAtk(defStages && defStages.Atk), defCtx).final;
+  else if(d.isBodyPressLike) atkVal = battleStatCalc(attacker, 'Def', critAtk(atkStages && atkStages.Def), atkCtx).final;
+  else { const k = isPhysical ? 'Atk' : 'SpA'; atkVal = battleStatCalc(attacker, k, critAtk(atkStages && atkStages[k]), atkCtx).final; }
+  const dk = isPhysical ? 'Def' : 'SpD';
+  const defVal = battleStatCalc(defender, dk, critDef(defStages && defStages[dk]), defCtx).final;
+  return { isPhysical, atkVal, defVal };
+}
+function battleCtxPair(attacker, defender, atkStatus, extra){
+  const w = battle ? battle.weather : 'none', t = battle ? battle.terrain : 'none';
+  const atkCtx = { item: extra.atkSide ? battleItemOf(extra.atkSide, attacker.pokeIdx) : attacker.item, status: atkStatus || 'Healthy', weather: w, terrain: t };
+  const defCtx = { item: extra.defSide ? battleItemOf(extra.defSide, defender.pokeIdx) : defender.item, status: extra.defSide ? getStatusOf(extra.defSide, defender.pokeIdx) : 'Healthy', weather: w, terrain: t };
+  return { atkCtx, defCtx };
+}
+
+function computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkStages, defStages, overrideBP, atkStatus, extra){
+  extra = extra || {};
+  const d = moveResult.detail;
+  const { atkCtx, defCtx } = battleCtxPair(attacker, defender, atkStatus, extra);
+  const rt = battleMoveRuntime(attacker, defender, moveResult, atkCtx, defCtx, overrideBP);
+  const { isPhysical, atkVal, defVal } = battleOffDefStats(attacker, defender, moveResult, isCrit, atkStages, defStages, atkCtx, defCtx);
+  const chart = TYPE_CHART[rt.moveType] || {};
   const t1 = defender.type1 ? (chart[defender.type1] !== undefined ? chart[defender.type1] : 1) : 1;
   const t2 = defender.type2 ? (chart[defender.type2] !== undefined ? chart[defender.type2] : 1) : 1;
-  const bpVal = overrideBP !== undefined ? overrideBP : moveResult.bpFinal;
-  let val = Math.trunc((atkVal * bpVal / defVal) * 0.44) + 2;
-  if(d.weatherMult !== 1) val = Math.trunc(val * d.weatherMult);
+  const metroCount = extra.metronomeCount !== undefined ? extra.metronomeCount : (extra.atkSide ? battleMetronomeCount(extra.atkSide, rt.id) : 0);
+  const otherMult = battleOtherMult(attacker, rt, t1 * t2, isCrit, atkCtx, metroCount);
+  let val = Math.trunc((atkVal * rt.bp / defVal) * 0.44) + 2;
+  if(rt.weatherMult !== 1) val = Math.trunc(val * rt.weatherMult);
   if(isCrit) val = Math.trunc(val * 1.5);
   val = Math.trunc(val * roll);
-  if(d.stabMult !== 1) val = Math.trunc(val * d.stabMult);
+  if(rt.stabMult !== 1) val = Math.trunc(val * rt.stabMult);
   if(t1 !== 1) val = Math.trunc(val * t1);
   if(t2 !== 1) val = Math.trunc(val * t2);
-  if (isPhysical && atkStatus === 'Burned') {
+  if (isPhysical && atkStatus === 'Burned' && attacker.ability !== 'Guts' && rt.id !== 'facade') {
     const ehTipoFogo = attacker.type1 === 'Fire' || attacker.type2 === 'Fire';
     if (!ehTipoFogo && !BURN_IMMUNE_ABILITIES.has(attacker.ability)) { val = Math.trunc(val * 0.5); }
   }
-  if(d.otherMult !== 1) val = Math.trunc(val * d.otherMult);
+  if(otherMult !== 1) val = Math.trunc(val * otherMult);
   if(d.multiHits > 1) val *= d.multiHits;
-  return { damage: Math.max(0, val), typeEff: t1 * t2 };
+  return { damage: Math.max(0, val), typeEff: t1 * t2, moveType: rt.moveType };
 }
-function estimateDamageRange(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
+function estimateDamageRange(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus, extra){
   return {
-    min: computeBattleDamage(attacker, defender, moveResult, 0.85, false, atkStages, defStages, overrideBP, atkStatus).damage,
-    max: computeBattleDamage(attacker, defender, moveResult, 1.0, false, atkStages, defStages, overrideBP, atkStatus).damage,
+    min: computeBattleDamage(attacker, defender, moveResult, 0.85, false, atkStages, defStages, overrideBP, atkStatus, extra).damage,
+    max: computeBattleDamage(attacker, defender, moveResult, 1.0, false, atkStages, defStages, overrideBP, atkStatus, extra).damage,
   };
+}
+// PD/DR do golpe na batalha (defesa padrão 100, efetividade neutra), com stats/estágios/clima/itens da batalha.
+function battleMovePD(side, moveResult){
+  const s = battle.sides[side];
+  const attacker = getSidePrepared(side);
+  const oppSide = side === 'A' ? 'B' : 'A';
+  const defender = getSidePrepared(oppSide) || attacker;
+  const d = moveResult.detail;
+  const atkStatus = getStatusOf(side, s.activePokeIdx);
+  const extra = { atkSide: side, defSide: oppSide };
+  const { atkCtx, defCtx } = battleCtxPair(attacker, defender, atkStatus, extra);
+  let overrideBP;
+  if(normKey(baseMoveNameFromKey(moveResult.moveKey)) === 'last respects') overrideBP = getLastRespectsBP(side);
+  const rt = battleMoveRuntime(attacker, defender, moveResult, atkCtx, defCtx, overrideBP);
+  const { isPhysical, atkVal } = battleOffDefStats(attacker, defender, moveResult, false, s.stages, battle.sides[oppSide].stages, atkCtx, defCtx);
+  const otherMult = battleOtherMult(attacker, rt, 1, false, atkCtx, battleMetronomeCount(side, rt.id));
+  const burnActive = isPhysical && atkStatus === 'Burned' && attacker.ability !== 'Guts' && rt.id !== 'facade' && !(attacker.type1 === 'Fire' || attacker.type2 === 'Fire') && !BURN_IMMUNE_ABILITIES.has(attacker.ability);
+  const dmod = rt.stabMult * rt.weatherMult * otherMult * (burnActive ? 0.5 : 1);
+  const pds = calcPDS(atkVal, rt.bp, dmod, DEFESA_PADRAO_DR, d.multiHits);
+  const drArgs = { atkFinal: atkVal, bpFinal: rt.bp, defesa: DEFESA_PADRAO_DR, spreadActive: false, parentalBondActive: attacker.ability === 'Parental Bond', weatherMult: rt.weatherMult, glaiveRushActive: false, criticalActive: false, stabMult: rt.stabMult, burnActive, isPhysical, type1Mult: 1, type2Mult: 1, otherMult, multiHits: d.multiHits };
+  return { pdPlus: pds.plus, pdMinus: pds.minus, drPlus: calcDRSteps({ ...drArgs, rollMult: 1 }).total, drMinus: calcDRSteps({ ...drArgs, rollMult: 0.85 }).total };
 }
 function getLastRespectsBP(side){
   const s = battle.sides[side];
@@ -1889,14 +2284,15 @@ function getStatusOf(side, idx){
 function getEffectiveSpeed(side, idx){
   const prepared = battle.sharedPrepared[idx];
   if (!prepared) return 0;
-  let spe = prepared.speFinal;
-  if (getStatusOf(side, idx) === 'Paralyzed') spe = Math.floor(spe / 2);
-  return spe;
+  // Speed final da batalha: estágios + Choice Scarf/habilidades/clima + paralisia.
+  return battleSideStat(side, idx, 'Spe').final;
 }
 
 function getSidePrepared(side){ return battle.sharedPrepared[battle.sides[side].activePokeIdx]; }
 function getAvailableSwitchTargets(side){
   const s = battle.sides[side];
+  // Preso (golpe/habilidade de trap ou Ingrain): só troca com Shed Shell.
+  if(battleIsTrapped(side, s.activePokeIdx) && !battleHasItem(side, s.activePokeIdx, 'Shed Shell')) return [];
   return s.roster.filter(idx => idx !== s.activePokeIdx && s.hp[idx] > 0);
 }
 
@@ -1922,12 +2318,18 @@ function buildAction(side, actionType, actionData){
 }
 
 function determineActionOrder(actions){
+  // Ordem (igual ao Showdown): prioridade -> fração de prioridade (Quick Claw +0.1 / Stall,
+  // Lagging Tail, Full Incense -0.1) -> Speed (invertida em Trick Room) -> sorteio.
+  // Dois Quick Claw ativos (ou dois Stall) ficam na mesma fração e caem na Speed.
+  actions.forEach(a => { a.quickClaw = false; a.speed = getEffectiveSpeed(a.side, battle.sides[a.side].activePokeIdx); });
+  const fracs = actions.map(a => battleFractionalPriority(a));
   const tiebreakers = actions.map(() => battleRandom());
   return actions
-    .map((a, i) => ({ a, tb: tiebreakers[i] }))
+    .map((a, i) => ({ a, f: fracs[i], tb: tiebreakers[i] }))
     .sort((x, y) => {
       if(x.a.priority !== y.a.priority) return y.a.priority - x.a.priority;
-      if(x.a.speed !== y.a.speed) return y.a.speed - x.a.speed;
+      if(x.f !== y.f) return y.f - x.f;
+      if(x.a.speed !== y.a.speed) return battle.trickRoom ? x.a.speed - y.a.speed : y.a.speed - x.a.speed;
       return x.tb < y.tb ? -1 : 1;
     })
     .map(x => x.a);
@@ -1972,7 +2374,7 @@ function cpuChooseAction(side){
   if(movesToConsider.length === 0) return null;
   
   const scored = movesToConsider.map(m => {
-    const r = estimateDamageRange(active, opp, m, myStages, oppStages, undefined, myStatus);
+    const r = estimateDamageRange(active, opp, m, myStages, oppStages, undefined, myStatus, { atkSide: side, defSide: oppSide });
     const dmg = (r.min + r.max) / 2;
     const isRecharge = RECHARGE_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey)));
     const kos = dmg >= oppHp;
@@ -2004,7 +2406,7 @@ function cpuChooseAction(side){
 
   let oppBestDmg = 0;
   for(const m of opp.moveResults){
-    const r = estimateDamageRange(opp, active, m, oppStages, myStages, undefined, getStatusOf(oppSide, battle.sides[oppSide].activePokeIdx));
+    const r = estimateDamageRange(opp, active, m, oppStages, myStages, undefined, getStatusOf(oppSide, battle.sides[oppSide].activePokeIdx), { atkSide: oppSide, defSide: side });
     const avg = (r.min + r.max) / 2;
     if(avg > oppBestDmg) oppBestDmg = avg;
   }
@@ -2030,7 +2432,7 @@ function cpuChooseAction(side){
   const priorityMoves = movesToConsider.filter(m => getMovePriority(m.moveKey) > 0);
   let bestPrio = null, bestPrioDmg = -1, bestPrioIsRecharge = false;
   for(const m of priorityMoves){
-    const r = estimateDamageRange(active, opp, m, myStages, oppStages, undefined, myStatus);
+    const r = estimateDamageRange(active, opp, m, myStages, oppStages, undefined, myStatus, { atkSide: side, defSide: oppSide });
     const avg = (r.min + r.max) / 2;
     const isRecharge = RECHARGE_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey)));
     if(avg > bestPrioDmg || (avg === bestPrioDmg && bestPrioIsRecharge && !isRecharge)){
@@ -2063,8 +2465,44 @@ function consumePP(side, activeIdx, moveName){
   if(ppKey in ppPool){
     if(ppPool[ppKey] <= 0) return false;
     ppPool[ppKey]--;
+    if(ppPool[ppKey] === 0 && battleHasItem(side, activeIdx, 'Leppa Berry')){
+      const p = battle.sharedPrepared[activeIdx];
+      const info = findMoveInfo(ppKey) || STATUS_MOVES[normKey(ppKey)] || HARDCODED_STATUS_MOVES[normKey(ppKey)];
+      const maxPP = info ? (info.PP ?? 20) : 20;
+      const restore = (p && p.ability === 'Ripen') ? 20 : 10;
+      ppPool[ppKey] = Math.min(maxPP, restore);
+      battleConsumeItem(side, activeIdx);
+      battleEvent({ side, type: 'item', name: p ? p.name : '?', item: 'Leppa Berry', text: `restaurou ${ppPool[ppKey]} PP de ${ppKey}` });
+    }
   }
   return true;
+}
+
+function battleMetroTry(side, id){
+  const s = battle.sides[side];
+  if(!s.metro) s.metro = {};
+  const m = s.metro;
+  if(m.lastMove === id && m.lastOk) m.num = Math.min(5, (m.num || 0) + 1); else m.num = 0;
+  m.lastMove = id; m.thisOk = false;
+  return m.num;
+}
+function battleMetroOk(side){ const s = battle.sides[side]; if(s.metro) s.metro.thisOk = true; }
+function battleMetroEndTurn(){
+  for(const side of ['A','B']){ const m = battle.sides[side].metro; if(m){ m.lastOk = !!m.thisOk; m.thisOk = false; } }
+}
+// Efeitos ao entrar em campo (troca / substituição): zera Metronome e volatiles, checa berries e seeds.
+function battleOnEntry(side){
+  const s = battle.sides[side];
+  s.metro = {};
+  if(s.volatiles) s.volatiles[s.activePokeIdx] = {};
+  const ev = battleCheckStatusBerry(side, s.activePokeIdx);
+  if(ev) battleEvent(ev);
+  battleCheckSeeds();
+}
+function battleAccuracyFor(side, pokeIdx, baseAcc){
+  const p = battle.sharedPrepared[pokeIdx];
+  const mods = battleAccuracyMods(p, battleItemOf(side, pokeIdx));
+  return mods.reduce((a, m) => a * m.mult, baseAcc);
 }
 
 function executeAction(action, ordered, actionIdx){
@@ -2080,6 +2518,7 @@ function executeAction(action, ordered, actionIdx){
     s.lastProtectAcc = 101;
     s.toxicCounter[action.targetIdx] = 0;
     const weatherChanges = applyEntryWeather(action.side);
+    battleOnEntry(action.side);
     const toName = getSidePrepared(action.side).name;
     return { side: action.side, type: 'switch', fromName, toName, weatherChanges };
   }
@@ -2098,9 +2537,10 @@ function executeAction(action, ordered, actionIdx){
     if(!consumePP(action.side, attackerActiveIdx, action.move.Name)){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
+    battleMetroTry(action.side, moveNameKey);
     const acc = action.move.Accuracy ?? 101;
     const accRoll = battleRandom() * 100;
-    if(battleAccuracyEnabled && acc < 101 && accRoll >= acc){
+    if(battleAccuracyEnabled && acc < 101 && accRoll >= battleAccuracyFor(action.side, attackerActiveIdx, acc)){
       return { side: action.side, type: 'move-miss', attackerName: attacker.name, moveName: action.move.Name };
     }
     if(moveNameKey === 'protect'){
@@ -2118,26 +2558,28 @@ function executeAction(action, ordered, actionIdx){
       attackerSideState.lastProtectTurn = battle.turn;
       attackerSideState.lastProtectAcc = protectAcc;
       attackerSideState.protected = true;
+      battleMetroOk(action.side);
       return { side: action.side, type: 'status-protect', attackerName: attacker.name, moveName: 'Protect' };
     }
-    if(moveNameKey === 'swords dance'){ attackerSideState.stages.Atk = Math.min(6, attackerSideState.stages.Atk + 2); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Swords Dance', boostText: 'Atk +2' }; }
-    if(moveNameKey === 'nasty plot'){ attackerSideState.stages.SpA = Math.min(6, attackerSideState.stages.SpA + 2); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Nasty Plot', boostText: 'SpA +2' }; }
-    if(moveNameKey === 'bulk up'){ attackerSideState.stages.Atk = Math.min(6, attackerSideState.stages.Atk + 1); attackerSideState.stages.Def = Math.min(6, attackerSideState.stages.Def + 1); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Bulk Up', boostText: 'Atk +1, Def +1' }; }
-    if(moveNameKey === 'calm mind'){ attackerSideState.stages.SpA = Math.min(6, attackerSideState.stages.SpA + 1); attackerSideState.stages.SpD = Math.min(6, attackerSideState.stages.SpD + 1); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Calm Mind', boostText: 'SpA +1, SpD +1' }; }
-    if(moveNameKey === 'rain dance'){ battle.weather = 'rain'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'rain' }; }
-    if(moveNameKey === 'sunny day'){ battle.weather = 'sun'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'sun' }; }
-    if(moveNameKey === 'sandstorm'){ battle.weather = 'sand'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'sand' }; }
-    if(moveNameKey === 'snowscape'){ battle.weather = 'snow'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'snow' }; }
-    if(moveNameKey === 'electric terrain'){ battle.terrain = 'electric'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'electric' }; }
-    if(moveNameKey === 'grassy terrain'){ battle.terrain = 'grassy'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'grassy' }; }
-    if(moveNameKey === 'misty terrain'){ battle.terrain = 'misty'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'misty' }; }
-    if(moveNameKey === 'psychic terrain'){ battle.terrain = 'psychic'; return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'psychic' }; }
+    if(moveNameKey === 'swords dance'){ battleMetroOk(action.side); attackerSideState.stages.Atk = Math.min(6, attackerSideState.stages.Atk + 2); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Swords Dance', boostText: 'Atk +2' }; }
+    if(moveNameKey === 'nasty plot'){ battleMetroOk(action.side); attackerSideState.stages.SpA = Math.min(6, attackerSideState.stages.SpA + 2); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Nasty Plot', boostText: 'SpA +2' }; }
+    if(moveNameKey === 'bulk up'){ battleMetroOk(action.side); attackerSideState.stages.Atk = Math.min(6, attackerSideState.stages.Atk + 1); attackerSideState.stages.Def = Math.min(6, attackerSideState.stages.Def + 1); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Bulk Up', boostText: 'Atk +1, Def +1' }; }
+    if(moveNameKey === 'calm mind'){ battleMetroOk(action.side); attackerSideState.stages.SpA = Math.min(6, attackerSideState.stages.SpA + 1); attackerSideState.stages.SpD = Math.min(6, attackerSideState.stages.SpD + 1); return { side: action.side, type: 'status-boost', attackerName: attacker.name, moveName: 'Calm Mind', boostText: 'SpA +1, SpD +1' }; }
+    if(moveNameKey === 'rain dance'){ battleMetroOk(action.side); battle.weather = 'rain'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'rain' }; }
+    if(moveNameKey === 'sunny day'){ battleMetroOk(action.side); battle.weather = 'sun'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'sun' }; }
+    if(moveNameKey === 'sandstorm'){ battleMetroOk(action.side); battle.weather = 'sand'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'sand' }; }
+    if(moveNameKey === 'snowscape'){ battleMetroOk(action.side); battle.weather = 'snow'; return { side: action.side, type: 'weather-change', name: attacker.name, weather: 'snow' }; }
+    if(moveNameKey === 'electric terrain'){ battleMetroOk(action.side); battle.terrain = 'electric'; battleCheckSeeds(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'electric' }; }
+    if(moveNameKey === 'grassy terrain'){ battleMetroOk(action.side); battle.terrain = 'grassy'; battleCheckSeeds(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'grassy' }; }
+    if(moveNameKey === 'misty terrain'){ battleMetroOk(action.side); battle.terrain = 'misty'; battleCheckSeeds(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'misty' }; }
+    if(moveNameKey === 'psychic terrain'){ battleMetroOk(action.side); battle.terrain = 'psychic'; battleCheckSeeds(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: 'psychic' }; }
     return { side: action.side, type: 'status-noeffect', attackerName: attacker.name, moveName: action.move.Name };
   }
 
   if(!consumePP(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey))){
     return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.moveName };
   }
+  const metroCount = battleMetroTry(action.side, moveNameKey);
 
   if(defenderSideState.protected){
     return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.moveName, defenderName: defender.name };
@@ -2180,12 +2622,15 @@ function executeAction(action, ordered, actionIdx){
   const accRoll = battleRandom() * 100;
   const moveInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
   const acc = moveInfo ? (moveInfo.Accuracy ?? 100) : 100;
-  if(battleAccuracyEnabled && acc < 101 && accRoll >= acc){
+  if(battleAccuracyEnabled && acc < 101 && accRoll >= battleAccuracyFor(action.side, attackerActiveIdx, acc)){
     return { side: action.side, type: 'move-miss', attackerName: attacker.name, moveName: action.move.moveName };
   }
 
-  const critRoll = Math.floor(battleRandom() * 24);
-  const isCrit = battleCritEnabled && critRoll < 1;
+  // Crítico por estágio (Scope Lens / Razor Claw / Super Luck / golpe de crítico alto).
+  const critInfo = battleCritStage(attacker, battleItemOf(action.side, attackerActiveIdx), action.move.moveKey);
+  const critRoll = battleRandom();
+  const alwaysCrit = CRITICO_PADRAO_MOVES.has(moveNameKey);
+  const isCrit = battleCritEnabled && (alwaysCrit || critRoll < CRIT_CHANCE_BY_STAGE[critInfo.stage]);
 
   const rollIdx = Math.floor(battleRandom() * 16);
   const roll = ROLL_MULTS[rollIdx];
@@ -2195,17 +2640,26 @@ function executeAction(action, ordered, actionIdx){
     overrideBP = getLastRespectsBP(action.side);
   }
 
-  const res = computeBattleDamage(attacker, defender, action.move, roll, isCrit, attackerSideState.stages, defenderSideState.stages, overrideBP, attackerStatus);
+  const res = computeBattleDamage(attacker, defender, action.move, roll, isCrit, attackerSideState.stages, defenderSideState.stages, overrideBP, attackerStatus, { atkSide: action.side, defSide, metronomeCount: metroCount });
+  if(res.typeEff > 0) battleMetroOk(action.side);
   const s = battle.sides[defSide];
   const hpBefore = s.hp[s.activePokeIdx];
   let newHp = hpBefore - res.damage;
   let focusSashConsumed = false;
-  const hasFocusSash = normKey(defender.item) === normKey('focus sash');
+  const hasFocusSash = battleHasItem(defSide, s.activePokeIdx, 'Focus Sash');
   if(newHp <= 0 && hasFocusSash && hpBefore === defender.hpMax){
     newHp = 1;
     focusSashConsumed = true;
+    battleConsumeItem(defSide, s.activePokeIdx);
   }
   s.hp[s.activePokeIdx] = Math.max(0, newHp);
+  let knockedOffItem = '';
+  if(moveNameKey === 'knock off' && res.damage > 0 && battleItemOf(defSide, s.activePokeIdx)){
+    knockedOffItem = battleItemOf(defSide, s.activePokeIdx);
+    battleConsumeItem(defSide, s.activePokeIdx);
+  }
+  const hpAfterHit = s.hp[s.activePokeIdx];
+  if(res.damage > 0) battleCheckHpBerry(defSide, s.activePokeIdx);
   const causesRecharge = RECHARGE_MOVES.has(normKey(baseMoveNameFromKey(action.move.moveKey)));
   if(causesRecharge) battle.sides[action.side].recharge = true;
 
@@ -2237,10 +2691,10 @@ function executeAction(action, ordered, actionIdx){
     attackerName: attacker.name, moveName: action.move.moveName,
     damage: res.damage, typeEff: res.typeEff,
     defenderName: defender.name,
-    defenderAfter: s.hp[s.activePokeIdx], defenderMax: defender.hpMax,
-    fainted: s.hp[s.activePokeIdx] <= 0,
+    defenderAfter: hpAfterHit, defenderMax: defender.hpMax,
+    fainted: hpAfterHit <= 0,
     rollIdx, causesRecharge,
-    isCrit, focusSashConsumed, thawedDefender,
+    isCrit, focusSashConsumed, thawedDefender, knockedOffItem,
     drainHeal, attackerMaxHp: attacker.hpMax,
   };
 }
@@ -2271,6 +2725,9 @@ function deserializeAction(s, side){
 }
 function serializeSideStatus(s){
   return {
+    itemGone: JSON.parse(JSON.stringify(s.itemGone || {})),
+    metro: JSON.parse(JSON.stringify(s.metro || {})),
+    volatiles: JSON.parse(JSON.stringify(s.volatiles || {})),
     status: JSON.parse(JSON.stringify(s.status || {})),
     sleepCounter: JSON.parse(JSON.stringify(s.sleepCounter || {})),
     frozenCounter: JSON.parse(JSON.stringify(s.frozenCounter || {})),
@@ -2278,6 +2735,9 @@ function serializeSideStatus(s){
   };
 }
 function restoreSideStatus(s, data){
+  s.itemGone = JSON.parse(JSON.stringify(data.itemGone || {}));
+  s.metro = JSON.parse(JSON.stringify(data.metro || {}));
+  s.volatiles = JSON.parse(JSON.stringify(data.volatiles || {}));
   s.status = JSON.parse(JSON.stringify(data.status || {}));
   s.sleepCounter = JSON.parse(JSON.stringify(data.sleepCounter || {}));
   s.frozenCounter = JSON.parse(JSON.stringify(data.frozenCounter || {}));
@@ -2293,6 +2753,7 @@ function snapshotBattle(){
     rngCounter: battle.rngCounter,
     weather: battle.weather,
     terrain: battle.terrain,
+    trickRoom: !!battle.trickRoom,
     sides: {
       A: { roster: [...battle.sides.A.roster], hp: {...battle.sides.A.hp}, activePokeIdx: battle.sides.A.activePokeIdx, recharge: battle.sides.A.recharge, currentEntryTurn: battle.sides.A.currentEntryTurn || 0, flinched: battle.sides.A.flinched || false, pp: JSON.parse(JSON.stringify(battle.sides.A.pp || {})), stages: {...battle.sides.A.stages}, protected: battle.sides.A.protected, lastProtectTurn: battle.sides.A.lastProtectTurn, lastProtectAcc: battle.sides.A.lastProtectAcc, statusData: serializeSideStatus(battle.sides.A) },
       B: { roster: [...battle.sides.B.roster], hp: {...battle.sides.B.hp}, activePokeIdx: battle.sides.B.activePokeIdx, recharge: battle.sides.B.recharge, currentEntryTurn: battle.sides.B.currentEntryTurn || 0, flinched: battle.sides.B.flinched || false, pp: JSON.parse(JSON.stringify(battle.sides.B.pp || {})), stages: {...battle.sides.B.stages}, protected: battle.sides.B.protected, lastProtectTurn: battle.sides.B.lastProtectTurn, lastProtectAcc: battle.sides.B.lastProtectAcc, statusData: serializeSideStatus(battle.sides.B) },
@@ -2311,6 +2772,7 @@ function restoreSnapshot(snap){
   battle.rngCounter = snap.rngCounter;
   battle.weather = snap.weather || 'none';
   battle.terrain = snap.terrain || 'none';
+  battle.trickRoom = !!snap.trickRoom;
   battle.sides.A = { roster: [...snap.sides.A.roster], hp: {...snap.sides.A.hp}, activePokeIdx: snap.sides.A.activePokeIdx, recharge: snap.sides.A.recharge, currentEntryTurn: snap.sides.A.currentEntryTurn || 0, flinched: snap.sides.A.flinched || false, pp: JSON.parse(JSON.stringify(snap.sides.A.pp || {})), stages: {...(snap.sides.A.stages||{Atk:0,Def:0,SpA:0,SpD:0,Spe:0})}, protected: snap.sides.A.protected||false, lastProtectTurn: snap.sides.A.lastProtectTurn!==undefined?snap.sides.A.lastProtectTurn:-10, lastProtectAcc: snap.sides.A.lastProtectAcc||101 };
   battle.sides.B = { roster: [...snap.sides.B.roster], hp: {...snap.sides.B.hp}, activePokeIdx: snap.sides.B.activePokeIdx, recharge: snap.sides.B.recharge, currentEntryTurn: snap.sides.B.currentEntryTurn || 0, flinched: snap.sides.B.flinched || false, pp: JSON.parse(JSON.stringify(snap.sides.B.pp || {})), stages: {...(snap.sides.B.stages||{Atk:0,Def:0,SpA:0,SpD:0,Spe:0})}, protected: snap.sides.B.protected||false, lastProtectTurn: snap.sides.B.lastProtectTurn!==undefined?snap.sides.B.lastProtectTurn:-10, lastProtectAcc: snap.sides.B.lastProtectAcc||101 };
   if (snap.sides.A.statusData) restoreSideStatus(battle.sides.A, snap.sides.A.statusData);
@@ -2391,6 +2853,8 @@ function applyEndOfTurnStatusDamage(turnLog){
     if (dmg > 0) {
       s.hp[idx] = Math.max(0, s.hp[idx] - dmg);
       turnLog.actions.push({ side, type: 'status-damage', name: prepared.name, damage: dmg, label, hpAfter: s.hp[idx], hpMax: maxHp, fainted: s.hp[idx] <= 0 });
+      battleCheckHpBerry(side, idx);
+      battleFlushEvents(turnLog);
     }
   }
 }
@@ -2417,8 +2881,15 @@ function resolveBattleTurn(){
     actions.push(bAction);
   }
 
+  battle._evq = [];
   const ordered = determineActionOrder(actions);
   const turnLog = { turn: battle.turn, actions: [] };
+  ordered.forEach(a => {
+    if(a.quickClaw){
+      const p = getSidePrepared(a.side);
+      turnLog.actions.push({ side: a.side, type: 'item', name: p ? p.name : '?', item: 'Quick Claw', text: 'agiu primeiro na faixa de prioridade' });
+    }
+  });
 
   const actionTargets = { A: battle.sides.A.activePokeIdx, B: battle.sides.B.activePokeIdx };
 
@@ -2490,7 +2961,10 @@ function resolveBattleTurn(){
     if(res.weatherChanges && res.weatherChanges.length){
       res.weatherChanges.forEach(ch => turnLog.actions.push({ side: action.side, ...ch }));
     }
+    battleFlushEvents(turnLog);
   }
+
+  battleMetroEndTurn();
 
   battle.sides.A.flinched = false;
   battle.sides.B.flinched = false;
@@ -2528,6 +3002,7 @@ function resolveBattleTurn(){
         if(newIdx !== null){
           aw.B = false;
           turnLog.actions.push({ side: 'B', type: 'auto-switch', toName: battle.sharedPrepared[newIdx].name });
+          battleFlushEvents(turnLog);
         }
       } else if(!infiniteCpu){
         const pick = tryPickCpuReplacement('B');
@@ -2540,9 +3015,11 @@ function resolveBattleTurn(){
           battle.sides.B.lastProtectAcc = 101;
           battle.sides.B.toxicCounter[pick] = 0;
           const weatherCh = applyEntryWeather('B');
-          weatherCh.forEach(ch => turnLog.actions.push({ side: 'B', ...ch }));
           aw.B = false;
           turnLog.actions.push({ side: 'B', type: 'auto-switch', toName: getSidePrepared('B').name });
+          weatherCh.forEach(ch => turnLog.actions.push({ side: 'B', ...ch }));
+          battleOnEntry('B');
+          battleFlushEvents(turnLog);
         }
       }
     }
@@ -2580,10 +3057,13 @@ function confirmReplacement(side, idx){
   s.lastProtectAcc = 101;
   s.toxicCounter[idx] = 0;
   const weatherChanges = applyEntryWeather(side);
+  battle._evq = [];
+  battleOnEntry(side);
   if(battle.awaitingReplacement) battle.awaitingReplacement[side] = false;
   if(battle.pendingReplacement) battle.pendingReplacement[side] = null;
   const logEntry = { turn: battle.turn, actions: [{ side, type: 'auto-switch', toName: getSidePrepared(side).name }] };
   weatherChanges.forEach(ch => logEntry.actions.push({ side, ...ch }));
+  battleFlushEvents(logEntry);
   battle.log.push(logEntry);
 
   const stillAwaiting = battle.awaitingReplacement && (battle.awaitingReplacement.A || battle.awaitingReplacement.B);
@@ -2607,8 +3087,10 @@ function changeStatus(side, idx, newStatus){
   const prepared = battle.sharedPrepared[idx];
   const lastEntry = battle.log[battle.log.length - 1];
   const actionData = { side, type: 'status-change', name: prepared?.name || '?', oldStatus, newStatus };
-  if(lastEntry && lastEntry.turn === battle.turn){ lastEntry.actions.push(actionData); }
-  else { battle.log.push({ turn: battle.turn, actions: [actionData] }); }
+  const berryEv = battleCheckStatusBerry(side, idx);
+  const toLog = berryEv ? [actionData, berryEv] : [actionData];
+  if(lastEntry && lastEntry.turn === battle.turn){ lastEntry.actions.push(...toLog); }
+  else { battle.log.push({ turn: battle.turn, actions: toLog }); }
   pushSnapshot();
   renderBattle();
 }
@@ -2727,7 +3209,7 @@ function initBattle(){
       if(sm.Name in ppA[idx]) continue;
       ppA[idx][sm.Name] = sm.PP || 20;
     }
-    statusA[idx] = currentPokemons[idx]?.status || 'Healthy';
+    statusA[idx] = 'Healthy';
     sleepA[idx] = 0; frozenA[idx] = 0; toxicA[idx] = 0;
   }
   for(const idx of validB){
@@ -2742,7 +3224,7 @@ function initBattle(){
       if(sm.Name in ppB[idx]) continue;
       ppB[idx][sm.Name] = sm.PP || 20;
     }
-    statusB[idx] = currentPokemons[idx]?.status || 'Healthy';
+    statusB[idx] = 'Healthy';
     sleepB[idx] = 0; frozenB[idx] = 0; toxicB[idx] = 0;
   }
 
@@ -2759,10 +3241,11 @@ function initBattle(){
     sharedPrepared: shared,
     weather: 'none',
     terrain: 'none',
+    trickRoom: false,
     healMode: null,
     sides: {
-      A: { roster: validA.slice(), hp: hpA, activePokeIdx: leadA, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppA, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusA, sleepCounter: sleepA, frozenCounter: frozenA, toxicCounter: toxicA },
-      B: { roster: validB.slice(), hp: hpB, activePokeIdx: leadB, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppB, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusB, sleepCounter: sleepB, frozenCounter: frozenB, toxicCounter: toxicB },
+      A: { roster: validA.slice(), hp: hpA, activePokeIdx: leadA, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppA, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusA, sleepCounter: sleepA, frozenCounter: frozenA, toxicCounter: toxicA, itemGone: {}, metro: {}, volatiles: {} },
+      B: { roster: validB.slice(), hp: hpB, activePokeIdx: leadB, recharge: false, currentEntryTurn: 0, flinched: false, pp: ppB, stages: {Atk:0,Def:0,SpA:0,SpD:0,Spe:0}, protected: false, lastProtectTurn: -10, lastProtectAcc: 101, status: statusB, sleepCounter: sleepB, frozenCounter: frozenB, toxicCounter: toxicB, itemGone: {}, metro: {}, volatiles: {} },
     },
     turn: 1, log: [], finished: false, winner: null,
     pendingAction: { A: null, B: null },
@@ -2778,6 +3261,9 @@ function initBattle(){
   if(speedA > speedB){ applyEntryWeather('A'); applyEntryWeather('B'); }
   else if(speedB > speedA){ applyEntryWeather('B'); applyEntryWeather('A'); }
   else { if(battleRandom() < 0.5){ applyEntryWeather('A'); applyEntryWeather('B'); } else { applyEntryWeather('B'); applyEntryWeather('A'); } }
+  battle._evq = [];
+  battleCheckSeeds();
+  if(battle._evq.length){ battle.log.push({ turn: battle.turn, actions: battle._evq.slice() }); battle._evq = []; }
   resetPendingActions();
   pushSnapshot();
   renderBattle();
@@ -2820,6 +3306,7 @@ function battleLogHtml(){
       if(a.type === 'status-change') return `<div class="action-line">${a.side === 'A' ? 'Você' : 'Oponente'} mudou status de <b>${a.name}</b> (${a.oldStatus} → ${a.newStatus})</div>`;
       if(a.type === 'heal') return `<div class="action-line">${a.side === 'A' ? 'Você' : 'Oponente'} usou <b>${a.healType}</b> em <b>${a.name}</b> (${a.hpAfter}/${a.hpMax})</div>`;
       if(a.type === 'weather-change') return `<div class="action-line"><b>${a.name}</b> mudou o clima para <b>${weatherLabel(a.weather)}</b>!</div>`;
+      if(a.type === 'item') return `<div class="action-line">🎒 <b>${a.name}</b>: <b>${a.item}</b> — ${a.text}</div>`;
       if(a.type === 'terrain-change') return `<div class="action-line"><b>${a.name}</b> mudou o terreno para <b>${terrainLabel(a.terrain)}</b>!</div>`;
       const pctLost = a.defenderMax > 0 ? Math.round((a.damage / a.defenderMax) * 100) : 0;
       const dmgText = battleShowDamageAsPercent ? `${pctLost}%` : `${a.damage} dano`;
@@ -2828,7 +3315,7 @@ function battleLogHtml(){
       const faint = a.fainted ? ` ${a.defenderName} foi nocauteado!` : '';
       const rechargeTag = a.causesRecharge ? ' 🔋' : '';
       const critStr = a.isCrit ? ' CRIT!' : '';
-      const focusSashStr = a.focusSashConsumed ? ` ${a.defenderName} sobreviveu com Focus Sash!` : '';
+      const focusSashStr = (a.focusSashConsumed ? ` ${a.defenderName} sobreviveu com Focus Sash!` : '') + (a.knockedOffItem ? ` ${a.defenderName} perdeu ${a.knockedOffItem}!` : '');
       const thawStr = a.thawedDefender ? ` ${a.defenderName} descongelou!` : '';
       let drainStr = '';
       if(a.drainHeal && a.drainHeal > 0){
@@ -2849,21 +3336,22 @@ function battlePreviewForAction(side, action){
   const active = getSidePrepared(side);
   const opp = getSidePrepared(side === 'A' ? 'B' : 'A');
   const oppSide = side === 'A' ? 'B' : 'A';
-  const d = action.move.detail;
-  const eff = calcTypeEffectiveness(d.moveType, opp.type1, opp.type2);
-  const effL = eff === 0 ? '×0' : eff === 0.25 ? '×0,25' : eff === 0.5 ? '×0,5' : eff === 1 ? '×1' : eff === 2 ? '×2' : eff === 4 ? '×4' : '×1';
   let overrideBP = undefined;
   if(normKey(baseMoveNameFromKey(action.move.moveKey)) === 'last respects'){
     overrideBP = getLastRespectsBP(side);
   }
   const myStatus = getStatusOf(side, battle.sides[side].activePokeIdx);
-  const r = estimateDamageRange(active, opp, action.move, battle.sides[side].stages, battle.sides[oppSide].stages, overrideBP, myStatus);
+  const extra = { atkSide: side, defSide: oppSide };
+  const r = estimateDamageRange(active, opp, action.move, battle.sides[side].stages, battle.sides[oppSide].stages, overrideBP, myStatus, extra);
+  const effRt = computeBattleDamage(active, opp, action.move, 1, false, battle.sides[side].stages, battle.sides[oppSide].stages, overrideBP, myStatus, extra);
+  const eff = effRt.typeEff;
+  const effL = eff === 0 ? '×0' : eff === 0.25 ? '×0,25' : eff === 0.5 ? '×0,5' : eff === 1 ? '×1' : eff === 2 ? '×2' : eff === 4 ? '×4' : '×1';
   const pmin = opp.hpMax > 0 ? Math.floor((r.min / opp.hpMax) * 100) : 0;
   const pmax = opp.hpMax > 0 ? Math.floor((r.max / opp.hpMax) * 100) : 0;
   const rollsOpen = openPreviewRolls.has(side);
   const rolls16 = [];
   for(let i = 0; i < 16; i++){
-    rolls16.push(computeBattleDamage(active, opp, action.move, ROLL_MULTS[i], false, battle.sides[side].stages, battle.sides[oppSide].stages, overrideBP, myStatus).damage);
+    rolls16.push(computeBattleDamage(active, opp, action.move, ROLL_MULTS[i], false, battle.sides[side].stages, battle.sides[oppSide].stages, overrideBP, myStatus, extra).damage);
   }
   const rollsHtml = `<div class="preview-rolls-panel${rollsOpen ? ' open' : ''}">
     <div class="preview-rolls-title">16 Rolls vs ${opp.name}</div>
@@ -2888,6 +3376,40 @@ function terrainLabel(t){
   return labels[t] || t;
 }
 
+// Painel de stats da batalha: verde = acima do stat limpo, vermelho = abaixo.
+// Conta estágios E modificadores passivos (Huge Power, Choice, Assault Vest, Eviolite, clima...).
+function battleStatsPanelHtml(side, full){
+  const s = battle.sides[side];
+  const idx = s.activePokeIdx;
+  const p = battle.sharedPrepared[idx];
+  const item = battleItemOf(side, idx);
+  const fmtMult = (m) => String(Math.round(m * 100) / 100).replace('.', ',');
+  const colorOf = (cmp) => cmp > 0 ? 'var(--mint)' : cmp < 0 ? 'var(--coral)' : 'var(--text)';
+  const statKeys = full ? ['Atk','Def','SpA','SpD','Spe'] : ['Atk','SpA','Spe'];
+  const rows = statKeys.map(k => {
+    const r = battleSideStat(side, idx, k);
+    const col = colorOf(r.final - r.clean);
+    const stageTxt = r.stage !== 0 ? ` <span style="color:${colorOf(r.stage)};">(${r.stage > 0 ? '+' : ''}${r.stage})</span>` : '';
+    const modsTxt = r.mods.length ? ` <span style="font-size:10px;">· ${r.mods.map(m => `<span style="color:${colorOf(m.mult - 1)};">${m.name} ×${fmtMult(m.mult)}</span>`).join(' · ')}</span>` : '';
+    return `<div>${BATTLE_STAT_LABEL[k]}: <b style="color:${col};">${r.final}</b> <span style="font-size:10px;">(base ${r.clean})</span>${stageTxt}${modsTxt}</div>`;
+  });
+  const crit = battleCritStage(p, item);
+  const critPct = (CRIT_CHANCE_BY_STAGE[crit.stage] * 100).toFixed(crit.stage === 0 ? 2 : 1).replace('.', ',');
+  rows.push(`<div>Crítico: <b style="color:${colorOf(crit.stage)};">${crit.stage > 0 ? '+' + crit.stage : '0'}</b> (${critPct}%)${crit.parts.length ? ` <span style="font-size:10px;color:var(--mint);">· ${crit.parts.join(' · ')}</span>` : ''}</div>`);
+  const accMods = battleAccuracyMods(p, item);
+  if(accMods.length){
+    const am = accMods.reduce((a, m) => a * m.mult, 1);
+    rows.push(`<div>Precisão: <b style="color:var(--mint);">×${fmtMult(am)}</b> <span style="font-size:10px;color:var(--mint);">· ${accMods.map(m => m.name).join(' · ')}</span></div>`);
+  }
+  if(normKey(item) === 'metronome'){
+    const m = s.metro || {};
+    const n = (m.lastMove && m.lastOk) ? Math.min(5, (m.num || 0) + 1) : 0;
+    const mult = METRONOME_ITEM_MODS[n] / 4096;
+    rows.push(`<div>Metronome: <b style="color:${colorOf(n)};">×${fmtMult(mult)}</b>${m.lastMove ? ` <span style="font-size:10px;">· se repetir ${m.lastMove}</span>` : ''}</div>`);
+  }
+  return rows.join('');
+}
+
 function battleSideCardHtml(side){
   const s = battle.sides[side];
   const active = getSidePrepared(side);
@@ -2906,14 +3428,12 @@ function battleSideCardHtml(side){
   const availableStatuses = getAvailableStatusesFor(currentTypes);
   const myEffSpeed = getEffectiveSpeed(side, s.activePokeIdx);
 
-  let resFisica, resEspecial;
-  if(battleResCurrentHP){
-    resFisica = (Math.max(0, hp - 2) * active.defFinal) / 100;
-    resEspecial = (Math.max(0, hp - 2) * active.spdFinal) / 100;
-  } else {
-    resFisica = active.resFisica;
-    resEspecial = active.resEspecial;
-  }
+  // RES usa Def/SpD efetivos da batalha (estágios + Eviolite/Assault Vest/habilidades/clima).
+  const effDef = battleSideStat(side, s.activePokeIdx, 'Def').final;
+  const effSpD = battleSideStat(side, s.activePokeIdx, 'SpD').final;
+  const hpForRes = battleResCurrentHP ? hp : active.hpMax;
+  const resFisica = calcRes(hpForRes, effDef);
+  const resEspecial = calcRes(hpForRes, effSpD);
 
   let oppRosterHtml = '';
   if(side === 'B'){
@@ -2927,9 +3447,9 @@ function battleSideCardHtml(side){
         const isActive = i === s.activePokeIdx;
         const isDead = h <= 0;
         const movesStr = p.moveResults.map(m => m.moveName).join(', ');
-        const statsStr = `Atk ${p.atkFinalClean} · SpA ${p.spaFinalClean} · Def ${p.defFinal} · SpD ${p.spdFinal} · Spe ${p.speFinal}`;
+        const statsStr = ['Atk','SpA','Def','SpD','Spe'].map(k => `${k} ${battleSideStat(side, i, k).final}`).join(' · ');
         const statusStr = s.status && s.status[i] ? ` · Status: ${s.status[i]}` : '';
-        const titleAttr = `${p.name} ${h}/${p.hpMax} (${pct}%)\nAbility: ${p.ability||'—'} · Item: ${p.item||'—'}${statusStr}\nMoves: ${movesStr}\nStats: ${statsStr}`;
+        const titleAttr = `${p.name} ${h}/${p.hpMax} (${pct}%)\nAbility: ${p.ability||'—'} · Item: ${battleItemOf(side, i) || (p.item ? p.item + ' (usado)' : '—')}${statusStr}\nMoves: ${movesStr}\nStats: ${statsStr}`;
         return `<div class="opp-roster-item${isActive?' active':''}${isDead?' dead':''}" title="${titleAttr.replace(/"/g,'&quot;')}">
           <span>${p.name}${isActive?' ◀':''}</span>
           <span>${h}/${p.hpMax} (${pct}%)</span>
@@ -2965,7 +3485,7 @@ function battleSideCardHtml(side){
       if(normKey(baseMoveNameFromKey(m.moveKey)) === 'last respects'){
         overrideBP = getLastRespectsBP(side);
       }
-      const r = estimateDamageRange(active, playerActive, m, battle.sides[side].stages, battle.sides['A'].stages, overrideBP, attackerStatus);
+      const r = estimateDamageRange(active, playerActive, m, battle.sides[side].stages, battle.sides['A'].stages, overrideBP, attackerStatus, { atkSide: side, defSide: 'A' });
       const ratioMax = playerActive.hpMax > 0 ? (r.max / playerActive.hpMax) * 100 : 0;
       const ratioMin = playerActive.hpMax > 0 ? (r.min / playerActive.hpMax) * 100 : 0;
       // Cor baseada no HP RESTANTE: quanto menos HP sobrar, mais vermelho
@@ -2973,8 +3493,9 @@ function battleSideCardHtml(side){
       const hpRemainMinPct = playerActive.hpMax > 0 ? Math.max(0, ((playerCurHP - r.min) / playerActive.hpMax) * 100) : 0;
       const colMax = gradientDamageColor(100 - hpRemainMaxPct);
       const colMin = gradientDamageColor(100 - hpRemainMinPct);
-      const pdPlus = battleUsePDR ? m.dr.plus.total : m.pd.plus;
-      const pdMinus = battleUsePDR ? m.dr.minus.total : m.pd.minus;
+      const bpd = battleMovePD(side, m);
+      const pdPlus = battleUsePDR ? bpd.drPlus : bpd.pdPlus;
+      const pdMinus = battleUsePDR ? bpd.drMinus : bpd.pdMinus;
       const ppKey = baseMoveNameFromKey(m.moveKey);
       const ppInfo = findMoveInfo(ppKey);
       const ppMax = ppInfo ? (ppInfo.PP ?? 20) : 20;
@@ -3009,11 +3530,13 @@ function battleSideCardHtml(side){
       const ppMax = info ? (info.PP ?? 20) : 20;
       const ppCur = battlePPEnabled ? (ppPool[ppKey] !== undefined ? ppPool[ppKey] : ppMax) : ppMax;
       const noPP = battlePPEnabled && ppCur <= 0;
-      const acc = info ? (info.Accuracy ?? 100) : 100;
+      const accBase = info ? (info.Accuracy ?? 100) : 100;
+      const acc = accBase < 101 ? Math.min(100, Math.floor(battleAccuracyFor(side, s.activePokeIdx, accBase))) : accBase;
       let subParts = [];
       if(battleShowEstimate){
-        const dPlus = battleUsePDR ? m.dr.plus.total : m.pd.plus;
-        const dMinus = battleUsePDR ? m.dr.minus.total : m.pd.minus;
+        const bpd = battleMovePD(side, m);
+        const dPlus = battleUsePDR ? bpd.drPlus : bpd.pdPlus;
+        const dMinus = battleUsePDR ? bpd.drMinus : bpd.pdMinus;
         subParts.push(`PD+ ${fmt2(dPlus)} · PD- ${fmt2(dMinus)}`);
       }
       if(battlePPEnabled) subParts.push(`PP ${ppCur}/${ppMax}`);
@@ -3034,7 +3557,7 @@ function battleSideCardHtml(side){
       const noPP = battlePPEnabled && ppCur <= 0;
       const subParts = [];
       if(battlePPEnabled) subParts.push(`PP ${ppCur}/${ppMax}`);
-      if(sm.Accuracy < 101) subParts.push(`Acc ${sm.Accuracy}%`);
+      if(sm.Accuracy < 101) subParts.push(`Acc ${Math.min(100, Math.floor(battleAccuracyFor(side, s.activePokeIdx, sm.Accuracy)))}%`);
       const sub = subParts.join(' · ');
       const btnStyle = noPP ? 'style="opacity:.4;cursor:not-allowed;" disabled' : '';
       const ppColor = noPP ? 'color:var(--coral)' : '';
@@ -3121,11 +3644,7 @@ function battleSideCardHtml(side){
     </div>`;
   }
 
-  const statsBody = battleShowPDRes
-    ? `Atk: <b style="color:var(--text);">${active.atkFinalClean}</b> · SpA: <b style="color:var(--text);">${active.spaFinalClean}</b> · Spe: <b style="color:var(--text);">${active.speFinal}</b><br>
-       Def: <b style="color:var(--text);">${active.defFinal}</b> · SpD: <b style="color:var(--text);">${active.spdFinal}</b><br>
-       Stages: Atk ${s.stages.Atk >= 0 ? '+' : ''}${s.stages.Atk} · Def ${s.stages.Def >= 0 ? '+' : ''}${s.stages.Def} · SpA ${s.stages.SpA >= 0 ? '+' : ''}${s.stages.SpA} · SpD ${s.stages.SpD >= 0 ? '+' : ''}${s.stages.SpD}`
-    : `Atk: <b style="color:var(--text);">${active.atkFinalClean}</b> · SpA: <b style="color:var(--text);">${active.spaFinalClean}</b> · Spe: <b style="color:var(--text);">${active.speFinal}</b>`;
+  const statsBody = battleStatsPanelHtml(side, battleShowPDRes);
   const statsExpandableHtml = `<div class="battle-stats-toggle">
     <button type="button" data-toggle-stats="${side}">📊 Stats ${statsOpen ? '▾' : '▸'}</button>
   </div>
@@ -3141,7 +3660,7 @@ function battleSideCardHtml(side){
     : '';
 
   const abilityItemHtml = `<div class="battle-meta-info">
-    <span style="color:var(--mint);">⚡</span> ${active.ability || '—'} &nbsp;·&nbsp; <span style="color:var(--amber);">🎒</span> ${active.item || '—'}
+    <span style="color:var(--mint);">⚡</span> ${active.ability || '—'} &nbsp;·&nbsp; <span style="color:var(--amber);">🎒</span> ${battleItemOf(side, s.activePokeIdx) || (active.item ? `<s style="opacity:.6;">${active.item}</s>` : '—')}
   </div>`;
 
   const oppSide = side === 'A' ? 'B' : 'A';
@@ -3555,7 +4074,7 @@ function spawnInfiniteCpuPokemon(){
     const ppKey = sm.Name;
     if(!(ppKey in battle.sides.B.pp[newIdx])) battle.sides.B.pp[newIdx][ppKey] = sm.PP || 20;
   }
-  battle.sides.B.status[newIdx] = newPoke.status || 'Healthy';
+  battle.sides.B.status[newIdx] = 'Healthy';
   battle.sides.B.sleepCounter[newIdx] = 0;
   battle.sides.B.frozenCounter[newIdx] = 0;
   battle.sides.B.toxicCounter[newIdx] = 0;
@@ -3566,7 +4085,9 @@ function spawnInfiniteCpuPokemon(){
   battle.sides.B.protected = false;
   battle.sides.B.lastProtectTurn = -10;
   battle.sides.B.lastProtectAcc = 101;
+  if(battle.sides.B.itemGone) delete battle.sides.B.itemGone[newIdx];
   applyEntryWeather('B');
+  battleOnEntry('B');
   return newIdx;
 }
 
