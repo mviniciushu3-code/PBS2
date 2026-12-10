@@ -2,6 +2,59 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 130
+Mudanças em relação à Beta 129
+########################################################################
+
+Só visual (sprites dos itens). Nenhuma mecânica mudou.
+
+========================================================================
+1. MAIS SPRITES DE ITENS: 117 → 214
+========================================================================
+  - Os 61 itens adicionados depois da M-A:
+      * 35 de segurar: Air Balloon, Big Root, Binding Band, Damp Rock,
+        Eject Button, Electric Seed, Expert Belt, Grassy Seed, Heat
+        Rock, Icy Rock, Iron Ball, Leek, Life Orb, Light Clay,
+        Metronome, Misty Seed, Muscle Band, Normal Gem, Psychic Seed,
+        Red Card, Rocky Helmet, Shed Shell, Smooth Rock, Terrain
+        Extender, Wide Lens, Wise Glasses, Zoom Lens, Assault Vest,
+        Choice Band, Choice Specs, Flame Orb, Mirror Herb, Toxic Orb,
+        Weakness Policy, Adrenaline Orb;
+      * 26 Mega Stones: Absolite Z, Garchompite Z, Lucarionite Z,
+        Heatranite, Salamencite, Golisopite, Baxcalibrite, Sceptilite,
+        Blazikenite, Swampertite, Mawilite, Metagrossite, Staraptite,
+        Scolipite, Scraftinite, Eelektrossite, Pyroarite, Malamarite,
+        Barbaracite, Dragalgite, Falinksite, Raichunite X, Raichunite
+        Y, Latiasite, Latiosite, Tatsugirinite.
+    Leek usa o arquivo stick.png (nome antigo no PokeAPI).
+  - Mais 36 itens que já existiam no código e não estavam nas listas
+    (sprite encontrado no PokeAPI pelo mesmo padrão de nome): Ability
+    Shield, Absorb Bulb, Black Sludge, Blue Orb, Booster Energy, Cell
+    Battery, Clear Amulet, Covert Cloak, Darkranite, Destiny Knot,
+    Diancite, Eviolite, Float Stone, Full Incense, Grip Claw, Griseous
+    Orb, Heavy-Duty Boots, Lagging Tail, Lansat Berry, Lax Incense,
+    Luminous Moss, Magearnite, Mewtwonite X, Mewtwonite Y, Power Herb,
+    Razor Claw, Razor Fang, Red Orb, Ring Target, Rusted Shield,
+    Rusted Sword, Safety Goggles, Throat Spray, Utility Umbrella,
+    Zeraorite, Zygardite.
+  - Great Ball e Ultra Ball NÃO entraram: no código elas são só a Poké
+    Ball do Pokémon, não item de segurar.
+  - Sticky Barb: não existe no código (nem na lista de itens, nem na
+    mecânica), então não entrou.
+  - Os sprites maiores (160×160 e 64×64) foram reduzidos para 30×30.
+
+========================================================================
+2. LOG
+========================================================================
+  - O sprite aparece antes do nome de todos esses itens no log, MENOS o
+    Metronome: o mesmo nome é de um GOLPE ("usou Metronome") e o item
+    Metronome não escreve nada no log. No card e na Calculadora o
+    Metronome mostra o sprite normalmente.
+  - "Magnet" continua sem sprite quando faz parte de Magnet Rise /
+    Magnet Bomb / Magnet Pull (conferido na lista de golpes e
+    habilidades do Showdown: são os únicos casos).
+
+########################################################################
 CALCULADORA PD — BETA 129
 Mudanças em relação à Beta 128
 ########################################################################
