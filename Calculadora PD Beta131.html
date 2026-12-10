@@ -579,6 +579,10 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
     width: 100%;
   }
   .hs-user-weight, .hs-target-weight{ text-align: center; }
+  .vbp-row{ display:flex; flex-wrap:wrap; gap:8px 10px; align-items:flex-end; margin-bottom:12px; }   /* Beta 131: Stored Power / Gyro Ball / Electro Ball */
+  .vbp-row .control{ flex:0 0 auto; margin:0; }
+  .vbp-row .control select, .vbp-row .control input{ width:100% !important; box-sizing:border-box; }
+  .vbp-row .sb-bp-input, .vbp-row .sb-uspe-input, .vbp-row .sb-tspe-input{ text-align:center; }
   .team-header{ font-family: var(--font-display); font-size: 13px; font-weight:700; color: var(--mint); padding: 14px 0 6px; margin-top: 10px; border-top: 1px dashed var(--line); text-transform: uppercase; letter-spacing: .08em; }
   .team-header:first-child{ border-top: none; margin-top: 0; padding-top: 0; }
   .tab-bar{ display:flex; margin-top:16px; border-bottom:1px solid var(--line); }
@@ -683,7 +687,18 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .item-spr.log{ margin:-8px -2px -7px -4px; }
   .item-spr.meta{ margin:-8px 0 -8px -4px; }
   .item-spr-done{ white-space:nowrap; }
-  .item-spr.off{ opacity:.45; filter:grayscale(1); }
+  .item-ico{ position:relative; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; cursor:help; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; line-height:1; }
+  .item-ico .item-spr{ margin:0; }
+  .item-ico.off .item-spr{ filter:grayscale(1); opacity:.5; }
+  .item-ico .item-ban{ position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%,-50%); color:var(--coral); pointer-events:none; filter:drop-shadow(0 0 1px rgba(0,0,0,.7)); }
+  .item-ico.item-ico-txt{ line-height:1.5; }
+  .item-ico.item-ico-txt.off{ text-decoration:line-through; opacity:.6; }
+  .item-ico select.item-sel-overlay{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; padding:0; border:0; font-size:16px; }
+  .item-ico.log .item-spr{ margin:-8px -2px -7px -4px; }
+  .item-ico.log .item-ban{ width:20px; height:20px; }
+  .item-tip-pop{ position:absolute; z-index:9999; display:none; background:var(--panel-2, #22262e); color:var(--text, #eee); border:1px solid var(--line, #444); border-radius:6px; padding:3px 8px; font-family:var(--font-mono); font-size:11px; white-space:nowrap; pointer-events:none; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  body.item-spr-mono .item-spr{ filter:grayscale(1) contrast(1.05); }
+  body.item-spr-mono .item-ico.off .item-spr{ filter:grayscale(1); opacity:.4; }
   .item-input-wrap{ display:flex; align-items:center; gap:4px; }
   .item-input-wrap .item-input{ flex:1; min-width:0; }
   .item-input-wrap .item-spr{ margin:-4px 0; }
@@ -1197,7 +1212,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 130; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 131; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1844,6 +1859,16 @@ const FOUL_PLAY_MOVES = new Set(["Foul Play"].map(normKey));
 //  Light Screen (não Reflect), Mirror Coat (não Counter), não ativam Toxic Debris (só Physical). Fur Coat / stages de Def / Protosynthesis-Def valem.
 const PSY_DEF_MOVES = new Set(["Psyshock", "Psystrike", "Secret Sword"].map(normKey));
 const HEAVY_SLAM_MOVES = new Set(["Heavy Slam","Heat Crash"].map(normKey));
+// Beta 131: Stored Power / Power Trip (20 + 20 por estágio AUMENTADO: Atk, Def, SpA, SpD, Spe, Acc e Eva; máx. 860) ·
+//  Gyro Ball / Electro Ball (BP pela Speed do usuário e do alvo, com todos os modificadores — Showdown basePowerCallback, Gen 6+)
+const STORED_POWER_MOVES = new Set(["Stored Power","Power Trip"].map(normKey));
+const SPEED_BALL_MOVES = new Set(["Gyro Ball","Electro Ball"].map(normKey));
+const ELECTRO_BALL_BP_OPTIONS = [40, 60, 80, 120, 150];
+function storedPowerBP(stages){ return Math.min(860, 20 + 20 * Math.max(0, Math.min(42, stages | 0))); }
+function storedPowerStagesOf(stg){ return ['Atk','Def','SpA','SpD','Spe','Acc','Eva'].reduce((a, k) => a + Math.max(0, (stg && stg[k]) || 0), 0); }
+function gyroBallBP(speUser, speTarget){ const u = Math.floor(Number(speUser) || 0), tg = Math.floor(Number(speTarget) || 0); if(u <= 0) return 1; return Math.min(150, Math.floor(25 * tg / u) + 1); }
+function electroBallBP(speUser, speTarget){ const u = Number(speUser) || 0, tg = Number(speTarget) || 0; if(tg <= 0) return 40; const r = Math.floor(u / tg); return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40; }
+let varBPState = {};   // Beta 131: Stored Power / Power Trip ({ stages }) e Gyro Ball / Electro Ball ({ bp, uSpe, tSpe, tName }) — por golpe (wsKey)
 const FLING_MOVES = new Set(["Fling"].map(normKey));
 const RECHARGE_MOVES = new Set(['hyper beam','giga impact','blast burn','hydro cannon','frenzy plant','rock wrecker','roar of time','prismatic laser','eternabeam','meteor assault'].map(normKey));
 const SUCKER_PUNCH_MOVES = new Set(['sucker punch','thunderclap'].map(normKey));
@@ -2785,10 +2810,49 @@ const ITEM_SPRITES = {
 };
 function itemSpriteSrc(nome){ if(!nome) return null; return ITEM_SPRITES[normKey(nome)] || null; }   // data URL ou null (sem sprite)
 function itemSpriteImg(nome, cls){ const s = itemSpriteSrc(nome); return s ? `<img class="item-spr${cls ? ' ' + cls : ''}" src="${s}" alt="" aria-hidden="true" draggable="false">` : ''; }
+// Beta 131: símbolo de PROIBIDO (círculo com faixa diagonal) por cima do sprite do item que NÃO faz efeito
+const ITEM_BAN_SVG = '<svg class="item-ban" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5.2 5.2L18.8 18.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+function itemTipEsc(s){ return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+// Ícone do item (batalha): só o sprite; segurar / clicar mostra o nome. Item sem efeito: cinza + símbolo de proibido.
+//  Item sem sprite: mostra o nome (riscado se estiver sem efeito). extra = HTML que vai dentro (ex.: o <select> do modo Arceus).
+function itemIconHtml(nome, offReason, extra){
+  if(!nome) return extra ? `<span class="item-ico item-ico-txt">—${extra}</span>` : '—';
+  const tip = itemTipEsc(nome + (offReason ? ' — sem efeito (' + offReason + ')' : '')), src = itemSpriteSrc(nome);
+  if(!src) return `<span class="item-ico item-ico-txt${offReason ? ' off' : ''}" data-item-tip="${tip}" title="${tip}" tabindex="0">${itemTipEsc(nome)}${extra || ''}</span>`;
+  return `<span class="item-ico${offReason ? ' off' : ''}" data-item-tip="${tip}" title="${tip}" aria-label="${tip}" role="img" tabindex="0"><img class="item-spr" src="${src}" alt="" draggable="false">${offReason ? ITEM_BAN_SVG : ''}${extra || ''}</span>`;
+}
+// Motivo de o item segurado NÃO fazer efeito agora (ou ''): Klutz / Embargo, Magic Room, Unnerve (berries), Gravity (Air Balloon)
+function itemOffReason(side, idx, p, nome){
+  if(!battle || !battle.sides || !p) return '';
+  const k = normKey(nome || '');
+  if(!k) return '';
+  if(p.itemNeg) return p.itemNeg;
+  if(p.magicRoom || (magicRoomOn() && fieldSideOf(idx))) return 'Magic Room';
+  if(/ berry$/.test(k) && side && unnerveBlocks(side)) return 'Unnerve';
+  if(k === 'air balloon' && gravityOn()) return 'Gravity';
+  return '';
+}
+// Segurar / clicar no ícone do item mostra o nome (balão)
+(function itemTipInit(){
+  let tipEl = null, hideT = null, holdT = null;
+  const show = el => { const txt = el.getAttribute('data-item-tip'); if(!txt) return;
+    if(!tipEl){ tipEl = document.createElement('div'); tipEl.className = 'item-tip-pop'; document.body.appendChild(tipEl); }
+    tipEl.textContent = txt.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&'); tipEl.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2 + window.scrollX, y = r.top - h - 6 + window.scrollY;
+    x = Math.max(window.scrollX + 4, Math.min(x, window.scrollX + document.documentElement.clientWidth - w - 4)); if(r.top - h - 6 < 0) y = r.bottom + 6 + window.scrollY;
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+    clearTimeout(hideT); hideT = setTimeout(() => { if(tipEl) tipEl.style.display = 'none'; }, 2500); };
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-item-tip]'); if(el && !e.target.closest('select')) show(el); else if(tipEl && !e.target.closest('.item-tip-pop')) tipEl.style.display = 'none'; }, true);
+  document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-item-tip]'); clearTimeout(holdT); if(el) holdT = setTimeout(() => show(el), 380); }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(holdT), true));
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('[data-item-tip]')) e.preventDefault(); }, true);
+})();
 // Log: coloca o sprite antes do nome do item nos textos do log (só nos nós de texto; item sem sprite fica só com o nome)
 //  Metronome fica de fora do log: o nome também é de GOLPE ("usou Metronome") e o item Metronome não escreve nada no log.
 const ITEM_SPRITE_RE = (() => { const ks = Object.keys(ITEM_SPRITES).filter(k => k !== 'metronome').sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp('(^|[^A-Za-z0-9\'-])(' + ks.join('|') + ')(?![A-Za-z0-9\'-])(?! (?:Rise|Bomb|Pull))', 'gi'); })();
+const ITEM_LOG_OFF_RE = /(Klutz|Embargo|Magic Room|Unnerve|Gravity)[^.!]*(?:sem efeito|não faz|não fazem|não pode|não pôde|nervosa)|(?:sem efeito|não faz efeito|não pode usar|não pôde)[^.!]*\((Klutz|Embargo|Magic Room|Unnerve|Gravity)\)/i;
 function itemSpritesInLog(root){
   if(!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
@@ -2799,8 +2863,11 @@ function itemSpritesInLog(root){
       const st = m.index + m[1].length, src = itemSpriteSrc(m[2]); if(!src) continue;
       frag.appendChild(document.createTextNode(s.slice(last, st)));
       const sp = document.createElement('span'); sp.className = 'item-spr-done';
-      const im = document.createElement('img'); im.className = 'item-spr log'; im.src = src; im.alt = ''; im.setAttribute('aria-hidden', 'true');
-      sp.appendChild(im); sp.appendChild(document.createTextNode(m[2])); frag.appendChild(sp); last = st + m[2].length;
+      // Beta 131: mesma sinalização do card — na linha que diz que o item não fez efeito (Klutz, Embargo, Magic Room, Unnerve, Gravity), cinza + proibido
+      const ln = (n.parentElement && (n.parentElement.closest('.action-line, div') || n.parentElement).textContent) || s;
+      const offM = ITEM_LOG_OFF_RE.exec(ln);
+      sp.innerHTML = itemIconHtml(m[2], offM ? (offM[1] || offM[2]) : '').replace('class="item-ico', 'class="item-ico log');
+      sp.appendChild(document.createTextNode(m[2])); frag.appendChild(sp); last = st + m[2].length;
     }
     frag.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(frag, n);
   });
@@ -3151,7 +3218,8 @@ function calcularTime(pokemons, opts){
       const isHeavySlamMove = HEAVY_SLAM_MOVES.has(normKey(moveName));
       const isFlingMove = FLING_MOVES.has(normKey(moveName));
       const isRisingVoltageMove = normKey(moveName) === normKey('Rising Voltage');
-      const isPseudoStatus = (moveInfo.Category === 'Status' || moveInfo.BasePower === 0) && !isWeightBasedMove && !isHPScalingMove && !isHardPressMove && !isRageFistMove && !isFoulPlayMove && !isHeavySlamMove && !isFlingMove;
+      const isStoredPowerMove = STORED_POWER_MOVES.has(normKey(moveName)), isSpeedBallMove = SPEED_BALL_MOVES.has(normKey(moveName));   // Beta 131
+      const isPseudoStatus = (moveInfo.Category === 'Status' || moveInfo.BasePower === 0) && !isStoredPowerMove && !isSpeedBallMove && !isWeightBasedMove && !isHPScalingMove && !isHardPressMove && !isRageFistMove && !isFoulPlayMove && !isHeavySlamMove && !isFlingMove;
       if(isPseudoStatus){ moveResults.push({moveName, status:'Golpe de status — sem PD.'}); return; }
 
       const nomeKey = normKey(moveName);
@@ -3233,7 +3301,24 @@ function calcularTime(pokemons, opts){
       let hsUserW = 0;
       let hsTargetW = 0;
 
-      if(isLastRespectsMove){ basePowerEfetivo = 50 + fallenValor*50; }
+      let spStages = 0, spHerd = 0, speedBallInfo = null;
+      if(isStoredPowerMove){
+        // Herda os estágios POSITIVOS da Calculadora (Atk/SpA do golpe, Def, SpD); a barra de estágios manda no BP (+20 por estágio)
+        const _vs = varBPState[wsKey] || {}, _atkStg = stageState[wsKey] !== undefined ? stageState[wsKey] : pokemonStageResolved;
+        spHerd = Math.min(42, Math.max(0, _atkStg) + Math.max(0, stageDefResolved || 0) + Math.max(0, stageSpDResolved || 0));
+        spStages = _vs.stages !== undefined ? _vs.stages : spHerd;
+        basePowerEfetivo = storedPowerBP(spStages);
+      }
+      else if(isSpeedBallMove){
+        const _vs = varBPState[wsKey] || {}, _gyro = normKey(moveName) === 'gyro ball';
+        const _tDex = _vs.tName ? DEX[normKey(_vs.tName)] : null;
+        const _uSpe = _vs.uSpe !== undefined ? _vs.uSpe : speFinal;
+        const _tSpe = _vs.tSpe !== undefined ? _vs.tSpe : (_tDex ? calcAtkFinal(Number(_tDex.Spe) || 0, 0, 'Serious', 'Spe', []) : 100);
+        const _auto = _gyro ? gyroBallBP(_uSpe, _tSpe) : electroBallBP(_uSpe, _tSpe);
+        basePowerEfetivo = _vs.bp !== undefined ? _vs.bp : _auto;
+        speedBallInfo = { gyro: _gyro, uSpe: _uSpe, tSpe: _tSpe, tName: _vs.tName || '', auto: _auto, manual: _vs.bp !== undefined };
+      }
+      else if(isLastRespectsMove){ basePowerEfetivo = 50 + fallenValor*50; }
       else if(isRageFistMove){ basePowerEfetivo = Math.min(350, 50 + rageHits*50); }
       else if(moveNameKey === normKey('Triple Kick') || moveNameKey === normKey('Triple Axel')){
         const tabela = moveNameKey === normKey('Triple Kick') ? TRIPLE_KICK_HITS_BP : TRIPLE_AXEL_HITS_BP;
@@ -3278,6 +3363,7 @@ function calcularTime(pokemons, opts){
       else if(isHPScalingMove || isHardPressMove) moveNameExibido = `${moveName} (${basePowerEfetivo} BP)`;
       else if(isHeavySlamMove) moveNameExibido = `${moveName} (${basePowerEfetivo} BP)`;
       else if(isFlingMove) moveNameExibido = `Fling (${basePowerEfetivo} BP)`;
+      else if(isStoredPowerMove || isSpeedBallMove) moveNameExibido = `${moveName} (${basePowerEfetivo} BP)`;   // Beta 131
       else if(isRisingVoltageMove) moveNameExibido = (varianteInfo === 'grounded') ? 'Rising Voltage (Alvo Grounded)' : 'Rising Voltage (Alvo Não-Grounded)';
 
       const gutsAtivo = abilityDano === 'Guts' && statusAtual !== 'Healthy';
@@ -3448,6 +3534,7 @@ function calcularTime(pokemons, opts){
       let targetNameForEff = '';
       if(isWeightBasedMove) targetNameForEff = lowKickTargetState[wsKey] || '';
       else if(isHeavySlamMove) targetNameForEff = hsTargetPokeName[wsKey] || '';
+      else if(isSpeedBallMove) targetNameForEff = (varBPState[wsKey] || {}).tName || '';   // Beta 131: Gyro Ball / Electro Ball
       else if(isFoulPlayMove) targetNameForEff = foulPlayTargetNameState[wsKey] || '';
 
       if(effectivenessState[efetKey] !== undefined){
@@ -3499,7 +3586,7 @@ function calcularTime(pokemons, opts){
         isKnockOffMove, knockOffDefault, knockOffActive,
         isWeightBasedMove, lowKickRange, lowKickTarget: lowKickTargetState[wsKey] || '',
         isHPScalingMove, isHardPressMove, hpPercentUsed, isHPVar,
-        isRageFistMove, rageHits, rageVisivel,
+        isRageFistMove, rageHits, rageVisivel, isStoredPowerMove, spStages, spHerd, isSpeedBallMove, speedBallInfo,
         isFoulPlayMove,
         isHeavySlamMove, hsUserW, hsTargetW,
         isFlingMove, flingBP: basePowerEfetivo,
@@ -6909,8 +6996,8 @@ function isPastMove(moveKeyOrName){ const mi = findMoveInfo(baseMoveNameFromKey(
 // (botões, estágios, status marcado, HP, crítico, efetividade, Multiscale…) é trocado por um estado VAZIO e depois devolvido.
 const __CALC_ONLY_POKE_FIELDS = ['status', 'stageDef', 'stageSpD', 'pokemonStage', '_orbSt'];
 function __calcStateSwap(nv){
-  const old = { critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState };
-  critState = nv.critState || {}; weatherState = nv.weatherState || {}; terrainState = nv.terrainState || {}; glaiveRushState = nv.glaiveRushState || {}; burnState = nv.burnState || {}; multiHitState = nv.multiHitState || {}; helpingHandState = nv.helpingHandState || {}; bpCustomMultState = nv.bpCustomMultState || {}; otherMultState = nv.otherMultState || {}; auroraVeilState = nv.auroraVeilState || {}; multiscaleState = nv.multiscaleState || {}; friendGuardState = nv.friendGuardState || {}; filterState = nv.filterState || {}; fluffyState = nv.fluffyState || {}; auraGuardState = nv.auraGuardState || {}; flashFireAtivadoState = nv.flashFireAtivadoState || {}; defesaCustomState = nv.defesaCustomState || {}; auraState = nv.auraState || {}; fallenState = nv.fallenState || {}; chargeAtivadoState = nv.chargeAtivadoState || {}; steelySpiritState = nv.steelySpiritState || {}; acrobaticsNoItemState = nv.acrobaticsNoItemState || {}; knockOffItemState = nv.knockOffItemState || {}; lowKickState = nv.lowKickState || {}; lowKickTargetState = nv.lowKickTargetState || {}; effectivenessState = nv.effectivenessState || {}; stageState = nv.stageState || {}; hpState = nv.hpState || {}; hpPercentState = nv.hpPercentState || {}; hpMaxOverrideState = nv.hpMaxOverrideState || {}; hpUnlockedState = nv.hpUnlockedState || {}; evUnlockedState = nv.evUnlockedState || {}; hpResBonusState = nv.hpResBonusState || {}; rageFistState = nv.rageFistState || {}; foulPlayBaseState = nv.foulPlayBaseState || {}; foulPlayNatureState = nv.foulPlayNatureState || {}; foulPlayFinalState = nv.foulPlayFinalState || {}; foulPlayTargetNameState = nv.foulPlayTargetNameState || {}; foulPlaySPState = nv.foulPlaySPState || {}; hsBpIdx = nv.hsBpIdx || {}; hsUserPokeName = nv.hsUserPokeName || {}; hsTargetPokeName = nv.hsTargetPokeName || {}; hsUserWeightOverride = nv.hsUserWeightOverride || {}; hsTargetWeightOverride = nv.hsTargetWeightOverride || {}; flingBPState = nv.flingBPState || {}; risingVoltageTargetGroundedState = nv.risingVoltageTargetGroundedState || {};
+  const old = { critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState, varBPState };
+  critState = nv.critState || {}; weatherState = nv.weatherState || {}; terrainState = nv.terrainState || {}; glaiveRushState = nv.glaiveRushState || {}; burnState = nv.burnState || {}; multiHitState = nv.multiHitState || {}; helpingHandState = nv.helpingHandState || {}; bpCustomMultState = nv.bpCustomMultState || {}; otherMultState = nv.otherMultState || {}; auroraVeilState = nv.auroraVeilState || {}; multiscaleState = nv.multiscaleState || {}; friendGuardState = nv.friendGuardState || {}; filterState = nv.filterState || {}; fluffyState = nv.fluffyState || {}; auraGuardState = nv.auraGuardState || {}; flashFireAtivadoState = nv.flashFireAtivadoState || {}; defesaCustomState = nv.defesaCustomState || {}; auraState = nv.auraState || {}; fallenState = nv.fallenState || {}; chargeAtivadoState = nv.chargeAtivadoState || {}; steelySpiritState = nv.steelySpiritState || {}; acrobaticsNoItemState = nv.acrobaticsNoItemState || {}; knockOffItemState = nv.knockOffItemState || {}; lowKickState = nv.lowKickState || {}; lowKickTargetState = nv.lowKickTargetState || {}; effectivenessState = nv.effectivenessState || {}; stageState = nv.stageState || {}; hpState = nv.hpState || {}; hpPercentState = nv.hpPercentState || {}; hpMaxOverrideState = nv.hpMaxOverrideState || {}; hpUnlockedState = nv.hpUnlockedState || {}; evUnlockedState = nv.evUnlockedState || {}; hpResBonusState = nv.hpResBonusState || {}; rageFistState = nv.rageFistState || {}; foulPlayBaseState = nv.foulPlayBaseState || {}; foulPlayNatureState = nv.foulPlayNatureState || {}; foulPlayFinalState = nv.foulPlayFinalState || {}; foulPlayTargetNameState = nv.foulPlayTargetNameState || {}; foulPlaySPState = nv.foulPlaySPState || {}; hsBpIdx = nv.hsBpIdx || {}; hsUserPokeName = nv.hsUserPokeName || {}; hsTargetPokeName = nv.hsTargetPokeName || {}; hsUserWeightOverride = nv.hsUserWeightOverride || {}; hsTargetWeightOverride = nv.hsTargetWeightOverride || {}; flingBPState = nv.flingBPState || {}; risingVoltageTargetGroundedState = nv.risingVoltageTargetGroundedState || {}; varBPState = nv.varBPState || {};
   return old;
 }
 function battleIsolated(poke, fn){
@@ -7011,7 +7098,7 @@ function prepareBattleSide(pokeIdx, env){
         .filter(m => !OHKO_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey || ''))))   // Beta 127: OHKO montado à parte (buildOHKOMove)
         .concat((poke.moves || []).filter(x => OHKO_MOVES.has(normKey(x)) && !isPastMove(x)).map(x => buildOHKOMove(pr, (findMoveInfo(x) || {}).Name || x)))
         .concat((poke.moves || []).some(x => normKey(x) === 'final gambit') ? [buildFinalGambitMove(pr)] : [])
-        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k) || _k === 'rising voltage') ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
+        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k) || STORED_POWER_MOVES.has(_k) || SPEED_BALL_MOVES.has(_k) || _k === 'rising voltage') ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
       statusMoves,
       sprMap: Object.fromEntries(pr.moveResults.filter(m => m.moveKey && m.moveKey.endsWith('Spr')).map(m => [m.moveKey.slice(0, -3), m])),
       struggle: buildStruggleMove(poke, pr),
@@ -7255,11 +7342,24 @@ function semiHiddenIdx(sd, idx){
   const sm = battle.format === 'doubles' ? (dS(sd).semis || {})[idx] : getSemi(sd);
   return !!(sm && sm.kind !== 'charge' && (battle.format === 'doubles' || sm.idx === idx));
 }
-function battleDynBaseBP(attacker, defender, moveResult){
+function battleDynBaseBP(attacker, defender, moveResult, atkStages){
   if(!battle || !battle.sides || !moveResult || moveResult.isStruggle || !defender) return null;
   const k = normKey(baseMoveNameFromKey(moveResult.moveKey || '')), d = moveResult.detail || {};
   let base, note;
-  if(WEIGHT_BASED_MOVES.has(k)){
+  if(STORED_POWER_MOVES.has(k)){
+    // Beta 131: Stored Power / Power Trip — 20 + 20 por estágio AUMENTADO do usuário (Atk, Def, SpA, SpD, Spe, Acc, Eva); quedas não contam
+    const aL = locOfPrepared(attacker);
+    const stg = atkStages || (aL ? (battle.format === 'doubles' ? dStg(aL.side, aL.idx) : battle.sides[aL.side].stages) : null) || {};
+    const n = storedPowerStagesOf(stg); base = storedPowerBP(n);
+    note = `${baseMoveNameFromKey(moveResult.moveKey)}: ${n} estágio${n === 1 ? '' : 's'} aumentado${n === 1 ? '' : 's'} → BP ${base}`;
+  } else if(SPEED_BALL_MOVES.has(k)){
+    // Beta 131: Gyro Ball / Electro Ball — Speed EFETIVA do usuário e do alvo (stages, paralisia, Choice Scarf / Iron Ball, habilidades,
+    //  Tailwind); Trick Room / Stall só mudam a ordem e não entram. Gyro: min(150, ⌊25 × alvo ÷ usuário⌋ + 1), Speed 0 do usuário → 1.
+    const aL = locOfPrepared(attacker), dL = defLocOf(defender) || locOfPrepared(defender);
+    const uS = aL ? getEffectiveSpeed(aL.side, aL.idx) : (attacker.speFinal || 0), tS = dL ? getEffectiveSpeed(dL.side, dL.idx) : (defender.speFinal || 0);
+    const gyro = k === 'gyro ball'; base = gyro ? gyroBallBP(uS, tS) : electroBallBP(uS, tS);
+    note = gyro ? `Gyro Ball: Spe do alvo ${tS} ÷ Spe do usuário ${uS} → BP ${base}` : `Electro Ball: Spe do usuário ${uS} ÷ Spe do alvo ${tS} → BP ${base}`;
+  } else if(WEIGHT_BASED_MOVES.has(k)){
     const bw = battleWeightOf(defender, attacker);
     base = WEIGHT_RANGES[weightToRangeIndex(bw.kg)].bp; note = `Peso do alvo ${bw.txt} → BP ${base}`;
   } else if(HEAVY_SLAM_MOVES.has(k)){
@@ -7885,7 +7985,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   let _windsNote = false; [t1, t2, _windsNote] = strongWindsAdjust(defender, t1, t2);   // Strong winds: super efetivo contra Flying vira neutro
   const _wg = !!battle && !!battle.sides && wonderGuardBlocks(attacker, defender, moveResult, t1 * t2 * t3);
   if(_wg) t1 = 0;   // Wonder Guard: só super efetivo
-  const _dyn = overrideBP === undefined ? battleDynBaseBP(attacker, defender, moveResult) : null;   // Low Kick / Grass Knot (peso) · Avalanche / Revenge
+  const _dyn = overrideBP === undefined ? battleDynBaseBP(attacker, defender, moveResult, atkStages) : null;   // Low Kick / Grass Knot (peso) · Avalanche / Revenge
   const _bpLabels = _dyn ? _dyn.labels.slice() : (d.bpModifierLabels || []).slice();
   let bpVal = overrideBP !== undefined ? overrideBP : (_dyn ? _dyn.bp : moveResult.bpFinal);
   const _bpBase = _dyn ? _dyn.bp : moveResult.bpFinal;
@@ -12545,6 +12645,10 @@ const MOVE_ICON_STATUS_W = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAA
 function catIco(cat, cls){ const src = cat === 'Status' ? MOVE_ICON_STATUS_W : cat === 'SpA' ? RES_ICON_ESP_W : RES_ICON_FIS_W; const t = cat === 'Status' ? 'Status' : cat === 'SpA' ? 'Especial (SpA)' : 'Físico (Atk)';
   return `<img class="cat-ico${cls ? ' ' + cls : ''}" src="${src}" alt="${t}" title="${t}">`; }
 function tagsCatIcons(tags){ return String(tags || '').replace(/^(Atk|SpA)\b/, (m0, c) => catIco(c)); }
+// Beta 131: sprites dos itens monocromáticos (filtro cinza), desligado por padrão — opção no menu Cores
+let itemSprMono = (() => { try{ return localStorage.getItem('pd_itemSprMono') === '1'; }catch(e){ return false; } })();
+function applyItemSprMono(){ try { document.body.classList.toggle('item-spr-mono', !!itemSprMono); } catch(e){} }
+if(document.body) applyItemSprMono(); else document.addEventListener('DOMContentLoaded', applyItemSprMono);
 let battleResWhite = (() => { try{ return localStorage.getItem('pd_resWhite') === '1'; }catch(e){ return false; } })();
 function resIco(k){ const w = battleResWhite; return `<img class="res-ico${w ? ' res-ico-w' : ''}" src="${k === 'Def' ? (w ? RES_ICON_FIS_W : RES_ICON_FIS) : (w ? RES_ICON_ESP_W : RES_ICON_ESP)}" alt="${k === 'Def' ? 'Física' : 'Especial'}" title="${k === 'Def' ? 'RES Física' : 'RES Especial'}">`; }
 function resColor(k){ return battleResColors ? (k === 'Def' ? 'var(--res-fis-c)' : 'var(--res-esp-c)') : 'var(--text)'; }   // Beta 84: OFF (padrão) = branco (cor do texto); ON = as mesmas cores da RES da Calculadora
@@ -12990,9 +13094,12 @@ function battleSideCardInner(side){
   const _itGone = !_illP && !!active.item && itemGoneIdx(s.activePokeIdx, side);
   const _itTip = _itGone ? ` title="Item usado: ${String(active.item).replace(/"/g, '&quot;')}"` : '';
   const _itShown = (active.itemReal !== undefined && active.itemReal !== '' ? active.itemReal : active.item) || '', _itOff = !_itGone && !!_itShown && (active.itemNeg || active.magicRoom);   // Beta 124: Klutz / Embargo / Magic Room — o item continua segurado, sem efeito
-  const _itOffHtml = _itOff ? `<span title="${_itShown.replace(/"/g, '&quot;')}: sem efeito (${active.itemNeg || 'Magic Room'})" style="cursor:help;text-decoration:line-through;opacity:.6;">${_itShown}</span>` : '';
-  const abilityItemHtml = _illP ? `<div class="battle-meta-info">${itemSpriteImg(_illP.item, 'meta')}${_illP.item || '—'} &nbsp;·&nbsp; ${_illP.ability || '—'}</div>` : `<div class="battle-meta-info">
-    ${battleManual.item ? `${_itGone ? '' : itemSpriteImg(_itShown, 'meta')}<select data-manual-field="item" data-idx="${s.activePokeIdx}" style="${_selStyle}"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : (_itGone ? `<span${_itTip} style="cursor:help;">—</span>` : (_itOffHtml ? itemSpriteImg(_itShown, 'meta off') + _itOffHtml : (itemSpriteImg(active.item, 'meta') + (active.item || '—'))))} &nbsp;·&nbsp;
+  const _itOffR = _itGone ? '' : itemOffReason(side, s.activePokeIdx, active, _itShown);   // Beta 131: Klutz / Embargo / Magic Room / Unnerve / Gravity
+  // Beta 131: o item aparece SÓ como ícone (também no modo Arceus); segurar / clicar mostra o nome. Item sem efeito: cinza + proibido.
+  const _itIllR = _illP ? itemOffReason(side, s.activePokeIdx, Object.assign({}, active, { itemNeg: '' }), _illP.item) : '';
+  const _itSel = battleManual.item ? `<select class="item-sel-overlay" data-manual-field="item" data-idx="${s.activePokeIdx}" aria-label="Item"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : '';
+  const abilityItemHtml = _illP ? `<div class="battle-meta-info">${itemIconHtml(_illP.item || '', _itIllR)} &nbsp;·&nbsp; ${_illP.ability || '—'}</div>` : `<div class="battle-meta-info">
+    ${_itGone ? (battleManual.item ? `<span class="item-ico item-ico-txt"${_itTip}>—${_itSel}</span>` : `<span${_itTip} style="cursor:help;">—</span>`) : itemIconHtml(_itShown, _itOffR, _itSel)} &nbsp;·&nbsp;
     ${battleManual.ability ? `<select data-manual-field="ability" data-idx="${s.activePokeIdx}" style="${_selStyle}">${getAllAbilitiesList(active.ability).map(x => `<option value="${x}"${x === active.ability ? ' selected' : ''}>${x}</option>`).join('')}</select>` : (active.ability || '—')}
   </div>`;
 
@@ -14103,7 +14210,7 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battleGearBtn" data-drop="gear" style="${battleGearOpen?'border-color:var(--mint);color:var(--mint);':''}" title="Opções avançadas">⚙️</button>
     ${battleGearOpen ? `<div class="battle-gear-panel"><div class="battle-gear-tabs"><button type="button" class="battle-toolbar-btn" data-gear-sub="geral" data-drop="gear-geral" style="${battleGearSub==='geral'?'border-color:var(--mint);color:var(--mint);':''}">Geral ${battleGearSub==='geral'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="arceus" data-drop="gear-arceus" style="${battleGearSub==='arceus'?'border-color:var(--mint);color:var(--mint);':''}">🔱 Arceus ${battleGearSub==='arceus'?'▾':'▸'}</button><button type="button" class="battle-toolbar-btn" data-gear-sub="cores" data-drop="gear-cores" style="${battleGearSub==='cores'?'border-color:var(--mint);color:var(--mint);':''}">🎨 Cores ${battleGearSub==='cores'?'▾':'▸'}</button></div><div class="battle-gear-btns gear-root" data-reorder="gear-root"></div>${battleGearSub ? `<div class="battle-gear-group"><div class="battle-gear-btns" data-reorder="gear-${battleGearSub}"></div></div>` : ''}</div>` : ''}${menuCatPanelHtml()}
   </div>
-  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
+  <div class="menu-pool" hidden><div data-home="gear-root"><button type="button" class="battle-toolbar-btn" id="battleOrderCopyBtn" title="Copia o menu atual (ordem, categorias e nomes) para você mandar e ele virar o padrão">📋 Copiar menu</button></div><div data-home="gear-cores"><button type="button" class="battle-toolbar-btn" id="battleTypeColorToggle" style="${battleTypeColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir os golpes com a cor do tipo (Struggle e golpes sem tipo não têm cor)">🎨 Cores Moves ${battleTypeColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResColorToggle" style="${battleResColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a RES com as cores da Calculadora (Física / Especial)">🛡 Cores RES ${battleResColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleCpuDmgColorToggle" style="${battleCpuDmgColors?'border-color:var(--mint);color:var(--mint);':''}" title="Colorir a % de dano nos golpes da CPU">Cores % CPU ${battleCpuDmgColors?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleResWhiteToggle" style="${battleResWhite?'border-color:var(--mint);color:var(--mint);':''}" title="Alterna os ícones da RES pelos ícones brancos">Ícones RES brancos ${battleResWhite?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="itemSprMonoToggle" style="${itemSprMono?'border-color:var(--mint);color:var(--mint);':''}" title="Deixa todos os sprites dos itens monocromáticos (filtro)">Sprites de itens mono ${itemSprMono?'ON':'OFF'}</button></div><div data-home="gear-geral"><button type="button" class="battle-toolbar-btn" id="battleSecAlwaysBtn" style="${battleSecAlways?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: todo efeito secundário dos golpes ativa (101%). Imunidades (Shield Dust, Covert Cloak, tipo/habilidade) continuam valendo.">🎲 Efeito 2º sempre (101%) ${battleSecAlways?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleSwapPDBtn" title="Ordem dos valores de PD nos golpes">${battleSwapPD ? 'PD crescente' : 'PD decrescente'}</button><button type="button" class="battle-toolbar-btn" id="battleOrderResetBtn" title="Volta o menu ao padrão">↺ Menu padrão</button>${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleHideMyBtn" style="${battleHideMyMoves?'border-color:var(--mint);color:var(--mint);':''}" title="A CPU só considera os meus golpes que ela já viu">🙈 Ocultar meus moves ${battleHideMyMoves?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleHideCpuBtn" style="${battleHideCpuMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Os golpes da CPU só aparecem depois de usados">🕵️ Ocultar moves da CPU ${battleHideCpuMoves?'ON':'OFF'}</button>` : ''}${battle.mode === 'pvc' ? `<button type="button" class="battle-toolbar-btn" id="battleCpuKnowsBtn" style="${!battleSetup.hideMyLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: ao escolher o próximo Pokémon, a CPU escolhe DEPOIS de mim e vê a minha escolha. Desligado: ela escolhe sem saber qual será o meu. (Não funciona junto com a opção ao lado.)">🧠 CPU sabe minha escolha ${!battleSetup.hideMyLead?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleIKnowBtn" style="${!battleSetup.hideCpuLead?'border-color:var(--mint);color:var(--mint);':''}" title="Ligado: a CPU escolhe ANTES e eu vejo o Pokémon dela antes de escolher o meu. Desligado: ela só entra depois que eu escolher. (Não funciona junto com a opção ao lado.)">👁 Eu sei a escolha da CPU ${!battleSetup.hideCpuLead?'ON':'OFF'}</button>` : ''}</div><div data-home="gear-arceus">${[['weather','Clima manual'],['terrain','Terreno manual'],['item','Item manual'],['ability','Habilidade manual'],['build','Build manual'],['status','Status manual'],['mega','Mega ilimitada'],['mpFree','Movepool irrestrita'],['roster','Adição de Pokémon'],['conds','🔎 Condições sempre visíveis']].map(([k,l]) => `<button type="button" class="battle-toolbar-btn" data-manual="${k}" style="${battleManual[k]?'border-color:var(--mint);color:var(--mint);':''}">${l} ${battleManual[k]?'ON':'OFF'}</button>`).join('')}<button type="button" class="battle-toolbar-btn" id="battleEditMovesBtn" style="${battleEditMoves?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra um ✕ em cada golpe para excluir e um + para adicionar golpes">✏️ Editar moves ${battleEditMoves?'ON':'OFF'}</button><button type="button" class="battle-toolbar-btn" id="battleAuraBarBtn" style="${auraBarEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Mostra a barra de Aura ao lado do terreno mesmo sem Fairy Aura / Dark Aura / Aura Break em campo (ligar o modo Arceus não liga esta opção)">🌟 Barra de Aura ${auraBarEnabled?'ON':'OFF'}</button></div></div>`;
 
   const _dbl = battle.format === 'doubles';
@@ -14134,6 +14241,7 @@ function renderBattleInner(){
       ${dblFieldChips()}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
       ${battle.wonderRoom > 0 ? `<div class="env-chip"><span class="env-label">Wonder Room</span><span class="env-value">${battle.wonderRoom}t</span></div>` : ''}
+      ${battle.magicRoom > 0 ? `<div class="env-chip" title="Magic Room: os itens segurados não fazem efeito"><span class="env-label">Magic Room</span><span class="env-value">${battle.magicRoom}t</span></div>` : ''}
       <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
     </div>
     <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
@@ -14259,6 +14367,7 @@ function renderBattleInner(){
   });
   // (segurar golpe = detalhes: tratado uma vez só no documento — moveLongPress)
   document.getElementById('battleResColorToggle')?.addEventListener('click', () => { battleResColors = !battleResColors; try{ localStorage.setItem('pd_resColors', battleResColors ? '1' : '0'); }catch(e){} renderBattle(); });
+  document.getElementById('itemSprMonoToggle')?.addEventListener('click', () => { itemSprMono = !itemSprMono; try{ localStorage.setItem('pd_itemSprMono', itemSprMono ? '1' : '0'); }catch(e){} applyItemSprMono(); renderBattle(); });
   document.getElementById('battleResWhiteToggle')?.addEventListener('click', () => { battleResWhite = !battleResWhite; try{ localStorage.setItem('pd_resWhite', battleResWhite ? '1' : '0'); }catch(e){} renderBattle(); });
   document.getElementById('battleCpuDmgColorToggle')?.addEventListener('click', () => { battleCpuDmgColors = !battleCpuDmgColors; try{ localStorage.setItem('pd_cpuDmgColors', battleCpuDmgColors ? '1' : '0'); }catch(e){} renderBattle(); });
   document.getElementById('battleTypeColorToggle')?.addEventListener('click', () => { battleTypeColors = !battleTypeColors; try{ localStorage.setItem('pd_typeColors', battleTypeColors ? '1' : '0'); }catch(e){} renderBattle(); });
@@ -15012,6 +15121,30 @@ function renderResults(teamResults){
           </div>`;
         }
 
+        // Beta 131: Stored Power / Power Trip — 1º a barra de BP (20 a 860), depois a de estágios aumentados (0 a 42; +20 BP cada)
+        let varBPHtml = '';
+        if(d.isStoredPowerMove){
+          const _bpOpts = Array.from({ length: 43 }, (_, i) => 20 + 20 * i).map(bp => `<option value="${bp}" ${bp === storedPowerBP(d.spStages) ? 'selected' : ''}>${bp}</option>`).join('');
+          const _stOpts = Array.from({ length: 43 }, (_, i) => i).map(n => `<option value="${n}" ${n === d.spStages ? 'selected' : ''}>${n}</option>`).join('');
+          varBPHtml = `<div class="vbp-row">
+            <div class="control" style="width:76px;"><label>BP</label><select class="sp-bp-select" data-wskey="${wsKey}">${_bpOpts}</select></div>
+            <div class="control" style="width:130px;"><label title="Estágios aumentados (Atk, Def, SpA, SpD, Spe, Acc, Eva) — herda os da Calculadora: ${d.spHerd}">Stages aumentados</label><select class="sp-stage-select" data-wskey="${wsKey}">${_stOpts}</select></div>
+          </div>`;
+        }
+        // Beta 131: Gyro Ball / Electro Ball — BP (fórmula automática; editável), Speed do usuário, Speed do alvo (100) e o alvo (Speed + efetividade)
+        if(d.isSpeedBallMove && d.speedBallInfo){
+          const _i = d.speedBallInfo, _bp = d.basePower;
+          const _bpCtl = _i.gyro
+            ? `<input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-bp-input" data-wskey="${wsKey}" value="${_bp}" min="1" max="150" step="1" title="Fórmula: ${_i.auto} BP${_i.manual ? ' (editado à mão)' : ''}">`
+            : `<select class="sb-bp-input" data-wskey="${wsKey}">${ELECTRO_BALL_BP_OPTIONS.concat(ELECTRO_BALL_BP_OPTIONS.includes(_bp) ? [] : [_bp]).map(v => `<option value="${v}" ${v === _bp ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+          varBPHtml = `<div class="vbp-row">
+            <div class="control" style="width:76px;"><label>BP</label>${_bpCtl}</div>
+            <div class="control" style="width:86px;"><label>Spe usuário</label><input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-uspe-input" data-wskey="${wsKey}" value="${_i.uSpe}" min="0" step="1"></div>
+            <div class="control" style="width:86px;"><label>Spe alvo</label><input type="number" inputmode="numeric" pattern="[0-9]*" class="sb-tspe-input" data-wskey="${wsKey}" value="${_i.tSpe}" min="0" step="1"></div>
+            <div class="control" style="width:150px;"><label>Alvo</label><input type="text" class="sb-target-input" list="sbTargetList-${wsKey}" data-wskey="${wsKey}" value="${_i.tName.replace(/"/g,'&quot;')}" placeholder="Pokémon"><datalist id="sbTargetList-${wsKey}">${Object.values(DEX).filter(p=>normKey(p.Name)!==normKey('Ex.')).map(p=>`<option value="${p.Name}">`).join('')}</datalist></div>
+          </div>`;
+        }
+
         let flingHtml = '';
         if(d.isFlingMove){
           const flingBPAtual = flingBPState[wsKey] !== undefined ? Number(flingBPState[wsKey]) : flingBPFromItem(pr.item);
@@ -15065,6 +15198,7 @@ function renderResults(teamResults){
             <div class="move-side"><div class="expand-arrow" style="display:none"></div><div class="delete-x" data-key="${moveKey}" title="Excluir">×</div></div>
           </div>
           <div class="move-detail">
+            ${varBPHtml}
             ${risingVoltageHtml}
             ${heavySlamHtml}
             ${flingHtml}
@@ -15194,6 +15328,22 @@ function renderResults(teamResults){
           if(targetWInp){ targetWInp.addEventListener('click', (e)=>e.stopPropagation()); targetWInp.addEventListener('change', (e)=>{ const v = parseFloat(e.target.value); if(isNaN(v) || v <= 0) delete hsTargetWeightOverride[wsKey]; else hsTargetWeightOverride[wsKey] = v; computeAndRender(); }); }
         }
 
+        // Beta 131: Stored Power / Power Trip · Gyro Ball / Electro Ball
+        if(d.isStoredPowerMove){
+          const _bpS = row.querySelector('.sp-bp-select'), _stS = row.querySelector('.sp-stage-select');
+          const _set = n => { varBPState[wsKey] = Object.assign({}, varBPState[wsKey], { stages: Math.max(0, Math.min(42, n)) }); computeAndRender(); };
+          if(_bpS){ _bpS.addEventListener('click', e => e.stopPropagation()); _bpS.addEventListener('change', e => _set((Number(e.target.value) - 20) / 20)); }
+          if(_stS){ _stS.addEventListener('click', e => e.stopPropagation()); _stS.addEventListener('change', e => _set(Number(e.target.value))); }
+        }
+        if(d.isSpeedBallMove){
+          const _upd = (k, v) => { const o = Object.assign({}, varBPState[wsKey]); if(v === undefined) delete o[k]; else o[k] = v; if(k !== 'bp') delete o.bp; varBPState[wsKey] = o; computeAndRender(); };
+          const _num = v => { const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) ? n : undefined; };
+          row.querySelectorAll('.sb-bp-input, .sb-uspe-input, .sb-tspe-input, .sb-target-input').forEach(el => { el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('keydown', e => e.stopPropagation()); });
+          const _bpI = row.querySelector('.sb-bp-input'); if(_bpI) _bpI.addEventListener('change', e => { const n = _num(e.target.value); _upd('bp', n === undefined ? undefined : Math.max(1, d.speedBallInfo && d.speedBallInfo.gyro ? Math.min(150, n) : n)); });
+          const _uI = row.querySelector('.sb-uspe-input'); if(_uI) _uI.addEventListener('change', e => _upd('uSpe', _num(e.target.value)));
+          const _tI = row.querySelector('.sb-tspe-input'); if(_tI) _tI.addEventListener('change', e => _upd('tSpe', _num(e.target.value)));
+          const _nI = row.querySelector('.sb-target-input'); if(_nI) _nI.addEventListener('change', e => { const v = e.target.value.trim(); const o = Object.assign({}, varBPState[wsKey]); if(v) o.tName = v; else delete o.tName; delete o.tSpe; delete o.bp; varBPState[wsKey] = o; delete effectivenessState[d.efetKey]; computeAndRender(); });
+        }
         if(d.isFlingMove){
           const flingSel = row.querySelector('.fling-bp-select');
           if(flingSel){ flingSel.addEventListener('click', (e)=>e.stopPropagation()); flingSel.addEventListener('change', (e)=>{ flingBPState[wsKey] = Number(e.target.value); computeAndRender(); }); }
@@ -15694,7 +15844,7 @@ function resetAllState(){
   critState = {}; weatherState = {}; terrainState = {};
   hpState = {}; hpPercentState = {}; hpMaxOverrideState = {}; hpUnlockedState = {}; evUnlockedState = {};
   hpResBonusState = {}; rageFistState = {}; foulPlayBaseState = {}; foulPlayNatureState = {}; foulPlayFinalState = {}; foulPlayTargetNameState = {}; foulPlaySPState = {};
-  hsBpIdx = {}; hsUserPokeName = {}; hsTargetPokeName = {}; hsUserWeightOverride = {}; hsTargetWeightOverride = {}; flingBPState = {};
+  hsBpIdx = {}; hsUserPokeName = {}; hsTargetPokeName = {}; hsUserWeightOverride = {}; hsTargetWeightOverride = {}; flingBPState = {}; varBPState = {};
   risingVoltageTargetGroundedState = {};
   deletedMoveKeys = {}; deleteMode = false; rankFiltro = 'all'; openRollsPanels = new Set();
   moveOrderState = {}; cpuPreviewMove = {}; openStatsPanels = new Set(); openPreviewRolls = new Set(); openHpDamage = new Set();
@@ -18450,6 +18600,89 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 131
+Mudanças em relação à Beta 130
+########################################################################
+
+========================================================================
+1. ITEM SEM EFEITO: CINZA + SÍMBOLO DE PROIBIDO (Batalha)
+========================================================================
+  - Quando o item segurado não faz efeito, o sprite fica cinza e ganha
+    por cima um círculo com faixa diagonal (símbolo de proibido).
+    Segurar / clicar mostra "Item — sem efeito (motivo)".
+  - Situações (todas já existiam na mecânica; conferido no código):
+      * Klutz e Embargo;
+      * Magic Room (todos os Pokémon em campo);
+      * Unnerve: berries dos adversários de quem tem Unnerve;
+      * Gravity: Air Balloon (com Gravity todo mundo fica no chão).
+  - Magic Room: o card já marcava o item (texto riscado e sprite mais
+    apagado), mas a sinalização era fraca, não havia símbolo e, no modo
+    Arceus, o sprite não mudava. Além disso, a barra do campo NÃO tinha
+    o chip do Magic Room. Agora tem: "MAGIC ROOM Nt" (turnos
+    restantes), igual ao Gravity / Wonder Room / Trick Room.
+  - Log: a mesma sinalização (cinza + proibido) vale para o sprite do
+    item numa linha do log que diga que o item não fez efeito (Klutz,
+    Embargo, Magic Room, Unnerve, Gravity). Hoje nenhuma mensagem do
+    log cita o nome do item nesses casos; a sinalização fica pronta
+    para quando aparecer.
+
+========================================================================
+2. ITEM NA BATALHA SÓ COM ÍCONE
+========================================================================
+  - No card da batalha (Player, CPU e Player 2 — o mesmo card) o item
+    aparece só como sprite, fora e dentro do modo Arceus.
+  - Segurar ou clicar no ícone mostra o nome num balão (no PC, passar
+    o mouse também mostra).
+  - Modo Arceus: clicar no ícone abre a lista de itens para trocar.
+  - Item sem sprite: continua aparecendo o nome.
+
+========================================================================
+3. SPRITES MONOCROMÁTICOS (menu Cores)
+========================================================================
+  - Nova opção "Sprites de itens mono" no menu Cores da batalha:
+    deixa todos os sprites de itens monocromáticos por filtro (cinza),
+    na Batalha, no log e na Calculadora. Desligada por padrão; a
+    escolha fica salva.
+
+========================================================================
+4. STORED POWER / POWER TRIP
+========================================================================
+  - Batalha: BP = 20 + 20 por estágio AUMENTADO do usuário (Atk, Def,
+    SpA, SpD, Spe, Acc e Eva). Quedas não contam. Máximo 860.
+    Ex. testado: Atk +2, Def +1, SpA −2, Acc +1, Eva +3 → 7 estágios →
+    160 BP.
+  - Calculadora: primeiro a barra de BP (20 a 860) e depois a barra de
+    estágios aumentados (0 a 42). Cada estágio soma +20 BP sozinho (e
+    escolher o BP ajusta os estágios). A barra de estágios herda os
+    estágios positivos da Calculadora (Stage Atk/SpA do golpe, Stage Def
+    e Stage SpD). Ex.: Atk/SpA +2 e Def +1 → 3 estágios → 80 BP.
+
+========================================================================
+5. GYRO BALL / ELECTRO BALL
+========================================================================
+  - Batalha (Gen 6+): Speed EFETIVA do usuário e do alvo (estágios,
+    paralisia, Choice Scarf / Iron Ball, habilidades como Slush Rush,
+    Tailwind). Trick Room e Stall não entram (só mudam a ordem).
+      * Gyro Ball: BP = mín(150, ⌊25 × Spe alvo ÷ Spe usuário⌋ + 1);
+        Speed 0 do usuário → BP 1.
+      * Electro Ball: razão ⌊Spe usuário ÷ Spe alvo⌋: ≥4 → 150, 3 →
+        120, 2 → 80, 1 → 60, menos → 40 (alvo com Speed 0 → 40).
+      * Bulletproof: imune aos dois (já existia; conferido).
+    Ex. testados: Bronzong (53) contra Jolteon (150) → 71 BP;
+    Jolteon paralisado (75) → 36 BP; Bronzong com Spe +6 (212) → 18 BP;
+    Electro Ball de Jolteon (150) contra Bronzong (53) → 80 BP.
+  - Calculadora: BP (calculado sozinho pela fórmula; no Gyro Ball é uma
+    caixa editável com teclado numérico, no Electro Ball uma barra com
+    40 / 60 / 80 / 120 / 150), Speed do usuário (a Speed interna da
+    Calculadora, com Choice Scarf / Iron Ball), Speed do alvo (100 por
+    padrão) e o nome do alvo (nenhum por padrão). Escolher o alvo troca
+    a Speed do alvo (stat no nível 50, sem SP, natureza neutra) e a
+    efetividade. Mexer em qualquer Speed ou no alvo volta o BP para a
+    fórmula.
+  - Na batalha o nome desses 4 golpes aparece sem o BP da Calculadora
+    (o BP é o da hora, como Heavy Slam / Low Kick).
 
 ########################################################################
 CALCULADORA PD — BETA 130

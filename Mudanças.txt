@@ -2,6 +2,89 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 131
+Mudanças em relação à Beta 130
+########################################################################
+
+========================================================================
+1. ITEM SEM EFEITO: CINZA + SÍMBOLO DE PROIBIDO (Batalha)
+========================================================================
+  - Quando o item segurado não faz efeito, o sprite fica cinza e ganha
+    por cima um círculo com faixa diagonal (símbolo de proibido).
+    Segurar / clicar mostra "Item — sem efeito (motivo)".
+  - Situações (todas já existiam na mecânica; conferido no código):
+      * Klutz e Embargo;
+      * Magic Room (todos os Pokémon em campo);
+      * Unnerve: berries dos adversários de quem tem Unnerve;
+      * Gravity: Air Balloon (com Gravity todo mundo fica no chão).
+  - Magic Room: o card já marcava o item (texto riscado e sprite mais
+    apagado), mas a sinalização era fraca, não havia símbolo e, no modo
+    Arceus, o sprite não mudava. Além disso, a barra do campo NÃO tinha
+    o chip do Magic Room. Agora tem: "MAGIC ROOM Nt" (turnos
+    restantes), igual ao Gravity / Wonder Room / Trick Room.
+  - Log: a mesma sinalização (cinza + proibido) vale para o sprite do
+    item numa linha do log que diga que o item não fez efeito (Klutz,
+    Embargo, Magic Room, Unnerve, Gravity). Hoje nenhuma mensagem do
+    log cita o nome do item nesses casos; a sinalização fica pronta
+    para quando aparecer.
+
+========================================================================
+2. ITEM NA BATALHA SÓ COM ÍCONE
+========================================================================
+  - No card da batalha (Player, CPU e Player 2 — o mesmo card) o item
+    aparece só como sprite, fora e dentro do modo Arceus.
+  - Segurar ou clicar no ícone mostra o nome num balão (no PC, passar
+    o mouse também mostra).
+  - Modo Arceus: clicar no ícone abre a lista de itens para trocar.
+  - Item sem sprite: continua aparecendo o nome.
+
+========================================================================
+3. SPRITES MONOCROMÁTICOS (menu Cores)
+========================================================================
+  - Nova opção "Sprites de itens mono" no menu Cores da batalha:
+    deixa todos os sprites de itens monocromáticos por filtro (cinza),
+    na Batalha, no log e na Calculadora. Desligada por padrão; a
+    escolha fica salva.
+
+========================================================================
+4. STORED POWER / POWER TRIP
+========================================================================
+  - Batalha: BP = 20 + 20 por estágio AUMENTADO do usuário (Atk, Def,
+    SpA, SpD, Spe, Acc e Eva). Quedas não contam. Máximo 860.
+    Ex. testado: Atk +2, Def +1, SpA −2, Acc +1, Eva +3 → 7 estágios →
+    160 BP.
+  - Calculadora: primeiro a barra de BP (20 a 860) e depois a barra de
+    estágios aumentados (0 a 42). Cada estágio soma +20 BP sozinho (e
+    escolher o BP ajusta os estágios). A barra de estágios herda os
+    estágios positivos da Calculadora (Stage Atk/SpA do golpe, Stage Def
+    e Stage SpD). Ex.: Atk/SpA +2 e Def +1 → 3 estágios → 80 BP.
+
+========================================================================
+5. GYRO BALL / ELECTRO BALL
+========================================================================
+  - Batalha (Gen 6+): Speed EFETIVA do usuário e do alvo (estágios,
+    paralisia, Choice Scarf / Iron Ball, habilidades como Slush Rush,
+    Tailwind). Trick Room e Stall não entram (só mudam a ordem).
+      * Gyro Ball: BP = mín(150, ⌊25 × Spe alvo ÷ Spe usuário⌋ + 1);
+        Speed 0 do usuário → BP 1.
+      * Electro Ball: razão ⌊Spe usuário ÷ Spe alvo⌋: ≥4 → 150, 3 →
+        120, 2 → 80, 1 → 60, menos → 40 (alvo com Speed 0 → 40).
+      * Bulletproof: imune aos dois (já existia; conferido).
+    Ex. testados: Bronzong (53) contra Jolteon (150) → 71 BP;
+    Jolteon paralisado (75) → 36 BP; Bronzong com Spe +6 (212) → 18 BP;
+    Electro Ball de Jolteon (150) contra Bronzong (53) → 80 BP.
+  - Calculadora: BP (calculado sozinho pela fórmula; no Gyro Ball é uma
+    caixa editável com teclado numérico, no Electro Ball uma barra com
+    40 / 60 / 80 / 120 / 150), Speed do usuário (a Speed interna da
+    Calculadora, com Choice Scarf / Iron Ball), Speed do alvo (100 por
+    padrão) e o nome do alvo (nenhum por padrão). Escolher o alvo troca
+    a Speed do alvo (stat no nível 50, sem SP, natureza neutra) e a
+    efetividade. Mexer em qualquer Speed ou no alvo volta o BP para a
+    fórmula.
+  - Na batalha o nome desses 4 golpes aparece sem o BP da Calculadora
+    (o BP é o da hora, como Heavy Slam / Low Kick).
+
+########################################################################
 CALCULADORA PD — BETA 130
 Mudanças em relação à Beta 129
 ########################################################################
