@@ -2,6 +2,160 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 139
+Mudanças em relação à Beta 138
+########################################################################
+
+========================================================================
+1. COPYCAT: OUTRAGE COPIADO AGORA PRENDE (e os três testes pedidos)
+========================================================================
+  - Copycat copiando Outrage / Thrash / Petal Dance / Raging Fury:
+    o Pokémon entra em fúria e repete o golpe nos turnos seguintes,
+    e no fim fica confuso de cansaço. Copiando Uproar: continua
+    fazendo barulho nos turnos seguintes. Antes a fúria não
+    continuava, porque o golpe não estava no moveset de quem copiou.
+  - Testado (Singles): Persian copiou o Outrage do Snorlax, "entrou
+    em fúria", usou Outrage de novo no turno seguinte e depois
+    "ficou confuso de cansaço".
+  - Testado (Doubles): Machamp copiou Outrage, ficou preso nele (a
+    fúria dura 2 ou 3 turnos, sorteado) e depois ficou confuso.
+  - Os três itens que estavam sem teste:
+      Rest copiado: "Persian usou Copycat! Copiou Rest! Persian usou
+        Rest! Persian dormiu (2 turnos) e recuperou +70% (230 HP)" —
+        ficou Asleep com 330/330.
+      Undo: o "último golpe usado" (o que o Copycat copia) volta
+        junto com o turno desfeito (era Solar Beam, voltou para Body
+        Slam).
+      Golpe de carga no Doubles: Machamp copiou Solar Beam, carregou
+        ("absorveu a luz do sol") e disparou no turno seguinte.
+
+========================================================================
+2. STATS DO SPLIT EM AZUL (como o Wonder Room) E COR MISTURADA
+========================================================================
+  - Power Split, Guard Split e Speed Swap: o stat alterado aparece em
+    azul no painel de Stats, com o stat NATURAL entre parênteses
+    (ex.: Shuckle "Atk 115 (30)").
+  - Se o stat também tem stage ou modificador (ex.: Swords Dance), o
+    número fica na MISTURA das duas cores: azul + verde quando subiu,
+    azul + vermelho quando caiu. Vale também para o Wonder Room (antes
+    ele ficava só azul, com o stage colorido ao lado).
+  - O Power Trick sozinho não conta como "split" (tem ícone próprio).
+  - É o mesmo painel para Player 1, Player 2 e CPU, em Singles e
+    Doubles.
+  - Testado (390 e 1280): Shuckle com Power Split e Swords Dance →
+    "Atk 230 +2 (30)" na cor azul + verde; com SpA −1 → "SpA 76 −1
+    (30)" em azul + vermelho; Def/SpD com Guard Split e Wonder Room →
+    azul com o ícone de troca.
+
+========================================================================
+3. SPIT UP, SPITE E EERIE SPELL
+========================================================================
+  - Spit Up: já estava como na Gen V+ (Beta 133) e foi conferido:
+    falha sem Stockpile; BP 100 × cargas; as cargas saem mesmo se o
+    golpe for bloqueado ou errar; ao sair, cada carga que mudou a Def
+    ou a SpD tira 1 (Simple: 2; Contrary: sobe 1); carga que não mudou
+    nada não conta; o Haze não apaga a contagem; pode dar crítico e tem
+    o fator aleatório normal do dano.
+  - Spite: já tirava 4 PP (ou o que restar) do último golpe do alvo e
+    falhava sem golpe, sem PP ou depois do Struggle. É refletido pelo
+    Magic Bounce (Magic Coat não existe no Champions).
+  - PESQUISA sobre a frase "If the Pokémon's most recent move is
+    Metronome or another move that calls other moves, Spite will now
+    correctly deduct PP from the base move instead of failing": está
+    CORRETA. No código do Showdown, da Gen 3 em diante o "último
+    golpe" de quem usou Metronome / Sleep Talk / Copycat etc. é o
+    próprio Metronome / Sleep Talk / Copycat (na Gen 2 ficava vazio e o
+    Spite falhava). O golpe chamado não vira o último golpe.
+  - CORRIGIDO por causa disso: no app, o golpe chamado pelo Sleep Talk
+    ou pelo Copycat virava o "último golpe". Agora o último golpe é o
+    Sleep Talk / Copycat (vale para Spite, Encore, Disable e Eerie
+    Spell). Golpe de fúria ou de carga copiado: nos turnos seguintes o
+    último golpe passa a ser ele (como no Showdown).
+      Testado: Persian usou Copycat (copiou Tackle) e o Snorlax usou
+      Spite → o Copycat perdeu 4 PP (10 → 9 → 5); o Tackle não mudou.
+  - Eerie Spell (novo): dano e, se o alvo não desmaiou, o último golpe
+    dele perde 3 PP (ou o que restar). É efeito secundário: Shield
+    Dust / Covert Cloak bloqueiam; Sheer Force tira o efeito e dá
+    ×1,3. Golpe de som: passa pelo substituto.
+      Testado: Snorlax com Tackle 34 PP → Eerie Spell → 31 (e 30 depois
+      do Tackle do turno). Com Sheer Force (Nidoking): sem corte e
+      "Sheer Force (×1.3)" no BP. Alvo desmaiou: sem corte.
+
+========================================================================
+4. ALLY SWITCH (Gen IX)
+========================================================================
+  - Já existia (Beta 114): troca de lugar com o aliado, prioridade +2,
+    falha no Singles, chance 1, 1/3, 1/9 ... até 1/729 em usos
+    seguidos, com contador próprio (separado do Protect).
+  - NOVO: quem mirou o aliado e, depois do Ally Switch, estaria
+    mirando a si mesmo → o golpe falha ("o alvo mudou de posição").
+    Vale para qualquer golpe (Heal Pulse, Tackle no aliado...), não
+    só o Acupressure.
+  - NOVO: Snipe Shot e as habilidades Stalwart e Propeller Tail seguem
+    o Pokémon escolhido (ignoram o Ally Switch e quem atrai golpes).
+  - Testado (Doubles): Jolteon usou Ally Switch; o Persian tinha
+    escolhido Heal Pulse no Jolteon → "falhou (o alvo mudou de
+    posição)"; com Tackle no aliado também falhou. O Snipe Shot do
+    Snorlax (escolhido no Persian) acertou o Persian no novo lugar,
+    e o Tackle do Venusaur (mesma posição) acertou o Jolteon, que
+    chegou nela. Heal Pulse no aliado sem Ally Switch continua
+    curando (Jolteon recuperou 70 HP).
+
+========================================================================
+5. TRI ATTACK E EFEITOS "A; B; C" DA PLANILHA
+========================================================================
+  - Quando a coluna M tem UMA chance e a coluna N tem vários status
+    separados por ";" (Tri Attack: 20 e "Burn; Paralyze; Poison"):
+    um sorteio só com a chance; se sair, sorteia UM dos status (1/3
+    cada). Se o alvo é imune ao sorteado, nada acontece (não sorteia
+    outro).
+  - Golpes com uma chance para cada efeito (ex.: Fire Fang "10; 10" e
+    "Burn; Flinch") continuam com sorteios separados.
+  - Os detalhes do golpe mostram "Queimar / Paralisar / Envenenar (um
+    deles, 1/3 cada)".
+  - ATENÇÃO: a planilha tem Poison no Tri Attack. No Showdown (e no
+    jogo) o Tri Attack causa Burn, Paralyze ou FREEZE (o exemplo do
+    Ice não congelar só vale com Freeze). O app segue a planilha; se
+    trocar para Freeze na planilha, funciona igual.
+  - Testado com uma planilha .xlsx de verdade carregada no app:
+      efeito sempre ligado, 300 Tri Attacks em Snorlax → Burned 115,
+        Paralyzed 99, Poisoned 86 (nunca dois juntos);
+      em Magmar (Fire) → nunca Burned (105 ficaram sem status);
+      em Jolteon (Electric) → nunca Paralyzed;
+      chance normal, 600 Tri Attacks → 119 com status (19,8%).
+
+========================================================================
+6. BURNING JEALOUSY (novo)
+========================================================================
+  - Acerta todos os oponentes adjacentes (planilha) e queima quem
+    SUBIU algum stat naquele turno.
+  - Não conta: stages copiados (Imposter / Transform), trocas de
+    stages (Power Swap etc.) e o Weakness Policy ativado pelo próprio
+    Burning Jealousy (o teste da queimadura vem antes).
+  - "Subiu neste turno" zera a cada turno.
+  - Shield Dust / Covert Cloak bloqueiam; Sheer Force tira a queimadura
+    e dá ×1,3 sempre (mesmo que ninguém fosse queimado).
+  - Testado (Doubles): Jolteon usou Swords Dance e foi queimado; o
+    Snorlax (sem subida) não. No turno seguinte, sem subida, o Jolteon
+    não foi queimado. Venusaur com Weakness Policy: o WP ativou (Atk +2,
+    SpA +2), mas não queimou.
+
+========================================================================
+7. BANCO MOSTRA O POKÉMON EM CAMPO PRIMEIRO
+========================================================================
+  - O Pokémon em campo aparece primeiro no banco, com borda tracejada
+    azul e "em campo". No Doubles: o da posição 1 e depois o da
+    posição 2 (segue o Ally Switch). Não troca nem exclui: clicar
+    mostra os detalhes.
+  - Testado: Singles "Persian | Magmar" (Persian em campo); Doubles
+    depois do Ally Switch "Jolteon | Persian | Magmar".
+  - Illusion (vs CPU): o Zoroark em campo aparece no banco com o nome
+    do Pokémon imitado, e os detalhes (clicar ou segurar) também mostram
+    o imitado, igual ao card. Testado no Doubles: Zoroark disfarçado de
+    Snorlax → "Snorlax · Thick Fat" no banco e nos detalhes.
+
+
+########################################################################
 CALCULADORA PD — BETA 138
 Mudanças em relação à Beta 137
 ########################################################################

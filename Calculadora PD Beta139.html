@@ -196,6 +196,9 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .res-ico{ width:11px; height:11px; vertical-align:-1px; display:inline-block; }   /* ícones da RES (física / especial), bem pequenos */
   .res-ico.res-ico-w{ width:auto; height:11px; }   /* ícones brancos (64×48): mesma altura, proporção mantida */
   .battle-action-btn.bench-ko{ opacity:.38; cursor:default; pointer-events:none; filter:grayscale(1); }   /* banco: nocauteado esmaecido, sem clique */
+  .battle-action-btn.bench-cur{ border-style:dashed; border-color:var(--turn-blue); }   /* Beta 139: Pokémon em campo no banco (só ver) */
+  .battle-action-btn.bench-cur .battle-action-sub{ color:var(--turn-blue); }
+  .battle-action-btn.bench-cur-ko{ opacity:.38; filter:grayscale(1); }
   .bench-ball, .battle-actions-label .mono-ic.bench-ball{ width:18px; height:18px; }
   /* Beta 85: títulos "Pokémon" e "Cura" (clique recolhe/expande); pokébola e potion com a mesma altura */
   .battle-actions-label.act-fold{ display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; text-transform:none; font-size:11px; letter-spacing:.02em; }
@@ -1234,7 +1237,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 138; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 139; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -2475,7 +2478,10 @@ document.getElementById('fileInput').addEventListener('change', async (e)=>{
       const rawM = getCell(movesSheet,Mcol,r), rawN = getCell(movesSheet,Ncol,r);
       const chances = String(rawM ?? '').split(';').map(x => { let n = parseFloat(String(x).replace('%','').replace(',','.')); if(!isNaN(n) && n <= 1 && typeof rawM === 'number') n *= 100; return n; }).filter(n => !isNaN(n));
       const effs = String(rawN ?? '').split(';').map(x => x.trim()).filter(Boolean);
-      const secEffects = effs.map((e, i) => ({ effect: e, chance: chances[i] !== undefined ? chances[i] : (chances.length ? chances[chances.length - 1] : 100) }));
+      let secEffects = effs.map((e, i) => ({ effect: e, chance: chances[i] !== undefined ? chances[i] : (chances.length ? chances[chances.length - 1] : 100) }));
+      // Beta 139: UMA chance (coluna M) e VÁRIOS status (coluna N, "Burn; Paralyze; Poison" — Tri Attack) => UM sorteio só; se sair,
+      //  sorteia UM dos status (chances iguais). Se o alvo for imune ao sorteado, nada acontece (não sorteia outro).
+      if(chances.length <= 1 && effs.length >= 2 && effs.every(e => SEC_STATUS_KEYS.has(normKey(e)))) secEffects = [{ effect: effs.join('; '), chance: chances.length ? chances[0] : 100, pick: effs.slice() }];
       MOVES[normKey(mv)] = {
         Name:String(mv).trim(), BasePower:Number(getCell(movesSheet,C,r))||0,
         Type:getCell(movesSheet,D,r)||'', Category:getCell(movesSheet,Ecol,r)||'',
@@ -3570,7 +3576,7 @@ function calcularTime(pokemons, opts){
       if(abilityDano==='Sharpness' && SHARPNESS_MOVES.has(moveNameKey)){ bpModifiers.push(1.5); bpModifierLabels.push('Sharpness (×1.5)'); }
       if(abilityDano==='Mega Launcher' && MEGA_LAUNCHER_MOVES.has(moveNameKey)){ bpModifiers.push(1.5); bpModifierLabels.push('Mega Launcher (×1.5)'); }
       if(abilityDano==='Sand Force' && ['Ground','Rock','Steel'].includes(moveType) && climaGolpe==='sand'){ bpModifiers.push(1.3); bpModifierLabels.push('Sand Force (×1.3)'); }
-      if(abilityDano==='Sheer Force' && moveInfo.SecondaryEffect){ bpModifiers.push(1.3); bpModifierLabels.push('Sheer Force (×1.3)'); }
+      if(abilityDano==='Sheer Force' && (moveInfo.SecondaryEffect || SF_SECONDARY_MOVES.has(normKey(moveInfo.Name || moveName || '')))){ bpModifiers.push(1.3); bpModifierLabels.push('Sheer Force (×1.3)'); }
       if(abilityDano==='Reckless' && RECKLESS_MOVES.has(moveNameKey)){ bpModifiers.push(1.2); bpModifierLabels.push('Reckless (×1.2)'); }
       if(abilityDano==='Iron Fist' && IRON_FIST_MOVES.has(moveNameKey)){ bpModifiers.push(1.2); bpModifierLabels.push('Iron Fist (×1.2)'); }
       if(abilityDano==='Fire Mane' && moveType==='Fire'){ bpModifiers.push(1.5); bpModifierLabels.push("Fire Mane (×1.5)"); }
@@ -4342,6 +4348,14 @@ function spiteApply(tSd, tIdx){
   const d = Math.min(4, pool[k]); pool[k] -= d;
   return { text: LF.spite(tp.name, k, d) };
 }
+// Beta 139: Eerie Spell — tira n PP do último golpe do alvo (Showdown deductPP: o que restar). '' se não tem golpe / PP.
+function ppCutLast(tSd, tIdx, n, src){
+  const tp = battle.sharedPrepared[tIdx], lm = lastMoveOf(tSd, tIdx); if(!tp || !lm) return '';
+  const pool = battle.sides[tSd].pp[tIdx] || {}, k = Object.keys(pool).find(x => normKey(x) === lm);
+  if(!k || !(pool[k] > 0)) return '';
+  const d = Math.min(n, pool[k]); pool[k] -= d;
+  return LF.spite(tp.name, k, d);
+}
 function mbWrapS(r, pre){
   if(!r) return r;
   if(r.type === 'move-fail' || r.type === 'move-nop') return { side: r.side, type: 'move-text', attackerName: r.attackerName, moveName: r.moveName, text: pre + ' Mas falhou (' + r.reason + ')' };
@@ -4374,7 +4388,10 @@ function unburdenOn(sd, idx){ return abOf(sd, idx) === 'unburden' && !!volPeek(s
 function withMon(sd, idx, fn){ return battle.format === 'doubles' ? dWith(sd, idx, fn) : fn(); }
 function fieldMons(sd){ const S = battle.sides[sd]; return battle.format === 'doubles' ? (S.active || []).filter(i => i != null && S.hp[i] > 0) : (S.hp[S.activePokeIdx] > 0 ? [S.activePokeIdx] : []); }
 function subOf(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0); }
-function sheerForceOn(att, info){ return normKey((att && att.ability) || '') === 'sheer force' && !!(info && info.SecondaryEffect); }
+// Beta 139: golpes cujo efeito é secundário no Showdown (secondary: { chance: 100, onHit }) mesmo sem a marca na planilha: Sheer Force
+//  dá o ×1,3 e apaga o efeito (Burning Jealousy: o ×1,3 vale mesmo que ninguém fosse queimado).
+const SF_SECONDARY_MOVES = new Set(['eerie spell', 'burning jealousy']);
+function sheerForceOn(att, info){ return normKey((att && att.ability) || '') === 'sheer force' && !!(info && (info.SecondaryEffect || SF_SECONDARY_MOVES.has(normKey(info.Name || '')))); }
 function battleGroundedIdx(side, idx){ return groundedRule(battle && battle.sharedPrepared ? battle.sharedPrepared[idx] : null, side, idx); }
 // Lado em que o Pokémon (índice do time) está EM CAMPO, ou null.
 function fieldSideOf(idx){
@@ -7334,12 +7351,17 @@ function speedSwapApply(aSd, aIdx, tSd, tIdx){
   return LF.speedSwap(battle.sharedPrepared[aIdx].name, battle.sharedPrepared[tIdx].name);
 }
 // Texto dos stats alterados por Power Split / Guard Split / Speed Swap (sem contar o Power Trick, que tem ícone próprio) ou ''
-function storedAltText(sd, idx){
-  const v = volPeek(sd, idx); if(!v.stored || !v._stCur) return '';
-  const poke = currentPokemons[idx]; if(!poke) return '';
+// Beta 139: stats guardados "naturais" (com a troca do Power Trick, se houver) para comparar com os atuais; null sem Split/Swap
+function storedBaseRaw(sd, idx){
+  const v = volPeek(sd, idx); if(!v.stored || !v._stCur) return null;
+  const poke = currentPokemons[idx]; if(!poke) return null;
   const tf = transformOf(idx), base = naturalRawStats(tf ? { name: tf.name, evs: tf.evs, nature: tf.nature } : Object.assign({}, poke, { name: v.stored.name }));
-  if(!base) return '';
+  if(!base) return null;
   if(v.powerTrick){ const t = base.Atk; base.Atk = base.Def; base.Def = t; }
+  return base;
+}
+function storedAltText(sd, idx){
+  const v = volPeek(sd, idx), base = storedBaseRaw(sd, idx); if(!base) return '';
   const ch = STORED_KEYS.filter(k => v._stCur[k] !== base[k]).map(k => `${k} ${v._stCur[k]}`);
   return ch.length ? ch.join(' · ') : '';
 }
@@ -9166,7 +9188,7 @@ function truantReset(sd, idx){ const v = volPeek(sd, idx); if(v && v.truant) del
 //  Último uso => fim e confusão por cansaço (Own Tempo / Misty Terrain impedem). Golpe que falha/erra antes do último turno encerra
 //  sem confusão; no último turno, confunde. Turno impedido (paralisia, flinch, Truant, Disable...) encerra com confusão; dormindo, sem.
 const RAMPAGE_MOVES = new Set(['thrash', 'petal dance', 'outrage', 'raging fury']);
-function rampLockOf(sd, idx){ const v = volPeek(sd, idx); return v && v.ramp ? { name: (battle.sharedPrepared[idx] && getBattleMoveByKey(battle.sharedPrepared[idx], v.ramp.key) || {}).moveName || baseMoveNameFromKey(v.ramp.key), moveKey: v.ramp.key, kind: 'rampage' } : null; }
+function rampLockOf(sd, idx){ const v = volPeek(sd, idx); return v && v.ramp ? { name: (battle.sharedPrepared[idx] && getBattleMoveByKey(battle.sharedPrepared[idx], v.ramp.key) || {}).moveName || baseMoveNameFromKey(v.ramp.key), moveKey: v.ramp.key, kind: 'rampage', mv: v.ramp.mv } : null; }   // Beta 139: mv = golpe copiado pelo Copycat (o usuário não conhece)
 function rampEnd(sd, idx, confuse){
   const v = volOf(sd, idx), p = battle.sharedPrepared[idx], out = []; delete v.ramp;
   if(confuse && p && battle.sides[sd].hp[idx] > 0 && getStatusOf(sd, idx) !== 'Asleep'){
@@ -9191,11 +9213,11 @@ function rampTickLines(){
   return out;
 }
 function uproarActive(){ return !!battle && ['A','B'].some(sd => fieldMons(sd).some(i => volPeek(sd, i).uproar > 0)); }
-function uproarLockOf(sd, idx){ const v = volPeek(sd, idx); return v.uproar > 0 ? { name: 'Uproar', moveKey: v.uproarKey, kind: 'uproar' } : rampLockOf(sd, idx); }   // Beta 98: também a fúria (Rampaging)
+function uproarLockOf(sd, idx){ const v = volPeek(sd, idx); return v.uproar > 0 ? { name: 'Uproar', moveKey: v.uproarKey, kind: 'uproar', mv: v.uproarMv } : rampLockOf(sd, idx); }   // Beta 98: também a fúria (Rampaging)
 // Depois do golpe Uproar: começa (acordando quem dorme) ou, se falhou, o usuário se acalma. Devolve linhas de log.
 function uproarAfter(sd, idx, ok, key){
   const out = [], v = volOf(sd, idx), p = battle.sharedPrepared[idx];
-  if(!ok){ if(v.uproar > 0){ delete v.uproar; delete v.uproarKey; out.push(LF.uproarEnd(p.name)); } return out; }
+  if(!ok){ if(v.uproar > 0){ delete v.uproar; delete v.uproarKey; delete v.uproarMv; out.push(LF.uproarEnd(p.name)); } return out; }
   if(!(v.uproar > 0) && battle.sides[sd].hp[idx] > 0){
     v.uproar = 3; v.uproarKey = key; out.push(LF.uproarStart(p.name));
     ['A','B'].forEach(s2 => fieldMons(s2).forEach(i => { const S = battle.sides[s2]; if(S.status[i] === 'Asleep'){ S.status[i] = 'Healthy'; S.sleepCounter[i] = 0; if(S.restSleep) delete S.restSleep[i]; out.push(LF.wake(battle.sharedPrepared[i].name));
@@ -9285,6 +9307,8 @@ function battleStatView(sd, idx, P){
   //  estágio e os modificadores do stat consultado). A barra mostra o valor ATUAL trocado (azul + ícone) e a RES usa esse valor.
   const _wrS = _onF && wonderRoomOn();
   if(_wrS){ const d0 = clean.Def; clean.Def = clean.SpD; clean.SpD = d0; }
+  // Beta 139: Power Split / Guard Split / Speed Swap — stat guardado diferente do natural => marca "split" e guarda o valor natural (raw)
+  const _sb = _onF ? storedBaseRaw(sd, idx) : null, _sc = _sb ? (volPeek(sd, idx)._stCur || {}) : {};
   for(const k of ['Atk','Def','SpA','SpD','Spe']){
     const st = stg[k] || 0, c = clean[k] || 0, mods = M[k];
     let v = stageVal(c, st);
@@ -9295,7 +9319,8 @@ function battleStatView(sd, idx, P){
       if(mods.some(m => m.name === 'Tailwind')) v *= 2;
     }
     else { const prod = mods.reduce((a, m) => a * m.mult, 1); if(prod !== 1) v = Math.max(1, pokeRound(v * prod)); }
-    out[k] = { clean: c, stage: st, final: v, mods, wr: _wrS && (k === 'Def' || k === 'SpD') };
+    const _src = _wrS && k === 'Def' ? 'SpD' : _wrS && k === 'SpD' ? 'Def' : k, _spl = !!_sb && _sc[_src] != null && _sc[_src] !== _sb[_src];
+    out[k] = { clean: c, stage: st, final: v, mods, wr: _wrS && (k === 'Def' || k === 'SpD'), split: _spl, raw: _spl ? c - _sc[_src] + _sb[_src] : c };
   }
   return out;
 }
@@ -9795,7 +9820,7 @@ function changeStage(side, stat, delta, opts){
   const after = Math.max(-6, Math.min(6, before + eff));
   S.stages[stat] = after;
   const r = { stat, requested: delta, delta: eff, before, after, contrary, changed: after !== before };
-  if(after > before) mirrorHerbNote(side, S.activePokeIdx, stat, after - before);   // Beta 125: Mirror Herb do oponente anota a subida
+  if(after > before){ mirrorHerbNote(side, S.activePokeIdx, stat, after - before); if(battle._raised) battle._raised[side + S.activePokeIdx] = true; }   // Beta 139: Burning Jealousy (Imposter/Transform copiam os stages direto: não contam)   // Beta 125: Mirror Herb do oponente anota a subida
   // Defiant / Competitive: stat REDUZIDO por um oponente => Atk +2 / SpA +2
   if(opts && opts.byFoe && r.changed && after < before){
     const p = getSidePrepared(side), ab = normKey((p && p.ability) || ''), re = [];
@@ -9874,7 +9899,15 @@ const SEC_OVERRIDES = { 'salt cure': [{ chance: 100, effect: 'Salt Cure' }],   /
   'triple arrows': [{ chance: 50, effect: 'Def-1' }, { chance: 30, effect: 'Flinch' }],
   // Dire Claw (Showdown data/mods/champions/moves.ts): UM sorteio de 30% e, se sair, sorteia UM entre veneno, paralisia e sono
   // (this.sample(['psn','par','slp'])) => 10% para cada, nunca dois juntos. Serene Grace dobra os 30%.
-  'dire claw': [{ chance: 30, effect: 'Dire Claw' }] };
+  'dire claw': [{ chance: 30, effect: 'Dire Claw' }],
+  // Beta 139: Eerie Spell (Showdown: secondary 100%, onHit) — se o alvo não caiu, o último golpe dele perde 3 PP (ou o que restar).
+  //  Shield Dust / Covert Cloak bloqueiam; Sheer Force apaga (e dá ×1,3).
+  'eerie spell': [{ chance: 100, effect: 'Eerie Spell' }],
+  // Beta 139: Burning Jealousy (Showdown: secondary 100%, onHit: queima o alvo com statsRaisedThisTurn). Shield Dust / Covert Cloak
+  //  bloqueiam; Sheer Force apaga e dá ×1,3 sempre; imunidades normais de queimadura.
+  'burning jealousy': [{ chance: 100, effect: 'Jealousy' }] };
+// Beta 139: efeito "A; B; C" (vários status com UMA chance, ex.: Tri Attack) => um deles, chances iguais
+function secPick(effect){ const l = String(effect || '').split(';').map(x => x.trim()).filter(Boolean); return l.length > 1 ? l[Math.min(l.length - 1, Math.floor(battleRandom() * l.length))] : String(effect || ''); }
 function direClawPick(){ return ['poison', 'paralyze', 'sleep'][Math.min(2, Math.floor(battleRandom() * 3))]; }
 // Efeito "All+N" da planilha (Ancient Power: 10% All+1): UM sorteio só e, se sair, o USUÁRIO ganha +N em Atk, Def, SpA, SpD e Spe
 // (Showdown data/moves.ts: secondary { chance: 10, self: { boosts: { atk, def, spa, spd, spe: 1 } } }). Shield Dust / Covert Cloak do alvo não impedem.
@@ -9970,10 +10003,12 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
       return;
     }
     if(dS.hp[dIdx] <= 0) return;
-    const key = normKey(effect);
+    let key = normKey(secPick(effect));
+    if(key === 'jealousy'){ if(!(battle._bjSnap || {})[dSide + dIdx]) return; key = 'burn'; }   // Beta 139: Burning Jealousy
     if(key === 'flinch'){ if(battle._flinchOK && !flinchImmune(defender, attackerIgnoresAbility(attacker))){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'eerie spell'){ const _es = ppCutLast(dSide, dIdx, 3, 'Eerie Spell'); if(_es) out.push(_es); return; }   // Beta 139
     if(key === 'salt cure'){ const _sc = saltCureApply(dSide, dIdx); if(_sc) out.push(_sc); return; }   // Beta 111: Salt Cure
     if(key === 'norecover2t'){ const _hb = healBlockSecondary(dSide, dIdx, _ig); if(_hb) out.push(_hb); return; }   // Beta 114: Psychic Noise (Heal Block 2 turnos)
     if(key === 'syrup'){ if(aS.hp[aS.activePokeIdx] > 0){ const _sy = syrupApply(aSide, aS.activePokeIdx, dSide, dIdx); if(_sy) out.push(_sy); } return; }   // Beta 107: Syrup Bomb
@@ -9989,6 +10024,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
 function executeAction(action, ordered, actionIdx){
   const mk = action && action.type === 'move' && action.move ? normKey(baseMoveNameFromKey(action.move.moveKey || '')) : '';
   const svM = __moldMove, svC = __moldCalled;
+  if(mk === 'burning jealousy') battle._bjSnap = Object.assign({}, battle._raised || {});   // Beta 139: quem subiu stat ANTES do golpe (o Weakness Policy do próprio golpe não conta)
   if(action && action.viaSleepTalk) __moldCalled = true;
   else if(MOLD_MOVES.has(mk)) __moldMove = { idx: battle.sides[action.side].activePokeIdx };
   if(action && action.type === 'status-move' && mmFrac(getSidePrepared(action.side))) __moldMove = { idx: battle.sides[action.side].activePokeIdx };   /* Beta 120: Mycelium Might (também via Sleep Talk) */
@@ -10055,7 +10091,7 @@ function _executeAction(action, ordered, actionIdx){
     if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name)){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
-    if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+    if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); if(!action.viaSleepTalk || action.lmSet) attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
     copycatMark(action, action.move.Name);   // Beta 138: Copycat
     if(!action.viaBounce) choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
     // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
@@ -10148,6 +10184,15 @@ function _executeAction(action, ordered, actionIdx){
       metroTry(action.side, attackerActiveIdx, _pk.type === 'move' ? (_pk.move.moveKey || _pk.move.moveName) : _pk.move.Name);
       const _sub = { side: action.side, type: _pk.type, move: _pk.move, priority: 0, speed: 0, noPP: true, viaSleepTalk: true, viaCopycat: true, pokeIdx: attackerActiveIdx };
       const _r = executeAction(_sub, ordered, actionIdx);
+      { // Beta 139: Outrage / Thrash / Petal Dance / Uproar copiados prendem o usuário no golpe (Showdown: lockedmove / uproar valem para golpe chamado)
+        const _cmk = _pk.type === 'move' ? normKey(baseMoveNameFromKey(_pk.move.moveKey || '')) : '';
+        if(_r && (RAMPAGE_MOVES.has(_cmk) || _cmk === 'uproar')){
+          const _ok = _r.type === 'move' && _r.typeEff > 0, _vv = volOf(action.side, attackerActiveIdx);
+          const _ls = _cmk === 'uproar' ? uproarAfter(action.side, attackerActiveIdx, _ok, _pk.move.moveKey) : rampAfter(action.side, attackerActiveIdx, _ok, _pk.move.moveKey);
+          if(_vv.ramp && !_vv.ramp.mv) _vv.ramp.mv = _pk.move; if(_vv.uproar > 0 && !_vv.uproarMv) _vv.uproarMv = _pk.move;
+          _r._after = (_r._after || []).concat(_ls.map(t => ({ side: action.side, type: 'note', text: t })));
+        }
+      }
       _r._sleepTalkLine = LF.moveText(attacker.name, 'Copycat', LF.copycat(_pk.type === 'move' ? _pk.move.moveName : _pk.move.Name));
       return _r;
     }
@@ -10568,7 +10613,7 @@ function _executeAction(action, ordered, actionIdx){
   }
 
   if(!action.move.isStruggle && !action.viaDancer) markRevealed(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey));
-  if(!action.viaDancer) attackerSideState.lastMoveKey = moveNameKey;   /* Beta 120: Dancer não vira o último golpe */
+  if(!action.viaDancer && (!action.viaSleepTalk || action.lmSet)) attackerSideState.lastMoveKey = moveNameKey;   /* Beta 120: Dancer não vira o último golpe. Beta 139: golpe chamado por Sleep Talk / Copycat também não (Showdown: lastMove = o golpe que chamou) */
   if(!action.move.isStruggle) choiceLockSet(action.side, attackerActiveIdx, action.move.moveKey);
   { const _pf = primalMoveFail(action.move); if(_pf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pf }; }
   { const _fr = battleMoveFailReason(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
@@ -11622,6 +11667,7 @@ function confirmPivot(side, idx){
   runTurn(ctx, ctx.nextIdx);
 }
 function resolveBattleTurn(){
+  if(battle) battle._raised = {};   // Beta 139: "subiu stat neste turno" (Burning Jealousy; Showdown statsRaisedThisTurn zera a cada turno)
   if(battle && battle.format === 'doubles') return dRunTurn();
   window._stSnap = snapStatus();
   if(!battle || battle.finished) return;
@@ -11632,9 +11678,9 @@ function resolveBattleTurn(){
 
   const _semiA = getSemi('A'), _semiB = getSemi('B');
   // Uproar: preso no golpe (sem escolher, sem trocar; não gasta PP)
-  const _upF = sd => { const S = battle.sides[sd], u = uproarLockOf(sd, S.activePokeIdx); if(!u || S.recharge) return null; const x = buildAction(sd, 'move', u.moveKey); if(x) x.noPP = true; return x; };
+  const _upF = sd => { const S = battle.sides[sd], u = uproarLockOf(sd, S.activePokeIdx); if(!u || S.recharge) return null; const x = buildAction(sd, 'move', u.moveKey) || (u.mv ? { side: sd, type: 'move', pokeIdx: S.activePokeIdx, priority: getMovePriority(u.mv.moveKey), speed: getEffectiveSpeed(sd, S.activePokeIdx), move: u.mv } : null); if(x) x.noPP = true; return x; };   // Beta 139: u.mv = golpe copiado (Copycat)
   // Beta 138: 2º turno de um golpe de carga chamado pelo Copycat (o usuário não conhece o golpe): usa o golpe guardado, sem PP
-  const _semiCalled = (sd, sm) => { if(!sm || !sm.mv) return null; const i = battle.sides[sd].activePokeIdx; return { side: sd, type: 'move', pokeIdx: i, priority: getMovePriority(sm.mv.moveKey), speed: getEffectiveSpeed(sd, i), move: sm.mv, noPP: true, viaSleepTalk: true, viaCopycat: true }; };
+  const _semiCalled = (sd, sm) => { if(!sm || !sm.mv) return null; const i = battle.sides[sd].activePokeIdx; return { side: sd, type: 'move', pokeIdx: i, priority: getMovePriority(sm.mv.moveKey), speed: getEffectiveSpeed(sd, i), move: sm.mv, noPP: true, viaSleepTalk: true, viaCopycat: true, lmSet: true }; };
   const _forcedA = _semiA ? (buildAction('A', 'move', _semiA.moveKey) || _semiCalled('A', _semiA)) : _upF('A');
   const _forcedB = _semiB ? (buildAction('B', 'move', _semiB.moveKey) || _semiCalled('B', _semiB)) : _upF('B');
   if(_forcedA && _semiA) _forcedA.semiAttack = true;
@@ -13359,8 +13405,15 @@ function battleSideCardInner(side){
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
     }) : [];
+    // Beta 139: o(s) Pokémon EM CAMPO aparece(m) primeiro no banco (Doubles: posição 1 e depois a 2). Sem troca/exclusão: só ver detalhes.
+    const _cur = (battle.format === 'doubles' ? (s.active || []) : [s.activePokeIdx]).filter(i => i != null && battle.sharedPrepared[i]);
+    const curBtns = _cur.map(i => { const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
+      return `<button type="button" class="battle-action-btn bench-cur${hpp > 0 ? '' : ' bench-cur-ko'}" data-bench-view="${i}" title="Em campo — ver detalhes">
+        <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
+        <div class="battle-action-sub">${hpp > 0 ? `${hpp}/${p.hpMax} ${pctS}%` : 'Nocauteado'} · em campo</div>
+      </button>`; });
     const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>`;
-    const _cells = _ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns;
+    const _cells = curBtns.map(h => _ros ? `<div class="ros-cell">${h}</div>` : h).concat(_ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns);
     const _empty = '<div style="color:var(--text-dim);font-size:11px;font-family:var(--font-mono);">Sem Pokémon disponíveis</div>';
     let gridHtml;
     if(_ros){   // Beta 86: Adição de Pokémon — 2 partes (setas) e o "+" na 2ª
@@ -13368,7 +13421,7 @@ function battleSideCardInner(side){
       if(s.roster.length < ROSTER_MAX) p2.push(`<button type="button" class="battle-action-btn ros-add" data-roster-add="${side}" title="Adicionar Pokémon"><div class="battle-action-title">${monoIcon('plus')} Adicionar</div><div class="battle-action-sub">${s.roster.length}/${ROSTER_MAX}</div></button>`);
       gridHtml = `<div class="ros-pager" data-ros-key="${pk}" data-page="${pg}"><div class="ros-page${pg ? '' : ' on'}"><div class="battle-actions-grid">${p1.join('') || _empty}</div></div><div class="ros-page${pg ? ' on' : ''}"><div class="battle-actions-grid">${p2.join('')}</div></div>
         <button type="button" class="ros-arrow ros-r" data-ros-go="1" title="Mais Pokémon">${monoIcon('chevronDown')}</button><button type="button" class="ros-arrow ros-l" data-ros-go="0" title="Voltar">${monoIcon('chevronDown')}</button></div>`;
-    } else gridHtml = `<div class="battle-actions-grid">${btns.join('') || _empty}</div>`;
+    } else gridHtml = `<div class="battle-actions-grid">${_cells.join('') || _empty}</div>`;
     const lock = _trapTxt ? `<div style="color:var(--coral);font-size:11px;font-family:var(--font-mono);margin-bottom:4px;">🔒 ${_trapTxt} — dá para ver o banco, mas não trocar</div>` : '';
     const _fk = skey(side) + ':bench', _shut = collapsedActGroups.has(_fk);
     return `<div class="battle-actions-group">
@@ -13548,9 +13601,15 @@ function battleSideCardInner(side){
   const _view = battleStatView(side, s.activePokeIdx, _rp) || {};
   const _sv = (key) => { const o = _view[key]; if(!o) return '—'; const v = o.final, r = o.clean, st = o.stage;
     // Beta 132: Wonder Room — valor atual trocado em azul + ícone de troca (monocromático); entre parênteses o valor guardado trocado e as fontes
-    if(o.wr){ const tagW = o.mods.map(m => m.name === 'Snow' ? monoIcon('snow') : m.name === 'Sand' ? monoIcon('sand') : `<span style="color:${m.mult >= 1 ? 'var(--mint)' : 'var(--coral)'};">${m.name}</span>`).join(' ');
+    // Beta 139: Power Split / Guard Split / Speed Swap — mesmo azul, com o stat natural (raw) entre parênteses. Se também houver
+    //  stage/modificador, o valor fica na MISTURA do azul com o verde (subiu) ou com o vermelho (caiu).
+    if(o.wr || o.split){ const tagW = o.mods.map(m => m.name === 'Snow' ? monoIcon('snow') : m.name === 'Sand' ? monoIcon('sand') : `<span style="color:${m.mult >= 1 ? 'var(--mint)' : 'var(--coral)'};">${m.name}</span>`).join(' ');
       const stW = st ? ` <span style="color:${st > 0 ? 'var(--mint)' : 'var(--coral)'};font-size:10px;">${st > 0 ? '+' : ''}${st}</span>` : '';
-      return `<b style="color:var(--turn-blue);" title="Wonder Room: Def e SpD trocadas">${v}</b><span class="wr-swap" style="color:var(--turn-blue);" title="Wonder Room: Def e SpD trocadas">${monoIcon('repeat')}</span>${stW}${(v !== r || tagW) ? ` <span style="color:var(--text-dim);font-size:10px;">(${r})${tagW ? ' ' + tagW : ''}</span>` : ''}`; }
+      const dir = v > r ? 1 : v < r ? -1 : Math.sign(st), colV = dir ? `color-mix(in srgb, var(--turn-blue) 50%, ${dir > 0 ? 'var(--mint)' : 'var(--coral)'})` : 'var(--turn-blue)';
+      const ttl = [o.wr ? 'Wonder Room: Def e SpD trocadas' : '', o.split ? `Stat alterado por Split/Swap (natural ${o.raw})` : ''].filter(Boolean).join(' · ');
+      const icoW = o.wr ? `<span class="wr-swap" style="color:var(--turn-blue);" title="${ttl}">${monoIcon('repeat')}</span>` : '';
+      const par = o.split ? o.raw : r;
+      return `<b class="stat-alt" style="color:${colV};" title="${ttl}">${v}</b>${icoW}${stW}${(v !== par || tagW || o.split) ? ` <span style="color:var(--text-dim);font-size:10px;">(${par})${tagW ? ' ' + tagW : ''}</span>` : ''}`; }
     if(v === r && !st && !o.mods.length) return `<b style="color:var(--text);">${v}</b>`;
     const col = v > r ? 'var(--mint)' : v < r ? 'var(--coral)' : (st > 0 ? 'var(--mint)' : st < 0 ? 'var(--coral)' : 'var(--text)');
     const tag = o.mods.map(m => m.name === 'Snow' ? monoIcon('snow') : m.name === 'Sand' ? monoIcon('sand') : `<span style="color:${m.mult >= 1 ? 'var(--mint)' : 'var(--coral)'};">${m.name}</span>`).join(' ');
@@ -14319,7 +14378,8 @@ function updateScoreBar(){
   const show = battle && Number(battle.infiniteMode) >= 3 && battle.score;
   el.innerHTML = show ? `Você <span style="color:var(--mint);">${battle.score.A}</span> × <span style="color:var(--coral);">${battle.score.B}</span> CPU` : '';
 }
-function benchInfoHtml(idx){
+function benchInfoHtml(idx){ const sd = battle.sides.A.roster.includes(idx) ? 'A' : 'B'; return illusionViewIdx(sd, idx) != null ? withIllusionView(sd, idx, () => _benchInfoHtml(idx)) : _benchInfoHtml(idx); }   // Beta 139: Illusion
+function _benchInfoHtml(idx){
   const p = battle.sharedPrepared[idx]; if(!p) return '';
   const S = battle.sides.A.roster.includes(idx) ? battle.sides.A : battle.sides.B;
   const moves = [...p.moveResults.map(m => m.moveName), ...(p.statusMoves || []).map(x => x.Name)];
@@ -14372,7 +14432,10 @@ function showMoveDetail(side, moveKey){
   const _secPT = { burn:'Queimar', poison:'Envenenar', 'badly poison':'Envenenar gravemente', 'badly posion':'Envenenar gravemente', 'badly poisoned':'Envenenar gravemente', toxic:'Envenenar gravemente', paralyze:'Paralisar', freeze:'Congelar', sleep:'Dormir', flinch:'Flinch', 'dire claw':'Envenenar, Paralisar ou Dormir (sorteia 1; 10% cada)' };
   const _secTxt = _secList.length ? _secList.map(e => { const k = normKey(e.effect || ''); const mm = String(e.effect || '').match(/^(atk|def|spa|spd|spe|acc|eva)\s*([+-])\s*(\d+)$/i);
       const _all = secAllBoost(e.effect);
-      const lbl = _all ? `${SEC_ALL_STATS.join('/')} +${_all} (usuário)` : mm ? (mm[2] === '+' ? `${mm[1]} +${mm[3]} (usuário)` : `${mm[1]} −${mm[3]} (alvo)`) : (_secPT[k] || e.effect);
+      const _pk = String(e.effect || '').split(';').map(x => x.trim()).filter(Boolean);   // Beta 139: Tri Attack (um dos status)
+      const lbl = _all ? `${SEC_ALL_STATS.join('/')} +${_all} (usuário)` : mm ? (mm[2] === '+' ? `${mm[1]} +${mm[3]} (usuário)` : `${mm[1]} −${mm[3]} (alvo)`)
+        : _pk.length > 1 ? `${_pk.map(x => _secPT[normKey(x)] || x).join(' / ')} (um deles, 1/${_pk.length} cada)`
+        : k === 'eerie spell' ? 'último golpe do alvo −3 PP' : k === 'jealousy' ? 'Queimar quem subiu stat no turno' : (_secPT[k] || e.effect);
       return `${Math.round(Number(e.chance) || 0)}% ${lbl}`; }).join(' · ') : 'nenhum';
   const _hits = d.tripleHitsBP ? ` · ${d.tripleHitsBP.length} hits (${d.tripleHitsBP.map(x => calcBpFinal(x, d.bpMods || [])).join(' / ')} BP)` : (d.multiHits > 1 ? ` · ${SKILL_LINK_MOVES.has(normKey(mbk)) ? (normKey(act.ability || '') === 'skill link' ? '5 hits (Skill Link)' : '2–5 hits') : d.multiHits + ' hits'}` : '');
   const ov = document.createElement('div');
@@ -14468,7 +14531,9 @@ function showStatusMoveDetail(name){
   ov.addEventListener('click', () => ov.remove());
   document.body.appendChild(ov); anchorDetail(ov);
 }
-function showBenchInfo(idx){
+// Beta 139: o Pokémon em campo agora aparece no banco — com Illusion (vs CPU), os detalhes mostram o imitado, como o card
+function showBenchInfo(idx){ const sd = battle.sides.A.roster.includes(idx) ? 'A' : 'B'; return illusionViewIdx(sd, idx) != null ? withIllusionView(sd, idx, () => _showBenchInfo(idx)) : _showBenchInfo(idx); }
+function _showBenchInfo(idx){
   const p = battle.sharedPrepared[idx]; if(!p) return;
   const S = battle.sides.A.roster.includes(idx) ? battle.sides.A : battle.sides.B;
   const moves = [...p.moveResults.map(m => m.moveName), ...(p.statusMoves || []).map(x => x.Name)];
@@ -17132,14 +17197,19 @@ function dResolveTargets(a, m, mk){
     return { list: [] };
   }
   if(kind === 'random'){ if(!foes.length) return { list: [] }; const f = foes[Math.floor(battleRandom() * foes.length)]; a.tgt = { sd: o, slot: f.slot }; }   // Beta 102: One Random (Outrage, Thrash, Petal Dance, Raging Fury, Uproar): oponente sorteado
+  // Beta 139 (Showdown tracksTarget): Snipe Shot, Stalwart e Propeller Tail seguem o POKÉMON escolhido (ignoram Ally Switch e quem atrai golpes)
+  const _trk = mk === 'snipe shot' || ['stalwart', 'propeller tail'].includes(normKey(dP(a.idx).ability || ''));
+  if(_trk && kind !== 'random' && a.tgt && a.tIdx0 != null && a.tIdx0 !== a.idx && dS(a.tgt.sd).active.includes(a.tIdx0) && dAlive(a.tgt.sd, a.tIdx0)) return { list: [{ sd: a.tgt.sd, idx: a.tIdx0 }], spread: false };
   let tgt = a.tgt || { sd: o, slot: foes[0] ? foes[0].slot : 0 };
   let tIdx = dS(tgt.sd).active[tgt.slot];
+  // Beta 139: mirou o aliado, mas depois do Ally Switch a posição é do próprio usuário => falha
+  if(a.tgt && tgt.sd === sd && a.slot0 != null && tgt.slot !== a.slot0 && tIdx === a.idx) return { list: [], selfAfterSwitch: true };
   if(tIdx == null || !dAlive(tgt.sd, tIdx)){
     if(tgt.sd === sd) return { list: [] };
     if(!foes[0]) return { list: [] };
     tgt = { sd: o, slot: foes[0].slot }; tIdx = foes[0].idx;
   }
-  if(tgt.sd === o && !m.isStruggle){
+  if(tgt.sd === o && !m.isStruggle && !_trk){
     const rd = dRedirFor(o, a.side, a.idx);
     if(rd != null && dAlive(o, rd)) tIdx = rd;
     else {
@@ -17164,7 +17234,8 @@ function dRedirFor(o, aSd, aIdx){
 function dMkAct(sd, slot, ch){
   const S = dS(sd), idx = S.active[slot];
   if(!ch || idx == null) return null;
-  const base = { side: sd, slot, idx, speed: dSpeed(sd, idx), tgt: ch.tgt, slot0: slot };   // slot0: posição na escolha (Acupressure depois do Ally Switch)
+  const base = { side: sd, slot, idx, speed: dSpeed(sd, idx), tgt: ch.tgt, slot0: slot,   // slot0: posição na escolha (Acupressure depois do Ally Switch)
+    tIdx0: ch.tgt && dS(ch.tgt.sd) ? dS(ch.tgt.sd).active[ch.tgt.slot] : null };   // Beta 139: o Pokémon mirado na escolha (Snipe Shot / Stalwart / Propeller Tail)
   if(ch.type === 'switch') return Object.assign(base, { type: 'switch', priority: SWITCH_PRIORITY, to: ch.idx });
   if(ch.type === 'status-move'){ const sm = dStatusMove(ch.key); return sm ? Object.assign(base, { type: 'status-move', priority: effMovePriority(dP(idx), sm.Name) + mmFrac(dP(idx)), pranksterBoosted: pranksterBoosts(dP(idx), sm.Name), move: sm }) : null; }
   const m = getBattleMoveByKey(dP(idx), ch.key);
@@ -17185,9 +17256,9 @@ function dRunTurn(){
     if(idx == null || !dAlive(sd, idx)) return;
     const S = dS(sd); let a = null;
     if(S.rech[idx]) a = { side: sd, slot, idx, type: 'recharge', priority: 0, speed: dSpeed(sd, idx) };
-    else if(S.semis[idx]){ const sm = S.semis[idx], m0 = getBattleMoveByKey(dP(idx), sm.moveKey), m = m0 || sm.mv; a = m ? Object.assign({ side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true }, m0 ? {} : { noPP: true, viaSleepTalk: true, viaCopycat: true }) : null; }   // Beta 138: golpe copiado (Copycat)
+    else if(S.semis[idx]){ const sm = S.semis[idx], m0 = getBattleMoveByKey(dP(idx), sm.moveKey), m = m0 || sm.mv; a = m ? Object.assign({ side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true }, m0 ? {} : { noPP: true, viaSleepTalk: true, viaCopycat: true, lmSet: true }) : null; }   // Beta 138: golpe copiado (Copycat)
     else if(uproarLockOf(sd, idx)){   // Uproar / Rampaging: preso no golpe, alvo aleatório, sem gastar PP
-      const m = getBattleMoveByKey(dP(idx), uproarLockOf(sd, idx).moveKey), fo = dActives(dOpp(sd)), f = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
+      const _ul = uproarLockOf(sd, idx), m = getBattleMoveByKey(dP(idx), _ul.moveKey) || _ul.mv, fo = dActives(dOpp(sd)), f = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
       a = m ? { side: sd, slot, idx, type: 'move', priority: effMovePriority(dP(idx), m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: f ? { sd: dOpp(sd), slot: f.slot } : null, noPP: true } : null;
     }
     else a = dMkAct(sd, slot, dHuman(sd) ? battle.dp[sd][slot] : cpuChooseWithMega(sd, dS(sd).active.filter(i => i != null && dAlive(sd, i) && !dS(sd).rech[i] && !dS(sd).semis[i] && !uproarLockOf(sd, i)), () => dCpuChoose(sd, slot)));
@@ -17371,6 +17442,7 @@ function _dExec(a, order){
 function dMoveAct(a, order){
   const mk = a && a.move ? normKey(baseMoveNameFromKey(a.move.moveKey || '')) : '';
   const svM = __moldMove, svC = __moldCalled;
+  if(mk === 'burning jealousy') battle._bjSnap = Object.assign({}, battle._raised || {});   // Beta 139: quem subiu stat ANTES do golpe (o Weakness Policy do próprio golpe não conta)
   if(a.viaSleepTalk) __moldCalled = true;
   else if(MOLD_MOVES.has(mk)) __moldMove = { idx: a.idx };
   try { return _dMoveAct(a, order); } finally { __moldMove = svM; __moldCalled = svC; }
@@ -17407,7 +17479,7 @@ function _dMoveAct(a, order){
   if(!m.isStruggle && !a.viaDancer) markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
   if(mk === 'gigaton hammer' && S.lastMove[idx] === 'gigaton hammer'){ dLog(LF.moveFail(att.name, mn, 'não pode ser usado em turnos seguidos')); return null; }
   if(TYPE_LOSE_MOVES[mk]){ const bf = burnUpFail(sd, idx, mk); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
-  if(!a.viaDancer) S.lastMove[idx] = mk;   /* Beta 120: Dancer não vira o último golpe */
+  if(!a.viaDancer && (!a.viaSleepTalk || a.lmSet)) S.lastMove[idx] = mk;   /* Beta 120: Dancer não vira o último golpe. Beta 139: nem o chamado por Sleep Talk / Copycat */
   if(!m.isStruggle) choiceLockSet(sd, idx, m.moveKey);
   { const pf = primalMoveFail(m); if(pf){ dLog(LF.moveFail(att.name, mn, pf)); return null; } }
   if(EXPLOSIVE_MOVES.has(mk)){
@@ -17418,6 +17490,7 @@ function _dMoveAct(a, order){
   if(mk === 'uproar' && !a.noPP){ const fo = dActives(dOpp(sd)); if(fo.length){ const f = fo[Math.floor(battleRandom() * fo.length)]; a.tgt = { sd: dOpp(sd), slot: f.slot }; } }   // Uproar: oponente aleatório
   const tg = dResolveTargets(a, m, mk);
   battle._hadTarget = tg.list.length > 0;
+  if(tg.selfAfterSwitch){ dLog(LF.moveFail(att.name, mn, 'o alvo mudou de posição')); return null; }   // Beta 139: Ally Switch
   if(!tg.list.length){ dLog(`${nm} usou <b>${mn}</b>, mas não havia alvo!`); return null; }
   { const t0 = tg.list[0], fr = battleMoveFailReason(sd, idx, m, t0.sd, t0.idx); if(fr){ dLog(LF.moveFail(att.name, mn, fr)); return null; } }   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
   if(mk === 'round' && order){   // Beta 136: Round — o próximo Round do turno (de qualquer lado) age logo em seguida, ignorando a Speed, com 120 de BP
@@ -17556,10 +17629,12 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
       return;
     }
     if(T.hp[tIdx] <= 0) return;
-    const key = normKey(effect);
+    let key = normKey(secPick(effect));
+    if(key === 'jealousy'){ if(!(battle._bjSnap || {})[tSd + tIdx]) return; key = 'burn'; }   // Beta 139: Burning Jealousy
     if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
+    if(key === 'eerie spell'){ const es = ppCutLast(tSd, tIdx, 3, 'Eerie Spell'); if(es) dLog(es); return; }   // Beta 139
     if(key === 'salt cure'){ const sc = saltCureApply(tSd, tIdx); if(sc) dLog(sc); return; }   // Beta 111: Salt Cure
     if(key === 'norecover2t'){ const hb = healBlockSecondary(tSd, tIdx, _ig); if(hb) dLog(hb); return; }   // Beta 114: Psychic Noise (Heal Block 2 turnos)
     if(key === 'syrup'){ if(dS(sd).hp[idx] > 0){ const sy = syrupApply(sd, idx, tSd, tIdx); if(sy) dLog(sy); } return; }   // Beta 107: Syrup Bomb
@@ -17866,11 +17941,13 @@ function _dStatusAct(a){
   if(!a.viaBounce && gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
   if(!a.viaBounce && tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
-  if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+  if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); if(!a.viaSleepTalk || a.lmSet) S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
   copycatMark(a, m.Name);   // Beta 138: Copycat
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
+  // Beta 139 (Ally Switch): mirou o aliado, mas a posição agora é do próprio usuário => falha (qualquer golpe; Acupressure incluído)
+  if(a.tgt && a.tgt.sd === sd && a.slot0 != null && a.tgt.slot !== a.slot0 && S.active[a.tgt.slot] === idx) return fail('o alvo mudou de posição');
   { const foeT = statusTargetsFoe(mk, m), all = FIELD_ALL_STATUS.has(mk);   // prioridade: Armor Tail / Queenly Majesty / Psychic Terrain
     const tg0 = (a.tgt && a.tgt.sd === o) ? dS(o).active[a.tgt.slot] : null;
     const tIdx0 = tg0 != null && dAlive(o, tg0) ? tg0 : (foeT && !(a.tgt && a.tgt.sd === sd) && dActives(o)[0] ? dActives(o)[0].idx : null);
@@ -17994,7 +18071,15 @@ function _dStatusAct(a){
     dLog(LF.moveText(att.name, 'Copycat', LF.copycat(pk.type === 'move' ? pk.move.moveName : pk.move.Name)));
     const foes = dActives(o), ft = foes.length ? foes[Math.floor(battleRandom() * foes.length)] : null;
     const sub = { side: sd, slot: a.slot, idx, type: pk.type, move: pk.move, priority: 0, speed: 0, tgt: ft ? { sd: o, slot: ft.slot } : null, noPP: true, viaSleepTalk: true, viaCopycat: true };
-    return pk.type === 'move' ? dMoveAct(sub, D.ctx ? D.ctx.order : [sub]) : dStatusAct(sub);
+    if(pk.type !== 'move') return dStatusAct(sub);
+    battle._mvOk = false;
+    const rr = dMoveAct(sub, D.ctx ? D.ctx.order : [sub]);
+    { // Beta 139: Outrage / Thrash / Petal Dance copiados prendem o usuário (o Uproar já é tratado dentro do golpe)
+      const cmk = normKey(baseMoveNameFromKey(pk.move.moveKey || '')), vv = volOf(sd, idx);
+      if(RAMPAGE_MOVES.has(cmk) && dS(sd).active.includes(idx)){ rampAfter(sd, idx, !!battle._mvOk, pk.move.moveKey).forEach(t => dLog(t)); if(vv.ramp && !vv.ramp.mv) vv.ramp.mv = pk.move; }
+      if(cmk === 'uproar' && vv.uproar > 0 && !vv.uproarMv) vv.uproarMv = pk.move;
+    }
+    return rr;
   }
   if(mk === 'sleep talk'){
     if(!asleepLike(sd, idx)) return fail(att.name + ' não está dormindo');   // Comatose conta como dormindo
@@ -18010,7 +18095,7 @@ function _dStatusAct(a){
   let selfAllyT = idx;
   // Beta 137 (Acupressure, Gen 5+): age em quem está AGORA na posição escolhida; se agora é o próprio usuário mas a escolha
   //  era o aliado (Ally Switch), falha. Crafty Shield do próprio lado: falha no aliado (no usuário funciona).
-  if(mk === 'acupressure' && a.tgt && a.tgt.sd === sd && a.slot0 != null && a.tgt.slot !== a.slot0 && S.active[a.tgt.slot] === idx) return fail('o alvo mudou de posição');
+  //  Beta 139: a checagem vale para QUALQUER golpe de status e fica logo depois do gasto de PP (ver acima).
   if(moveRangeOf(m, true) === 'selfally' && a.tgt && a.tgt.sd === sd && S.active[a.tgt.slot] !== idx){
     const al = S.active[a.tgt.slot];
     if(al == null || !dAlive(sd, al)) return fail('sem alvo');
@@ -19404,6 +19489,160 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 139
+Mudanças em relação à Beta 138
+########################################################################
+
+========================================================================
+1. COPYCAT: OUTRAGE COPIADO AGORA PRENDE (e os três testes pedidos)
+========================================================================
+  - Copycat copiando Outrage / Thrash / Petal Dance / Raging Fury:
+    o Pokémon entra em fúria e repete o golpe nos turnos seguintes,
+    e no fim fica confuso de cansaço. Copiando Uproar: continua
+    fazendo barulho nos turnos seguintes. Antes a fúria não
+    continuava, porque o golpe não estava no moveset de quem copiou.
+  - Testado (Singles): Persian copiou o Outrage do Snorlax, "entrou
+    em fúria", usou Outrage de novo no turno seguinte e depois
+    "ficou confuso de cansaço".
+  - Testado (Doubles): Machamp copiou Outrage, ficou preso nele (a
+    fúria dura 2 ou 3 turnos, sorteado) e depois ficou confuso.
+  - Os três itens que estavam sem teste:
+      Rest copiado: "Persian usou Copycat! Copiou Rest! Persian usou
+        Rest! Persian dormiu (2 turnos) e recuperou +70% (230 HP)" —
+        ficou Asleep com 330/330.
+      Undo: o "último golpe usado" (o que o Copycat copia) volta
+        junto com o turno desfeito (era Solar Beam, voltou para Body
+        Slam).
+      Golpe de carga no Doubles: Machamp copiou Solar Beam, carregou
+        ("absorveu a luz do sol") e disparou no turno seguinte.
+
+========================================================================
+2. STATS DO SPLIT EM AZUL (como o Wonder Room) E COR MISTURADA
+========================================================================
+  - Power Split, Guard Split e Speed Swap: o stat alterado aparece em
+    azul no painel de Stats, com o stat NATURAL entre parênteses
+    (ex.: Shuckle "Atk 115 (30)").
+  - Se o stat também tem stage ou modificador (ex.: Swords Dance), o
+    número fica na MISTURA das duas cores: azul + verde quando subiu,
+    azul + vermelho quando caiu. Vale também para o Wonder Room (antes
+    ele ficava só azul, com o stage colorido ao lado).
+  - O Power Trick sozinho não conta como "split" (tem ícone próprio).
+  - É o mesmo painel para Player 1, Player 2 e CPU, em Singles e
+    Doubles.
+  - Testado (390 e 1280): Shuckle com Power Split e Swords Dance →
+    "Atk 230 +2 (30)" na cor azul + verde; com SpA −1 → "SpA 76 −1
+    (30)" em azul + vermelho; Def/SpD com Guard Split e Wonder Room →
+    azul com o ícone de troca.
+
+========================================================================
+3. SPIT UP, SPITE E EERIE SPELL
+========================================================================
+  - Spit Up: já estava como na Gen V+ (Beta 133) e foi conferido:
+    falha sem Stockpile; BP 100 × cargas; as cargas saem mesmo se o
+    golpe for bloqueado ou errar; ao sair, cada carga que mudou a Def
+    ou a SpD tira 1 (Simple: 2; Contrary: sobe 1); carga que não mudou
+    nada não conta; o Haze não apaga a contagem; pode dar crítico e tem
+    o fator aleatório normal do dano.
+  - Spite: já tirava 4 PP (ou o que restar) do último golpe do alvo e
+    falhava sem golpe, sem PP ou depois do Struggle. É refletido pelo
+    Magic Bounce (Magic Coat não existe no Champions).
+  - PESQUISA sobre a frase "If the Pokémon's most recent move is
+    Metronome or another move that calls other moves, Spite will now
+    correctly deduct PP from the base move instead of failing": está
+    CORRETA. No código do Showdown, da Gen 3 em diante o "último
+    golpe" de quem usou Metronome / Sleep Talk / Copycat etc. é o
+    próprio Metronome / Sleep Talk / Copycat (na Gen 2 ficava vazio e o
+    Spite falhava). O golpe chamado não vira o último golpe.
+  - CORRIGIDO por causa disso: no app, o golpe chamado pelo Sleep Talk
+    ou pelo Copycat virava o "último golpe". Agora o último golpe é o
+    Sleep Talk / Copycat (vale para Spite, Encore, Disable e Eerie
+    Spell). Golpe de fúria ou de carga copiado: nos turnos seguintes o
+    último golpe passa a ser ele (como no Showdown).
+      Testado: Persian usou Copycat (copiou Tackle) e o Snorlax usou
+      Spite → o Copycat perdeu 4 PP (10 → 9 → 5); o Tackle não mudou.
+  - Eerie Spell (novo): dano e, se o alvo não desmaiou, o último golpe
+    dele perde 3 PP (ou o que restar). É efeito secundário: Shield
+    Dust / Covert Cloak bloqueiam; Sheer Force tira o efeito e dá
+    ×1,3. Golpe de som: passa pelo substituto.
+      Testado: Snorlax com Tackle 34 PP → Eerie Spell → 31 (e 30 depois
+      do Tackle do turno). Com Sheer Force (Nidoking): sem corte e
+      "Sheer Force (×1.3)" no BP. Alvo desmaiou: sem corte.
+
+========================================================================
+4. ALLY SWITCH (Gen IX)
+========================================================================
+  - Já existia (Beta 114): troca de lugar com o aliado, prioridade +2,
+    falha no Singles, chance 1, 1/3, 1/9 ... até 1/729 em usos
+    seguidos, com contador próprio (separado do Protect).
+  - NOVO: quem mirou o aliado e, depois do Ally Switch, estaria
+    mirando a si mesmo → o golpe falha ("o alvo mudou de posição").
+    Vale para qualquer golpe (Heal Pulse, Tackle no aliado...), não
+    só o Acupressure.
+  - NOVO: Snipe Shot e as habilidades Stalwart e Propeller Tail seguem
+    o Pokémon escolhido (ignoram o Ally Switch e quem atrai golpes).
+  - Testado (Doubles): Jolteon usou Ally Switch; o Persian tinha
+    escolhido Heal Pulse no Jolteon → "falhou (o alvo mudou de
+    posição)"; com Tackle no aliado também falhou. O Snipe Shot do
+    Snorlax (escolhido no Persian) acertou o Persian no novo lugar,
+    e o Tackle do Venusaur (mesma posição) acertou o Jolteon, que
+    chegou nela. Heal Pulse no aliado sem Ally Switch continua
+    curando (Jolteon recuperou 70 HP).
+
+========================================================================
+5. TRI ATTACK E EFEITOS "A; B; C" DA PLANILHA
+========================================================================
+  - Quando a coluna M tem UMA chance e a coluna N tem vários status
+    separados por ";" (Tri Attack: 20 e "Burn; Paralyze; Poison"):
+    um sorteio só com a chance; se sair, sorteia UM dos status (1/3
+    cada). Se o alvo é imune ao sorteado, nada acontece (não sorteia
+    outro).
+  - Golpes com uma chance para cada efeito (ex.: Fire Fang "10; 10" e
+    "Burn; Flinch") continuam com sorteios separados.
+  - Os detalhes do golpe mostram "Queimar / Paralisar / Envenenar (um
+    deles, 1/3 cada)".
+  - ATENÇÃO: a planilha tem Poison no Tri Attack. No Showdown (e no
+    jogo) o Tri Attack causa Burn, Paralyze ou FREEZE (o exemplo do
+    Ice não congelar só vale com Freeze). O app segue a planilha; se
+    trocar para Freeze na planilha, funciona igual.
+  - Testado com uma planilha .xlsx de verdade carregada no app:
+      efeito sempre ligado, 300 Tri Attacks em Snorlax → Burned 115,
+        Paralyzed 99, Poisoned 86 (nunca dois juntos);
+      em Magmar (Fire) → nunca Burned (105 ficaram sem status);
+      em Jolteon (Electric) → nunca Paralyzed;
+      chance normal, 600 Tri Attacks → 119 com status (19,8%).
+
+========================================================================
+6. BURNING JEALOUSY (novo)
+========================================================================
+  - Acerta todos os oponentes adjacentes (planilha) e queima quem
+    SUBIU algum stat naquele turno.
+  - Não conta: stages copiados (Imposter / Transform), trocas de
+    stages (Power Swap etc.) e o Weakness Policy ativado pelo próprio
+    Burning Jealousy (o teste da queimadura vem antes).
+  - "Subiu neste turno" zera a cada turno.
+  - Shield Dust / Covert Cloak bloqueiam; Sheer Force tira a queimadura
+    e dá ×1,3 sempre (mesmo que ninguém fosse queimado).
+  - Testado (Doubles): Jolteon usou Swords Dance e foi queimado; o
+    Snorlax (sem subida) não. No turno seguinte, sem subida, o Jolteon
+    não foi queimado. Venusaur com Weakness Policy: o WP ativou (Atk +2,
+    SpA +2), mas não queimou.
+
+========================================================================
+7. BANCO MOSTRA O POKÉMON EM CAMPO PRIMEIRO
+========================================================================
+  - O Pokémon em campo aparece primeiro no banco, com borda tracejada
+    azul e "em campo". No Doubles: o da posição 1 e depois o da
+    posição 2 (segue o Ally Switch). Não troca nem exclui: clicar
+    mostra os detalhes.
+  - Testado: Singles "Persian | Magmar" (Persian em campo); Doubles
+    depois do Ally Switch "Jolteon | Persian | Magmar".
+  - Illusion (vs CPU): o Zoroark em campo aparece no banco com o nome
+    do Pokémon imitado, e os detalhes (clicar ou segurar) também mostram
+    o imitado, igual ao card. Testado no Doubles: Zoroark disfarçado de
+    Snorlax → "Snorlax · Thick Fat" no banco e nos detalhes.
+
 
 ########################################################################
 CALCULADORA PD — BETA 138
