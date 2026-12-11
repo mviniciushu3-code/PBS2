@@ -2,6 +2,122 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 137
+Mudanças em relação à Beta 136
+########################################################################
+
+========================================================================
+1. CPU AGORA RESPEITA A ILLUSION DO ZOROARK (Singles e Doubles)
+========================================================================
+  - Antes a CPU recebia o Zoroark de verdade em várias decisões
+    (velocidade, habilidade, tipos, motivo de falha) e, no modo
+    difícil, ainda tinha uma lista de "suspeitos" que podia apontar o
+    Zoroark disfarçado. Isso foi removido.
+  - Agora, enquanto a CPU decide (golpe, alvo, troca, substituto
+    depois de nocaute, Mega), todo Pokémon do jogador que está com
+    Illusion ativa é trocado pelo Pokémon do disfarce: nome, tipos,
+    habilidade, stats, velocidade e golpes. O HP fica na mesma
+    porcentagem do Zoroark. Ao fim da decisão tudo volta ao normal.
+  - Assim a CPU age exatamente como se estivesse lutando contra o
+    Pokémon do disfarce, em todas as dificuldades.
+  - Testado: Zoroark disfarçado de Gengar. Durante a decisão a CPU vê
+    "Gengar / Ghost / Cursed Body / Spe 130"; fora dela o jogo
+    continua com o Zoroark (Spe 125). A CPU escolheu Crunch, o melhor
+    golpe contra Gengar.
+
+========================================================================
+2. ZOROARK COM ILLUSION USA O SPRITE DO DISFARCE
+========================================================================
+  - Enquanto a Illusion está ativa em campo, o sprite do Zoroark é o
+    do Pokémon do disfarce (para os dois lados). Quando a Illusion
+    quebra, volta o sprite do Zoroark.
+  - Testado com Zoroark disfarçado de Gengar (sprite do Gengar).
+
+========================================================================
+3. ROUND NO DOUBLES: PD COM BP 120 QUANDO O ALIADO JÁ ESCOLHEU ROUND
+========================================================================
+  - Se o aliado já selecionou Round neste turno, o PD do Round do
+    outro Pokémon passa a mostrar BP 120 (×2 como modificador de BP,
+    o BP original 60 continua). Aparece a etiqueta "Round (×2)".
+  - Se o aliado troca para outro golpe, o PD volta ao normal.
+  - Na execução o ×2 também entra como modificador de BP (antes o BP
+    era trocado direto para 120). Vale em Singles e Doubles.
+  - Testado: Slowbro com Round, aliado Chatot com Round → PD 33 vira
+    64; com Chatot em Tackle volta a 33. No turno, Chatot usou Round
+    com BP 60 e Slowbro logo depois com BP 120 "Round (×2)".
+
+========================================================================
+4. LOCK-ON E MIND READER (Gen V+, como no Showdown)
+========================================================================
+  - O próximo golpe do usuário contra o MESMO alvo não erra, mesmo que
+    o alvo esteja em Fly, Dig, Dive, Bounce etc.
+  - Ainda pode falhar por outros motivos (Protect, redirecionamento).
+  - Future Sight / Doom Desire já não erravam no turno do dano.
+  - Falha se o alvo estiver atrás de um substituto.
+  - Falha se o efeito já estiver ativo no usuário. Vários Pokémon
+    podem mirar no mesmo alvo.
+  - Duração: até o fim do PRÓXIMO turno. No Showdown o efeito dura 2
+    turnos (o turno em que é usado e o seguinte), então o golpe do
+    turno seguinte é garantido. Foi feito assim.
+  - Acaba se o usuário ou o alvo sair de campo.
+  - Não passa pelo Baton Pass.
+  - Testado: Lock-On e depois Horn Drill (30%) contra Pidgeot em Fly
+    → acertou 12 de 12 (Singles) e 10 de 10 (Doubles). Usando Horn
+    Drill só no turno 3 (efeito já expirado) → acertou 4 de 20.
+    Repetido com o efeito ativo → "mas falhou! (o efeito já está
+    ativo)". Contra substituto → "mas falhou! (o substituto de
+    Pidgeot bloqueou)". Trocando o usuário, o efeito acaba.
+
+========================================================================
+5. ACUPRESSURE (Gen V+, Doubles)
+========================================================================
+  - No próprio usuário atrás de um substituto: funciona. No aliado
+    atrás de um substituto: falha (já era assim).
+  - Troca de posição (Ally Switch): o golpe age em quem está AGORA na
+    posição escolhida. Se agora o alvo é o próprio usuário, mas no
+    início não era, falha ("o alvo mudou de posição").
+  - Crafty Shield: falha no aliado e funciona no próprio usuário.
+  - Snatch: ainda não existe na calculadora, então não há o que
+    roubar (nada muda aqui).
+  - Testado: com Crafty Shield, Acupressure no aliado → "mas falhou!
+    (o Crafty Shield protegeu ...)"; no usuário → +2 num stat. Com
+    Ally Switch do aliado antes: escolha no aliado → falhou ("o alvo
+    mudou de posição"); escolha no usuário → o aliado que passou para
+    aquela posição recebeu o +2.
+
+========================================================================
+6. HELPING HAND, FOLLOW ME E RAGE POWDER NO SINGLES
+========================================================================
+  - Como no Showdown, agora FALHAM no Singles: o log mostra
+    "X usou Helping Hand, mas falhou!" em vez de "(sem efeito)".
+    O mesmo para Follow Me e Rage Powder.
+
+========================================================================
+7. POWER TRICK (Gen V+, Singles e Doubles)
+========================================================================
+  - Troca o Ataque e a Defesa "crus" do usuário (os stats sem
+    stages). Os stages NÃO trocam.
+  - Usar de novo troca de volta.
+  - Passa pelo Baton Pass.
+  - Transform, troca de forma e Mega Evolução sobrescrevem os stats e
+    acabam com o efeito.
+  - Testado: Shuckle (Def 250, Atk 30) → depois do Power Trick o
+    Tackle usa Atk 250 e a Defesa vira 30. Usando de novo volta
+    ("destrocou o Ataque e a Defesa"). Singles e Doubles.
+    Simulada a troca de forma com o efeito ativo → o efeito acaba e
+    os stats normais voltam (Def 250).
+  - Snatch ainda não existe na calculadora.
+
+========================================================================
+8. CASTFORM NO ALEATÓRIO
+========================================================================
+  - Castform-Snowy, Castform-Sunny e Castform-Rainy não são mais
+    sorteados (nem aparecem na escolha do lead). Só o Castform normal;
+    a forma muda pelo clima durante a batalha.
+  - O mesmo vale para Cherrim-Sunshine (só o Cherrim normal).
+  - Testado: 300 sorteios → só Castform e Cherrim normais.
+
+########################################################################
 CALCULADORA PD — BETA 136
 Mudanças em relação à Beta 135
 ########################################################################
