@@ -2,6 +2,114 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 133
+Mudanças em relação à Beta 132
+########################################################################
+
+========================================================================
+1. LOG E ANIMAÇÃO DE HP SINCRONIZADOS (Singles e Doubles)
+========================================================================
+  - Memento: a barra de HP do usuário caía antes de a linha "usou
+    Memento" aparecer no log. Medido na Beta 132: barra aos 0,4 s,
+    linha do log aos 3,7 s. Na Beta 133 as duas aparecem aos 0,4 s,
+    em Singles e em Doubles.
+  - A correção vale para TODA linha do log sem cabeçalho próprio que
+    muda HP (não só o Memento): a linha aparece junto com a animação
+    de HP, nunca depois dela.
+
+========================================================================
+2. ÍCONE DE PROIBIDO MONOCROMÁTICO
+========================================================================
+  - Na Beta 132 eu só tinha trocado o cursor; o símbolo de proibido
+    desenhado em cima do ícone do item (item sem efeito: Magic Room,
+    Klutz, Embargo, Unnerve...) continuava coral. Erro meu.
+  - Agora ele usa a cor do texto do tema (monocromático), com um
+    contorno fino da cor do fundo para continuar legível sobre o
+    sprite.
+
+========================================================================
+3. GYRO BALL / ELECTRO BALL: DESCRIÇÃO CURTA
+========================================================================
+  - A descrição do BP na batalha agora é só:
+      "Gyro Ball: Spe 76 vs 104"
+      "Electro Ball: Spe 76 vs 104"
+    (Spe do usuário vs Spe do alvo, sem seta e sem cálculo).
+
+========================================================================
+4. PADRÕES NOVOS
+========================================================================
+  - Modo Infinito: "6 por vez" já vem selecionado (continua valendo
+    só com "Minha equipe aleatória" ou "Equipe aleatória da CPU"
+    marcados, como antes).
+  - "Lead aleatória" já vem marcada no Modo aleatório.
+
+========================================================================
+5. FUTURE SIGHT / DOOM DESIRE: CORREÇÕES (Showdown)
+========================================================================
+  - Berry de resistência (ex.: Babiri Berry contra Doom Desire super
+    efetivo): CORREÇÃO DO QUE EU DISSE ANTES — na Beta 132 o cálculo
+    JÁ reduzia o dano pela berry, mas ela não era comida (o item
+    continuava no Pokémon e o log não dizia nada). Agora ela é
+    consumida e a mensagem aparece antes do dano.
+  - Life Orb: com o usuário EM CAMPO na hora do hit, ele perde 10% do
+    HP (Showdown: mesmo se errar, não afetar ou bater no substituto).
+    Fora de campo: nada.
+  - Infiltrator do usuário (em campo): o ataque passa pelo substituto.
+  - Normalize do usuário (em campo): o ataque vira Normal (sem o ×1,2
+    do Normalize). Ex.: Doom Desire de um usuário com Normalize não
+    afeta Gengar.
+  - Electrify no usuário no turno do hit: o ataque vira Electric.
+    Conferido em teste (Future Sight em Gengar: sem Electrify é super
+    efetivo; com Electrify, neutro). Isso já funcionava; não mudei.
+  - CPU: antes tratava Future Sight / Doom Desire como dano imediato
+    (podia achar que nocauteava na hora). Agora a estimativa dela
+    nunca conta como nocaute, e ela não escolhe o golpe se já houver
+    um ataque previsto naquela posição (falharia).
+  - Doom Desire usa exatamente as mesmas regras (Steel; o BP vem da
+    planilha). Testado em Singles e Doubles.
+
+========================================================================
+6. STOCKPILE / SWALLOW / SPIT UP (Batalha, Singles e Doubles)
+========================================================================
+  - Antes não existiam cargas de Stockpile: não havia regra própria
+    para Stockpile, Swallow e Spit Up. Agora, regras do Showdown
+    (Geração VII em diante, iguais às da Geração V em diante da
+    Bulbapedia que você mandou):
+  - Stockpile:
+      * até 3 cargas; com 3, falha;
+      * cada uso: Def +1 e SpD +1 (Simple: +2; Contrary: −1);
+      * conta, para cada stat, só as cargas que MUDARAM o stat (em
+        +6 não conta);
+      * ícone próprio (pilha de discos, monocromático) com o número
+        de cargas, no card do Pokémon (como as camadas de Spikes);
+        segurar/clicar mostra a cura do Swallow, o BP do Spit Up e o
+        que acontece com Def/SpD;
+      * sair de campo apaga as cargas; Baton Pass não passa as cargas.
+  - Swallow:
+      * falha sem cargas (e com Heal Block);
+      * cura 25% / 50% / 100% do HP máx. com 1 / 2 / 3 cargas;
+      * com HP cheio a cura falha, mas as cargas somem do mesmo jeito.
+  - Spit Up:
+      * falha sem cargas (o Dano estimado mostra 0% e "Falha: sem
+        cargas de Stockpile");
+      * BP 100 × cargas;
+      * as cargas somem depois do golpe (acerte ou não).
+      * Calculadora: se a planilha trouxer o Spit Up com BP 0, ele
+        aparece como golpe de 100 BP (1 carga) em vez de "golpe de
+        status".
+  - Ao usar Swallow ou Spit Up, as cargas acabam e os stats voltam:
+    −1 de Def / SpD por carga contada, passando de novo por Simple /
+    Contrary NA HORA (Simple: −2 por carga; Contrary: +1). Cargas que
+    não mudaram o stat não contam; as apagadas pelo Haze contam (ex.:
+    Stockpile, Haze, Spit Up => Def −1 e SpD −1).
+  - Testes (Singles e Doubles, com e sem Simple):
+      * 3 Stockpiles: Def/SpD +3 (Simple +6); o 4º falhou;
+      * Swallow com 3 cargas: curou até o HP máximo; Def/SpD −3
+        (Simple −6), cargas zeradas;
+      * Swallow e Spit Up sem cargas: falharam;
+      * Stockpile, Haze, Spit Up: Def/SpD 0 → −1 (Simple −2).
+
+########################################################################
 CALCULADORA PD — BETA 132
 Mudanças em relação à Beta 131
 ########################################################################

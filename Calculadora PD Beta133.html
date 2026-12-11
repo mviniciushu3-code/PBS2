@@ -703,7 +703,7 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .item-ico{ position:relative; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; cursor:help; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; line-height:1; }
   .item-ico .item-spr{ margin:0; }
   .item-ico.off .item-spr{ filter:grayscale(1); opacity:.5; }
-  .item-ico .item-ban{ position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%,-50%); color:var(--coral); pointer-events:none; filter:drop-shadow(0 0 1px rgba(0,0,0,.7)); }
+  .item-ico .item-ban{ position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%,-50%); color:var(--text); pointer-events:none; filter:drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)); }   /* Beta 133: monocromático (cor do texto), sem vermelho */
   .item-ico.item-ico-txt{ line-height:1.5; }
   .item-ico.item-ico-txt.off{ text-decoration:line-through; opacity:.6; }
   .item-ico select.item-sel-overlay{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; padding:0; border:0; font-size:16px; }
@@ -1225,7 +1225,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 132; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 133; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1634,6 +1634,7 @@ const MONO_ICONS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  stockpile: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',   // Beta 133: Stockpile (pilha de discos)
   futureSight: '<circle cx="12" cy="10" r="7"/><path d="M6 21h12M8.5 16.2 7 21M15.5 16.2 17 21"/><path d="M9 9.5a3 3 0 0 1 3-3"/>',   // Beta 132: Future Sight (bola de cristal)
   wish: '<path d="m15 2 1.5 3.1 3.4.5-2.5 2.4.6 3.4L15 9.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/><path d="M3 21l8-8M7 21l4-4M3 17l4-4"/>',   // Beta 111: Wish (estrela cadente)
   healBlock: '<path d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8.5a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/><path d="M4 4l16 16"/>',   // Beta 114: Heal Block (coração cortado)
@@ -2225,7 +2226,7 @@ let battleLogCompact = true;
 let battleLogMid = false; // Singles e Doubles (desktop): false = log em coluna à direita; true = log no meio (entre CPU e player)
 let lastMoveClick = null;
 let battlePreview = null;   // tela de seleção (ver TELA DE SELEÇÃO)
-let battleSetup = { tier: 'livre', mode: 'pvc', format: 'singles', leadA2: null, leadB2: null, cpuLogic: 'hard', A: [], B: [], leadA: null, leadB: null, hideMyLead: true, hideCpuLead: true, infiniteMode: 0, randomA: false, randomB: false };
+let battleSetup = { tier: 'livre', mode: 'pvc', format: 'singles', leadA2: null, leadB2: null, cpuLogic: 'hard', A: [], B: [], leadA: null, leadB: null, hideMyLead: true, hideCpuLead: true, infiniteMode: 6, randomA: false, randomB: false };
 
 const STAGE_MULT = {6:8/2,5:7/2,4:6/2,3:5/2,2:4/2,1:3/2,0:2/2,'-1':2/3,'-2':2/4,'-3':2/5,'-4':2/6,'-5':2/7,'-6':2/8};
 const EV_STAT_DEFS = [{key:'HP',label:'HP'},{key:'Atk',label:'Attack'},{key:'Def',label:'Defense'},{key:'SpA',label:'Sp. Atk.'},{key:'SpD',label:'Sp. Def.'},{key:'Spe',label:'Speed'}];
@@ -3237,7 +3238,8 @@ function calcularTime(pokemons, opts){
       const isFlingMove = FLING_MOVES.has(normKey(moveName));
       const isRisingVoltageMove = normKey(moveName) === normKey('Rising Voltage');
       const isStoredPowerMove = STORED_POWER_MOVES.has(normKey(moveName)), isSpeedBallMove = SPEED_BALL_MOVES.has(normKey(moveName));   // Beta 131
-      const isPseudoStatus = (moveInfo.Category === 'Status' || moveInfo.BasePower === 0) && !isStoredPowerMove && !isSpeedBallMove && !isWeightBasedMove && !isHPScalingMove && !isHardPressMove && !isRageFistMove && !isFoulPlayMove && !isHeavySlamMove && !isFlingMove;
+      const isSpitUpMove = normKey(moveName) === 'spit up';   // Beta 133: BP 100 × cargas de Stockpile (na Calculadora: 1 carga se a planilha não trouxer BP)
+      const isPseudoStatus = (moveInfo.Category === 'Status' || (moveInfo.BasePower === 0 && !isSpitUpMove)) && !isStoredPowerMove && !isSpeedBallMove && !isWeightBasedMove && !isHPScalingMove && !isHardPressMove && !isRageFistMove && !isFoulPlayMove && !isHeavySlamMove && !isFlingMove;
       if(isPseudoStatus){ moveResults.push({moveName, status:'Golpe de status — sem PD.'}); return; }
 
       const nomeKey = normKey(moveName);
@@ -3338,6 +3340,7 @@ function calcularTime(pokemons, opts){
         basePowerEfetivo = _vs.bp !== undefined ? _vs.bp : _auto;
         speedBallInfo = { gyro: _gyro, uSpe: _uSpe, tSpe: _tSpe, tBase: _tBase, tSP: _tSP, tNat: _tNat, tName: _vs.tName || '', auto: _auto, manual: _vs.bp !== undefined };
       }
+      else if(isSpitUpMove && !(Number(moveInfo.BasePower) > 0)){ basePowerEfetivo = 100; }   // Beta 133
       else if(isLastRespectsMove){ basePowerEfetivo = 50 + fallenValor*50; }
       else if(isRageFistMove){ basePowerEfetivo = Math.min(350, 50 + rageHits*50); }
       else if(moveNameKey === normKey('Triple Kick') || moveNameKey === normKey('Triple Axel')){
@@ -5870,6 +5873,40 @@ function wishTick(sd, slot){
   return { name: p.name, heal: S.hp[idx] - b, hpAfter: S.hp[idx], hpMax: p.hpMax, src: w.src };
 }
 function wishPending(sd, idx){ const W = (battle.wish || {})[sd], s = wishSlotOf(sd, idx); return !!(W && s >= 0 && W[s]); }
+// ===== Beta 133 — Stockpile / Swallow / Spit Up (Gen 7+; Showdown volatile 'stockpile', noCopy) =====
+//  Stockpile: até 3 cargas (a 4ª falha). Cada uso: Def +1 e SpD +1 (Simple dobra, Contrary inverte). Conta, por stat, só as cargas
+//  que MUDARAM o stat (no limite ±6 não conta). Ao remover (Swallow / Spit Up), aplica −1 por carga contada em cada stat, passando
+//  de novo por Simple / Contrary DA HORA da remoção (ex.: com Simple −2). Haze zera os stages mas NÃO apaga a contagem.
+//  Sair de campo apaga as cargas (sem mexer nos stages); Baton Pass não passa as cargas.
+//  Swallow: falha sem cargas; cura 25% / 50% / 100% do HP máx. (1 / 2 / 3 cargas); com HP cheio a cura falha, mas as cargas
+//  são removidas do mesmo jeito. Heal Block impede (golpe de cura).
+//  Spit Up: falha sem cargas; BP 100 × cargas; remove as cargas depois do golpe (mesmo se errar).
+function stockpileOf(sd, idx){ const v = volPeek(sd, idx); return v && v.stockpile && v.stockpile.layers > 0 ? v.stockpile : null; }
+function stockpileApply(sd, idx){
+  const v = volOf(sd, idx), sp = v.stockpile && v.stockpile.layers > 0 ? v.stockpile : null, p = battle.sharedPrepared[idx];
+  if(sp && sp.layers >= 3) return { fail: p.name + ' já tem 3 cargas de Stockpile' };
+  const st = sp || (v.stockpile = { layers: 0, def: 0, spd: 0 });
+  st.layers++;
+  const parts = withMon(sd, idx, () => ['Def', 'SpD'].map(k => { const r = changeStage(sd, k, 1); if(r.changed) st[k === 'Def' ? 'def' : 'spd']--; return fmtStageChange(r); }));
+  return { text: LF.stockpile(p.name, st.layers) + ' ' + parts.join(', ') };
+}
+// Remove as cargas e devolve o texto das quedas ('' se nenhuma carga mudou stat).
+function stockpileEnd(sd, idx){
+  const v = volOf(sd, idx), sp = v.stockpile; delete v.stockpile;
+  if(!sp) return '';
+  const l = [];
+  if(sp.def) l.push(['Def', sp.def]); if(sp.spd) l.push(['SpD', sp.spd]);
+  return l.length ? withMon(sd, idx, () => applyStageList(sd, l)) : '';
+}
+function swallowApply(sd, idx){
+  const sp = stockpileOf(sd, idx), S = battle.sides[sd], p = battle.sharedPrepared[idx];
+  if(volPeek(sd, idx).healBlock > 0) return { fail: 'Heal Block' };
+  if(!sp) return { fail: p.name + ' não tem cargas de Stockpile' };
+  const b = S.hp[idx]; S.hp[idx] = Math.min(p.hpMax, b + sdHeal(sdModify(p.hpMax, [0.25, 0.5, 1][sp.layers - 1])));
+  const heal = b < p.hpMax ? LF.healMove(p.name, S.hp[idx] - b, S.hp[idx], p.hpMax) : 'a cura falhou (HP cheio)';
+  const end = stockpileEnd(sd, idx);
+  return { text: heal + ' ' + LF.stockpileEnd(p.name) + (end ? ' ' + end : '') };
+}
 function hwishPending(sd, idx){ const H = (battle.hwish || {})[sd], s = wishSlotOf(sd, idx); return !!(H && s >= 0 && H[s]); }
 // ===== Beta 132 — Future Sight / Doom Desire (Gen 7+; Showdown condition futuremove) =====
 //  Usado no turno N: acerta no FIM do turno N+2 (residual 3: depois do clima, antes do Wish) a POSIÇÃO do alvo (Doubles: a posição; se
@@ -5899,9 +5936,20 @@ function futureTick(sd, slot){
   const A = battle.sides[f.sd], onF = fieldSideOf(f.idx) === f.sd && A.hp[f.idx] > 0;
   let att = battle.sharedPrepared[f.idx];
   if(!onF){ __fsNoAbIt = f.idx; try { att = prepareBattleSide(f.idx, { weather: fieldWeather(), terrain: battle.terrain }) || att; } finally { __fsNoAbIt = null; } }
-  const mv = att && (att.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === normKey(f.mv));
+  let mv = att && (att.moveResults || []).find(x => normKey(baseMoveNameFromKey(x.moveKey || '')) === normKey(f.mv));
   if(!mv) return null;
+  const _abU = onF ? abOf(f.sd, f.idx) : '';   // habilidade do usuário só vale se ele estiver em campo (Showdown hasAbility)
+  // Normalize (Gen 6+, Showdown futuremove): o ataque vira Normal (sem o ×1,2 do Normalize, que só vem do onModifyType)
+  //  Electrify: os golpes do usuário em campo já vêm Electric no cálculo (battleMoveTypeOverride na hora do hit) => vira Electric.
+  const _fT = _abU === 'normalize' ? 'Normal' : null;
+  if(_fT && (mv.detail || {}).moveType !== _fT){
+    const d0 = mv.detail || {}, ts = typesOfP(att).filter(Boolean), mods = (d0.bpMods || []).slice(), lbls = (d0.bpModifierLabels || []).slice(), ti = lbls.indexOf(_fT === 'Normal' ? 'Psychic Terrain (×1.3)' : 'Electric Terrain (×1.3)');
+    if(ti >= 0 && _fT !== 'Electric'){ lbls.splice(ti, 1); const mi = mods.indexOf(1.3); if(mi >= 0) mods.splice(mi, 1); }
+    for(let i = lbls.length - 1; i >= 0; i--) if(/Electrify|Plasma Fists/.test(lbls[i])) lbls.splice(i, 1);
+    mv = Object.assign({}, mv, { detail: Object.assign({}, d0, { moveType: _fT, stabMult: ts.includes(_fT) ? (normKey(att.ability || '') === 'adaptability' ? 2 : 1.5) : 1, bpMods: mods, bpModifierLabels: lbls }) });
+  }
   const head = LF.futureHit(tp.name, f.mv, f.src), d = mv.detail || {};
+  const _lo = () => { if(!onF || sd === f.sd && tIdx === f.idx) return ''; const t = lifeOrbRecoil(f.sd, f.idx, 1, findMoveInfo(f.mv)); return t ? ' ' + t : ''; };   // Life Orb do usuário em campo (Showdown: depois do hit, mesmo sem dano)
   let ob;
   if(!onF && d.moveType === 'Psychic'){   // Psychic Terrain: vale se quem está na posição do usuário estiver no chão
     const occ = battle.format === 'doubles' ? dS(f.sd).active[f.aSlot] : A.activePokeIdx;
@@ -5910,16 +5958,16 @@ function futureTick(sd, slot){
     if(want !== has){ const mods = (d.bpMods || []).slice(); if(has){ const mi = mods.indexOf(1.3); if(mi >= 0) mods.splice(mi, 1); } else mods.push(1.3); ob = calcBpFinal(Number(d.basePower) || 0, mods); }
   }
   const acc = battleHitAccuracy(mv.moveKey, findMoveInfo(f.mv), sd, tIdx, att);
-  if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc) return `${head} Errou!`;
+  if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc) return `${head} Errou!${_lo()}`;
   const crit = rollCrit(f.sd, f.idx, mv.moveKey, sd, tIdx), roll = ROLL_MULTS[Math.floor(battleRandom() * 16)];
   const r = computeBattleDamage(att, tp, mv, roll, crit, onF ? stagesOf(f.sd, f.idx) : {}, stagesOf(sd, tIdx), ob, getStatusOf(f.sd, f.idx));
-  if(!(r.typeEff > 0)) return `${head} Não afeta <b>${tp.name}</b>.`;
+  if(!(r.typeEff > 0)) return `${head} Não afeta <b>${tp.name}</b>.${_lo()}`;
   const effT = (r.typeEff > 1 ? ' É super efetivo!' : r.typeEff < 1 ? ' Não é muito efetivo...' : '') + (crit ? ' Acerto crítico!' : '');
-  const sub = subOf(sd, tIdx);
+  const sub = _abU === 'infiltrator' ? 0 : subOf(sd, tIdx);   // Infiltrator do usuário em campo passa pelo substituto (Gen 6+)
   if(sub > 0){   // o substituto recebe o dano
     const left = Math.max(0, sub - r.damage);
     if(battle.format === 'doubles'){ S.subs = S.subs || {}; S.subs[tIdx] = left; } else S.sub = left;
-    return `${head}${effT} O substituto de <b>${tp.name}</b> recebeu o dano.${left <= 0 ? ' O substituto quebrou!' : ''}`;
+    return `${head}${effT} O substituto de <b>${tp.name}</b> recebeu o dano.${left <= 0 ? ' O substituto quebrou!' : ''}${_lo()}`;
   }
   const before = S.hp[tIdx]; let after = Math.max(0, before - r.damage), sv = '';
   if(after <= 0 && before === tp.hpMax && abOf(sd, tIdx) === 'sturdy' && !(onF && attackerIgnoresAbility(att))){ after = 1; sv = 'Sturdy'; }
@@ -5927,7 +5975,8 @@ function futureTick(sd, slot){
   else if(after <= 0 && futureEndureOn(sd, tIdx)){ after = 1; sv = 'Endure'; }
   else if(after <= 0 && focusBandSaves(sd, tIdx)){ after = 1; sv = 'Focus Band'; }
   S.hp[tIdx] = after;
-  return `${head}${effT} <span class="dmg">−${before - after} HP</span> (${before} → ${after}/${tp.hpMax})${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}`;
+  const _rb = resistBerryEat(sd, tIdx, r.calc, before);   // berry de resistência: o cálculo já reduziu o dano; aqui ela é comida
+  return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">−${before - after} HP</span> (${before} → ${after}/${tp.hpMax})${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${_lo()}`;
 }
 // Endure do turno (o fim de turno zera o Endure antes dos residuais: a foto fica em battle._eotEndure)
 function futureEndureOn(sd, idx){ const E = battle._eotEndure; if(!E) return false; return battle.format === 'doubles' ? !!(E[sd] && E[sd][idx]) : !!E[sd]; }
@@ -6146,6 +6195,7 @@ function condList(side, idx){
   add(v.bound && trapSourceShown(v.bound), '🌀', 'Preso (' + (v.bound ? v.bound.move : 'amarrar') + ')', v.bound ? `perde 1/${v.bound.div} do HP no fim do turno e não pode trocar` : '', v.bound ? v.bound.turns + 't' : '');   // Beta 108: turnos até soltar (1t = solta no fim deste turno)
   add(!!v.aquaRing, icoE('aquaRing'), 'Aqua Ring', 'recupera 1/16 do HP no fim de cada turno (Big Root ×1,3; Heal Block impede); Baton Pass passa');
   add(!!v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup), icoE('syrupBomb'), 'Syrup Bomb', 'Spe −1 no fim de cada turno enquanto quem usou estiver em campo', v.syrup ? Math.max(0, v.syrup.turns - 1) + 't' : '');
+  { const _sp = stockpileOf(side, idx); add(!!_sp, icoE('stockpile'), 'Stockpile', _sp ? `${_sp.layers} carga(s): Swallow cura ${[25, 50, 100][_sp.layers - 1]}%, Spit Up tem BP ${_sp.layers * 100}. Ao usar um deles: Def ${_sp.def || 0}, SpD ${_sp.spd || 0} (Simple/Contrary da hora contam)` : '', _sp ? _sp.layers + '/3' : ''); }   // Beta 133
   { const _fi = futurePendingInfo(side, idx); add(!!_fi, icoE('futureSight'), _fi ? _fi.mv : 'Future Sight', _fi ? `ataque previsto por ${_fi.src}: acerta esta posição no fim do turno ${_fi.turn}` : '', _fi ? Math.max(0, _fi.turn - battle.turn + 1) + 't' : ''); }   // Beta 132
   add(wishPending(side, idx), icoE('wish'), 'Wish', 'no fim do próximo turno quem estiver nesta posição recupera metade do HP máx. de quem usou');   // Beta 111
   add(hwishPending(side, idx), icoE('healingWish'), 'Healing Wish', 'quem entrar nesta posição precisando de cura volta com HP cheio e sem status');
@@ -6282,6 +6332,7 @@ function volBadgesHtml(side, idx){
   if(v.aquaRing) b.push([icoE('aquaRing'), 'Aqua Ring: recupera 1/16 do HP por turno']);
   if(v.leech) b.push([icoE('sprout'), 'Leech Seeded: perde 1/8 do HP por turno']);
   if(wishPending(side, idx)) b.push([icoE('wish'), 'Wish: cura no fim do próximo turno']);   // Beta 111
+  { const _sp = stockpileOf(side, idx); if(_sp) b.push([icoE('stockpile'), `Stockpile ${_sp.layers}/3`]); }   // Beta 133
   { const _fi = futurePendingInfo(side, idx); if(_fi) b.push([icoE('futureSight'), `${_fi.mv} de ${_fi.src}: acerta esta posição em ${Math.max(0, _fi.turn - battle.turn + 1)}t`]); }   // Beta 132
   if(v.saltCure) b.push([icoE('saltCure'), 'Salt Cure: −1/16 por turno (1/8 Water/Steel)']);   // Beta 111
   if(v.syrup && v.syrup.turns > 1 && trapSourceShown(v.syrup)) b.push([icoE('syrupBomb'), `Syrup Bomb: Spe −1 por turno — ${Math.max(0, v.syrup.turns - 1)}t`]);
@@ -7441,7 +7492,7 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender) || locOfPrepared(defender);
     const uS = aL ? getEffectiveSpeed(aL.side, aL.idx) : (attacker.speFinal || 0), tS = dL ? getEffectiveSpeed(dL.side, dL.idx) : (defender.speFinal || 0);
     const gyro = k === 'gyro ball'; base = gyro ? gyroBallBP(uS, tS) : electroBallBP(uS, tS);
-    note = gyro ? `Gyro Ball: Spe alvo ${tS}, usuário ${uS}` : `Electro Ball: Spe usuário ${uS}, alvo ${tS}`;   // Beta 132: texto curto (sem seta)
+    note = `${gyro ? 'Gyro Ball' : 'Electro Ball'}: Spe ${uS} vs ${tS}`;   // Beta 133: usuário vs alvo   // Beta 132: texto curto (sem seta)
   } else if(WEIGHT_BASED_MOVES.has(k)){
     const bw = battleWeightOf(defender, attacker);
     base = WEIGHT_RANGES[weightToRangeIndex(bw.kg)].bp; note = `Peso do alvo ${bw.txt}`;
@@ -7480,6 +7531,9 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
     if(has){ labels.splice(labels.indexOf(lbl), 1); const mi = mods.indexOf(2); if(mi >= 0) mods.splice(mi, 1); labels.unshift(battle.terrain === 'electric' ? 'Rising Voltage: alvo fora do chão (sem ×2)' : 'Rising Voltage: sem Electric Terrain (sem ×2)'); }
     else { mods.push(2); labels.push(lbl); }
     return { bp: calcBpFinal(Number(d.basePower) || 0, mods), labels };
+  } else if(k === 'spit up'){   // Beta 133: BP 100 × cargas de Stockpile
+    const aL = locOfPrepared(attacker), sp = aL ? stockpileOf(aL.side, aL.idx) : null; if(!sp) return null;
+    base = 100 * sp.layers; note = `Spit Up: ${sp.layers} carga${sp.layers === 1 ? '' : 's'}`;
   } else if(REVENGE_MOVES.has(k)){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender);
     if(!aL || !dL || !damagedByThisTurn(aL.side, aL.idx, dL.side, dL.idx)) return null;
@@ -7533,10 +7587,14 @@ function cpuUpperHandUseless(m, tIdx){
 function battleMoveFailReason(sd, idx, m, tSd, tIdx){
   if(!m || m.isStruggle) return null;
   const k = normKey(baseMoveNameFromKey(m.moveKey || m.Name || '')), p = battle.sharedPrepared[idx];
+  if(FUTURE_MOVES.has(k) && tSd != null && tIdx != null && futurePending(tSd, tIdx)) return 'já há um ataque previsto nessa posição';   // Beta 133 (a CPU também evita)
   if(COUNTER_FAMILY[k] && !counterRecFor(sd, idx, k)) return 'não recebeu ' + (COUNTER_FAMILY[k].cat === 'P' ? 'golpe físico' : COUNTER_FAMILY[k].cat === 'S' ? 'golpe especial' : 'dano') + ' de um adversário neste turno';   // Counter / Mirror Coat / Metal Burst / Comeuppance
   if(COUNTER_FAMILY[k] && battle.format !== 'doubles' && !(battle.sides[tSd].hp[tIdx] > 0)) return 'não há alvo';
   if(k === 'snore' && !asleepLike(sd, idx)) return (p ? p.name : '') + ' não está dormindo';
   if(k === 'steel roller' && (!battle.terrain || battle.terrain === 'none')) return 'não há terreno ativo';
+  if(k === 'spit up' && !stockpileOf(sd, idx)) return (p ? p.name : '') + ' não tem cargas de Stockpile';   // Beta 133
+  if(k === 'swallow' && !stockpileOf(sd, idx)) return (p ? p.name : '') + ' não tem cargas de Stockpile';   // Beta 133
+  if(k === 'stockpile' && (stockpileOf(sd, idx) || {}).layers >= 3) return (p ? p.name : '') + ' já tem 3 cargas de Stockpile';
   if(k === 'aura wheel' && !isMorpeko(p)) return (p ? p.name : '') + ' não pode usar o golpe';
   if(TYPE_LOSE_MOVES[k]){ const bf = burnUpFail(sd, idx, k); if(bf) return bf; }   /* Beta 120: Burn Up / Double Shock sem o tipo (a CPU também descarta) */
   if(k === 'last resort'){ const lr = lastResortFail(sd, idx); if(lr) return lr; }
@@ -8213,6 +8271,11 @@ function previewSureCrit(attacker, defender, moveResult){
 }
 function estimateDamageRange(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
   const _cr = previewSureCrit(attacker, defender, moveResult);
+  // Beta 133 (CPU): Future Sight / Doom Desire não causam dano agora — vale a metade (dano atrasado e incerto) e nunca conta como nocaute
+  if(moveResult && FUTURE_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')))){
+    const mx = computeBattleDamage(attacker, defender, moveResult, 1.0, false, atkStages, defStages, overrideBP, atkStatus).damage;
+    return { min: 0, max: Math.floor(mx / 2) };
+  }
   return {
     min: computeBattleDamage(attacker, defender, moveResult, 0.85, _cr, atkStages, defStages, overrideBP, atkStatus).damage,
     max: computeBattleDamage(attacker, defender, moveResult, 1.0, _cr, atkStages, defStages, overrideBP, atkStatus).damage,
@@ -8236,7 +8299,8 @@ function multiHitPlan(attacker, moveResult){
 }
 function battleDamageSpread(attacker, defender, moveResult, atkStages, defStages, overrideBP, atkStatus){
   // Beta 132: Steel Roller sem terreno falha => a prévia é 0 (Singles e Doubles). O PD não passa por aqui (continua o mesmo).
-  if(moveResult && normKey(baseMoveNameFromKey(moveResult.moveKey || moveResult.moveName || '')) === 'steel roller' && (!battle.terrain || battle.terrain === 'none')){
+  if(moveResult && ((normKey(baseMoveNameFromKey(moveResult.moveKey || moveResult.moveName || '')) === 'steel roller' && (!battle.terrain || battle.terrain === 'none'))
+     || (normKey(baseMoveNameFromKey(moveResult.moveKey || moveResult.moveName || '')) === 'spit up' && !(locOfPrepared(attacker) && stockpileOf(locOfPrepared(attacker).side, locOfPrepared(attacker).idx))))){   // Beta 133: Spit Up sem cargas
     const z = ROLL_MULTS.map(() => 0); return { min: 0, max: 0, rolls: z, dist: null, hits: null };
   }
   const plan = multiHitPlan(attacker, moveResult), _cr = previewSureCrit(attacker, defender, moveResult);   /* Beta 123: crítico garantido */
@@ -9853,6 +9917,8 @@ function _executeAction(action, ordered, actionIdx){
     }
     if(moveNameKey === 'life dew'){ const _ld = lifeDewRun(action.side, attackerActiveIdx, []); return _ld.any ? Object.assign(_txtS(_ld.parts.join(' ')), { healHead: true }) : _failS(_ld.parts.join('; ')); }   // Beta 114
     if(moveNameKey === 'ally switch') return _failS('só funciona em Doubles');   // Beta 114
+    if(moveNameKey === 'stockpile'){ const _sk = stockpileApply(action.side, attackerActiveIdx); return _sk.fail ? _failS(_sk.fail) : _txtS(_sk.text); }   // Beta 133
+    if(moveNameKey === 'swallow'){ const _sw = swallowApply(action.side, attackerActiveIdx); return _sw.fail ? _failS(_sw.fail) : Object.assign(_txtS(_sw.text), { healHead: true }); }   // Beta 133
     if(moveNameKey === 'wish' || moveNameKey === 'healing wish' || moveNameKey === 'lunar dance'){   // Beta 111 · Beta 114: Lunar Dance
       const _w = moveNameKey === 'wish' ? wishApply(action.side, attackerActiveIdx) : moveNameKey === 'lunar dance' ? lunarDanceApply(action.side, attackerActiveIdx) : healingWishApply(action.side, attackerActiveIdx);
       return _w.fail ? _failS(_w.fail) : _txtS(_w.text);
@@ -10231,6 +10297,7 @@ function _executeAction(action, ordered, actionIdx){
   { const _pf = primalMoveFail(action.move); if(_pf) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pf }; }
   { const _fr = battleMoveFailReason(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);   // Snore / Steel Roller / Poltergeist / Aura Wheel / Last Resort
     if(_fr) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _fr }; }
+  if(moveNameKey === 'spit up') battle._spitUp = { sd: action.side, idx: attackerActiveIdx };   // Beta 133: remove as cargas depois do golpe (acerte ou não)
   if(FUTURE_MOVES.has(moveNameKey)){   // Beta 132: Future Sight / Doom Desire — só marca a posição do alvo (Protect não bloqueia)
     const _fu = futureApply(action.side, attackerActiveIdx, defSide, defenderSideState.activePokeIdx, action.move);
     if(_fu.fail) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _fu.fail };
@@ -11478,7 +11545,7 @@ function runTurn(ctx, startIdx){
       if(_lf){ turnLog.actions.push({ side: action.side, type: 'note', text: LF.dancerFail(getSidePrepared(action.side).name, action.danceName, _lf) }); continue; }
       turnLog.actions.push({ side: action.side, type: 'note', text: LF.dancer(getSidePrepared(action.side).name, action.danceName) }); }
     const _preSnap = snapView();
-    battle._preLines = null;
+    battle._preLines = null; battle._spitUp = null;
     const _chIdx = battle.sides[action.side].activePokeIdx;
     const _mvTry = (action.type === 'move' || action.type === 'status-move') && !action.viaDancer;
     if(_mvTry) metroTry(action.side, _chIdx, action.type === 'status-move' ? action.move.Name : (action.move.moveKey || action.move.moveName));   // Beta 126: Metronome (item)
@@ -11490,6 +11557,8 @@ function runTurn(ctx, startIdx){
     if(res && res._sleepTalkLine) turnLog.actions.push({ side: action.side, type: 'note', text: res._sleepTalkLine, _snap: _preSnap });
     turnLog.actions.push(res);
     if(res && res._after) res._after.forEach(e => turnLog.actions.push(e));   // dreno / recuo / autodestruição / Life Orb / Shell Bell: depois do dano no alvo
+    if(battle._spitUp){ const _su = battle._spitUp; battle._spitUp = null; const _S = battle.sides[_su.sd];   // Beta 133: Spit Up remove as cargas
+      if(_S.activePokeIdx === _su.idx && _S.hp[_su.idx] > 0 && stockpileOf(_su.sd, _su.idx)){ const _e = stockpileEnd(_su.sd, _su.idx); turnLog.actions.push({ side: _su.sd, type: 'note', text: LF.stockpileEnd(battle.sharedPrepared[_su.idx].name) + (_e ? ' ' + _e : '') }); } }
     if(res && (action.type === 'move' || action.type === 'status-move')){   // Uproar (começa / acalma) e Throat Spray
       const _mn = action.type === 'move' ? action.move.moveKey : action.move.Name, _ai = battle.sides[action.side].activePokeIdx;
       const _ok = action.type === 'move' ? (res.type === 'move' && res.typeEff > 0)
@@ -12422,6 +12491,8 @@ const LF = {
   blackSludgeDmg: (n, d, hp, max) => `<b>${n}</b> foi ferido pela Black Sludge: <span class="dmg">−${d} HP</span> (${hp}/${max}).`,
   syrup: n => `<b>${n}</b> ficou coberto de xarope!`,
   wish: n => `<b>${n}</b> fez um desejo (Wish)!`,
+  stockpile: (n, k) => `<b>${n}</b> estocou ${k} (Stockpile ${k}/3)!`,   // Beta 133
+  stockpileEnd: n => `As cargas de Stockpile de <b>${n}</b> acabaram.`,
   futureStart: (n, mv) => `<b>${n}</b> previu um ataque (${mv})!`,   // Beta 132
   futureHit: (t, mv, src) => `<b>${t}</b> foi atingido pelo ${mv} de <b>${src}</b>!`,
   healingWish: n => `<b>${n}</b> fez um Healing Wish e desmaiou!`,
@@ -12691,12 +12762,14 @@ function battlePreviewForActionBase(side, action, targetIdx, megaPrep){
   let overrideBP = undefined;
   overrideBP = moveOverrideBP(side, action.move.moveKey);
   // Beta 132: Steel Roller sem terreno ativo falha => Dano estimado 0% (o PD do golpe não muda)
-  if(normKey(baseMoveNameFromKey(action.move.moveKey || action.move.moveName || '')) === 'steel roller' && (!battle.terrain || battle.terrain === 'none'))
-    return `<div class="battle-preview-box">
+  { const _pk = normKey(baseMoveNameFromKey(action.move.moveKey || action.move.moveName || '')), _aL = locOfPrepared(active);
+    const _pf = _pk === 'steel roller' && (!battle.terrain || battle.terrain === 'none') ? 'não há terreno ativo'
+      : _pk === 'spit up' && !(_aL && stockpileOf(_aL.side, _aL.idx)) ? 'sem cargas de Stockpile' : null;   // Beta 133: Spit Up sem cargas
+    if(_pf) return `<div class="battle-preview-box">
     <div>Dano estimado contra <b>${opp.name}</b>:</div>
     <div><span class="dmg-range" style="font-weight:700;">0%</span> - <span class="dmg-range" style="font-weight:700;">0%</span></div>
-    <div class="ko-chance">Falha: não há terreno ativo</div>
-  </div>`;
+    <div class="ko-chance">Falha: ${_pf}</div>
+  </div>`; }
   const myStatus = getStatusOf(side, battle.sides[side].activePokeIdx);
   const r = battleDamageSpread(active, opp, action.move, battle.sides[side].stages, oppStagesUse, overrideBP, myStatus);   // Beta 95: multistrike igual à Batalha
   const pmin = opp.hpMax > 0 ? Math.floor((r.min / opp.hpMax) * 100) : 0;
@@ -14207,6 +14280,14 @@ function presStatusLater(token, a, snapOverride){
         if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; } }); }
   btTimeout(() => { if(pres && pres.token === token){ pres.stView = w; renderBattle(); } }, STATUS_SHOW_DELAY);
 }   // ms de espera antes de a CPU mandar um Pokémon ao campo (o resto da apresentação não muda)
+// Beta 133: ações que têm cabeçalho próprio durante a animação ("X usou Y!" e depois o resultado); as outras mostram a linha inteira junto com o HP
+function presHasHead(a){
+  if(!a) return false;
+  if(a.type === 'move' || a.type === 'move-absorb' || a.type === 'status-sub' || a.type === 'status-curse') return true;
+  if(a.type === 'move-text' && a.healHead) return true;
+  if(a.type === 'status-damage' && a.label === 'maldição') return true;
+  return false;
+}
 function presStep(token){
   if(!pres || pres.token !== token || !battle) return;
   if(!__bgRun && uiBusy()){ pres.timer = btTimeout(() => presStep(token), 150); return; }
@@ -14220,7 +14301,8 @@ function presStep(token){
     }
     if(a._midSnap) q.push({ view: a._midSnap });
     if(a._slowSwap){ q.push({ text: true }); q.push({ view: a._snap || pres.view, slow: true }); }   // arrasto: primeiro a linha do log, depois o Pokémon novo
-    else { q.push({ view: a._snap || pres.view }); q.push({ text: true }); }
+    else if(presHasHead(a)){ q.push({ view: a._snap || pres.view }); q.push({ text: true }); }
+    else q.push({ view: a._snap || pres.view, withText: true });   // Beta 133: linha sem cabeçalho (Memento, notas...) aparece JUNTO com a animação de HP
     pres.queue = q; pres.cur = a;   // cabeçalho do log aparece junto com a animação de HP
   }
   const st = pres.queue.shift();
@@ -14248,7 +14330,12 @@ function presStep(token){
     if(_swap && battle.mode === 'pvc' && v0.B && st.view.B && v0.B.i !== st.view.B.i && !st._cpuWait){   // CPU vai mandar um Pokémon: pausa antes
       st._cpuWait = true; pres.queue.unshift(st); pres.view = v0;
       if(pres && pres.token === token) pres.timer = btTimeout(() => presStep(token), CPU_ENTRY_PAUSE); return; }
-    if(_swap && pres.queue.length && pres.queue[0].text){
+    if(st.withText){   // Beta 133: linha do log e animação de HP no mesmo instante
+      const _ch = JSON.stringify(v0) !== JSON.stringify(st.view);
+      pres.cur = null; pres.hitsShown = 0; pres.hitNotes = undefined; pres.shown++;
+      renderBattle(); presStatusLater(token, acts[pres.shown - 1]);
+      delay = _swap ? 700 : (_ch ? Math.max(700, hpAnimDur(presHpDelta(v0, st.view)) + 300) : 700);
+    } else if(_swap && pres.queue.length && pres.queue[0].text){
       pres.queue.shift(); pres.cur = null; pres.hitsShown = 0; pres.hitNotes = undefined; pres.shown++;
       renderBattle(); delay = 700; presStatusLater(token, acts[pres.shown - 1]);
     } else if(st.slow){ renderBattle(); delay = 1000; }
@@ -14853,7 +14940,7 @@ function moveInMovepool(species, move){ const s = movepoolOf(species); return !s
 //  abilities: habilidades aleatórias (ON = qualquer habilidade do jogo; OFF = só as habilidades originais da espécie)
 //  megaUnlimited: várias Megas por equipe (OFF = no máximo uma) · megaItem: a Mega pode segurar qualquer item (OFF = só a própria
 //  Mega Stone) · megaEvolve (só com megaItem OFF): a Mega vem na forma base com a pedra e precisa Mega Evoluir na batalha.
-const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: false, itemsRandom: false, itemsOptimized: true };   // Beta 132: itens aleatórios / itens otimizados (padrão; um anula o outro)   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
+const RND_DEFAULT = { moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: true, itemsRandom: false, itemsOptimized: true };   // Beta 132: itens aleatórios / itens otimizados (padrão; um anula o outro)   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
 function rndOpts(){ return Object.assign({}, RND_DEFAULT, (battleSetup && battleSetup.rnd) || {}); }
 // Sorteio: com "Golpes aleatórios" desligado, só entram golpes do movepool da espécie (sem movepool: qualquer golpe)
 function randomMoveInPool(name, species){ return rndOpts().moves || moveInMovepool(species, name); }
@@ -16342,7 +16429,7 @@ function dRenderPres(){
     _F.log = _real.log.map(t => {
       if(t !== dpres.log) return t;
       const ls = t.lines.slice(0, dpres.shown);
-      if(dpres.phase === 'text' && t.heads && t.heads[dpres.shown]) ls.push(t.heads[dpres.shown]);
+      if(dpres.phase === 'text' && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
       return Object.assign({}, t, { lines: ls, actions: (t.actions || []).filter(a => a._line == null || a._line < dpres.shown) });   // Cálculo: só o que já apareceu
     });
     _F.need = null; _F.await = null; _F.finished = false; _F.winner = null;
@@ -16380,7 +16467,7 @@ function dRenderPres(){
     if(t !== dpres.log) return t;
     const ls = t.lines.slice(0, dpres.shown);
     // fase 'text' = a barra de HP está animando: mostra só o cabeçalho da linha pendente
-    if(dpres.phase === 'text' && t.heads && t.heads[dpres.shown]) ls.push(t.heads[dpres.shown]);
+    if(dpres.phase === 'text' && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
     return Object.assign({}, t, { lines: ls, actions: (t.actions || []).filter(a => a._line == null || a._line < dpres.shown) });   // Cálculo: só o que já apareceu
   });
   battle.need = null; battle.await = null; battle.finished = false;
@@ -16795,6 +16882,8 @@ function _dExec(a, order){
     if(a.type === 'move' && !a.viaSleepTalk && !a.viaDancer && RAMPAGE_MOVES.has(normKey(baseMoveNameFromKey(mn))) && dS(sd).active.includes(idx)) rampAfter(sd, idx, !!battle._mvOk, mn).forEach(t => dLog(t));   // Rampaging
     if(a.type === 'move' && CRASH_MOVES.has(normKey(baseMoveNameFromKey(mn))) && battle._hadTarget && !battle._mvOk) crashLines(sd, idx).forEach(t => dLog(t));   // dano de queda
     if(ok && dS(sd).active.includes(idx)){ const ts = throatSprayLine(sd, idx, mn); if(ts) dLog(ts); }
+    if(a.type === 'move' && normKey(baseMoveNameFromKey(mn)) === 'spit up' && battle._mvStarted && dS(sd).active.includes(idx) && dS(sd).hp[idx] > 0 && stockpileOf(sd, idx)){   // Beta 133: Spit Up remove as cargas
+      const e = stockpileEnd(sd, idx); dLog(LF.stockpileEnd(battle.sharedPrepared[idx].name) + (e ? ' ' + e : '')); }
   }
   return _r;
 }
@@ -17441,6 +17530,8 @@ function _dStatusAct(a){
     const order = (D.ctx && D.ctx.order) || []; order.forEach(x => { if(x.side === sd && r.moved.includes(x.idx)) x.slot = S.active.indexOf(x.idx); });
     dSyncActive(sd); dLog(LF.moveText(att.name, m.Name, r.text)); r.extra.forEach(t => dLog(t)); return null;
   }
+  if(mk === 'stockpile'){ const r = stockpileApply(sd, idx); if(r.fail) return fail(r.fail); dLog(LF.moveText(att.name, m.Name, r.text)); return null; }   // Beta 133
+  if(mk === 'swallow'){ const r = swallowApply(sd, idx); if(r.fail) return fail(r.fail); dLog(LF.moveText(att.name, m.Name, r.text), LF.moveHead(att.name, m.Name)); return null; }   // Beta 133
   if(mk === 'wish' || mk === 'healing wish' || mk === 'lunar dance'){   // Beta 111 · Beta 114: Lunar Dance
     const w = mk === 'wish' ? wishApply(sd, idx) : mk === 'lunar dance' ? lunarDanceApply(sd, idx) : healingWishApply(sd, idx); if(w.fail) return fail(w.fail);
     dLog(LF.moveText(att.name, m.Name, w.text)); return null;
@@ -18773,6 +18864,114 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 133
+Mudanças em relação à Beta 132
+########################################################################
+
+========================================================================
+1. LOG E ANIMAÇÃO DE HP SINCRONIZADOS (Singles e Doubles)
+========================================================================
+  - Memento: a barra de HP do usuário caía antes de a linha "usou
+    Memento" aparecer no log. Medido na Beta 132: barra aos 0,4 s,
+    linha do log aos 3,7 s. Na Beta 133 as duas aparecem aos 0,4 s,
+    em Singles e em Doubles.
+  - A correção vale para TODA linha do log sem cabeçalho próprio que
+    muda HP (não só o Memento): a linha aparece junto com a animação
+    de HP, nunca depois dela.
+
+========================================================================
+2. ÍCONE DE PROIBIDO MONOCROMÁTICO
+========================================================================
+  - Na Beta 132 eu só tinha trocado o cursor; o símbolo de proibido
+    desenhado em cima do ícone do item (item sem efeito: Magic Room,
+    Klutz, Embargo, Unnerve...) continuava coral. Erro meu.
+  - Agora ele usa a cor do texto do tema (monocromático), com um
+    contorno fino da cor do fundo para continuar legível sobre o
+    sprite.
+
+========================================================================
+3. GYRO BALL / ELECTRO BALL: DESCRIÇÃO CURTA
+========================================================================
+  - A descrição do BP na batalha agora é só:
+      "Gyro Ball: Spe 76 vs 104"
+      "Electro Ball: Spe 76 vs 104"
+    (Spe do usuário vs Spe do alvo, sem seta e sem cálculo).
+
+========================================================================
+4. PADRÕES NOVOS
+========================================================================
+  - Modo Infinito: "6 por vez" já vem selecionado (continua valendo
+    só com "Minha equipe aleatória" ou "Equipe aleatória da CPU"
+    marcados, como antes).
+  - "Lead aleatória" já vem marcada no Modo aleatório.
+
+========================================================================
+5. FUTURE SIGHT / DOOM DESIRE: CORREÇÕES (Showdown)
+========================================================================
+  - Berry de resistência (ex.: Babiri Berry contra Doom Desire super
+    efetivo): CORREÇÃO DO QUE EU DISSE ANTES — na Beta 132 o cálculo
+    JÁ reduzia o dano pela berry, mas ela não era comida (o item
+    continuava no Pokémon e o log não dizia nada). Agora ela é
+    consumida e a mensagem aparece antes do dano.
+  - Life Orb: com o usuário EM CAMPO na hora do hit, ele perde 10% do
+    HP (Showdown: mesmo se errar, não afetar ou bater no substituto).
+    Fora de campo: nada.
+  - Infiltrator do usuário (em campo): o ataque passa pelo substituto.
+  - Normalize do usuário (em campo): o ataque vira Normal (sem o ×1,2
+    do Normalize). Ex.: Doom Desire de um usuário com Normalize não
+    afeta Gengar.
+  - Electrify no usuário no turno do hit: o ataque vira Electric.
+    Conferido em teste (Future Sight em Gengar: sem Electrify é super
+    efetivo; com Electrify, neutro). Isso já funcionava; não mudei.
+  - CPU: antes tratava Future Sight / Doom Desire como dano imediato
+    (podia achar que nocauteava na hora). Agora a estimativa dela
+    nunca conta como nocaute, e ela não escolhe o golpe se já houver
+    um ataque previsto naquela posição (falharia).
+  - Doom Desire usa exatamente as mesmas regras (Steel; o BP vem da
+    planilha). Testado em Singles e Doubles.
+
+========================================================================
+6. STOCKPILE / SWALLOW / SPIT UP (Batalha, Singles e Doubles)
+========================================================================
+  - Antes não existiam cargas de Stockpile: não havia regra própria
+    para Stockpile, Swallow e Spit Up. Agora, regras do Showdown
+    (Geração VII em diante, iguais às da Geração V em diante da
+    Bulbapedia que você mandou):
+  - Stockpile:
+      * até 3 cargas; com 3, falha;
+      * cada uso: Def +1 e SpD +1 (Simple: +2; Contrary: −1);
+      * conta, para cada stat, só as cargas que MUDARAM o stat (em
+        +6 não conta);
+      * ícone próprio (pilha de discos, monocromático) com o número
+        de cargas, no card do Pokémon (como as camadas de Spikes);
+        segurar/clicar mostra a cura do Swallow, o BP do Spit Up e o
+        que acontece com Def/SpD;
+      * sair de campo apaga as cargas; Baton Pass não passa as cargas.
+  - Swallow:
+      * falha sem cargas (e com Heal Block);
+      * cura 25% / 50% / 100% do HP máx. com 1 / 2 / 3 cargas;
+      * com HP cheio a cura falha, mas as cargas somem do mesmo jeito.
+  - Spit Up:
+      * falha sem cargas (o Dano estimado mostra 0% e "Falha: sem
+        cargas de Stockpile");
+      * BP 100 × cargas;
+      * as cargas somem depois do golpe (acerte ou não).
+      * Calculadora: se a planilha trouxer o Spit Up com BP 0, ele
+        aparece como golpe de 100 BP (1 carga) em vez de "golpe de
+        status".
+  - Ao usar Swallow ou Spit Up, as cargas acabam e os stats voltam:
+    −1 de Def / SpD por carga contada, passando de novo por Simple /
+    Contrary NA HORA (Simple: −2 por carga; Contrary: +1). Cargas que
+    não mudaram o stat não contam; as apagadas pelo Haze contam (ex.:
+    Stockpile, Haze, Spit Up => Def −1 e SpD −1).
+  - Testes (Singles e Doubles, com e sem Simple):
+      * 3 Stockpiles: Def/SpD +3 (Simple +6); o 4º falhou;
+      * Swallow com 3 cargas: curou até o HP máximo; Def/SpD −3
+        (Simple −6), cargas zeradas;
+      * Swallow e Spit Up sem cargas: falharam;
+      * Stockpile, Haze, Spit Up: Def/SpD 0 → −1 (Simple −2).
 
 ########################################################################
 CALCULADORA PD — BETA 132
