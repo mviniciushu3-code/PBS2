@@ -2,6 +2,102 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 134
+Mudanças em relação à Beta 133
+########################################################################
+
+========================================================================
+1. BOTÃO "HP NO LOG" (antigo "Dano %/HP") — Singles e Doubles
+========================================================================
+  - O botão não troca mais % por HP. O % aparece SEMPRE no log; o
+    botão só liga/desliga a informação de HP junto do %.
+  - ON (padrão): "Jirachi perdeu 10% (17 HP) pelo Life Orb (144/175)!",
+    "−72% (111 HP) (113 → 2/155)".
+  - OFF: "Jirachi perdeu 10% pelo Life Orb!", "Jirachi recuperou 4% por
+    Leftovers!" (os HP atuais/máximos também somem).
+  - Vale para dano, cura, recoil, dreno, multi-hit e Pain Split.
+  - Escolhi deixar ligado por padrão.
+  - Linhas antigas sem referência de HP máximo continuam só em HP.
+
+========================================================================
+2. GYRO BALL / ELECTRO BALL: CÁLCULO SIMPLES
+========================================================================
+  - O texto agora mostra só a conta:
+      "Gyro Ball: 25 × 50 ÷ 53 + 1 = 24 BP" (com "(máx.)" em 150)
+      "Electro Ball: 130 ÷ 50 = 2,6 · 80 BP"
+  - Casos de Spe 0: "Gyro Ball: Spe 0 = 1 BP" e
+    "Electro Ball: Spe do alvo 0 = 40 BP".
+
+========================================================================
+3. SÍMBOLO DE PROIBIDO MAIS PÁLIDO (Magic Room, Klutz, Embargo...)
+========================================================================
+  - O símbolo ficou menor (18 px no card, 15 px no log), com traço
+    mais fino e opacidade 45%, sem sombra.
+  - O sprite do item fica em cinza com opacidade 75%, então o item
+    continua visível por baixo.
+
+========================================================================
+4. CPU NÃO REPETE FUTURE SIGHT / DOOM DESIRE (Singles e Doubles)
+========================================================================
+  - O CPU não escolhe mais Future Sight/Doom Desire contra um alvo
+    que já tem um ataque futuro pendente (o segundo falharia).
+  - Na Beta 133 isso só acontecia no nível Fácil (Aleatório); os
+    outros níveis já evitavam. Agora vale para todos os níveis,
+    inclusive Aleatório, em Singles e Doubles.
+  - Teste: Espeon só com Future Sight + Tackle, 3 rodadas em cada
+    nível, Singles e Doubles: nenhum "mas falhou".
+
+========================================================================
+5. ÍCONES: MAGIC ROOM, WONDER ROOM E FUTURE SIGHT
+========================================================================
+  - Magic Room e Wonder Room ganharam ícones próprios (sala com
+    brilho / sala com setas de troca), mostrados nos chips do campo.
+  - Future Sight ganhou ícone novo (relógio com seta para frente);
+    antes era quase igual ao do Psychic Terrain.
+  - Regra 20 atualizada: nenhum ícone de status não volátil, clima,
+    terreno, aura ou condição de campo (Wonder Room, Magic Room,
+    Tailwind, Trick Room, Gravity, telas, Safeguard etc.) pode ser
+    igual ou praticamente igual a outro.
+  - Ainda sem ícone (só texto): chips de Trick Room, Tailwind,
+    Gravity e Electrify.
+
+========================================================================
+6. ITENS OTIMIZADOS: NOVAS PROIBIÇÕES
+========================================================================
+  Valem na geração aleatória e na lista de itens do modo Arceus
+  quando "Itens otimizados" está ligado.
+  - Itens de tipo (Mystic Water, Fairy Feather...) e Normal Gem: só
+    com golpe de dano daquele tipo.
+  - Focus Sash: não com Sturdy ou Disguise.
+  - Light Ball: só Pikachu.
+  - Leek: só Farfetch'd (inclusive Galar).
+  - Muscle Band: precisa de golpe de dano físico.
+  - Wise Glasses: precisa de golpe de dano especial.
+  - Mental Herb: não com Magic Bounce.
+  - Bright Powder: não com No Guard.
+  - Big Root: precisa de golpe de dreno (Giga Drain, Drain Punch...).
+    Leech Seed, Ingrain e Aqua Ring não contam.
+  - Binding Band: precisa de golpe de prender (Wrap, Fire Spin...).
+  - Assault Vest: não se tiver golpes de status.
+  - Toxic Orb e Pecha Berry: não para tipo Poison ou Steel.
+  - Flame Orb e Rawst Berry: não para tipo Fire.
+  - Wide Lens e Zoom Lens: não com No Guard, não sem golpes de dano e
+    não se todos os golpes de dano tiverem 100%+ de precisão.
+  - Weakness Policy: não para Eelektross.
+  - Light Clay: precisa de Reflect, Light Screen ou Aurora Veil.
+  - King's Rock: não sem golpes de dano e não se todos os golpes de
+    dano já causarem flinch.
+  - Expert Belt: não se todos os golpes de dano forem Normal (nem sem
+    golpes de dano).
+  - Air Balloon: não para tipo Flying, Levitate ou Eelevate.
+  - Metronome: não sem golpes de dano.
+  - Cheri Berry: não para tipo Electric nem com Limber.
+  - Aspear Berry: não para tipo Ice.
+  - Chesto Berry: não com Comatose.
+  - Eviolite: só para Pokémon que ainda evoluem.
+  - Teste: 800 Pokémon gerados, nenhuma violação.
+
+########################################################################
 CALCULADORA PD — BETA 133
 Mudanças em relação à Beta 132
 ########################################################################

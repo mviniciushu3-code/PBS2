@@ -74,7 +74,10 @@ REGRAS DO PROJETO (valem para QUALQUER chat — leia antes de editar)
    o tamanho do conteúdo (ex.: Iniciar Batalha, Confirmar, menus). Teste sempre nas duas larguras antes de entregar.
 20) ÍCONES DE STATUS ÚNICOS: REGRA ABSOLUTA (Beta 98/99) — dois ícones de STATUS / CONDIÇÃO (badges ao lado do Pokémon:
    status não volátil, voláteis, efeitos de campo do Pokémon) NÃO podem ser iguais entre si (nem só trocar a cor) e (Beta 107)
-   também NÃO podem repetir os ícones de TERRENO, CLIMA e AURA (nem estes entre si). Cada status / terreno / clima / aura
+   também NÃO podem repetir os ícones de TERRENO, CLIMA e AURA (nem estes entre si). (Beta 134) Vale também para as DEMAIS
+   CONDIÇÕES DE CAMPO (Wonder Room, Magic Room, Tailwind, Trick Room, Gravity, telas, Safeguard etc.): nenhum ícone de status
+   não volátil, clima, terreno, aura ou condição de campo pode ser igual a outro — nem praticamente igual (diferença
+   quase invisível, como era o Future Sight vs o Psychic Terrain até a Beta 133). Cada status / terreno / clima / aura
    novo ganha desenho próprio em MONO_ICONS. Antes de entregar, confira que nenhum desses ícones se repete. Botões e menus podem repetir ícone quando a função é praticamente a mesma (ex.: o x
    de excluir Pokémon / golpe). O raio ⚡︎ de speed (Mais rápido) é insubstituível e inalterável.
 21) SÓ PROGRAME QUANDO MANDAREM: REGRA ABSOLUTA (Beta 110; Beta 112: só PERGUNTA ISOLADA) — só comece a programar (editar
@@ -702,13 +705,13 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .item-spr-done{ white-space:nowrap; }
   .item-ico{ position:relative; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; cursor:help; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; line-height:1; }
   .item-ico .item-spr{ margin:0; }
-  .item-ico.off .item-spr{ filter:grayscale(1); opacity:.5; }
-  .item-ico .item-ban{ position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%,-50%); color:var(--text); pointer-events:none; filter:drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)); }   /* Beta 133: monocromático (cor do texto), sem vermelho */
+  .item-ico.off .item-spr{ filter:grayscale(1); opacity:.75; }   /* Beta 134: o item continua visível sob o proibido */
+  .item-ico .item-ban{ position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%); color:var(--text); opacity:.45; pointer-events:none; }   /* Beta 134: menor, fino e pálido (o item aparece por baixo) */
   .item-ico.item-ico-txt{ line-height:1.5; }
   .item-ico.item-ico-txt.off{ text-decoration:line-through; opacity:.6; }
   .item-ico select.item-sel-overlay{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; padding:0; border:0; font-size:16px; }
   .item-ico.log .item-spr{ margin:-8px -2px -7px -4px; }
-  .item-ico.log .item-ban{ width:20px; height:20px; }
+  .item-ico.log .item-ban{ width:15px; height:15px; }
   .item-tip-pop{ position:absolute; z-index:9999; display:none; background:var(--panel-2, #22262e); color:var(--text, #eee); border:1px solid var(--line, #444); border-radius:6px; padding:3px 8px; font-family:var(--font-mono); font-size:11px; white-space:nowrap; pointer-events:none; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   body.item-spr-mono .item-spr{ filter:grayscale(1) contrast(1.05); }
   body.item-spr-mono .item-ico.off .item-spr{ filter:grayscale(1); opacity:.4; }
@@ -1225,7 +1228,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 133; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 134; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1635,7 +1638,9 @@ const MONO_ICONS = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
   stockpile: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',   // Beta 133: Stockpile (pilha de discos)
-  futureSight: '<circle cx="12" cy="10" r="7"/><path d="M6 21h12M8.5 16.2 7 21M15.5 16.2 17 21"/><path d="M9 9.5a3 3 0 0 1 3-3"/>',   // Beta 132: Future Sight (bola de cristal)
+  futureSight: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/><path d="M12 8v4l2.6 1.6"/>',   // Beta 134: Future Sight (relógio com seta para frente; a bola de cristal é do Psychic Terrain)
+  magicRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M12 7.5l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z"/>',   // Beta 134: Magic Room (sala + brilho)
+  wonderRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M8.5 9.5h7l-2-2M15.5 14.5h-7l2 2"/>',   // Beta 134: Wonder Room (sala + troca)
   wish: '<path d="m15 2 1.5 3.1 3.4.5-2.5 2.4.6 3.4L15 9.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/><path d="M3 21l8-8M7 21l4-4M3 17l4-4"/>',   // Beta 111: Wish (estrela cadente)
   healBlock: '<path d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8.5a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/><path d="M4 4l16 16"/>',   // Beta 114: Heal Block (coração cortado)
   lunarDance: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>',   // Beta 114: Lunar Dance pendente (lua crescente com brilho)
@@ -1882,6 +1887,15 @@ const ELECTRO_BALL_BP_OPTIONS = [40, 60, 80, 120, 150];
 function storedPowerBP(stages){ return Math.min(860, 20 + 20 * Math.max(0, Math.min(42, stages | 0))); }
 function storedPowerStagesOf(stg){ return ['Atk','Def','SpA','SpD','Spe','Acc','Eva'].reduce((a, k) => a + Math.max(0, (stg && stg[k]) || 0), 0); }
 function gyroBallBP(speUser, speTarget){ const u = Math.floor(Number(speUser) || 0), tg = Math.floor(Number(speTarget) || 0); if(u <= 0) return 1; return Math.min(150, Math.floor(25 * tg / u) + 1); }
+// Beta 134: texto do BP da batalha = o cálculo (Spe do usuário / do alvo já efetivas).
+//  Gyro Ball: 25 × Spe alvo ÷ Spe usuário + 1 (sem casas; máx. 150) · Electro Ball: Spe usuário ÷ Spe alvo (parte inteira → tabela).
+function speedBallCalcText(gyro, uS, tS, bp){
+  const f = x => String(Math.floor(Number(x) || 0));
+  if(gyro) return Number(uS) > 0 ? `Gyro Ball: 25 × ${f(tS)} ÷ ${f(uS)} + 1 = ${bp} BP${bp >= 150 ? ' (máx.)' : ''}` : `Gyro Ball: Spe ${f(uS)} = ${bp} BP`;
+  if(!(Number(tS) > 0)) return `Electro Ball: Spe do alvo 0 = ${bp} BP`;
+  const r = Math.floor(Number(uS) / Number(tS) * 10) / 10;
+  return `Electro Ball: ${f(uS)} ÷ ${f(tS)} = ${String(r).replace('.', ',')} · ${bp} BP`;
+}
 function electroBallBP(speUser, speTarget){ const u = Number(speUser) || 0, tg = Number(speTarget) || 0; if(tg <= 0) return 40; const r = Math.floor(u / tg); return r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40; }
 let varBPState = {};   // Beta 131: Stored Power / Power Trip ({ stages }) e Gyro Ball / Electro Ball ({ bp, uSpe, tSpe, tName }) — por golpe (wsKey)
 const FLING_MOVES = new Set(["Fling"].map(normKey));
@@ -2172,7 +2186,7 @@ let battleAccuracyEnabled = true;
 let battlePPEnabled = true;
 let battleShowAccInfo = false;   // mostra "Acc NN" nos botões de golpe (desligado por padrão)
 const battleUsePDR = true;
-let battleShowDamageAsPercent = true;
+let battleLogShowHp = true;   // Beta 134: botao 'HP no log' acrescenta / oculta o HP no log (o % aparece sempre)
 let openStatsPanels = new Set();
 const collapsedActGroups = new Set();   // Beta 85: blocos "Pokémon" (banco) e "Cura" recolhidos (chave: lado:bench / lado:heal)
 function actGroupLabel(key, icon, text, title){ const shut = collapsedActGroups.has(key); return `<div class="battle-actions-label act-fold${shut ? ' shut' : ''}" title="${title}" data-act-fold="${key}">${icon}<span class="act-fold-txt">${text}</span></div>`; }
@@ -2828,7 +2842,7 @@ function itemSpriteSrc(nome){ if(!nome) return null; return ITEM_SPRITES[normKey
 function itemWithSpr(nome){ return nome ? `<span class="item-spr-done">${itemSpriteImg(nome, 'log')}${nome}</span>` : '—'; }
 function itemSpriteImg(nome, cls){ const s = itemSpriteSrc(nome); return s ? `<img class="item-spr${cls ? ' ' + cls : ''}" src="${s}" alt="" aria-hidden="true" draggable="false">` : ''; }
 // Beta 131: símbolo de PROIBIDO (círculo com faixa diagonal) por cima do sprite do item que NÃO faz efeito
-const ITEM_BAN_SVG = '<svg class="item-ban" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5.2 5.2L18.8 18.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const ITEM_BAN_SVG = '<svg class="item-ban" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 5.2L18.8 18.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function itemTipEsc(s){ return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 // Ícone do item (batalha): só o sprite; segurar / clicar mostra o nome. Item sem efeito: cinza + símbolo de proibido.
 //  Item sem sprite: mostra o nome (riscado se estiver sem efeito). extra = HTML que vai dentro (ex.: o <select> do modo Arceus).
@@ -5916,6 +5930,7 @@ function hwishPending(sd, idx){ const H = (battle.hwish || {})[sd], s = wishSlot
 //  bloqueia; substituto recebe o dano. Endure, Sturdy, Focus Sash e Focus Band seguram. Se acertaria o próprio usuário, some.
 const FUTURE_MOVES = new Set(['future sight', 'doom desire']);
 let __fsNoAbIt = null;   // índice do usuário fora de campo durante o cálculo (sem habilidade / item)
+function cpuFutureRepeat(m, tSd, tIdx){ return !!m && tSd != null && tIdx != null && FUTURE_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey || m.Name || ''))) && futurePending(tSd, tIdx); }   // Beta 134: a CPU (até no Aleatório) não repete
 function futurePending(sd, idx){ const F = (battle.future || {})[sd], s = wishSlotOf(sd, idx); return !!(F && s >= 0 && F[s]); }
 function futurePendingInfo(sd, idx){ const F = (battle.future || {})[sd], s = wishSlotOf(sd, idx); return (F && s >= 0 && F[s]) || null; }
 function futureApply(aSd, aIdx, tSd, tIdx, m){
@@ -7492,7 +7507,7 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender) || locOfPrepared(defender);
     const uS = aL ? getEffectiveSpeed(aL.side, aL.idx) : (attacker.speFinal || 0), tS = dL ? getEffectiveSpeed(dL.side, dL.idx) : (defender.speFinal || 0);
     const gyro = k === 'gyro ball'; base = gyro ? gyroBallBP(uS, tS) : electroBallBP(uS, tS);
-    note = `${gyro ? 'Gyro Ball' : 'Electro Ball'}: Spe ${uS} vs ${tS}`;   // Beta 133: usuário vs alvo   // Beta 132: texto curto (sem seta)
+    note = speedBallCalcText(gyro, uS, tS, base);   // Beta 134: só o cálculo, simples e direto
   } else if(WEIGHT_BASED_MOVES.has(k)){
     const bw = battleWeightOf(defender, attacker);
     base = WEIGHT_RANGES[weightToRangeIndex(bw.kg)].bp; note = `Peso do alvo ${bw.txt}`;
@@ -9330,6 +9345,7 @@ function cpuChooseAction(side){
     if(EXPLOSIVE_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && (normKey(active.ability || '') === 'damp' || (normKey(opp.ability || '') === 'damp' && !attackerIgnoresAbility(active)))) return false;
     if(gravityBlocks(m.moveKey)) return false;   // Gravity: não pode ser escolhido
     if(moveLockBlocks(side, battle.sides[side].activePokeIdx, m.moveKey)) return false;   // preso pelo item Choice
+    if(cpuFutureRepeat(m, oppSide, battle.sides[oppSide].activePokeIdx)) return false;   // Beta 134: Future Sight / Doom Desire já previsto (em QUALQUER nível)
     if(logic !== 'random' && (battleMoveFailReason(side, battle.sides[side].activePokeIdx, m, oppSide, battle.sides[oppSide].activePokeIdx) || cpuUpperHandUseless(m, battle.sides[oppSide].activePokeIdx))) return false;   // golpe que vai falhar (Snore acordado, Steel Roller sem terreno...)
     if(!battlePPEnabled) return true;
     const ppKey = baseMoveNameFromKey(m.moveKey);
@@ -12379,6 +12395,38 @@ function moveDelX(side, kind, value){
 
 /* ================= LOG UNIFICADO (Singles + Doubles) =================
    Todos os textos de log comuns passam por aqui. NUNCA escreva texto de log solto em um modo só. */
+// ===== Beta 134 — botão "HP no log" (Singles e Doubles) =====
+//  O log mostra SEMPRE o %. Com "HP no log" ON, acrescenta o HP (quantidade e HP atual); com OFF, o HP some do log.
+//  As partes de HP ficam em <span class="lg-hp">; logHpMark (na hora de desenhar o log) converte em % os textos antigos que
+//  só tinham HP (ex.: "recuperou 41 HP por Sitrus Berry! (74/165)" → "recuperou 25% (41 HP) por Sitrus Berry! (74/165)")
+//  usando o HP máx. da própria linha, marca o HP atual ("74/165", "217/235 HP") e, com OFF, remove tudo o que é HP.
+function logPct(n, max){ if(!(max > 0)) return 0; const p = Math.round(n / max * 100); return n > 0 && p === 0 ? 1 : p; }
+function lgHp(t){ return '<span class="lg-hp">' + t + '</span>'; }
+function logHpSeg(seg){
+  const txt = seg.replace(/<[^>]*>/g, '');
+  let max = 0;
+  { const re = /(\d+)\s*\/\s*(\d+)(?=\s*(?:HP|\)|,|\.|$| ·))/g; let m; while((m = re.exec(txt))){ const d = Number(m[2]); if(d > 20 && Number(m[1]) <= d) max = d; } }
+  return seg.split(/(<[^>]*>)/).map(t => t.startsWith('<') ? t : logHpText(t, max)).join('');   // só o texto (nunca atributos)
+}
+function logHpText(seg, max){
+  // quantidades de HP sem % (fora de "com 1 HP", "X/Y HP")
+  if(max > 0) seg = seg.replace(/(^|[^\d\/.,%])([+−-]?)(\d+) HP(?![\w\/])/g, (m, pre, sg, n) => /com\s*$/.test(pre) ? m : `${pre}${sg}${logPct(Number(n), max)}%${lgHp(' (' + n + ' HP)')}`);
+  // HP atual: "217/235 HP", "(74/165)", "(185 → 103/235)", ", 150/165"
+  seg = seg.replace(/ ?\((\d+) → (\d+)\/(\d+)\)/g, m => lgHp(m));
+  seg = seg.replace(/(^|[^\d\/])(\d+)\/(\d+) HP\.?/g, (m, pre, a, b) => Number(b) > 20 ? pre + lgHp(m.slice(pre.length)) : m);
+  seg = seg.replace(/ ?\((\d+)\/(\d+)\)/g, (m, a, b) => Number(b) > 20 ? lgHp(m) : m);
+  seg = seg.replace(/, (\d+)\/(\d+)(?=[,)])/g, (m, a, b) => Number(b) > 20 ? lgHp(m) : m);
+  seg = seg.replace(/: (\d+)\/(\d+)(?=[ .·])/g, (m, a, b) => Number(b) > 20 ? `: ${logPct(Number(a), Number(b))}%${lgHp(' (' + a + '/' + b + ')')}` : m);   // Pain Split
+  return seg;
+}
+function logHpMark(html){
+  // processa cada trecho entre tags <div>, sem mexer nas partes já marcadas (lg-hp)
+  const out = String(html).split(/(<\/?div[^>]*>)/).map(part => {
+    if(/^<\/?div/.test(part)) return part;
+    return part.split(/(<span class="lg-hp">[^<]*<\/span>)/).map(x => /^<span class="lg-hp">/.test(x) ? x : logHpSeg(x)).join('');
+  }).join('');
+  return battleLogShowHp ? out : out.replace(/<span class="lg-hp">[^<]*<\/span>/g, '');
+}
 const LF = {
   encoreStart: (n, mv) => `<b>${n}</b> recebeu um Encore! (só pode usar <b>${mv}</b> por ${ENCORE_TURNS} turnos)`,
   encoreEnd: (n) => `O Encore de <b>${n}</b> acabou!`,
@@ -12578,7 +12626,7 @@ const LF = {
   powderImmune: (n, why) => `${n} não é afetado por pó/esporos (${why})`,
   harvest: (n, berry) => `<b>${n}</b> colheu outra <b>${berry}</b> (Harvest)!`,
   // Cura por golpe: primeiro a porcentagem (ou o HP, com 📏 Dano HP), depois o HP atual. O "X usou Y!" aparece durante a animação.
-  healAmt: (h, max) => battleShowDamageAsPercent ? `+${max > 0 ? Math.round(h / max * 100) : 0}%` : `+${h} HP`,
+  healAmt: (h, max) => `+${logPct(h, max)}%` + lgHp(` (${h} HP)`),   // Beta 134: % sempre; HP so com HP no log
   healMove: (n, h, hpA, max) => `<b>${n}</b> recuperou <span style="color:var(--mint);">${LF.healAmt(h, max)}</span>. ${hpA}/${max} HP.`,
   moveHead: (n, mv) => `<b>${n}</b> usou <b>${mv}</b>!`,
   gem: (n) => `A <b>Normal Gem</b> fortaleceu o golpe de <b>${n}</b>!`,
@@ -12587,7 +12635,7 @@ const LF = {
   //  Dreno: 1) dano no alvo, 2) % e HP do alvo, 3) animação da cura, 4) esta linha. · Recuo / Life Orb: depois do nocaute do alvo.
   //  Autodestruição (Self-Destruct, Explosion, Final Gambit...): dano no alvo → dano no usuário → nocaute do usuário → nocaute do alvo.
   faint: n => `<b>${n}</b> foi nocauteado!`,
-  dmgAmt: (d, max) => battleShowDamageAsPercent ? `−${max > 0 ? Math.round(d / max * 100) : 0}%` : `−${d} HP`,
+  dmgAmt: (d, max) => `−${logPct(d, max)}%` + lgHp(` (${d} HP)`),
   drain: (n, h, hpA, max) => `<b>${n}</b> drenou <span style="color:var(--mint);">${LF.healAmt(h, max)}</span>. ${hpA}/${max} HP.`,
   recoil: (n, d, hpA, max) => `<b>${n}</b> sofreu recuo: <span class="dmg">${LF.dmgAmt(d, max)}</span>. ${hpA}/${max} HP.`,
   selfKO: (n, mk, d, max) => `<b>${n}</b> ${mk === 'final gambit' ? 'entregou todo o HP (Final Gambit)' : 'se autodestruiu'}: <span class="dmg">${LF.dmgAmt(d, max)}</span>. 0/${max} HP.`,
@@ -12624,22 +12672,20 @@ function isMultiStrikeResult(a){ return !!(a && a.hits && a.hits.length && (a.hi
 function fmtDamageHtml(a, opt){
   opt = opt || {};
       const pctLost = a.defenderMax > 0 ? Math.round((a.damage / a.defenderMax) * 100) : 0;
-      const dmgText = battleShowDamageAsPercent ? `${pctLost}%` : `${a.damage} dano`;
+      const dmgText = `${pctLost}%` + lgHp(` (${a.damage} HP)`);   // Beta 134: % sempre; HP com HP no log
       const eff = a.typeEff === 0 ? ' (imune)' : a.typeEff !== 1 ? ` (${a.typeEff}×)` : '';
       const _multi = isMultiStrikeResult(a);
       const rollStr = (battleShowRolls && !_multi) ? ` [R${a.rollIdx+1}]` : '';
       const faint = (a.fainted && !a._faintLater) ? ` ${a.defenderName} foi nocauteado!` : '';   // autodestruição: o nocaute do alvo vem depois do nocaute do usuário
       const rechargeTag = '';   // (sem o ícone de bateria)
       const critStr = (!_multi && a.isCrit) ? ' CRIT!' : '';
-      const multiStr = _multi ? ` <span style="color:var(--amber);">(${a.hits.length} hits: ${a.hits.map(h => (battleShowDamageAsPercent ? (a.defenderMax > 0 ? Math.round(h.damage / a.defenderMax * 100) + '%' : '0%') : h.damage) + (h.isCrit ? ' CRIT' : '') + (battleShowRolls ? ' R' + (h.rollIdx + 1) : '')).join(' + ')})</span>` : '';
+      const multiStr = _multi ? ` <span style="color:var(--amber);">(${a.hits.length} hits: ${a.hits.map(h => logPct(h.damage, a.defenderMax) + '%' + lgHp(' (' + h.damage + ' HP)') + (h.isCrit ? ' CRIT' : '') + (battleShowRolls ? ' R' + (h.rollIdx + 1) : '')).join(' + ')})</span>` : '';
       const focusSashStr = (a.sturdyHeld ? ' ' + LF.sturdy(a.defenderName) : '') + (a.focusSashConsumed ? ` ${a.defenderName} sobreviveu com Focus Sash!` : '') + (a.endureHeld ? ` ${a.defenderName} resistiu com Endure!` : '');
       const thawStr = a.thawedDefender ? ` ${a.defenderName} descongelou!` : '';
       let recoilStr = '';
       if(a.recoil && a.recoil > 0 && a._split){ /* recuo em linha própria (LF.recoil) */ }
       else if(a.recoil && a.recoil > 0){
-        recoilStr = battleShowDamageAsPercent
-          ? ` <span style="color:var(--coral);">(recoil −${a.attackerMaxHp > 0 ? Math.round((a.recoil / a.attackerMaxHp) * 100) : 0}% HP)</span>`
-          : ` <span style="color:var(--coral);">(recoil −${a.recoil} HP)</span>`;
+        recoilStr = ` <span style="color:var(--coral);">(recoil −${logPct(a.recoil, a.attackerMaxHp)}%${lgHp(' · −' + a.recoil + ' HP')})</span>`;
       } else if(a.recoilBlockedBy){
         recoilStr = ` <span style="color:var(--text-dim);">(${a.recoilBlockedBy} evitou o recoil)</span>`;
       }
@@ -12649,12 +12695,12 @@ function fmtDamageHtml(a, opt){
       let drainStr = '';
       if(a.drainHeal && a.drainHeal > 0 && !a._split){
         const drainPct = a.attackerMaxHp > 0 ? Math.round((a.drainHeal / a.attackerMaxHp) * 100) : 0;
-        drainStr = ` <span style="color:var(--mint);">(+${a.drainHeal} HP${battleShowDamageAsPercent ? ' · +' + drainPct + '%' : ''} recuperados)</span>`;
+        drainStr = ` <span style="color:var(--mint);">(+${drainPct}%${lgHp(' · +' + a.drainHeal + ' HP')} recuperados)</span>`;
       }
       const _head = (opt.nohead ? `<b>${a.defenderName}</b>:` : `<b>${a.attackerName}</b> usou <b>${a.moveName}</b>!`) + (a.fickle ? ' ' + LF.fickle(a.attackerName) : '');
       if(_multi){
         const _n = a._hitsShown !== undefined ? a._hitsShown : a.hits.length;
-        const _hd = h => battleShowDamageAsPercent ? (a.defenderMax > 0 ? Math.round(h.damage / a.defenderMax * 100) + '%' : '0%') : h.damage + ' dano';
+        const _hd = h => logPct(h.damage, a.defenderMax) + '%' + lgHp(' (' + h.damage + ' HP)');
         const hitLines = a.hits.slice(0, _n).map((h, i) => `<div class="action-line" style="padding-left:14px;">Hit ${i + 1}: <span class="dmg">${_hd(h)}</span>${h.isCrit ? ' CRIT!' : ''}${battleShowRolls ? ' [R' + (h.rollIdx + 1) + ']' : ''}${h.toSub > 0 && h.toHp === 0 ? ' (no substituto)' : ''}</div>` + ((a._hitNotes === undefined || i < a._hitNotes) ? (h.notes || []) : []).map(n => `<div class="action-line" style="padding-left:14px;">${n}</div>`).join('')).join('')
           + ((a.missAt && !a._headOnly) ? `<div class="action-line" style="padding-left:14px;">Hit ${a.missAt}: errou!</div>` : '');
         if(a._headOnly) return `<div class="action-line">${_head}</div>${hitLines}`;
@@ -13290,7 +13336,7 @@ function battleSideCardInner(side){
   const _itOffR = _itGone ? '' : itemOffReason(side, s.activePokeIdx, active, _itShown);   // Beta 131: Klutz / Embargo / Magic Room / Unnerve / Gravity
   // Beta 131: o item aparece SÓ como ícone (também no modo Arceus); segurar / clicar mostra o nome. Item sem efeito: cinza + proibido.
   const _itIllR = _illP ? itemOffReason(side, s.activePokeIdx, Object.assign({}, active, { itemNeg: '' }), _illP.item) : '';
-  const _itSel = battleManual.item ? `<select class="item-sel-overlay" data-manual-field="item" data-idx="${s.activePokeIdx}" aria-label="Item"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).filter(x => x === _itShown || !rndOpts().itemsOptimized || !megaEntryForStone(x) || !!megaFormFor(active.realName || active.name, x)).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : '';   /* Beta 132: Itens otimizados — no modo Arceus só aparecem as Mega Stones que este Pokémon usa */
+  const _itSel = battleManual.item ? `<select class="item-sel-overlay" data-manual-field="item" data-idx="${s.activePokeIdx}" aria-label="Item"${_itTip}>${_itGone ? '<option value="" selected>—</option>' : ''}${getAllItemsList(_itShown).filter(x => x === _itShown || !rndOpts().itemsOptimized || itemOptimizedOk(x, active.realName || active.name, [active.type1, active.type2].filter(Boolean), { moves: ((currentPokemons[s.activePokeIdx] || {}).moves || []), ability: active.ability || '' })).map(x => `<option value="${x}"${(x === _itShown && !_itGone) ? ' selected' : ''}>${x}</option>`).join('')}</select>` : '';   /* Beta 132: Itens otimizados — no modo Arceus só aparecem as Mega Stones que este Pokémon usa */
   const abilityItemHtml = _illP ? `<div class="battle-meta-info">${itemIconHtml(_illP.item || '', _itIllR)} &nbsp;·&nbsp; ${_illP.ability || '—'}</div>` : `<div class="battle-meta-info">
     ${_itGone ? (battleManual.item ? `<span class="item-ico item-ico-txt"${_itTip}>—${_itSel}</span>` : `<span${_itTip} style="cursor:help;">—</span>`) : itemIconHtml(_itShown, _itOffR, _itSel)} &nbsp;·&nbsp;
     ${battleManual.ability ? `<select data-manual-field="ability" data-idx="${s.activePokeIdx}" style="${_selStyle}">${getAllAbilitiesList(active.ability).map(x => `<option value="${x}"${x === active.ability ? ' selected' : ''}>${x}</option>`).join('')}</select>` : (active.ability || '—')}
@@ -13533,7 +13579,7 @@ function renderSetup(){
           ${chk('rndLeadChk', R.randomLead, 'Lead aleatória', false, 'Ligado: a lead da primeira equipe aleatória é sorteada e a tela de escolha de leads é pulada')}
           ${chk('rndMovesChk', R.moves, 'Golpes aleatórios', false, 'Desligado = só golpes do movepool da espécie')}
           ${chk('rndItemsRndChk', R.itemsRandom, 'Itens aleatórios', false, 'Qualquer item disponível no tier (por enquanto todos estão livres). Desliga Itens otimizados')}
-          ${chk('rndItemsOptChk', R.itemsOptimized, 'Itens otimizados', false, 'Padrão. Mega Stone só para quem Mega Evolui com ela (também no modo Arceus); berry que reduz super efetivo só para quem é fraco ao tipo (Chilan: menos Ghost). Desliga Itens aleatórios')}
+          ${chk('rndItemsOptChk', R.itemsOptimized, 'Itens otimizados', false, 'Padrão (também no modo Arceus). Mega Stone só para quem Mega Evolui com ela; berry que reduz super efetivo só para quem é fraco ao tipo (Chilan: menos Ghost); item de tipo e Normal Gem só com golpe de dano do tipo; e outras regras (Focus Sash, Light Ball, Muscle Band, Wise Glasses, Eviolite, Lens, Orbs, berries de status...). Desliga Itens aleatórios')}
           ${chk('rndAbChk', R.abilities, 'Habilidades aleatórias', false, 'Desligado = só as habilidades originais da espécie')}
           ${chk('rndMegaOneChk', !R.megaUnlimited, 'Apenas uma mega por equipe', false, 'Ligado: depois da primeira Mega sorteada, qualquer outra Mega sorteada é descartada')}
           ${chk('rndMegaItemChk', R.megaItem, 'Mega com item', false, 'Desligado = a Mega só segura a própria Mega Stone')}
@@ -14410,7 +14456,7 @@ function renderBattleInner(){
     <button type="button" class="battle-toolbar-btn" id="battleCritToggle" style="${battleCritEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Chance 1/24 de crítico">⚡︎ Crítico ${battleCritEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleAccToggle" style="${battleAccuracyEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Rola precisão dos golpes">🎯 Acc ${battleAccuracyEnabled?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battlePPToggle" style="${battlePPEnabled?'border-color:var(--mint);color:var(--mint);':''}" title="Consome PP dos golpes">📦 PP ${battlePPEnabled?'ON':'OFF'}</button>
-    <button type="button" class="battle-toolbar-btn" id="battleDamageFormatToggle" title="Mostrar dano em HP ou em %">📏 ${battleShowDamageAsPercent ? 'Dano %' : 'Dano HP'}</button>
+    <button type="button" class="battle-toolbar-btn" id="battleDamageFormatToggle" style="${battleLogShowHp?'border-color:var(--mint);color:var(--mint);':''}" title="ON: o log mostra também o HP. OFF: só o %. O % aparece sempre">📏 HP no log ${battleLogShowHp ? 'ON' : 'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleResToggle" style="${battleResCurrentHP?'border-color:var(--mint);color:var(--mint);':''}" title="RES usa HP atual ou máximo">🛡 RES ${battleResCurrentHP?'Atual':'Máx'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleRollsToggle" style="${battleShowRolls?'border-color:var(--mint);color:var(--mint);':''}">🎲 Rolls ${battleShowRolls?'ON':'OFF'}</button>
     <button type="button" class="battle-toolbar-btn" id="battleEstimateToggle" style="${battleShowEstimate?'border-color:var(--mint);color:var(--mint);':''}">📊 Dano ${battleShowEstimate?'ON':'OFF'}</button>
@@ -14453,11 +14499,11 @@ function renderBattleInner(){
         return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
       ${dblFieldChips()}
       ${battle.gravity > 0 ? `<div class="env-chip"><span class="env-label">Gravity</span><span class="env-value">${battle.gravity}t</span></div>` : ''}
-      ${battle.wonderRoom > 0 ? `<div class="env-chip"><span class="env-label">Wonder Room</span><span class="env-value">${battle.wonderRoom}t</span></div>` : ''}
-      ${battle.magicRoom > 0 ? `<div class="env-chip" title="Magic Room: os itens segurados não fazem efeito"><span class="env-label">Magic Room</span><span class="env-value">${battle.magicRoom}t</span></div>` : ''}
+      ${battle.wonderRoom > 0 ? `<div class="env-chip" title="Wonder Room: Def e SpD trocadas"><span class="env-label">${monoIcon('wonderRoom')} Wonder Room</span><span class="env-value">${battle.wonderRoom}t</span></div>` : ''}
+      ${battle.magicRoom > 0 ? `<div class="env-chip" title="Magic Room: os itens segurados não fazem efeito"><span class="env-label">${monoIcon('magicRoom')} Magic Room</span><span class="env-value">${battle.magicRoom}t</span></div>` : ''}
       <span class="log-head-btns">${true ? `<button type="button" class="battle-toolbar-btn log-pos-btn" data-toggle-log-pos title="Mover o log: coluna à direita ou no meio, entre os cards da CPU e do player">${battleLogMid ? '➡ Log à direita' : '⬍ Log no meio'}</button>` : ''}      <button type="button" class="battle-toolbar-btn log-size-btn" data-toggle-log-size title="${battleLogCompact ? 'Expandir' : 'Reduzir'}" aria-label="${battleLogCompact ? 'Expandir' : 'Reduzir'}">${monoIcon(battleLogCompact ? 'expand' : 'shrink')}</button></span>
     </div>
-    <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : battleLogHtml()}</div>
+    <div class="battle-log battle-log-scroll${battleLogCompact ? ' compact' : ''}" id="battleLogScroll" style="${battleLogCollapsed ? 'display:none;' : ''}">${battleCalcView ? battleCalcLogHtml() : logHpMark(battleLogHtml())}</div>
     <div class="battle-log-foot">
       <button type="button" class="battle-toolbar-btn" id="battleUndoBtn" ${battleCanUndo()?'':'disabled'} title="Undo (voltar turno)" aria-label="Undo">${monoIcon('arrowLeft')}</button>
       <button type="button" class="battle-toolbar-btn" id="battleCalcBtn" style="${battleCalcView?'border-color:var(--mint);color:var(--mint);':''}" title="${battleCalcView ? 'Log' : 'Cálculo'}" aria-label="${battleCalcView ? 'Log' : 'Cálculo'}">${battleCalcView ? monoIcon('log') : monoIcon('calc')}</button>
@@ -14564,7 +14610,7 @@ function renderBattleInner(){
   document.getElementById('battleMenuEditBtn')?.addEventListener('click', () => { menuEditMode = !menuEditMode; renderBattle(); });
   applyMenuLayout(cont);
   document.getElementById('battlePPToggle')?.addEventListener('click', () => { battlePPEnabled = !battlePPEnabled; renderBattle(); });
-  document.getElementById('battleDamageFormatToggle')?.addEventListener('click', () => { battleShowDamageAsPercent = !battleShowDamageAsPercent; renderBattle(); });
+  document.getElementById('battleDamageFormatToggle')?.addEventListener('click', () => { battleLogShowHp = !battleLogShowHp; renderBattle(); });   // Beta 134
   document.getElementById('battleResToggle')?.addEventListener('click', () => { battleResCurrentHP = !battleResCurrentHP; renderBattle(); });
   // Clicar no valor de RES alterna RES atual / máxima (o mesmo do botão 🛡 RES, que muda junto)
   document.querySelectorAll('[data-res-click]').forEach(el => el.addEventListener('click', ev => { ev.stopPropagation(); battleResCurrentHP = !battleResCurrentHP; renderBattle(); }));
@@ -14958,18 +15004,67 @@ function isMegaPoke(p){ if(!p) return false; return !!megaEntryOfForm(p.name) ||
 //  tiers). "Itens otimizados" (padrão): o mesmo sorteio, mas Mega Stone só para quem Mega Evolui com ela e berry que reduz dano super
 //  efetivo só para quem é fraco àquele tipo (Chilan Berry — Normal — fica aleatória, menos para Pokémon Ghost). Os dois desligados:
 //  a lista antiga (RANDOM_ITEMS_POOL).
-function itemOptimizedOk(item, species, types){
-  const k = normKey(item || '');
+// Beta 134 — mais regras (pedido do usuário). ctx = { moves: [nomes dos golpes], ability } (sem ctx, só as regras sem golpes/habilidade):
+//  item de tipo (Charcoal, Mystic Water, Fairy Feather...) e Normal Gem: precisa de golpe de DANO do tipo · Focus Sash: não com Sturdy /
+//  Disguise · Light Ball: só Pikachu · Leek: só Farfetch'd · Muscle Band: precisa de golpe físico · Wise Glasses: de golpe especial ·
+//  Mental Herb: não com Magic Bounce · Bright Powder: não com No Guard · Big Root: precisa de golpe de dreno · Binding Band: de golpe que
+//  prende (Wrap, Bind...) · Assault Vest: sem golpe de status · Toxic Orb / Pecha Berry: não Poison nem Steel · Flame Orb / Rawst Berry:
+//  não Fire · Wide Lens / Zoom Lens: não com No Guard, nem sem golpe de dano, nem se todos os golpes de dano tiverem precisão 100 (ou
+//  nunca errarem) · Weakness Policy: não Eelektross · Light Clay: precisa de Reflect, Light Screen ou Aurora Veil · King's Rock: não sem
+//  golpe de dano, nem se todos os golpes de dano já tiverem flinch · Expert Belt: não se todos os golpes de dano forem Normal ·
+//  Air Balloon: não Flying, Levitate ou Eelevate · Metronome: precisa de golpe de dano · Cheri Berry: não Electric nem Limber ·
+//  Aspear Berry: não Ice · Chesto Berry: não com Comatose · Eviolite: só quem ainda evolui.
+function optMoveInfo(moves){
+  const dmg = [], st = [], keys = [];
+  (moves || []).forEach(n => { const k = normKey(baseMoveNameFromKey(String(n || ''))); if(!k) return; keys.push(k); const mi = MOVES[k];
+    const isDmg = !!mi && (Number(mi.BasePower) > 0 || k === 'spit up' || STORED_POWER_MOVES.has(k) || SPEED_BALL_MOVES.has(k) || WEIGHT_BASED_MOVES.has(k) || HEAVY_SLAM_MOVES.has(k));
+    if(isDmg) dmg.push({ k, mi }); else if(STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k] || mi) st.push(k); });
+  return { dmg, st, keys };
+}
+function optFlinchMove(k, mi){ const secs = SEC_OVERRIDES[k] || (mi && mi.SecEffects) || []; return k === 'fake out' || secs.some(e => normKey(String(e.effect)) === 'flinch'); }
+function itemOptimizedOk(item, species, types, ctx){
+  const k = normKey(item || ''); types = types || [];
   if(megaEntryForStone(item)) return !!megaFormFor(species, item);
   const rt = RESIST_BERRIES[k];
-  if(rt){ if(k === 'chilan berry') return !(types || []).includes('Ghost'); return calcTypeEffectiveness(rt, types[0], types[1] || '') > 1; }
+  if(rt){ if(k === 'chilan berry') return !types.includes('Ghost'); return calcTypeEffectiveness(rt, types[0], types[1] || '') > 1; }
+  const sp = normKey(species || ''), has = t => types.includes(t);
+  if(k === 'light ball' && !/^pikachu/.test(sp)) return false;
+  if(k === 'leek' && !/^farfetch/.test(sp)) return false;
+  if((k === 'toxic orb' || k === 'pecha berry') && (has('Poison') || has('Steel'))) return false;
+  if((k === 'flame orb' || k === 'rawst berry') && has('Fire')) return false;
+  if(k === 'weakness policy' && /^eelektross/.test(sp)) return false;
+  if(k === 'air balloon' && has('Flying')) return false;
+  if(k === 'cheri berry' && has('Electric')) return false;
+  if(k === 'aspear berry' && has('Ice')) return false;
+  if(k === 'eviolite' && !isNfeSpecies(species)) return false;
+  if(!ctx) return true;
+  const ab = normKey(ctx.ability || ''), M = optMoveInfo(ctx.moves), D = M.dmg;
+  const tyItem = Object.keys(TYPE_BOOST_ITEMS).find(t => normKey(TYPE_BOOST_ITEMS[t]) === k);
+  if(tyItem && !D.some(x => x.mi.Type === tyItem)) return false;
+  if(k === 'normal gem' && !D.some(x => x.mi.Type === 'Normal')) return false;
+  if(k === 'focus sash' && (ab === 'sturdy' || ab === 'disguise')) return false;
+  if(k === 'muscle band' && !D.some(x => /f[ií]sico|physical/i.test(x.mi.Category || ''))) return false;
+  if(k === 'wise glasses' && !D.some(x => /especial|special/i.test(x.mi.Category || ''))) return false;
+  if(k === 'mental herb' && ab === 'magic bounce') return false;
+  if(k === 'bright powder' && ab === 'no guard') return false;
+  if(k === 'big root' && !M.keys.some(x => DRAIN_MOVES_50.has(x) || DRAIN_MOVES_75.has(x))) return false;
+  if(k === 'binding band' && !M.keys.some(x => BINDING_MOVES.has(x))) return false;
+  if(k === 'assault vest' && M.st.length) return false;
+  if(k === 'wide lens' || k === 'zoom lens'){ if(ab === 'no guard' || !D.length || D.every(x => Number(x.mi.Accuracy) >= 100)) return false; }
+  if(k === 'light clay' && !M.keys.some(x => x === 'reflect' || x === 'light screen' || x === 'aurora veil')) return false;
+  if(k === "king's rock" && (!D.length || D.every(x => optFlinchMove(x.k, x.mi)))) return false;
+  if(k === 'expert belt' && D.every(x => x.mi.Type === 'Normal')) return false;
+  if(k === 'air balloon' && (ab === 'levitate' || ab === 'eelevate')) return false;
+  if(k === 'metronome' && !D.length) return false;
+  if(k === 'cheri berry' && ab === 'limber') return false;
+  if(k === 'chesto berry' && ab === 'comatose') return false;
   return true;
 }
-function randomItemFor(species, types, R){
+function randomItemFor(species, types, R, ctx){
   R = R || rndOpts();
   if(!R.itemsRandom && !R.itemsOptimized) return RANDOM_ITEMS_POOL[Math.floor(Math.random() * RANDOM_ITEMS_POOL.length)];
   let pool = getAllItemsList('').filter(Boolean);
-  if(R.itemsOptimized) pool = pool.filter(it => itemOptimizedOk(it, species, types));
+  if(R.itemsOptimized) pool = pool.filter(it => itemOptimizedOk(it, species, types, ctx));
   return pool[Math.floor(Math.random() * pool.length)] || '';
 }
 function generateRandomPokemonForInfinite(ctx){
@@ -15027,7 +15122,7 @@ function generateRandomPokemonForInfinite(ctx){
   const shuffled = [...allMoves].sort(() => Math.random() - 0.5);
   for(const m of shuffled){ if(movesSet.size >= 4) break; addMove(m); }
   const moves = [...movesSet].slice(0, 4);
-  let item = randomItemFor(chosen.Name, types, R);   // Beta 132: Itens aleatórios / Itens otimizados
+  let item = null;   // Beta 134: o item é sorteado DEPOIS da habilidade (Itens otimizados olham golpes e habilidade)
   let name = chosen.Name;
   const _me = megaEntryOfForm(chosen.Name);
   if(_me && !R.megaItem){   // Mega só com a própria pedra
@@ -15038,6 +15133,7 @@ function generateRandomPokemonForInfinite(ctx){
   if(R.abilities){ const all = new Set(); Object.values(DEX).forEach(d => (d.Abilities || []).forEach(a => a && all.add(a))); abilities = [...all]; }
   else if(name !== chosen.Name){ const bd = findDexEntry(name); if(bd && (bd.Abilities || []).length) abilities = bd.Abilities; }
   const ability = abilities.length > 0 ? abilities[Math.floor(Math.random() * abilities.length)] : '';
+  if(item == null) item = randomItemFor(chosen.Name, types, R, { moves, ability });   // Beta 132: Itens aleatórios / Itens otimizados
   return { name, item, ability, abilityUsed: ability, level: 50, evs, nature, moves, raw: name, status: 'Healthy', battleOnly: true };
 }
 
@@ -18219,6 +18315,7 @@ function dCpuChoose(sd, slot){
     // Illusion: a CPU vê o disfarce; no Difícil vale o pior caso entre o que vê e os suspeitos
     const views = cpuTargetViews(tSd, tIdx, sd, battle.cpuLogic), mt = (base.detail && base.detail.moveType) || '';
     // Médio e Difícil: golpe de prioridade contra um lado com Armor Tail / Queenly Majesty em campo falha => 0 (o Fácil é aleatório)
+    if(cpuFutureRepeat(base, tSd, tIdx)) return { f: 0, ko: false, guard: true };   // Beta 134: Future Sight / Doom Desire já previsto nessa posição (em QUALQUER nível)
     if(battle.cpuLogic !== 'random' && (battleMoveFailReason(sd, idx, base, tSd, tIdx) || (tSd !== sd && cpuUpperHandUseless(base, tIdx)))) return { f: 0, ko: false, guard: true };   // golpe que vai falhar
     if(battle.cpuLogic !== 'random' && psychicTerrainBlocks(p, base.moveKey, tSd, tIdx, sd)) return { f: 0, ko: false, guard: true };   // Psychic Terrain
     if(battle.cpuLogic !== 'random' && tSd !== sd && priorityGuardHolder(p, base.moveKey, dActives(tSd).map(x => dP(x.idx)).concat(views.map(v => v.def)))) return { f: 0, ko: false, guard: true };
@@ -18864,6 +18961,102 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 134
+Mudanças em relação à Beta 133
+########################################################################
+
+========================================================================
+1. BOTÃO "HP NO LOG" (antigo "Dano %/HP") — Singles e Doubles
+========================================================================
+  - O botão não troca mais % por HP. O % aparece SEMPRE no log; o
+    botão só liga/desliga a informação de HP junto do %.
+  - ON (padrão): "Jirachi perdeu 10% (17 HP) pelo Life Orb (144/175)!",
+    "−72% (111 HP) (113 → 2/155)".
+  - OFF: "Jirachi perdeu 10% pelo Life Orb!", "Jirachi recuperou 4% por
+    Leftovers!" (os HP atuais/máximos também somem).
+  - Vale para dano, cura, recoil, dreno, multi-hit e Pain Split.
+  - Escolhi deixar ligado por padrão.
+  - Linhas antigas sem referência de HP máximo continuam só em HP.
+
+========================================================================
+2. GYRO BALL / ELECTRO BALL: CÁLCULO SIMPLES
+========================================================================
+  - O texto agora mostra só a conta:
+      "Gyro Ball: 25 × 50 ÷ 53 + 1 = 24 BP" (com "(máx.)" em 150)
+      "Electro Ball: 130 ÷ 50 = 2,6 · 80 BP"
+  - Casos de Spe 0: "Gyro Ball: Spe 0 = 1 BP" e
+    "Electro Ball: Spe do alvo 0 = 40 BP".
+
+========================================================================
+3. SÍMBOLO DE PROIBIDO MAIS PÁLIDO (Magic Room, Klutz, Embargo...)
+========================================================================
+  - O símbolo ficou menor (18 px no card, 15 px no log), com traço
+    mais fino e opacidade 45%, sem sombra.
+  - O sprite do item fica em cinza com opacidade 75%, então o item
+    continua visível por baixo.
+
+========================================================================
+4. CPU NÃO REPETE FUTURE SIGHT / DOOM DESIRE (Singles e Doubles)
+========================================================================
+  - O CPU não escolhe mais Future Sight/Doom Desire contra um alvo
+    que já tem um ataque futuro pendente (o segundo falharia).
+  - Na Beta 133 isso só acontecia no nível Fácil (Aleatório); os
+    outros níveis já evitavam. Agora vale para todos os níveis,
+    inclusive Aleatório, em Singles e Doubles.
+  - Teste: Espeon só com Future Sight + Tackle, 3 rodadas em cada
+    nível, Singles e Doubles: nenhum "mas falhou".
+
+========================================================================
+5. ÍCONES: MAGIC ROOM, WONDER ROOM E FUTURE SIGHT
+========================================================================
+  - Magic Room e Wonder Room ganharam ícones próprios (sala com
+    brilho / sala com setas de troca), mostrados nos chips do campo.
+  - Future Sight ganhou ícone novo (relógio com seta para frente);
+    antes era quase igual ao do Psychic Terrain.
+  - Regra 20 atualizada: nenhum ícone de status não volátil, clima,
+    terreno, aura ou condição de campo (Wonder Room, Magic Room,
+    Tailwind, Trick Room, Gravity, telas, Safeguard etc.) pode ser
+    igual ou praticamente igual a outro.
+  - Ainda sem ícone (só texto): chips de Trick Room, Tailwind,
+    Gravity e Electrify.
+
+========================================================================
+6. ITENS OTIMIZADOS: NOVAS PROIBIÇÕES
+========================================================================
+  Valem na geração aleatória e na lista de itens do modo Arceus
+  quando "Itens otimizados" está ligado.
+  - Itens de tipo (Mystic Water, Fairy Feather...) e Normal Gem: só
+    com golpe de dano daquele tipo.
+  - Focus Sash: não com Sturdy ou Disguise.
+  - Light Ball: só Pikachu.
+  - Leek: só Farfetch'd (inclusive Galar).
+  - Muscle Band: precisa de golpe de dano físico.
+  - Wise Glasses: precisa de golpe de dano especial.
+  - Mental Herb: não com Magic Bounce.
+  - Bright Powder: não com No Guard.
+  - Big Root: precisa de golpe de dreno (Giga Drain, Drain Punch...).
+    Leech Seed, Ingrain e Aqua Ring não contam.
+  - Binding Band: precisa de golpe de prender (Wrap, Fire Spin...).
+  - Assault Vest: não se tiver golpes de status.
+  - Toxic Orb e Pecha Berry: não para tipo Poison ou Steel.
+  - Flame Orb e Rawst Berry: não para tipo Fire.
+  - Wide Lens e Zoom Lens: não com No Guard, não sem golpes de dano e
+    não se todos os golpes de dano tiverem 100%+ de precisão.
+  - Weakness Policy: não para Eelektross.
+  - Light Clay: precisa de Reflect, Light Screen ou Aurora Veil.
+  - King's Rock: não sem golpes de dano e não se todos os golpes de
+    dano já causarem flinch.
+  - Expert Belt: não se todos os golpes de dano forem Normal (nem sem
+    golpes de dano).
+  - Air Balloon: não para tipo Flying, Levitate ou Eelevate.
+  - Metronome: não sem golpes de dano.
+  - Cheri Berry: não para tipo Electric nem com Limber.
+  - Aspear Berry: não para tipo Ice.
+  - Chesto Berry: não com Comatose.
+  - Eviolite: só para Pokémon que ainda evoluem.
+  - Teste: 800 Pokémon gerados, nenhuma violação.
 
 ########################################################################
 CALCULADORA PD — BETA 133
