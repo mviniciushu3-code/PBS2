@@ -2,6 +2,175 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 136
+Mudanças em relação à Beta 135
+########################################################################
+
+========================================================================
+1. MAGIC ROOM: MIRACLE SEED (E OUTROS ITENS) AUMENTANDO O BP
+========================================================================
+  - Causa encontrada: quando um Pokémon ENTRAVA em campo com o Magic
+    Room já ativo (troca, envio depois de nocaute, arrasto), os
+    valores dele não eram recalculados. Ele ficava com o BP calculado
+    no banco (onde o item ainda conta): Seed Bomb com Miracle Seed
+    = 96 em vez de 80. Agora quem entra durante o Magic Room é
+    recalculado na hora (Singles e Doubles).
+  - Segunda causa: no Undo do Singles os valores só eram recalculados
+    em alguns casos; depois de voltar um turno podia sobrar o BP
+    antigo. Agora o Undo sempre recalcula.
+  - Testado: Scovillain com Miracle Seed entrando durante o Magic
+    Room → Seed Bomb 80 (Singles e Doubles). Na Beta 135 o mesmo
+    teste dava 96. No banco continua aparecendo 96 (lá o item conta).
+
+========================================================================
+2. ITEM CONSUMIDO SOME DEPOIS DA LINHA DO LOG (Singles e Doubles)
+========================================================================
+  - Regra geral: o item consumido (Focus Sash, Red Card, Eject Button,
+    berries, gems...) continua no card até a linha do log que fala
+    dele aparecer, e some cerca de 0,25–0,45 s depois.
+  - Red Card: antes o item sumia junto com a linha "mostrou o Red
+    Card". Agora a linha aparece primeiro e o item some ~0,45 s depois.
+  - Thief / Covet / Trick / Knock Off: o item mostrado no card agora
+    acompanha o log. Antes, no caso do Slurpuff (Red Card usado e
+    depois Thief), o Red Card VOLTAVA a aparecer no card durante a
+    animação do Thief e só depois virava Lum Berry. Agora o card fica
+    sem item até a linha "roubou o item Lum Berry" e então mostra a
+    Lum Berry; o Pokémon roubado perde o item no mesmo momento.
+  - Testado com Red Card → Thief na Lum Berry (Singles e Doubles) e
+    Focus Sash. O bug foi reproduzido na Beta 135 antes da correção.
+
+========================================================================
+3. NORMAL GEM CONTRA ALVO IMUNE
+========================================================================
+  - Pesquisa no Showdown: a gem é gasta em onSourceTryPrimaryHit, que
+    roda DEPOIS da checagem de imunidade de tipo. Ou seja, Feint
+    (Normal) com Normal Gem contra Gengar (Ghost) NÃO gasta a gem.
+  - Antes a calculadora gastava a gem mesmo com "0% (imune)". Agora
+    a gem fica no item. Contra alvo que não é imune continua sendo
+    gasta normalmente (Singles e Doubles).
+
+========================================================================
+4. HEAL BELL, QUASH E ROUND (Gen 8+, Showdown)
+========================================================================
+  - Heal Bell: cura o status (queimadura, veneno, paralisia, sono,
+    congelamento) do usuário e de todo o time, inclusive quem está no
+    banco; passa pelo substituto.
+      · Pokémon EM CAMPO (que não seja o usuário) com Soundproof ou
+        Good as Gold não é curado ("não é afetado (Soundproof)").
+      · No banco a habilidade não conta: é curado mesmo com Soundproof.
+      · O próprio usuário é sempre curado, mesmo com Soundproof.
+      · Mold Breaker do usuário ignora o Soundproof do aliado.
+      · Se ninguém tinha status, o golpe falha.
+      · Log: "Um sino de cura soou! Curados: Blissey (envenenamento),
+        Jirachi (paralisia, no banco)."
+    Antes o Heal Bell não curava ninguém.
+  - Quash (Doubles): o alvo age por último no turno, ignorando a
+    prioridade (se ainda não agiu). Vários alvos de Quash agem do mais
+    rápido ao mais lento. After You usado depois sobrepõe o Quash.
+    No Singles falha ("só funciona no Doubles"), como no Showdown.
+  - Round: quando um Pokémon usa Round, o próximo Round do turno (de
+    qualquer lado) age logo em seguida, ignorando a Speed, e tem
+    120 de BP (todo Round depois do primeiro no turno). No Singles,
+    se o adversário usou Round antes, o seu Round tem 120 de BP.
+    Round já era sonoro e já passava pelo substituto.
+  - Testado: Heal Bell com Soundproof em campo e status no banco;
+    Quash no Pokémon mais rápido; Round com um adversário de Speed
+    intermediária (o segundo Round agiu antes dele).
+  - Observação: o PD/dano estimado do botão do Round continua mostrando
+    60 de BP antes do turno (não dá para saber antes se outro Round
+    vem primeiro).
+
+========================================================================
+5. GERAÇÃO ALEATÓRIA: MOVES OTIMIZADOS / TOTALMENTE ALEATÓRIOS
+========================================================================
+  - Duas opções novas, uma desliga a outra:
+      · "Moves otimizados" (PADRÃO, ligado);
+      · "Moves totalmente aleatórios".
+  - Com "Moves otimizados", ficam proibidos:
+      · golpe que aumenta Atk (Swords Dance, Bulk Up, Dragon Dance...)
+        sem nenhum golpe de dano FÍSICO no set;
+      · golpe que aumenta SpA (Nasty Plot, Calm Mind, Quiver Dance...)
+        sem nenhum golpe de dano ESPECIAL no set;
+      · exceção: golpes que aumentam Atk E SpA (Shell Smash, Growth,
+        Work Up...) são permitidos com qualquer um dos dois.
+      · Curse de Pokémon Ghost não conta como setup.
+    O golpe proibido é trocado por outro golpe de dano.
+  - Se as duas opções ficarem desligadas, funciona como "totalmente
+    aleatório" (sem proibições).
+  - Testado: 1500 Pokémon gerados com "Moves otimizados" → 0 setups
+    proibidos; com "totalmente aleatórios" → aparecem (esperado).
+
+========================================================================
+6. ITENS OTIMIZADOS: CHOICE SPECS E CHOICE BAND
+========================================================================
+  - Choice Specs: proibido se o Pokémon não tem golpe de dano especial.
+  - Choice Band: proibido se o Pokémon não tem golpe de dano físico.
+  - O texto de ajuda de "Itens otimizados" cita os dois.
+
+========================================================================
+7. UNDO VOLTA À ESCOLHA DE LEAD
+========================================================================
+  - No turno 1 o botão Undo ficava desligado, então não dava para
+    voltar à tela de escolha de lead. Agora ele fica ligado e volta à
+    escolha de lead com os Pokémon escolhidos antes (Singles e
+    Doubles, P1 x P2 e contra a CPU). Na Beta 135 o botão estava
+    desligado nesse momento (confirmado).
+
+========================================================================
+8. ILLUSION (ZOROARK) CONTRA A CPU
+========================================================================
+  - A ilusão agora escolhe o disfarce como o Showdown: o ÚLTIMO
+    Pokémon de pé da ordem do time, depois da posição do Zoroark
+    (os que estão em campo ocupam as primeiras posições, e a troca
+    troca as posições de quem entra e de quem sai).
+  - Antes, no Doubles, o Zoroark da CPU podia se disfarçar de um
+    Pokémon que estava EM CAMPO (ex.: o Gengar ao lado), o que
+    entregava a ilusão. Agora ele se disfarça de quem está no banco.
+  - O Undo restaura a ordem do time.
+  - Não encontrei outro sintoma de "não funciona contra a CPU" além
+    desse; se ainda acontecer, me diga o caso exato.
+
+========================================================================
+9. FUTURE SIGHT / DOOM DESIRE: DANO EM %
+========================================================================
+  - A linha do dano agora mostra o % (ex.: "−80%"). O HP só aparece
+    com "HP no log" ligado: "−80% (124 HP) (124 → 0/155)".
+
+========================================================================
+10. "NOVA BATALHA" NÃO SAI MAIS DA TELA CHEIA
+========================================================================
+  - A confirmação usava a janela nativa do navegador, que tira da
+    tela cheia. Agora é uma janela da própria página (Cancelar /
+    Encerrar). Vale para Nova Batalha, encerrar e fechar aba de
+    batalha, voltar o menu ao padrão, remover um Pokémon e remover
+    todos.
+  - Testado em tela cheia (390 e 1280): continua em tela cheia.
+  - Os avisos simples (alert) continuam nativos.
+
+========================================================================
+11. BOTÃO DO STRUGGLE IGUAL AOS OUTROS GOLPES
+========================================================================
+  - Mostra só o nome, o PD (se ligado) e o PP no mesmo lugar dos
+    outros golpes. Saiu o texto "Typeless · BP 50 · recoil 25% HP"
+    (e o "sem PP" do card de cima).
+  - PP mostrado: 1/1 (no Showdown o Struggle tem PP 1 e nunca gasta).
+
+========================================================================
+12. SÍMBOLO DE PROIBIDO DOS ITENS
+========================================================================
+  - Um pouco maior (21 px no card, 17 px no log) e centralizado no
+    desenho do item. Sprites que não são centralizados (Choice Specs,
+    Normal Gem, Rocky Helmet, Silver Powder e outros 8) têm o centro
+    ajustado um a um.
+
+========================================================================
+TESTES
+========================================================================
+  - Regressões das versões anteriores (berries, Future Sight, Magic
+    Room, PP, itens otimizados, Memento, Spit Up, CPU...) sem erros.
+  - Telas conferidas em 390 e 1280 (Singles e Doubles).
+
+########################################################################
 CALCULADORA PD — BETA 135
 Mudanças em relação à Beta 134
 ########################################################################
