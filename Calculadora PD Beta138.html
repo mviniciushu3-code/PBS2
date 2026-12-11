@@ -1234,7 +1234,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 137; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 138; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1659,7 +1659,10 @@ const MONO_ICONS = {
   infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
   stockpile: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',   // Beta 133: Stockpile (pilha de discos)
   futureSight: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/><path d="M12 8v4l2.6 1.6"/>',   // Beta 134: Future Sight (relógio com seta para frente; a bola de cristal é do Psychic Terrain)
-  magicRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M12 7.5l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z"/>',   // Beta 134: Magic Room (sala + brilho)
+  magicRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M9.2 11.5h5.6l1 6H8.2z"/><path d="M10.6 11.5 12 9l1.4 2.5"/>',   // Beta 138: Magic Room (sala + bolsa de item); antes o brilho era igual ao do Fairy Aura
+  lockOn: '<path d="M8.5 4.8A8 8 0 0 0 8.5 19.2M15.5 4.8a8 8 0 0 1 0 14.4"/><path d="M12 2v5M12 17v5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',   // Beta 138: Lock-On / Mind Reader (mira)
+  powerTrick: '<path d="M8 20V4M4.5 7.5 8 4l3.5 3.5M16 4v16M12.5 16.5 16 20l3.5-3.5"/>',   // Beta 138: Power Trick (Atk e Def trocados)
+  statSplit: '<path d="M12 3v17M7.5 20.5h9M5 6.5h14"/><path d="M5 6.5 2.5 12.5a2.5 2.5 0 0 0 5 0zM19 6.5l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',   // Beta 138: stats alterados (Power/Guard Split, Speed Swap) — balança
   wonderRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M8.5 9.5h7l-2-2M15.5 14.5h-7l2 2"/>',   // Beta 134: Wonder Room (sala + troca)
   wish: '<path d="m15 2 1.5 3.1 3.4.5-2.5 2.4.6 3.4L15 9.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/><path d="M3 21l8-8M7 21l4-4M3 17l4-4"/>',   // Beta 111: Wish (estrela cadente)
   healBlock: '<path d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8.5a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/><path d="M4 4l16 16"/>',   // Beta 114: Heal Block (coração cortado)
@@ -4191,7 +4194,7 @@ const ROCK_HEAD_NO_BLOCK = new Set(['steelbeam','mindblown']);
 const OHKO_MOVES = new Set(['fissure','sheer cold','guillotine','horn drill']);
 const GROUNDING_HIT_MOVES = new Set(['smack down','thousand arrows']);
 const FORCE_SWITCH_STATUS = new Set(['roar','whirlwind']);
-const VOL_TARGET_STATUS = new Set(['embargo','teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','quash','lock-on','mind reader','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform','spite']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
+const VOL_TARGET_STATUS = new Set(['embargo','teeter dance','soak','magic powder','topsy-turvy','heal block','corrosive gas','leech seed','mean look','block','spider web','octolock','floral healing','heal pulse','roar','whirlwind','telekinesis','gastro acid','trick','switcheroo','confuse ray','sweet kiss','swagger','flatter','yawn','entrainment','electrify','memento','after you','quash','lock-on','mind reader','power swap','guard swap','power split','guard split','speed swap','strength sap','encore','taunt','torment','disable','simple beam','pain split','psych up','reflect type','skill swap','role play','worry seed','doodle','attract','transform','spite']);   // golpes de status com alvo (no Doubles o alvo é escolhido)
 function telekinesisImmune(p){ const n = normKey((p && p.name) || ''); return n === 'gengar-mega' || n === 'mega gengar' || /^(diglett|dugtrio)(-|$)/.test(n) || n === 'sandygast' || n === 'palossand'; }
 function isMegaGengar(p){ const n = normKey(spName(p)); return n === 'gengar-mega' || n === 'mega gengar'; }
 function volOf(side, idx){ const S = battle.sides[side]; if(!S.vol) S.vol = {}; return S.vol[idx] || (S.vol[idx] = {}); }
@@ -4587,7 +4590,7 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
     if(old.powerTrick) nv.powerTrick = { name: null };   // Beta 137: Power Trick passa (troca os stats de quem recebe)
     if(old.healBlock > 0) nv.healBlock = old.healBlock;   // Beta 114: Heal Block passa pelo Baton Pass   // Taunt passa (Showdown: não é noCopy); Torment não (noCopy)
   }
-  const changed = !!(old.embargo > 0 || nv.embargo > 0 || old.transform || old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
+  const changed = !!(old.stored || old.powerTrick || nv.powerTrick || old.embargo > 0 || nv.embargo > 0 || old.transform || old.ingrain || old.magnetRise > 0 || old.tele > 0 || old.smacked || old.gastro || old.traced || old.abil || old.types || old.addType || old.hangry || old.blade)   // Beta 89: Morpeko-Hangry / Aegislash-Blade voltam à forma base ao sair (Showdown clearVolatile → setSpecies(baseSpecies)) || Object.keys(S.vol[newIdx] || {}).length > 0 || Object.keys(nv).length > 0;
   if(oldIdx != null && oldIdx !== newIdx){ delete S.vol[oldIdx]; attractClearBy(side, oldIdx); }   // Beta 101: a paixão por quem saiu acaba
   S.vol[newIdx] = nv;
   if(changed || _illCh || magicRoomOn()) refreshBattlePrepared();   // Beta 136: Magic Room — quem entra em campo perde o efeito do item (e quem sai volta a ter); antes o preparado do banco ficava com o item valendo (ex.: Miracle Seed ×1,2)
@@ -6327,6 +6330,10 @@ function condList(side, idx){
   add(v.addType === 'Ghost', icoE('pumpkin'), 'Trick-or-Treat', 'ganhou o tipo Ghost; some ao sair de campo');   /* Beta 118 */
   add(!!v.types && v.typeSrc === 'Soak', icoE('soak'), 'Soak', 'virou só Water; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
   add(!!v.types && v.typeSrc === 'Magic Powder', icoE('magicPowder'), 'Magic Powder', 'virou só Psychic; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
+  { const _lo = v.lockOn, _lok = !!_lo && lockOnSure(side, idx, _lo.tSd, _lo.tIdx), _lt = _lok && battle.sharedPrepared[_lo.tIdx];   /* Beta 138 */
+    add(_lok, icoE('lockOn'), 'Lock-On', _lt ? 'o próximo golpe contra ' + _lt.name + ' não erra (nem em Fly/Dig)' : '', _lok ? (_lo.until - battle.turn + 1) + 't' : ''); }
+  add(!!v.powerTrick, icoE('powerTrick'), 'Power Trick', 'Ataque e Defesa trocados (os stages não); usar de novo troca de volta; Baton Pass passa');   /* Beta 138 */
+  { const _so = storedAltText(side, idx); add(!!_so, icoE('statSplit'), 'Stats alterados', _so || '');   /* Beta 138 */ }
   add(!!v.imprison, icoE('imprison'), 'Imprison', 'os oponentes não podem usar golpes que ele também conhece; acaba quando ele sai de campo');   /* Beta 118 */
   add(v.truant && truantOn(side, idx), icoE('truant'), 'Truant', 'vai vadiar na próxima tentativa de golpe');
   add(!!v.ramp, icoE('rampage'), 'Rampaging', v.ramp ? 'preso em ' + baseMoveNameFromKey(v.ramp.key) + '; no fim fica confuso de cansaço' : '');
@@ -6451,6 +6458,9 @@ function volBadgesHtml(side, idx){
   if(v.throatChop > 0) b.push([icoE('throatChop'), `Throat Chop: sem golpes sonoros — ${v.throatChop}t`]);
   if(v.ramp) b.push([icoE('rampage'), `Rampaging: preso em ${baseMoveNameFromKey(v.ramp.key)}`]);
   if(v.wideOpen) b.push([icoE('wideOpen'), 'Wide Open (Glaive Rush): dano ×2 e sempre acerta até ele agir de novo']);
+  { const _lo = v.lockOn; if(_lo && lockOnSure(side, idx, _lo.tSd, _lo.tIdx)){ const _lt = battle.sharedPrepared[_lo.tIdx]; b.push([icoE('lockOn'), `Lock-On: o próximo golpe contra ${_lt ? _lt.name : 'o alvo'} não erra — ${_lo.until - battle.turn + 1}t`]); } }   // Beta 138
+  if(v.powerTrick) b.push([icoE('powerTrick'), 'Power Trick: Ataque e Defesa trocados']);   // Beta 138
+  { const _so = storedAltText(side, idx); if(_so) b.push([icoE('statSplit'), 'Stats alterados: ' + _so]); }   // Beta 138
   for(let k = b.length - 1; k >= 0; k--) if(/(^|\D)0t$/.test(String(b[k][1]))) b.splice(k, 1);   // Beta 108: sem ícone de 0 turnos
   return b.length ? `<span class="hz-badges">${b.map(([i, t]) => `<span class="hz-badge" title="${t}">${i}</span>`).join('')}</span>` : '';
 }
@@ -6562,6 +6572,24 @@ function sleepTalkPick(p){
   (p.moveResults || []).forEach(m => { if(!m.isStruggle && !sleepTalkBanned(normKey(baseMoveNameFromKey(m.moveKey)))) c.push({ type: 'move', move: m }); });
   (p.statusMoves || []).forEach(m => { if(!sleepTalkBanned(normKey(m.Name))) c.push({ type: 'status-move', move: m }); });
   return c.length ? c[Math.floor(battleRandom() * c.length)] : null;
+}
+// ===== Beta 138 — COPYCAT (Gen 5+, Showdown copycat) =====
+//  battle.lastMv = último golpe usado na batalha por QUALQUER Pokémon (inclusive o próprio usuário). Atualiza quando o golpe é de fato
+//  usado ("X usou Y!"), qualquer que seja o resultado (acertou, errou, falhou). Não muda quando o Pokémon não consegue agir (sono,
+//  congelamento, paralisia, flinch, confusão, paixão, Taunt, Disable, Imprison, Gravity, Throat Chop, Heal Block) nem no turno de
+//  recarga (Hyper Beam). Turno de carga (Solar Beam, Fly...) conta. Golpe chamado (Sleep Talk, Copycat) conta o golpe CHAMADO.
+//  Golpe refletido pelo Magic Bounce não conta. Copycat falha sem golpe anterior ou se o último golpe está na lista abaixo.
+//  O golpe copiado: alvo sorteado entre os oponentes (Doubles), sem gastar PP; Disable e Imprison não impedem (não passa pelo BeforeMove).
+const COPYCAT_FAIL = new Set(['assist','baneful bunker','beak blast','behemoth bash','behemoth blade','belch','bestow','burning bulwark','celebrate',
+  'chatter','circle throw','copycat','counter','covet','destiny bond','detect','dragon tail','dynamax cannon','endure','feint','focus punch',
+  'follow me','helping hand','hold hands',"king's shield",'mat block','me first','metronome','mimic','mirror coat','mirror move','nature power',
+  'protect','rage powder','roar','shell trap','sketch','sleep talk','snatch','spiky shield','spotlight','struggle','switcheroo','tera starstorm',
+  'thief','transform','trick','whirlwind']);
+function copycatMark(a, name){ if(!battle || !a || a.viaBounce) return; const k = normKey(baseMoveNameFromKey(name || '')); if(!k) return; if(k === 'copycat') battle._ccPrev = battle.lastMv || null; battle.lastMv = k; }   // Copycat que falha vira o último golpe (Showdown)
+function copycatPick(){
+  const k = battle && battle._ccPrev; if(!k) return { fail: 'nenhum golpe foi usado ainda' };   // o golpe anterior ao próprio Copycat
+  if(COPYCAT_FAIL.has(k)) return { fail: 'não pode copiar ' + ((STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k] || MOVES[k] || {}).Name || k) };
+  return { k };
 }
 // Yawn: o alvo fica sonolento e dorme no fim do PRÓXIMO turno (vol.yawn = 2 ao usar).
 // Beta 110: ign = usuário com Mold Breaker: ignora Insomnia / Vital Spirit / Purifying Salt / Leaf Guard / Sweet Veil (quebráveis) na hora
@@ -7243,27 +7271,86 @@ function battleIsolated(poke, fn){
   finally { __calcStateSwap(_st); for(const k of __CALC_ONLY_POKE_FIELDS){ if(k in _pf) poke[k] = _pf[k]; else delete poke[k]; } }
 }
 function stripCalcOnlyFields(poke){ if(poke) for(const k of __CALC_ONLY_POKE_FIELDS) delete poke[k]; return poke; }
-// ===== Beta 137 — POWER TRICK (Gen 5+, Showdown powertrick) =====
-//  Troca o Atk e a Def BRUTOS do usuário (base + EVs + natureza); os stages NÃO trocam. Usar de novo desfaz (Showdown: remove o volátil).
-//  Passa pelo Baton Pass (troca os stats de quem recebe). Transform, Mega Evolução e troca de forma sobrescrevem os stats (o efeito
-//  acaba). vol.powerTrick = { name } — nome da forma em que foi aplicado (null = recebido pelo Baton Pass: vale na forma atual).
-function powerTrickRaw(pokeIdx, poke){
+// ===== Beta 138 — STATS GUARDADOS (Showdown storedStats): Power Trick, Power Split, Guard Split, Speed Swap =====
+//  vol.stored = { name, st:{Atk,Def,SpA,SpD,Spe} } — stats BRUTOS (base + EVs + natureza, sem stages) alterados em campo, presos à forma
+//  em que foram alterados. Mega Evolução, troca de forma e Transform sobrescrevem os stats (Showdown setSpecies): tudo acaba.
+//  Sair de campo também acaba (vol é limpo; o Baton Pass não passa os stats alterados).
+//  Stages, itens (Assault Vest, Eviolite, Choice...) e habilidades entram DEPOIS, sobre o stat alterado.
+//  Power Trick (Gen 5+): vol.powerTrick = { name } — troca o Atk e a Def guardados (os stages NÃO trocam); usar de novo troca de volta.
+//  Passa pelo Baton Pass (Showdown onCopy): quem recebe tem o Atk e a Def DELE trocados (name null = ainda não aplicado).
+const STORED_KEYS = ['Atk','Def','SpA','SpD','Spe'];
+function naturalRawStats(poke){
+  const dex = findDexEntry(poke.name); if(!dex) return null;
+  const ev = poke.evs || {}, o = {};
+  STORED_KEYS.forEach(k => { o[k] = Math.trunc((lvStatBase(dex[k]) + (ev[k] || 0)) * natureMult(poke.nature, k)); });
+  return o;
+}
+function storedRawOv(pokeIdx, poke){
   if(!battle || !battle.sides || __battleInitPrep) return null;
   const sd = fieldSideOf(pokeIdx); if(!sd) return null;
-  const v = volPeek(sd, pokeIdx), pt = v.powerTrick; if(!pt) return null;
-  if(pt.name == null) pt.name = poke.name;
-  if(pt.name !== poke.name){ delete v.powerTrick; return null; }   // Mega / troca de forma / Transform: stats sobrescritos
-  const dex = findDexEntry(poke.name); if(!dex) return null;
-  const ev = poke.evs || {};
-  const atk = Math.trunc((lvStatBase(dex.Atk) + (ev.Atk || 0)) * natureMult(poke.nature, 'Atk'));
-  const def = Math.trunc((lvStatBase(dex.Def) + (ev.Def || 0)) * natureMult(poke.nature, 'Def'));
-  return { Atk: def, Def: atk };
+  const nat = naturalRawStats(poke); if(!nat) return null;
+  const v = volOf(sd, pokeIdx);
+  if(v.stored && v.stored.name !== poke.name){ delete v.stored; delete v.powerTrick; }        // Mega / forma / Transform: stats sobrescritos
+  if(v.powerTrick && v.powerTrick.name != null && v.powerTrick.name !== poke.name) delete v.powerTrick;
+  const cur = Object.assign({}, nat, v.stored ? v.stored.st : {});
+  if(v.powerTrick && v.powerTrick.name == null){   // recebido pelo Baton Pass: troca o Atk e a Def de quem recebe
+    v.powerTrick.name = poke.name; const t = cur.Atk; cur.Atk = cur.Def; cur.Def = t;
+    v.stored = { name: poke.name, st: Object.assign({}, cur) };
+  }
+  v._stName = poke.name; v._stCur = Object.assign({}, cur);
+  return v.stored ? cur : null;
+}
+// Stats guardados ATUAIS de quem está em campo (o último preparo deixou em vol._stCur)
+function storedCurOf(sd, idx){
+  const v = volPeek(sd, idx);
+  if(v._stCur) return Object.assign({}, v._stCur);
+  const poke = currentPokemons[idx]; return poke ? naturalRawStats(poke) : null;
+}
+function storedSet(sd, idx, patch){
+  const v = volOf(sd, idx), cur = storedCurOf(sd, idx) || {};
+  v.stored = { name: v._stName || (battle.sharedPrepared[idx] || {}).name, st: Object.assign(cur, patch) };
+  v._stCur = Object.assign({}, v.stored.st);
 }
 function powerTrickApply(sd, idx){
-  const v = volOf(sd, idx), p = battle.sharedPrepared[idx];
+  const v = volOf(sd, idx), p = battle.sharedPrepared[idx], cur = storedCurOf(sd, idx);
+  if(cur) storedSet(sd, idx, { Atk: cur.Def, Def: cur.Atk });
   if(v.powerTrick){ delete v.powerTrick; refreshBattlePrepared(); return `<b>${p.name}</b> destrocou o Ataque e a Defesa (Power Trick)!`; }
-  v.powerTrick = { name: null }; refreshBattlePrepared();
+  v.powerTrick = { name: v._stName || p.name }; refreshBattlePrepared();
   return `<b>${p.name}</b> trocou o Ataque e a Defesa! (os stages não trocam)`;
+}
+// Power Split / Guard Split: média (para baixo) dos stats guardados do usuário e do alvo (ignora os stages; usa os já alterados).
+//  Speed Swap: troca a Speed guardada (os stages e modificadores não trocam).
+function statSplitApply(aSd, aIdx, tSd, tIdx, keys, moveName){
+  const a = storedCurOf(aSd, aIdx), t = storedCurOf(tSd, tIdx); if(!a || !t) return '';
+  const pa = {}, pt = {};
+  keys.forEach(k => { const m = Math.floor((a[k] + t[k]) / 2); pa[k] = m; pt[k] = m; });
+  storedSet(aSd, aIdx, pa); storedSet(tSd, tIdx, pt); refreshBattlePrepared();
+  const an = battle.sharedPrepared[aIdx].name, tn = battle.sharedPrepared[tIdx].name;
+  return moveName === 'Power Split' ? LF.powerSplit(an, tn) : LF.guardSplit(an, tn);
+}
+function speedSwapApply(aSd, aIdx, tSd, tIdx){
+  const a = storedCurOf(aSd, aIdx), t = storedCurOf(tSd, tIdx); if(!a || !t) return '';
+  storedSet(aSd, aIdx, { Spe: t.Spe }); storedSet(tSd, tIdx, { Spe: a.Spe }); refreshBattlePrepared();
+  return LF.speedSwap(battle.sharedPrepared[aIdx].name, battle.sharedPrepared[tIdx].name);
+}
+// Texto dos stats alterados por Power Split / Guard Split / Speed Swap (sem contar o Power Trick, que tem ícone próprio) ou ''
+function storedAltText(sd, idx){
+  const v = volPeek(sd, idx); if(!v.stored || !v._stCur) return '';
+  const poke = currentPokemons[idx]; if(!poke) return '';
+  const tf = transformOf(idx), base = naturalRawStats(tf ? { name: tf.name, evs: tf.evs, nature: tf.nature } : Object.assign({}, poke, { name: v.stored.name }));
+  if(!base) return '';
+  if(v.powerTrick){ const t = base.Atk; base.Atk = base.Def; base.Def = t; }
+  const ch = STORED_KEYS.filter(k => v._stCur[k] !== base[k]).map(k => `${k} ${v._stCur[k]}`);
+  return ch.length ? ch.join(' · ') : '';
+}
+// Power Swap / Guard Swap: troca os STAGES de Atk/SpA (ou Def/SpD) entre o usuário e o alvo (Baton Pass passa, são stages).
+function stageSwapApply(aSd, aIdx, tSd, tIdx, keys, moveName){
+  const ta = withMon(tSd, tIdx, () => { const o = {}; keys.forEach(k => o[k] = battle.sides[tSd].stages[k] || 0); return o; });
+  const aa = withMon(aSd, aIdx, () => { const o = {}; keys.forEach(k => o[k] = battle.sides[aSd].stages[k] || 0); return o; });
+  withMon(aSd, aIdx, () => keys.forEach(k => { battle.sides[aSd].stages[k] = ta[k]; }));
+  withMon(tSd, tIdx, () => keys.forEach(k => { battle.sides[tSd].stages[k] = aa[k]; }));
+  const an = battle.sharedPrepared[aIdx].name, tn = battle.sharedPrepared[tIdx].name;
+  return moveName === 'Power Swap' ? LF.powerSwap(an, tn) : LF.guardSwap(an, tn);
 }
 function prepareBattleSide(pokeIdx, env){
   const poke = currentPokemons[pokeIdx];
@@ -7312,7 +7399,7 @@ function prepareBattleSide(pokeIdx, env){
     __battleStabTypes = _effTypes;
     { const _nf = __battleInitPrep || !battle, _fs = _nf ? null : fieldSideOf(pokeIdx);
       __battleGroundFn = (dex, ab, it) => groundedRule(_effTypes ? { type1: _effTypes[0], type2: _effTypes[1] || '', type3: _effTypes[2] || '', ability: ab, item: it } : { type1: dex.Type1, type2: dex.Type2, ability: ab, item: it }, _fs, pokeIdx, _nf); }
-    { const _pt = powerTrickRaw(pokeIdx, poke); __rawOv = _pt; }   // Beta 137: Power Trick (Atk e Def brutos trocados)
+    { __rawOv = storedRawOv(pokeIdx, poke); }   // Beta 138: stats guardados alterados (Power Trick, Power/Guard Split, Speed Swap)
     let teamResults, _ssaPR = null; try{ ({ teamResults } = battleIsolated(poke, () => calcularTime([poke], opts)));
       if((poke.moves || []).some(x => normKey(x) === 'shell side arm') && MOVES['shell side arm']){   // Beta 113: versão FÍSICA do Shell Side Arm
         const _o = MOVES['shell side arm']; MOVES['shell side arm'] = Object.assign({}, _o, { Category: 'Físico', Contact: true });
@@ -7380,7 +7467,7 @@ function prepareBattleSide(pokeIdx, env){
 }
 
 // Precisão fixa por golpe (sobrepõe a planilha). Vale para Singles e Doubles.
-const ACCURACY_OVERRIDES = { 'triple axel': 90, 'triple kick': 90, 'topsy-turvy': 101 };   /* Beta 116: Topsy-Turvy (Gen VII+) nunca erra */
+const ACCURACY_OVERRIDES = { 'triple axel': 90, 'triple kick': 90, 'topsy-turvy': 101, 'power swap': 101, 'guard swap': 101, 'power split': 101, 'guard split': 101, 'speed swap': 101 };   /* Beta 138: sempre acertam (semi-invulnerável ainda desvia) */   /* Beta 116: Topsy-Turvy (Gen VII+) nunca erra */
 // Precisão efetiva do golpe na batalha: Blizzard nunca erra (101) na neve. Use SEMPRE este helper (log, botões, CPU, detalhes).
 function battleMoveAccuracy(moveNameKey, moveInfo, tSd, tIdx, noGravity){   // noGravity: a Gravity entra na corrente de modificadores (battleHitAccuracy)
   const k = normKey(moveNameKey || '');
@@ -9969,6 +10056,7 @@ function _executeAction(action, ordered, actionIdx){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
     if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+    copycatMark(action, action.move.Name);   // Beta 138: Copycat
     if(!action.viaBounce) choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
     // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
     if((statusTargetsFoe(moveNameKey, action.move) || (moveNameKey === 'curse' && hasTypeP(attacker, 'Ghost'))) && !defenderSideState.protected && !getSemi(defSide)
@@ -10050,9 +10138,18 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'coaching') return _failS('não há aliado em campo');
     if(moveNameKey === 'charge') return _txtS(chargeApply(action.side, attackerActiveIdx));   // SpD +1 e Electric Boost   // Coaching: só o aliado (Showdown: target adjacentAlly)
     if(moveNameKey === 'rest'){
-      if(action.viaSleepTalk) return _failS('não funciona pelo Sleep Talk');
+      if(action.viaSleepTalk && !action.viaCopycat) return _failS('não funciona pelo Sleep Talk');
       const _rf = restFail(action.side, attackerActiveIdx); if(_rf) return _failS(_rf);
       return Object.assign(_txtS(restApply(action.side, attackerActiveIdx)), { healHead: true });
+    }
+    if(moveNameKey === 'copycat'){   // Beta 138
+      const _cc = copycatPick(); if(_cc.fail) return _failS(_cc.fail);
+      const _pk = dancerMoveFor(attackerActiveIdx, _cc.k); if(!_pk) return _failS('golpe indisponível');
+      metroTry(action.side, attackerActiveIdx, _pk.type === 'move' ? (_pk.move.moveKey || _pk.move.moveName) : _pk.move.Name);
+      const _sub = { side: action.side, type: _pk.type, move: _pk.move, priority: 0, speed: 0, noPP: true, viaSleepTalk: true, viaCopycat: true, pokeIdx: attackerActiveIdx };
+      const _r = executeAction(_sub, ordered, actionIdx);
+      _r._sleepTalkLine = LF.moveText(attacker.name, 'Copycat', LF.copycat(_pk.type === 'move' ? _pk.move.moveName : _pk.move.Name));
+      return _r;
     }
     if(moveNameKey === 'sleep talk'){
       if(!asleepLike(action.side, attackerActiveIdx)) return _failS(attacker.name + ' não está dormindo');   // Comatose conta como dormindo
@@ -10102,7 +10199,7 @@ function _executeAction(action, ordered, actionIdx){
       _v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
       return _txtS(`${attacker.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(action.side, attackerActiveIdx) ? ' (mas continua no chão)' : ''}`);
     }
-    if(moveNameKey === 'heal block' || moveNameKey === 'embargo' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'spite' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'quash' || moveNameKey === 'lock-on' || moveNameKey === 'mind reader' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
+    if(moveNameKey === 'heal block' || moveNameKey === 'embargo' || moveNameKey === 'corrosive gas' || moveNameKey === 'soak' || moveNameKey === 'magic powder' || moveNameKey === 'topsy-turvy' || moveNameKey === 'spicy extract' || moveNameKey === 'encore' || moveNameKey === 'spite' || moveNameKey === 'transform' || moveNameKey === 'attract' || moveNameKey === 'disable' || moveNameKey === 'taunt' || moveNameKey === 'torment' || moveNameKey === 'telekinesis' || moveNameKey === 'pain split' || moveNameKey === 'psych up' || moveNameKey === 'simple beam' || moveNameKey === 'leech seed' || moveNameKey === "forest's curse" || moveNameKey === 'trick-or-treat' || moveNameKey === 'reflect type' || moveNameKey === 'gastro acid' || moveNameKey === 'entrainment' || moveNameKey === 'skill swap' || moveNameKey === 'role play' || moveNameKey === 'worry seed' || moveNameKey === 'doodle' || moveNameKey === 'electrify' || moveNameKey === 'memento' || moveNameKey === 'after you' || moveNameKey === 'quash' || moveNameKey === 'lock-on' || moveNameKey === 'mind reader' || moveNameKey === 'power swap' || moveNameKey === 'guard swap' || moveNameKey === 'power split' || moveNameKey === 'guard split' || moveNameKey === 'speed swap' || moveNameKey === 'strength sap' || moveNameKey === 'trick' || moveNameKey === 'switcheroo' || moveNameKey === 'yawn' || (moveNameKey in CONFUSE_STATUS) || FORCE_SWITCH_STATUS.has(moveNameKey)){
       const _dIdx = defenderSideState.activePokeIdx;
       { const _spv = protectionVerdict(moveNameKey, { status: true, foeStatus: true, priority: effMovePriority(attacker, action.move.Name), spread: false, contact: false }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
         if(_spv.blocked) return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.Name, defenderName: defender.name, by: _spv.by }; }
@@ -10148,6 +10245,13 @@ function _executeAction(action, ordered, actionIdx){
         return _ar.fail ? _failS(_ar.fail) : _txtS(_ar.text);
       }
       if(moveNameKey === 'quash') return _failS('só funciona no Doubles');
+      // Beta 138: Power Swap / Guard Swap / Speed Swap passam pelo substituto (bypasssub); Power Split / Guard Split não
+      if(moveNameKey === 'power swap' || moveNameKey === 'guard swap') return _txtS(stageSwapApply(action.side, attackerActiveIdx, defSide, _dIdx, moveNameKey === 'power swap' ? ['Atk','SpA'] : ['Def','SpD'], action.move.Name));
+      if(moveNameKey === 'speed swap') return _txtS(speedSwapApply(action.side, attackerActiveIdx, defSide, _dIdx));
+      if(moveNameKey === 'power split' || moveNameKey === 'guard split'){
+        if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
+        return _txtS(statSplitApply(action.side, attackerActiveIdx, defSide, _dIdx, moveNameKey === 'power split' ? ['Atk','SpA'] : ['Def','SpD'], action.move.Name));
+      }
       if(moveNameKey === 'lock-on' || moveNameKey === 'mind reader'){   // Beta 137
         if(subUp(defenderSideState.sub, attacker) > 0) return _failS('o substituto de ' + defender.name + ' bloqueou');
         const _lo = lockOnApply(action.side, attackerActiveIdx, defSide, _dIdx); return _lo.fail ? _failS(_lo.fail) : _txtS(_lo.text);
@@ -10439,7 +10543,8 @@ function _executeAction(action, ordered, actionIdx){
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: 'bloqueado pela Gravity' };
   }
   let preNote = '';
-  if(action.semiAttack && !attackerSideState.semi) return { side: action.side, type: 'skip', reason: 'semi-cancel' };   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
+  if(action.semiAttack && !attackerSideState.semi) return { side: action.side, type: 'skip', reason: 'semi-cancel' };
+  copycatMark(action, action.move.moveKey || action.move.moveName);   // Beta 138: Copycat (turno de carga conta)   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
   if(action.semiAttack){ attackerSideState.semi = null; }
   else if(SEMI_MOVES[moveNameKey]){
     const _sunSkip = chargeSkipActive(moveNameKey, attacker);
@@ -10453,7 +10558,7 @@ function _executeAction(action, ordered, actionIdx){
       preNote = ` ${attacker.name} usou Power Herb e pulou o turno de carga!`;
       if(_cb) preNote += ` ${attacker.name}: ${applyStageList(action.side, _cb)}.`;
     } else {
-      attackerSideState.semi = { idx: attackerActiveIdx, moveKey: action.move.moveKey, kind: SEMI_MOVES[moveNameKey], base: moveNameKey, name: action.move.moveName };
+      attackerSideState.semi = { idx: attackerActiveIdx, moveKey: action.move.moveKey, kind: SEMI_MOVES[moveNameKey], base: moveNameKey, name: action.move.moveName, mv: action.viaCopycat ? action.move : undefined };   // Beta 138: golpe copiado (Copycat) que o usuário não conhece
       markRevealed(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey));
       return { side: action.side, type: 'semi-charge', attackerName: attacker.name, moveName: action.move.moveName, kind: SEMI_MOVES[moveNameKey], boost: _cb ? applyStageList(action.side, _cb) : '' };
     }
@@ -11016,7 +11121,7 @@ function snapshotBattle(){
     gravity: battle.gravity || 0,
     future: JSON.parse(JSON.stringify(battle.future || {})),   // Beta 132: Future Sight pendente
     wish: JSON.parse(JSON.stringify(battle.wish || {})), hwish: JSON.parse(JSON.stringify(battle.hwish || {})),   // Beta 111: Wish / Healing Wish pendentes
-    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, party: JSON.parse(JSON.stringify(battle.party || {})), wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
+    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), magicRoom: battle.magicRoom || 0, lastMv: battle.lastMv || null, party: JSON.parse(JSON.stringify(battle.party || {})), wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
     lastItem: JSON.parse(JSON.stringify(battle.lastItem || {})),
     metro: JSON.parse(JSON.stringify(battle.metro || {})),
@@ -11048,7 +11153,7 @@ function restoreSnapshot(snap){
   battle.gravity = snap.gravity || 0;
   battle.future = JSON.parse(JSON.stringify(snap.future || {}));   // Beta 132
   battle.wish = JSON.parse(JSON.stringify(snap.wish || {})); battle.hwish = JSON.parse(JSON.stringify(snap.hwish || {}));
-  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.party = JSON.parse(JSON.stringify(snap.party || {})); battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
+  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.magicRoom = snap.magicRoom || 0; battle.lastMv = snap.lastMv || null; battle.party = JSON.parse(JSON.stringify(snap.party || {})); battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
   battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {})); /* Illusion: o disfarce volta junto com o Undo */ battle.plasmaTurn = null; battle.electrify = {};
   battle.itemOv = JSON.parse(JSON.stringify(snap.itemOv || {}));
   battle.lastItem = JSON.parse(JSON.stringify(snap.lastItem || {}));
@@ -11528,8 +11633,10 @@ function resolveBattleTurn(){
   const _semiA = getSemi('A'), _semiB = getSemi('B');
   // Uproar: preso no golpe (sem escolher, sem trocar; não gasta PP)
   const _upF = sd => { const S = battle.sides[sd], u = uproarLockOf(sd, S.activePokeIdx); if(!u || S.recharge) return null; const x = buildAction(sd, 'move', u.moveKey); if(x) x.noPP = true; return x; };
-  const _forcedA = _semiA ? buildAction('A', 'move', _semiA.moveKey) : _upF('A');
-  const _forcedB = _semiB ? buildAction('B', 'move', _semiB.moveKey) : _upF('B');
+  // Beta 138: 2º turno de um golpe de carga chamado pelo Copycat (o usuário não conhece o golpe): usa o golpe guardado, sem PP
+  const _semiCalled = (sd, sm) => { if(!sm || !sm.mv) return null; const i = battle.sides[sd].activePokeIdx; return { side: sd, type: 'move', pokeIdx: i, priority: getMovePriority(sm.mv.moveKey), speed: getEffectiveSpeed(sd, i), move: sm.mv, noPP: true, viaSleepTalk: true, viaCopycat: true }; };
+  const _forcedA = _semiA ? (buildAction('A', 'move', _semiA.moveKey) || _semiCalled('A', _semiA)) : _upF('A');
+  const _forcedB = _semiB ? (buildAction('B', 'move', _semiB.moveKey) || _semiCalled('B', _semiB)) : _upF('B');
   if(_forcedA && _semiA) _forcedA.semiAttack = true;
   if(_forcedB && _semiB) _forcedB.semiAttack = true;
   if(sA.recharge){
@@ -12695,6 +12802,12 @@ const LF = {
   reflectType: (n, t, types) => `<b>${n}</b> copiou o tipo de <b>${t}</b>: agora é <b>${types}</b>!`,
   pumped: (n, k, src) => `<b>${n}</b> está animado (${src}): estágio de crítico +${k}!`,
   psychUp: (n, t) => `<b>${n}</b> copiou as mudanças de stats de <b>${t}</b>!`,
+  copycat: mv => `Copiou <b>${mv}</b>!`,   // Beta 138
+  powerSwap: (n, t) => `<b>${n}</b> trocou as mudanças de Atk e SpA com <b>${t}</b>!`,   // Beta 138
+  guardSwap: (n, t) => `<b>${n}</b> trocou as mudanças de Def e SpD com <b>${t}</b>!`,
+  powerSplit: (n, t) => `<b>${n}</b> dividiu o seu poder com <b>${t}</b>! (média de Atk e de SpA)`,
+  guardSplit: (n, t) => `<b>${n}</b> dividiu a sua defesa com <b>${t}</b>! (média de Def e de SpD)`,
+  speedSwap: (n, t) => `<b>${n}</b> trocou a Speed com <b>${t}</b>!`,
   crash: (n, d, hpA, max) => `<b>${n}</b> continuou e se chocou! <span class="dmg">${LF.dmgAmt(d, max)}</span>. ${hpA}/${max} HP.`,
   cantEscape: n => `<b>${n}</b> não pode mais fugir!`,
   jawLock: (a, t) => `Nem <b>${a}</b> nem <b>${t}</b> podem fugir (Jaw Lock)!`,
@@ -17072,7 +17185,7 @@ function dRunTurn(){
     if(idx == null || !dAlive(sd, idx)) return;
     const S = dS(sd); let a = null;
     if(S.rech[idx]) a = { side: sd, slot, idx, type: 'recharge', priority: 0, speed: dSpeed(sd, idx) };
-    else if(S.semis[idx]){ const sm = S.semis[idx], m = getBattleMoveByKey(dP(idx), sm.moveKey); a = m ? { side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true } : null; }
+    else if(S.semis[idx]){ const sm = S.semis[idx], m0 = getBattleMoveByKey(dP(idx), sm.moveKey), m = m0 || sm.mv; a = m ? Object.assign({ side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true }, m0 ? {} : { noPP: true, viaSleepTalk: true, viaCopycat: true }) : null; }   // Beta 138: golpe copiado (Copycat)
     else if(uproarLockOf(sd, idx)){   // Uproar / Rampaging: preso no golpe, alvo aleatório, sem gastar PP
       const m = getBattleMoveByKey(dP(idx), uproarLockOf(sd, idx).moveKey), fo = dActives(dOpp(sd)), f = fo.length ? fo[Math.floor(battleRandom() * fo.length)] : null;
       a = m ? { side: sd, slot, idx, type: 'move', priority: effMovePriority(dP(idx), m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: f ? { sd: dOpp(sd), slot: f.slot } : null, noPP: true } : null;
@@ -17273,6 +17386,7 @@ function _dMoveAct(a, order){
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.moveKey)){ dLog(LF.healBlockCant(att.name, mn)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
   if(!a.semiAttack && gravityBlocks(m.moveKey)){ dLog(LF.moveFail(att.name, mn, 'bloqueado pela Gravity')); return null; }
   if(a.semiAttack && !S.semis[idx]) return null;   // Fly/Bounce cancelado (Gravity / Smack Down) antes de atacar
+  copycatMark(a, m.moveKey || m.moveName);   // Beta 138: Copycat (turno de carga conta)
   if(a.semiAttack){ S.semis[idx] = null; }
   else if(SEMI_MOVES[mk]){
     const _sunSkip = chargeSkipActive(mk, att);
@@ -17284,7 +17398,7 @@ function _dMoveAct(a, order){
     }
     else if(herb){ useItem(sd, idx); note = ` ${att.name} usou Power Herb e pulou o turno de carga!`; if(_cb) note += ` ${att.name}: ${_boost()}.`; }
     else {
-      S.semis[idx] = { idx, moveKey: m.moveKey, kind: SEMI_MOVES[mk], base: mk, name: mn, tgt: a.tgt };
+      S.semis[idx] = { idx, moveKey: m.moveKey, kind: SEMI_MOVES[mk], base: mk, name: mn, tgt: a.tgt, mv: a.viaCopycat ? m : undefined };   // Beta 138: golpe copiado (Copycat)
       markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
       dLog(LF.semiCharge(att.name, mn, SEMI_MOVES[mk], _cb ? _boost() : '')); return null;
     }
@@ -17753,6 +17867,7 @@ function _dStatusAct(a){
   if(!a.viaBounce && tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
   if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
   if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
+  copycatMark(a, m.Name);   // Beta 138: Copycat
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
@@ -17868,9 +17983,18 @@ function _dStatusAct(a){
     dLog(LF.moveText(att.name, m.Name, dc.text)); return null;
   }
   if(mk === 'rest'){
-    if(a.viaSleepTalk) return fail('não funciona pelo Sleep Talk');
+    if(a.viaSleepTalk && !a.viaCopycat) return fail('não funciona pelo Sleep Talk');
     const rf = restFail(sd, idx); if(rf) return fail(rf);
     dLog(LF.moveText(att.name, m.Name, restApply(sd, idx)), LF.moveHead(att.name, m.Name)); return null;
+  }
+  if(mk === 'copycat'){   // Beta 138
+    const cc = copycatPick(); if(cc.fail) return fail(cc.fail);
+    const pk = dancerMoveFor(idx, cc.k); if(!pk) return fail('golpe indisponível');
+    metroTry(sd, idx, pk.type === 'move' ? (pk.move.moveKey || pk.move.moveName) : pk.move.Name);
+    dLog(LF.moveText(att.name, 'Copycat', LF.copycat(pk.type === 'move' ? pk.move.moveName : pk.move.Name)));
+    const foes = dActives(o), ft = foes.length ? foes[Math.floor(battleRandom() * foes.length)] : null;
+    const sub = { side: sd, slot: a.slot, idx, type: pk.type, move: pk.move, priority: 0, speed: 0, tgt: ft ? { sd: o, slot: ft.slot } : null, noPP: true, viaSleepTalk: true, viaCopycat: true };
+    return pk.type === 'move' ? dMoveAct(sub, D.ctx ? D.ctx.order : [sub]) : dStatusAct(sub);
   }
   if(mk === 'sleep talk'){
     if(!asleepLike(sd, idx)) return fail(att.name + ' não está dormindo');   // Comatose conta como dormindo
@@ -17939,7 +18063,7 @@ function _dStatusAct(a){
     v.magnetRise = MAGNET_RISE_TURNS; refreshBattlePrepared();
     dLog(LF.moveText(att.name, m.Name, `${att.name} passou a flutuar com eletromagnetismo! (${MAGNET_RISE_TURNS} turnos)${battleGroundedIdx(sd, idx) ? ' (mas continua no chão)' : ''}`)); return null;
   }
-  if(mk === 'encore' || mk === 'embargo' || mk === 'spite' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'quash' || mk === 'lock-on' || mk === 'mind reader' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
+  if(mk === 'encore' || mk === 'embargo' || mk === 'spite' || mk === 'soak' || mk === 'magic powder' || mk === 'topsy-turvy' || mk === 'spicy extract' || mk === 'transform' || mk === 'attract' || mk === 'disable' || mk === 'taunt' || mk === 'torment' || mk === 'telekinesis' || mk === 'pain split' || mk === 'psych up' || mk === 'simple beam' || mk === 'leech seed' || mk === "forest's curse" || mk === 'trick-or-treat' || mk === 'reflect type' || mk === 'gastro acid' || mk === 'entrainment' || mk === 'skill swap' || mk === 'role play' || mk === 'worry seed' || mk === 'doodle' || mk === 'electrify' || mk === 'memento' || mk === 'after you' || mk === 'quash' || mk === 'lock-on' || mk === 'mind reader' || mk === 'power swap' || mk === 'guard swap' || mk === 'power split' || mk === 'guard split' || mk === 'speed swap' || mk === 'strength sap' || mk === 'trick' || mk === 'switcheroo' || mk === 'yawn' || ((mk in CONFUSE_STATUS) && mk !== 'teeter dance') || FORCE_SWITCH_STATUS.has(mk)){   /* Beta 115: Teeter Dance vai pelo caminho de área */
     // alvo escolhido (nunca o próprio usuário); sem alvo válido => primeiro oponente em campo
     const foes = dActives(o);
     let t = (a.tgt && !(a.tgt.sd === sd && S.active[a.tgt.slot] === idx)) ? a.tgt : null;
@@ -18040,6 +18164,13 @@ function _dStatusAct(a){
       dLog(LF.moveText(att.name, m.Name, ta.text)); return null;
     }
     if(mk === 'psych up'){ dLog(LF.moveText(att.name, m.Name, psychUpApply(sd, idx, t.sd, tIdx))); return null; }   // ignora o substituto
+    // Beta 138: Power Swap / Guard Swap / Speed Swap passam pelo substituto (bypasssub); Power Split / Guard Split não (nem no aliado)
+    if(mk === 'power swap' || mk === 'guard swap'){ dLog(LF.moveText(att.name, m.Name, stageSwapApply(sd, idx, t.sd, tIdx, mk === 'power swap' ? ['Atk','SpA'] : ['Def','SpD'], m.Name))); return null; }
+    if(mk === 'speed swap'){ dLog(LF.moveText(att.name, m.Name, speedSwapApply(sd, idx, t.sd, tIdx))); return null; }
+    if(mk === 'power split' || mk === 'guard split'){
+      if(subUp(T.subs[tIdx], att) > 0) return fail('o substituto de ' + tp.name + ' bloqueou');
+      dLog(LF.moveText(att.name, m.Name, statSplitApply(sd, idx, t.sd, tIdx, mk === 'power split' ? ['Atk','SpA'] : ['Def','SpD'], m.Name))); return null;
+    }
     if(mk === 'leech seed'){   // Beta 106
       if(subUp(T.subs[tIdx], att) > 0) return fail('o substituto de ' + tp.name + ' bloqueou');
       const acc = battleHitAccuracy(mk, m, t.sd, tIdx, att);
@@ -19273,6 +19404,114 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 138
+Mudanças em relação à Beta 137
+########################################################################
+
+========================================================================
+1. ÍCONES: LOCK-ON, MAGIC ROOM E EFEITOS NOVOS
+========================================================================
+  - Lock-On / Mind Reader: ganhou ícone próprio (uma mira) no card e
+    na lista de efeitos de quem usou. Mostra o alvo e os turnos que
+    faltam ("o próximo golpe contra X não erra").
+  - Magic Room: o ícone mudou. Antes era uma sala com o mesmo brilho
+    do ícone do Fairy Aura. Agora é uma sala com uma bolsa de item.
+  - Power Trick: ícone próprio (duas setas em sentidos opostos).
+  - Stats alterados (Power Split, Guard Split, Speed Swap): ícone
+    próprio (uma balança), com os stats que mudaram (ex.: "Atk 225 ·
+    SpA 115").
+  - Conferido lado a lado com os ícones parecidos (Fairy Aura, Wonder
+    Room, Tela cheia, Alvo, Setas): nenhum é igual.
+
+========================================================================
+2. POWER SWAP E GUARD SWAP (Singles e Doubles, como no Showdown)
+========================================================================
+  - Power Swap: troca os stages de Atk e SpA do usuário com os do alvo.
+  - Guard Swap: troca os stages de Def e SpD.
+  - Como mudam stages, o Baton Pass passa o resultado.
+  - Sempre acertam, mas não acertam alvo em Fly, Dig etc.
+  - Passam pelo substituto; Protect bloqueia.
+  - Testado: Deoxys-Attack com Swords Dance (+2 Atk) e Shuckle com
+    Power Swap → Shuckle ficou com Atk +2 e Deoxys com 0.
+
+========================================================================
+3. POWER SPLIT, GUARD SPLIT E SPEED SWAP (Singles e Doubles)
+========================================================================
+  - Power Split: o Atk e o SpA do usuário e do alvo viram a média dos
+    dois (arredondada para baixo). Guard Split: o mesmo com Def e SpD.
+  - Speed Swap: troca a Speed do usuário com a do alvo.
+  - Usam os stats sem stages. Os stages, itens (Assault Vest,
+    Eviolite...) e habilidades entram depois, sobre o stat novo.
+  - Se o stat já estava alterado (outro Split, Power Trick), a média
+    usa o valor alterado.
+  - Sair de campo desfaz (o Baton Pass não passa). Mega Evolução,
+    troca de forma e Transform também desfazem.
+  - Sempre acertam, mas não acertam alvo em Fly, Dig etc.
+  - Speed Swap passa pelo substituto. Power Split e Guard Split NÃO
+    passam (Showdown).
+  - Testado: Shuckle (Atk 30, SpA 30, Def 250, SpD 250) contra
+    Deoxys-Attack (Atk 200, SpA 200, Def 40, SpD 40):
+      Power Split → os dois com Atk 115 e SpA 115;
+      Guard Split → os dois com Def 145 e SpD 145;
+      Speed Swap → Shuckle 170 e Deoxys 25.
+    O Shuckle saiu e voltou → stats normais; o Deoxys continuou
+    alterado. Contra Deoxys em Fly → "está invulnerável". No Doubles
+    também.
+
+========================================================================
+4. POWER TRICK REFEITO SOBRE OS MESMOS STATS
+========================================================================
+  - O Power Trick agora usa a mesma base do Power Split / Guard Split
+    / Speed Swap: um mexe no resultado do outro, como no Showdown.
+    Ex.: Power Split e depois Power Trick → o Atk (já na média) troca
+    com a Def.
+  - Baton Pass: quem recebe tem o Atk e a Def DELE trocados. Os
+    stats do Split não passam.
+  - Testado: Shuckle com Power Split + Power Trick → Atk 250 / Def
+    115. Baton Pass para o Snorlax → Atk 85 / Def 130 (trocados), SpA
+    85 (o Split não passou). Os testes da Beta 137 continuam dando o
+    mesmo resultado (Def 250 → 30 → 250).
+
+========================================================================
+5. COPYCAT (Gen V+, como no Showdown)
+========================================================================
+  - Usa o último golpe usado na batalha, por qualquer Pokémon
+    (inclusive o próprio usuário). Falha se ninguém usou golpe ainda.
+  - Conta como "usado" sempre que aparece "X usou Y!", acertando,
+    errando ou falhando.
+  - Não conta quando o Pokémon não consegue agir: sono, paralisia,
+    flinch, confusão, paixão, Taunt, Disable, Imprison, Gravity,
+    Throat Chop, Heal Block. Também não conta o turno de recarga
+    (Hyper Beam).
+  - Turno de carga (Solar Beam, Fly...) conta.
+  - Golpe chamado (Sleep Talk, Copycat) conta como o golpe CHAMADO.
+  - Copycat que falha vira o último golpe (o próximo Copycat falha).
+  - Falha se o último golpe for: Assist, Baneful Bunker, Beak Blast,
+    Behemoth Bash, Behemoth Blade, Belch, Bestow, Burning Bulwark,
+    Celebrate, Chatter, Circle Throw, Copycat, Counter, Covet, Destiny
+    Bond, Detect, Dragon Tail, Dynamax Cannon, Endure, Feint, Focus
+    Punch, Follow Me, Helping Hand, Hold Hands, King's Shield, Mat
+    Block, Me First, Metronome, Mimic, Mirror Coat, Mirror Move,
+    Nature Power, Protect, Rage Powder, Roar, Shell Trap, Sketch,
+    Sleep Talk, Snatch, Spiky Shield, Spotlight, Struggle, Switcheroo,
+    Tera Starstorm, Thief, Transform, Trick, Whirlwind (a sua lista
+    junto com a do Showdown).
+  - O golpe copiado não gasta PP. Doubles: alvo sorteado entre os
+    oponentes. Disable e Imprison não impedem o golpe copiado.
+  - Golpe de carga copiado (ex.: Solar Beam) dispara no turno
+    seguinte, mesmo que o usuário não conheça o golpe.
+  - Rest copiado funciona (só falha pelo Sleep Talk).
+  - O Undo volta o "último golpe" junto.
+  - Testado (Singles):
+      Copycat no 1º turno, antes de todos → "nenhum golpe foi usado
+      ainda";
+      depois de Body Slam → falhou porque o Protect veio antes no
+      mesmo turno ("não pode copiar Protect");
+      depois de Solar Beam (carga) → copiou e disparou no turno
+      seguinte.
+    Testado (Doubles): Machamp copiou o Tackle do aliado.
 
 ########################################################################
 CALCULADORA PD — BETA 137

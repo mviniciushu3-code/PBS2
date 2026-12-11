@@ -2,6 +2,114 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 138
+Mudanças em relação à Beta 137
+########################################################################
+
+========================================================================
+1. ÍCONES: LOCK-ON, MAGIC ROOM E EFEITOS NOVOS
+========================================================================
+  - Lock-On / Mind Reader: ganhou ícone próprio (uma mira) no card e
+    na lista de efeitos de quem usou. Mostra o alvo e os turnos que
+    faltam ("o próximo golpe contra X não erra").
+  - Magic Room: o ícone mudou. Antes era uma sala com o mesmo brilho
+    do ícone do Fairy Aura. Agora é uma sala com uma bolsa de item.
+  - Power Trick: ícone próprio (duas setas em sentidos opostos).
+  - Stats alterados (Power Split, Guard Split, Speed Swap): ícone
+    próprio (uma balança), com os stats que mudaram (ex.: "Atk 225 ·
+    SpA 115").
+  - Conferido lado a lado com os ícones parecidos (Fairy Aura, Wonder
+    Room, Tela cheia, Alvo, Setas): nenhum é igual.
+
+========================================================================
+2. POWER SWAP E GUARD SWAP (Singles e Doubles, como no Showdown)
+========================================================================
+  - Power Swap: troca os stages de Atk e SpA do usuário com os do alvo.
+  - Guard Swap: troca os stages de Def e SpD.
+  - Como mudam stages, o Baton Pass passa o resultado.
+  - Sempre acertam, mas não acertam alvo em Fly, Dig etc.
+  - Passam pelo substituto; Protect bloqueia.
+  - Testado: Deoxys-Attack com Swords Dance (+2 Atk) e Shuckle com
+    Power Swap → Shuckle ficou com Atk +2 e Deoxys com 0.
+
+========================================================================
+3. POWER SPLIT, GUARD SPLIT E SPEED SWAP (Singles e Doubles)
+========================================================================
+  - Power Split: o Atk e o SpA do usuário e do alvo viram a média dos
+    dois (arredondada para baixo). Guard Split: o mesmo com Def e SpD.
+  - Speed Swap: troca a Speed do usuário com a do alvo.
+  - Usam os stats sem stages. Os stages, itens (Assault Vest,
+    Eviolite...) e habilidades entram depois, sobre o stat novo.
+  - Se o stat já estava alterado (outro Split, Power Trick), a média
+    usa o valor alterado.
+  - Sair de campo desfaz (o Baton Pass não passa). Mega Evolução,
+    troca de forma e Transform também desfazem.
+  - Sempre acertam, mas não acertam alvo em Fly, Dig etc.
+  - Speed Swap passa pelo substituto. Power Split e Guard Split NÃO
+    passam (Showdown).
+  - Testado: Shuckle (Atk 30, SpA 30, Def 250, SpD 250) contra
+    Deoxys-Attack (Atk 200, SpA 200, Def 40, SpD 40):
+      Power Split → os dois com Atk 115 e SpA 115;
+      Guard Split → os dois com Def 145 e SpD 145;
+      Speed Swap → Shuckle 170 e Deoxys 25.
+    O Shuckle saiu e voltou → stats normais; o Deoxys continuou
+    alterado. Contra Deoxys em Fly → "está invulnerável". No Doubles
+    também.
+
+========================================================================
+4. POWER TRICK REFEITO SOBRE OS MESMOS STATS
+========================================================================
+  - O Power Trick agora usa a mesma base do Power Split / Guard Split
+    / Speed Swap: um mexe no resultado do outro, como no Showdown.
+    Ex.: Power Split e depois Power Trick → o Atk (já na média) troca
+    com a Def.
+  - Baton Pass: quem recebe tem o Atk e a Def DELE trocados. Os
+    stats do Split não passam.
+  - Testado: Shuckle com Power Split + Power Trick → Atk 250 / Def
+    115. Baton Pass para o Snorlax → Atk 85 / Def 130 (trocados), SpA
+    85 (o Split não passou). Os testes da Beta 137 continuam dando o
+    mesmo resultado (Def 250 → 30 → 250).
+
+========================================================================
+5. COPYCAT (Gen V+, como no Showdown)
+========================================================================
+  - Usa o último golpe usado na batalha, por qualquer Pokémon
+    (inclusive o próprio usuário). Falha se ninguém usou golpe ainda.
+  - Conta como "usado" sempre que aparece "X usou Y!", acertando,
+    errando ou falhando.
+  - Não conta quando o Pokémon não consegue agir: sono, paralisia,
+    flinch, confusão, paixão, Taunt, Disable, Imprison, Gravity,
+    Throat Chop, Heal Block. Também não conta o turno de recarga
+    (Hyper Beam).
+  - Turno de carga (Solar Beam, Fly...) conta.
+  - Golpe chamado (Sleep Talk, Copycat) conta como o golpe CHAMADO.
+  - Copycat que falha vira o último golpe (o próximo Copycat falha).
+  - Falha se o último golpe for: Assist, Baneful Bunker, Beak Blast,
+    Behemoth Bash, Behemoth Blade, Belch, Bestow, Burning Bulwark,
+    Celebrate, Chatter, Circle Throw, Copycat, Counter, Covet, Destiny
+    Bond, Detect, Dragon Tail, Dynamax Cannon, Endure, Feint, Focus
+    Punch, Follow Me, Helping Hand, Hold Hands, King's Shield, Mat
+    Block, Me First, Metronome, Mimic, Mirror Coat, Mirror Move,
+    Nature Power, Protect, Rage Powder, Roar, Shell Trap, Sketch,
+    Sleep Talk, Snatch, Spiky Shield, Spotlight, Struggle, Switcheroo,
+    Tera Starstorm, Thief, Transform, Trick, Whirlwind (a sua lista
+    junto com a do Showdown).
+  - O golpe copiado não gasta PP. Doubles: alvo sorteado entre os
+    oponentes. Disable e Imprison não impedem o golpe copiado.
+  - Golpe de carga copiado (ex.: Solar Beam) dispara no turno
+    seguinte, mesmo que o usuário não conheça o golpe.
+  - Rest copiado funciona (só falha pelo Sleep Talk).
+  - O Undo volta o "último golpe" junto.
+  - Testado (Singles):
+      Copycat no 1º turno, antes de todos → "nenhum golpe foi usado
+      ainda";
+      depois de Body Slam → falhou porque o Protect veio antes no
+      mesmo turno ("não pode copiar Protect");
+      depois de Solar Beam (carga) → copiou e disparou no turno
+      seguinte.
+    Testado (Doubles): Machamp copiou o Tackle do aliado.
+
+########################################################################
 CALCULADORA PD — BETA 137
 Mudanças em relação à Beta 136
 ########################################################################
