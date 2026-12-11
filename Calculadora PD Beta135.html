@@ -1228,7 +1228,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 134; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 135; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -5943,6 +5943,7 @@ function futureApply(aSd, aIdx, tSd, tIdx, m){
 }
 // Fim do turno: resolve o ataque previsto da posição (se venceu). Devolve o texto do log ou null (sem mensagem).
 function futureTick(sd, slot){
+  battle._futBerry = null;   // Beta 135: berry de resistência comida neste hit (o item some um pouco depois da linha)
   const F = (battle.future || {})[sd], f = F && F[slot]; if(!f || f.turn > battle.turn) return null;
   delete F[slot];
   const S = battle.sides[sd], tIdx = battle.format === 'doubles' ? dS(sd).active[slot] : S.activePokeIdx, tp = tIdx != null ? battle.sharedPrepared[tIdx] : null;
@@ -5991,6 +5992,7 @@ function futureTick(sd, slot){
   else if(after <= 0 && focusBandSaves(sd, tIdx)){ after = 1; sv = 'Focus Band'; }
   S.hp[tIdx] = after;
   const _rb = resistBerryEat(sd, tIdx, r.calc, before);   // berry de resistência: o cálculo já reduziu o dano; aqui ela é comida
+  if(_rb) battle._futBerry = { sd, idx: tIdx };
   return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">−${before - after} HP</span> (${before} → ${after}/${tp.hpMax})${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${_lo()}`;
 }
 // Endure do turno (o fim de turno zera o Endure antes dos residuais: a foto fica em battle._eotEndure)
@@ -10457,6 +10459,7 @@ function _executeAction(action, ordered, actionIdx){
   const _cRA = (moveInfo && moveInfo.Contact) ? contactRecoilAbility(defender) : null;
   let contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false, _msCK = false;
   const abilNotes = [];
+  let berryNote = '';   // Beta 135: berry de resistência (golpe de 1 hit) sai ANTES do dano no log
   let _csPending = null;   // Static / Flame Body / Spicy Spray de golpe de 1 hit: aplicado depois (como antes)
   const _fickle = fickleRoll(moveNameKey); __fickleAllOut = _fickle;
   const _krOK = singlesFlinchOK(ordered, actionIdx, defSide); let _krFlinch = false;   // King's Rock: só se o alvo ainda vai agir
@@ -10490,8 +10493,10 @@ function _executeAction(action, ordered, actionIdx){
     }
     totalDamage += _ifb ? 0 : r.damage;
     // Beta 101: multistrike — cada hit é um golpe próprio: Rough Skin, Rocky Helmet, Cute Charm etc. saem logo depois DESSE hit
-    const _ms = nHits > 1 || !!tripleBP, _hN = [], _hsnap = snapView();
-    if(toSub === 0){ const _rb = resistBerryEat(defSide, s.activePokeIdx, r.calc, hpPre); if(_rb) (_ms ? _hN : abilNotes).push(_rb); }   // Beta 124: berry de resistência
+    const _ms = nHits > 1 || !!tripleBP, _hN = [];
+    let _hPre = '';   // Beta 135: berry de resistência ANTES do dano (multistrike: linha própria antes do "Hit N")
+    if(toSub === 0){ const _rb = resistBerryEat(defSide, s.activePokeIdx, r.calc, hpPre); if(_rb){ if(_ms) _hPre = _rb; else berryNote = _rb; } }   // Beta 124: berry de resistência
+    const _hsnap = snapView();
     // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano (imune: não ativa — Beta 101)
     if(_cRA && toSub === 0 && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && normKey(attacker.ability || '') !== 'magic guard'){
       const _cb = attackerSideState.hp[attackerActiveIdx], _cd = Math.max(1, Math.floor(attacker.hpMax / 8));
@@ -10514,7 +10519,7 @@ function _executeAction(action, ordered, actionIdx){
       const _krc = kingsRockChance(attacker, action.side, attackerActiveIdx, moveInfo, moveNameKey, defender);
       if(_krc && (battleSecAlways || battleRandom() * 100 < _krc)){ _krFlinch = true; battle.sides[defSide].flinched = true; }
     }
-    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: _hsnap });
+    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: _hsnap, pre: _hPre });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon. Multistrike: o status vale já para o hit seguinte e a linha sai logo depois do hit.
     if(toSub === 0 && !_ifb && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !_csPending){
       const _cs = contactStatusRoll(defender, attacker, moveInfo, action.side, attackerActiveIdx);
@@ -10762,7 +10767,7 @@ function _executeAction(action, ordered, actionIdx){
     rollIdx, causesRecharge, hits, multiStrike: nHits > 1 || !!tripleBP, missAt,
     isCrit, focusSashConsumed, sturdyHeld, endureHeld, thawedDefender,
     drainHeal, drainApplicable, drainPct, drainHpBefore, drainHpAfter, drainDealt: dealt, attackerMaxHp: attacker.hpMax,
-    hitNote, fickle: _fickle && !!lastRes && lastRes.typeEff > 0, recoil: recoilDmg, recoilBlockedBy, attackerFainted, contactKO: _contactKO || _oozeKO || _loKO, fgFaint: moveNameKey === 'final gambit' && selfKO, selfKO, isStruggle: isStruggleMove,
+    hitNote, berryNote, berrySd: defSide, fickle: _fickle && !!lastRes && lastRes.typeEff > 0, recoil: recoilDmg, recoilBlockedBy, attackerFainted, contactKO: _contactKO || _oozeKO || _loKO, fgFaint: moveNameKey === 'final gambit' && selfKO, selfKO, isStruggle: isStruggleMove,
     _split: true, _after, _faintLater: selfKO && _defKO(),   // _after: linhas de dreno / recuo / autodestruição / Life Orb / Shell Bell (runTurn)
     subHit: subbed, subAbsorbed, subBroken, subRemain: s.sub || 0, pivot, eject: ejectSide,
     doubleKO: attackerFainted && s.hp[s.activePokeIdx] <= 0,
@@ -11621,7 +11626,7 @@ function runTurn(ctx, startIdx){
   ['A','B'].forEach(side => { const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx]; if(!pr || s.hp[idx] <= 0) return;   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
     { const _ib = iceBodyHeal(side, idx); if(_ib) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _ib, label: 'Ice Body', hpAfter: s.hp[idx], hpMax: pr.hpMax }); }
     { const _rd = rainDishHeal(side, idx); if(_rd) turnLog.actions.push({ side, type: 'status-heal', name: pr.name, heal: _rd, label: 'Rain Dish', hpAfter: s.hp[idx], hpMax: pr.hpMax }); } });
-  ['A','B'].forEach(sd => { const ft = futureTick(sd, 0); if(ft) turnLog.actions.push({ side: sd, type: 'note', text: ft, _snap: snapView() }); });   // Beta 132: Future Sight (residual 3)
+  ['A','B'].forEach(sd => { const ft = futureTick(sd, 0); if(ft) turnLog.actions.push(Object.assign({ side: sd, type: 'note', text: ft, _snap: snapView() }, battle._futBerry ? { berrySd: battle._futBerry.sd } : {})); });   // Beta 132: Future Sight (residual 3)
   battle._eotEndure = null;
   ['A','B'].forEach(sd => { const w = wishTick(sd, 0); if(w) turnLog.actions.push({ side: sd, type: 'status-heal', name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax }); });   // Beta 111: Wish (residual 4)
   applyEndOfTurnHydration(turnLog);
@@ -12697,11 +12702,12 @@ function fmtDamageHtml(a, opt){
         const drainPct = a.attackerMaxHp > 0 ? Math.round((a.drainHeal / a.attackerMaxHp) * 100) : 0;
         drainStr = ` <span style="color:var(--mint);">(+${drainPct}%${lgHp(' · +' + a.drainHeal + ' HP')} recuperados)</span>`;
       }
-      const _head = (opt.nohead ? `<b>${a.defenderName}</b>:` : `<b>${a.attackerName}</b> usou <b>${a.moveName}</b>!`) + (a.fickle ? ' ' + LF.fickle(a.attackerName) : '');
+      const _head = (opt.nohead ? `<b>${a.defenderName}</b>:` : `<b>${a.attackerName}</b> usou <b>${a.moveName}</b>!`) + (a.fickle ? ' ' + LF.fickle(a.attackerName) : '') + (a.berryNote ? ' ' + a.berryNote : '');   // Beta 135: berry antes do dano
       if(_multi){
         const _n = a._hitsShown !== undefined ? a._hitsShown : a.hits.length;
         const _hd = h => logPct(h.damage, a.defenderMax) + '%' + lgHp(' (' + h.damage + ' HP)');
-        const hitLines = a.hits.slice(0, _n).map((h, i) => `<div class="action-line" style="padding-left:14px;">Hit ${i + 1}: <span class="dmg">${_hd(h)}</span>${h.isCrit ? ' CRIT!' : ''}${battleShowRolls ? ' [R' + (h.rollIdx + 1) + ']' : ''}${h.toSub > 0 && h.toHp === 0 ? ' (no substituto)' : ''}</div>` + ((a._hitNotes === undefined || i < a._hitNotes) ? (h.notes || []) : []).map(n => `<div class="action-line" style="padding-left:14px;">${n}</div>`).join('')).join('')
+        const _preL = h => h && h.pre ? `<div class="action-line" style="padding-left:14px;">${h.pre}</div>` : '';   // Beta 135: berry de resistência antes do hit
+        const hitLines = a.hits.slice(0, _n).map((h, i) => _preL(h) + `<div class="action-line" style="padding-left:14px;">Hit ${i + 1}: <span class="dmg">${_hd(h)}</span>${h.isCrit ? ' CRIT!' : ''}${battleShowRolls ? ' [R' + (h.rollIdx + 1) + ']' : ''}${h.toSub > 0 && h.toHp === 0 ? ' (no substituto)' : ''}</div>` + ((a._hitNotes === undefined || i < a._hitNotes) ? (h.notes || []) : []).map(n => `<div class="action-line" style="padding-left:14px;">${n}</div>`).join('')).join('') + (a._hitPre === _n + 1 ? _preL(a.hits[_n]) : '')
           + ((a.missAt && !a._headOnly) ? `<div class="action-line" style="padding-left:14px;">Hit ${a.missAt}: errou!</div>` : '');
         if(a._headOnly) return `<div class="action-line">${_head}</div>${hitLines}`;
         return `<div class="action-line">${_head}</div>${hitLines}<div class="action-line">Total (${a.hits.length} hit${a.hits.length === 1 ? '' : 's'}): <span class="dmg">${a.subHit ? a.subAbsorbed + ' no substituto' : dmgText}</span>${eff}.${a.subHit ? ' Substituto de ' + a.defenderName + ' absorveu ' + a.subAbsorbed + (a.subBroken ? ' e quebrou!' : ' (restam ' + a.subRemain + ').') : ' ' + a.defenderAfter + '/' + a.defenderMax + ' HP.'}${a.secEffects && a.secEffects.length ? ` <span style="color:var(--amber);">(${a.secEffects.join(', ')})</span>` : ''}${drainStr}${drainFullStr}${recoilStr}${focusSashStr}${thawStr}${faint}${attackerFaintStr}${rechargeTag}</div>`;
@@ -14341,20 +14347,31 @@ function presStep(token){
   if(!pres.queue.length){
     if(pres.shown >= acts.length){ pres.log._shown = acts.length; pres = null; renderBattle(); presFlushDeferred(); return; }
     const a = acts[pres.shown], q = [];
-    pres.hitsShown = 0; pres.hitNotes = undefined;
+    pres.hitsShown = 0; pres.hitNotes = undefined; pres.hitPre = undefined;
+    // Beta 135: berry de resistência — primeiro a linha do log com a berry, um pouco depois o item some do card, só então o HP anima
+    if(a.type === 'move' && !isMultiStrikeResult(a) && a.berryNote){ q.push({ bhead: true }); q.push({ itemOff: a.berrySd }); }
     if(a.type === 'move' && isMultiStrikeResult(a)){   // multistrike: cada hit anima o HP e loga em separado
-      a.hits.forEach((h, i) => { const _hn = !!(h.notes && h.notes.length); if(h.snap) q.push({ view: h.snap }); q.push({ hit: i + 1, nn: _hn }); if(_hn){ if(h.snap2) q.push({ view: h.snap2 }); q.push({ hnotes: i + 1 }); } });   // Beta 101: linhas do hit (Rough Skin...) e a animação delas logo depois do hit
+      a.hits.forEach((h, i) => { if(h.pre){ q.push({ hpre: i + 1 }); q.push({ itemOff: a.berrySd }); } const _hn = !!(h.notes && h.notes.length); if(h.snap) q.push({ view: h.snap }); q.push({ hit: i + 1, nn: _hn }); if(_hn){ if(h.snap2) q.push({ view: h.snap2 }); q.push({ hnotes: i + 1 }); } });   // Beta 101: linhas do hit (Rough Skin...) e a animação delas logo depois do hit
     }
     if(a._midSnap) q.push({ view: a._midSnap });
-    if(a._slowSwap){ q.push({ text: true }); q.push({ view: a._snap || pres.view, slow: true }); }   // arrasto: primeiro a linha do log, depois o Pokémon novo
+    if(a.type === 'note' && a.berrySd){ q.push({ bline: true }); q.push({ itemOff: a.berrySd }); q.push({ view: a._snap || pres.view }); }   // Beta 135: Future Sight / Doom Desire com berry
+    else if(a._slowSwap){ q.push({ text: true }); q.push({ view: a._snap || pres.view, slow: true }); }   // arrasto: primeiro a linha do log, depois o Pokémon novo
     else if(presHasHead(a)){ q.push({ view: a._snap || pres.view }); q.push({ text: true }); }
     else q.push({ view: a._snap || pres.view, withText: true });   // Beta 133: linha sem cabeçalho (Memento, notas...) aparece JUNTO com a animação de HP
     pres.queue = q; pres.cur = a;   // cabeçalho do log aparece junto com a animação de HP
   }
   const st = pres.queue.shift();
   let delay = 0;
-  if(st.hit){
-    pres.hitsShown = st.hit; pres.hitNotes = st.nn ? st.hit - 1 : undefined;
+  if(st.bhead){ renderBattle(); delay = 450; }
+  else if(st.bline){ pres.cur = null; pres.hitsShown = 0; pres.hitNotes = undefined; pres.hitPre = undefined; pres.shown++; renderBattle(); presStatusLater(token, acts[pres.shown - 1]); delay = 450; }   // Beta 135: "X usou Y! Z comeu a ... Berry" (HP ainda sem o dano, item ainda no card)
+  else if(st.hpre){ pres.hitsShown = st.hpre - 1; pres.hitPre = st.hpre; renderBattle(); delay = 450; }
+  else if(st.itemOff){   // o item some do card um pouco depois da linha do log
+    const v0 = pres.view, sd = st.itemOff;
+    if(v0 && v0[sd]){ const v = Object.assign({}, v0); v[sd] = Object.assign({}, v0[sd], { iu: true }); if(v0[sd]._pp) Object.defineProperty(v[sd], '_pp', { value: v0[sd]._pp, enumerable: false }); pres.view = v; renderBattle(); }
+    delay = 500;
+  }
+  else if(st.hit){
+    pres.hitsShown = st.hit; pres.hitNotes = st.nn ? st.hit - 1 : undefined; pres.hitPre = undefined;
     renderBattle();
     delay = 450;   // pausa curta antes do próximo hit
   } else if(st.hnotes){
@@ -14408,7 +14425,7 @@ function renderBattle(){
     // REGRA 13: desenha o estado de antes do turno; só HP/substituto/Pokémon em campo seguem o log.
     { const _acts = pres.log.actions, _sv = pres.shown > 0 ? (_acts[pres.shown - 1]._snap || pres.log._hp0) : pres.log._hp0; _F._koPending = new Set();   // Beta 116: nocaute ainda não anunciado
       if(v) ['A','B'].forEach(sd => { const w = v[sd], w0 = _sv && _sv[sd]; if(w && w.hp <= 0 && w0 && w0.i === w.i && w0.hp > 0) _F._koPending.add(sd + ':' + w.i); }); }
-    _F.log = _real.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes })] : []) }) : t);
+    _F.log = _real.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes, _hitPre: pres.hitPre })] : []) }) : t);
     _F.awaitingReplacement = null; _F.finished = false; _F.winner = null;
     if(v){ ['A','B'].forEach(sd => { const S = _F.sides[sd]; if(!v[sd]) return; S.activePokeIdx = v[sd].i; S.hp = Object.assign({}, S.hp, { [v[sd].i]: v[sd].hp }); S.sub = v[sd].sub; if(!S.roster.includes(v[sd].i)) S.roster = S.roster.concat([v[sd].i]);
       // Velocidade (stage de Spe) e Mega acompanham o log na hora; o resto continua congelado (regra 13)
@@ -14430,7 +14447,7 @@ function renderBattle(){
     return;
   }
   const saved = { log: battle.log, aw: battle.awaitingReplacement, fin: battle.finished, win: battle.winner, over: {} };
-  battle.log = battle.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes })] : []) }) : t);
+  battle.log = battle.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes, _hitPre: pres.hitPre })] : []) }) : t);
   battle.awaitingReplacement = null; battle.finished = false;
   if(v){ ['A','B'].forEach(sd => { const S = battle.sides[sd]; saved.over[sd] = { i: S.activePokeIdx, hpOld: S.hp[v[sd].i], sub: S.sub, cur: isCursed(S, v[sd].i) }; S.activePokeIdx = v[sd].i; S.hp[v[sd].i] = v[sd].hp; S.sub = v[sd].sub; if(v[sd].cur !== undefined) setCursed(S, v[sd].i, v[sd].cur); }); }
   try { renderBattleInner(); }
@@ -16411,6 +16428,8 @@ function dLog(html, head){
 // Linha de entrada em campo (troca / envio). O dEnter logo em seguida faz essa linha já mostrar quem entrou, com o HP
 // de ANTES das armadilhas — assim a barra anima o dano de cada hazard na linha seguinte.
 function dLogEntry(html, slow){ dLog(html); battle._entryMark = battle._tl.lines.length - 1; if(slow) (battle._tl.slow || (battle._tl.slow = {}))[battle._entryMark] = true; }   // slow: arrasto — o Pokémon novo aparece um pouco depois da linha
+// Beta 135: Future Sight / Doom Desire com berry de resistência — a linha aparece, o item some um pouco depois e só então o HP anima
+function dFutBerryMark(){ const b = battle._futBerry; if(!b || !battle._tl) return; (battle._tl.berryAt || (battle._tl.berryAt = {}))[battle._tl.lines.length - 1] = { sd: b.sd, idx: b.idx }; battle._futBerry = null; }
 function dNewTL(turn){
   const tl = { turn, lines: [], heads: [], snaps: [], atts: [], actions: [], hp0: dViewSnap() };
   const op = tl.actions.push;   // cada cálculo guarda a linha do log em que aparece (_line): o painel Cálculo acompanha a animação
@@ -16485,6 +16504,13 @@ function dPresStep(token){
     p.timer = btTimeout(() => dPresStep(token), 1000); return;
   }
   if(p.shown >= tl.lines.length){ tl._shown = tl.lines.length; dpres = null; renderBattle(); presFlushDeferred(); return; }
+  // Beta 135: berry de resistência — 1) a linha do log com a berry (HP ainda sem o dano), 2) um pouco depois o item some do card, 3) o HP anima
+  if(p.phase === 'hp' && tl.berryAt && tl.berryAt[p.shown] && p._bDone !== p.shown){
+    if(p._bA !== p.shown){ p._bA = p.shown; renderBattle(); p.timer = btTimeout(() => dPresStep(token), 450); return; }
+    p._bDone = p.shown; const b = tl.berryAt[p.shown], v0 = p.view;
+    if(v0 && v0[b.sd]){ const v = JSON.parse(JSON.stringify(v0)); if(v0._pp) Object.defineProperty(v, '_pp', { value: v0._pp, enumerable: false }); v[b.sd].iu = Object.assign({}, v[b.sd].iu || {}, { [b.idx]: true }); p.view = v; renderBattle(); }
+    p.timer = btTimeout(() => dPresStep(token), 500); return;
+  }
   if(p.phase === 'hp'){
     const nv = tl.snaps[p.shown] || p.view;
     const changed = JSON.stringify(nv) !== JSON.stringify(p.view);
@@ -16525,7 +16551,7 @@ function dRenderPres(){
     _F.log = _real.log.map(t => {
       if(t !== dpres.log) return t;
       const ls = t.lines.slice(0, dpres.shown);
-      if(dpres.phase === 'text' && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
+      if((dpres.phase === 'text' || dpres._bA === dpres.shown) && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
       return Object.assign({}, t, { lines: ls, actions: (t.actions || []).filter(a => a._line == null || a._line < dpres.shown) });   // Cálculo: só o que já apareceu
     });
     _F.need = null; _F.await = null; _F.finished = false; _F.winner = null;
@@ -16563,7 +16589,7 @@ function dRenderPres(){
     if(t !== dpres.log) return t;
     const ls = t.lines.slice(0, dpres.shown);
     // fase 'text' = a barra de HP está animando: mostra só o cabeçalho da linha pendente
-    if(dpres.phase === 'text' && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
+    if((dpres.phase === 'text' || dpres._bA === dpres.shown) && t.heads && (t.heads[dpres.shown] || t.lines[dpres.shown])) ls.push(t.heads[dpres.shown] || t.lines[dpres.shown]);   // Beta 133: sem cabeçalho = a linha inteira junto com a animação de HP
     return Object.assign({}, t, { lines: ls, actions: (t.actions || []).filter(a => a._line == null || a._line < dpres.shown) });   // Cálculo: só o que já apareceu
   });
   battle.need = null; battle.await = null; battle.finished = false;
@@ -17272,7 +17298,7 @@ function _dHit(a, tSd, tIdx, o){
   const hpBefore = T.hp[tIdx], atkStatus = getStatusOf(sd, idx);
   let subAbs = 0, hpDone = 0, totalDmg = 0, lastRes = null, sash = false, endured = false, crit = false, lastRoll = 1, hitsDone = 0, missAt = 0, debrisLayers = 0;
   const debris = dAb === 'toxic debris' && !attackerIgnoresAbility(att) && !!(m.detail && m.detail.isPhysical) && tSd !== sd;
-  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false, msCK = false; const abilN = [];
+  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false, msCK = false; const abilN = []; let berryTxt = '';   // Beta 135: berry antes do dano
   const hitRecs = []; let csPend = null, krFlinch = false;
   const _fickle = fickleRoll(mk); __fickleAllOut = _fickle;
   try {
@@ -17301,7 +17327,8 @@ function _dHit(a, tSd, tIdx, o){
     }
     totalDmg += ifb ? 0 : r.damage;
     const ms = nHits > 1 || !!tripleBP, hN = [], attPre = S.hp[idx];
-    if(!hitSub){ const rb = resistBerryEat(tSd, tIdx, r.calc, _hb); if(rb) (ms ? hN : abilN).push(rb); }   // Beta 124: berry de resistência   // Beta 101: multistrike — efeitos de cada hit logo depois dele
+    let hPre = '';
+    if(!hitSub){ const rb = resistBerryEat(tSd, tIdx, r.calc, _hb); if(rb){ if(ms) hPre = rb; else berryTxt = rb; } }   // Beta 124: berry de resistência   // Beta 101: multistrike — efeitos de cada hit logo depois dele
     // Rough Skin / Iron Barbs: cada hit de contato que acerta o Pokémon (não o substituto), mesmo com 0 de dano (imune: não ativa — Beta 101)
     if(cRA && !hitSub && r.typeEff > 0 && S.hp[idx] > 0 && normKey(att.ability || '') !== 'magic guard'){ const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.max(1, Math.floor(att.hpMax / 8))); if(ms){ hN.push(LF.contactHurt(att.name, cRA, b - S.hp[idx], S.hp[idx], att.hpMax)); if(S.hp[idx] <= 0) msCK = true; } else cHurt += b - S.hp[idx]; }
     // Rocky Helmet do alvo: cada hit de contato que acerta o Pokémon tira 1/6 do HP máx. do atacante
@@ -17314,7 +17341,7 @@ function _dHit(a, tSd, tIdx, o){
       const krc = kingsRockChance(att, sd, idx, info, mk, def);
       if(krc && (battleSecAlways || battleRandom() * 100 < krc)){ krFlinch = true; T.flinch[tIdx] = true; }
     }
-    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: attPre });
+    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: attPre, pre: hPre });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
     if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && !(tSd === sd && tIdx === idx) && !csPend){   // Beta 89: também quando o ALIADO acerta (Showdown onDamagingHit não olha o lado)
       const cs = contactStatusRoll(def, att, info, sd, idx);
@@ -17353,28 +17380,39 @@ function _dHit(a, tSd, tIdx, o){
   const _rec = { attackerName: att.name, defenderName: def.name, moveName: m.moveName, defenderMax: def.hpMax, damage: dealt, typeEff: eff,
     rollIdx: hitRecs[hitRecs.length - 1].rollIdx, isCrit: crit, defenderAfter: T.hp[tIdx], subHit: subbed, subAbsorbed: subAbs,
     subBroken: (T.subs[tIdx] || 0) <= 0, subRemain: T.subs[tIdx] || 0, fainted: T.hp[tIdx] <= 0 && !subbed, focusSashConsumed: sash, sturdyHeld, endureHeld: endured,
-    hitNote: (!sp && !o.headDone) ? (o.noteTxt || '') : '', fickle: _fickle && eff > 0 };
+    hitNote: (!sp && !o.headDone) ? (o.noteTxt || '') : '', fickle: _fickle && eff > 0, berryNote: berryTxt };
   // Autodestruição (Self-Destruct, Explosion... / Final Gambit que acertou): o nocaute do alvo vem depois do nocaute do usuário
   if(_rec.fainted && S.hp[idx] > 0 && (SELF_KO_MOVES.has(mk) || (mk === 'final gambit' && eff > 0))){ _rec._faintLater = true; (o.lateFaints || (o.lateFaints = [])).push(def.name); }
-  if(nHits > 1 || tripleBP){ _rec.hits = hitRecs.map(h => ({ damage: h.damage, isCrit: h.isCrit, rollIdx: h.rollIdx, notes: h.notes })); _rec.multiStrike = true; _rec.missAt = missAt; }
+  if(nHits > 1 || tripleBP){ _rec.hits = hitRecs.map(h => ({ damage: h.damage, isCrit: h.isCrit, rollIdx: h.rollIdx, notes: h.notes, pre: h.pre })); _rec.multiStrike = true; _rec.missAt = missAt; }
   const _ls0 = battle._tl ? battle._tl.snaps.length : 0;   // Beta 89: linhas do dano (o HP do atacante só cai nas linhas de Rough Skin / Rocky Helmet)
   { const _fo = { nohead: sp || !!o.headDone };
     if(_rec.multiStrike && hitRecs.length > 1){
       // Beta 77: multistrike — uma linha do log por hit, cada uma com a sua animação de HP (como no Singles); o "Total" vem por último
-      const part = (k, nn) => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k, _hitNotes: nn }), _fo), full = fmtDamageHtml(_rec, _fo);
+      const part = (k, nn, pr) => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k, _hitNotes: nn, _hitPre: pr }), _fo), full = fmtDamageHtml(_rec, _fo);
       const fix = (hr, aHp) => { const sn = battle._tl.snaps[battle._tl.snaps.length - 1];
         if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = hr.hpAfter; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
         if(sn && sn[sd] && sn[sd].hp && aHp !== undefined) sn[sd].hp[idx] = aHp; };
       let prev = part(0, 0);
       for(let k = 1; k <= hitRecs.length; k++){
-        const hr = hitRecs[k - 1], cur = part(k, k - 1);
-        dLog(k === 1 ? cur : cur.slice(prev.length), k === 1 ? prev : null);
+        const hr = hitRecs[k - 1];
+        if(hr.pre){   // Beta 135: berry de resistência numa linha própria ANTES do hit (HP ainda sem o dano dele); o item some um pouco depois da linha
+          const c0 = part(k - 1, k - 1, k); dLog(k === 1 ? c0 : c0.slice(prev.length));
+          const L = battle._tl.lines.length - 1, sn = battle._tl.snaps[L];
+          if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = hr.hpBefore; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
+          if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = hr.attHp;
+          for(let j = _ls0; j < L; j++){ const s0 = battle._tl.snaps[j]; if(s0 && s0[tSd] && s0[tSd].iu && tIdx in s0[tSd].iu) s0[tSd].iu[tIdx] = false; }   // hits de antes: item ainda no card
+          (battle._tl.berryAt || (battle._tl.berryAt = {}))[L] = { sd: tSd, idx: tIdx };
+          prev = c0;
+        }
+        const cur = part(k, k - 1), _first = k === 1 && !hr.pre;
+        dLog(_first ? cur : cur.slice(prev.length), _first ? prev : null);
         fix(hr, hr.attHp); prev = cur;
         if(hr.notes && hr.notes.length){   // Beta 101: Rough Skin / Rocky Helmet / Cute Charm... do hit numa linha própria, logo depois dele
           const cur2 = part(k, k); dLog(cur2.slice(prev.length)); fix(hr, hr.attPost); prev = cur2; }
       }
       dLog(full.startsWith(prev) ? full.slice(prev.length) : full);
-    } else dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
+    } else { dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
+      if(berryTxt) (battle._tl.berryAt || (battle._tl.berryAt = {}))[battle._tl.lines.length - 1] = { sd: tSd, idx: tIdx }; }   // Beta 135: berry no cabeçalho, antes do dano
   } o.headDone = true;   // MESMO formatador do Singles
   if(cHurt + hHurt > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
   if(hpDone > 0 && !subbed){ const ie = illusionEnd(tIdx); if(ie) dLog(ie); }   // Illusion: dano de golpe de dano quebra a ilusão
@@ -18100,7 +18138,7 @@ function dEndTurn(){
     { const q = dP(idx), Q = dS(sd); if(Q.hp[idx] > 0){   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
       const ib = iceBodyHeal(sd, idx); if(ib) dLog(LF.heal({ name: q.name, heal: ib, label: 'Ice Body', hpAfter: Q.hp[idx], hpMax: q.hpMax }));
       const rd = rainDishHeal(sd, idx); if(rd) dLog(LF.heal({ name: q.name, heal: rd, label: 'Rain Dish', hpAfter: Q.hp[idx], hpMax: q.hpMax })); } }
-    { const ft = futureTick(sd, dS(sd).active.indexOf(idx)); if(ft) dLog(ft); if(!(dS(sd).hp[idx] > 0)) return; }   // Beta 132: Future Sight (residual 3)
+    { const ft = futureTick(sd, dS(sd).active.indexOf(idx)); if(ft){ dLog(ft); dFutBerryMark(); } if(!(dS(sd).hp[idx] > 0)) return; }   // Beta 132: Future Sight (residual 3)
     { const w = wishTick(sd, dS(sd).active.indexOf(idx)); if(w) dLog(LF.heal({ name: w.name, heal: w.heal, label: 'Wish de ' + w.src, hpAfter: w.hpAfter, hpMax: w.hpMax })); }   // Beta 111: Wish (residual 4)
     { const ho = hydrationCure(sd, idx); if(ho) dLog(LF.hydration(dP(idx).name, ho)); else { const sk = shedSkinCure(sd, idx); if(sk) dLog(LF.shedSkin(dP(idx).name, sk)); } }   // Hydration / Shed Skin (Beta 125): antes do dano de status
     const S = dS(sd), p = dP(idx), st = getStatusOf(sd, idx); if(S.hp[idx] <= 0) return;
@@ -18136,7 +18174,7 @@ function dEndTurn(){
       else if(w === 'sun' || w === 'harshsun'){ const b = S.hp[idx], d = Math.min(b, Math.max(1, Math.floor(max / 8))); S.hp[idx] = b - d; dLog(`${dNm(sd, idx)} Dry Skin: −${d} HP.${S.hp[idx] <= 0 ? ' Nocauteado!' : ''}`); }
     }
   }));
-  ['A','B'].forEach(sd => [0, 1].forEach(sl => { const ft = futureTick(sd, sl); if(ft) dLog(ft); }));   // Beta 132: Future Sight em posição vazia: falha sem mensagem
+  ['A','B'].forEach(sd => [0, 1].forEach(sl => { const ft = futureTick(sd, sl); if(ft){ dLog(ft); dFutBerryMark(); } }));   // Beta 132: Future Sight em posição vazia: falha sem mensagem
   battle._eotEndure = null;
   yawnTickLines().forEach(y => dLog(y.text));
   roostEnd();   // Beta 104: Roost acaba (o Flying volta)
@@ -18961,6 +18999,35 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 135
+Mudanças em relação à Beta 134
+########################################################################
+
+========================================================================
+1. BERRY DE RESISTÊNCIA ANTES DO DANO (Singles e Doubles)
+========================================================================
+  - Golpes normais (Occa, Chople, Babiri... Berry): a mensagem
+    "X comeu a ... Berry: o dano foi enfraquecido" agora sai ANTES
+    do dano, como no Showdown. Antes ela saía no fim da linha, depois
+    do dano e até depois do "foi nocauteado".
+      Antes: "Machamp usou Close Combat! 100% (2×). 0/330 HP.
+              Blissey foi nocauteado! Blissey comeu a Chople Berry..."
+      Agora: "Machamp usou Close Combat! Blissey comeu a Chople Berry:
+              o dano foi enfraquecido (×0,5)! 100% (2×). 0/330 HP.
+              Blissey foi nocauteado!"
+  - Golpes de vários hits (Double Kick...): a berry tem linha própria
+    ANTES do "Hit 1" (o hit que ela enfraqueceu). Na Beta 134 a linha
+    saía depois do Hit 1.
+  - Animação: 1) aparece a linha com a berry (HP ainda sem o dano e
+    o item ainda no card); 2) cerca de 0,45 s depois o item some do
+    card; 3) só então a barra de HP anima o dano.
+  - Future Sight / Doom Desire (a berry já vinha antes do dano desde
+    a Beta 133): o item agora também some um pouco depois da linha,
+    e a barra de HP anima depois disso.
+  - Testado em Singles e Doubles com Close Combat, Double Kick e Doom
+    Desire. A duração das animações de HP não mudou.
 
 ########################################################################
 CALCULADORA PD — BETA 134

@@ -2,6 +2,35 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 135
+Mudanças em relação à Beta 134
+########################################################################
+
+========================================================================
+1. BERRY DE RESISTÊNCIA ANTES DO DANO (Singles e Doubles)
+========================================================================
+  - Golpes normais (Occa, Chople, Babiri... Berry): a mensagem
+    "X comeu a ... Berry: o dano foi enfraquecido" agora sai ANTES
+    do dano, como no Showdown. Antes ela saía no fim da linha, depois
+    do dano e até depois do "foi nocauteado".
+      Antes: "Machamp usou Close Combat! 100% (2×). 0/330 HP.
+              Blissey foi nocauteado! Blissey comeu a Chople Berry..."
+      Agora: "Machamp usou Close Combat! Blissey comeu a Chople Berry:
+              o dano foi enfraquecido (×0,5)! 100% (2×). 0/330 HP.
+              Blissey foi nocauteado!"
+  - Golpes de vários hits (Double Kick...): a berry tem linha própria
+    ANTES do "Hit 1" (o hit que ela enfraqueceu). Na Beta 134 a linha
+    saía depois do Hit 1.
+  - Animação: 1) aparece a linha com a berry (HP ainda sem o dano e
+    o item ainda no card); 2) cerca de 0,45 s depois o item some do
+    card; 3) só então a barra de HP anima o dano.
+  - Future Sight / Doom Desire (a berry já vinha antes do dano desde
+    a Beta 133): o item agora também some um pouco depois da linha,
+    e a barra de HP anima depois disso.
+  - Testado em Singles e Doubles com Close Combat, Double Kick e Doom
+    Desire. A duração das animações de HP não mudou.
+
+########################################################################
 CALCULADORA PD — BETA 134
 Mudanças em relação à Beta 133
 ########################################################################
