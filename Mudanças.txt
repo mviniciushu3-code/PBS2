@@ -2,6 +2,184 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 141
+Mudanças em relação à Beta 140
+########################################################################
+
+========================================================================
+1. DOUBLES: TIERS VGC REG M-A, M-B E M-C
+========================================================================
+  - O menu Tier do Doubles agora tem: Livre, VGC Reg M-A, VGC Reg M-B,
+    VGC Reg M-C e VGC Reg M-D. No Singles continua só Livre.
+  - Por enquanto as quatro VGC têm as mesmas regras da M-D (leva 6,
+    escolhe 4, 2 leads; só espécies do Champions no aleatório). Regras
+    próprias de cada uma ficam para depois.
+  - Testado (390 e 1280): as opções aparecem só no Doubles; M-A, M-B,
+    M-C e M-D pedem 4 Pokémon e 2 leads; Livre pede 2 e 2.
+
+========================================================================
+2. TAILWIND E TRICK ROOM — CONFERIDOS NO CÓDIGO DO SHOWDOWN
+========================================================================
+  - Li data/moves.ts, data/conditions.ts e sim/battle.ts do Showdown:
+      Tailwind: dura 4 turnos contando o turno em que foi usado,
+        Speed ×2 do lado, falha se já estiver ativo (não renova).
+        Acaba no fim do turno (ordem 26).
+      Trick Room: prioridade −7, dura 5 turnos contando o turno em que
+        foi usado, usar de novo DESFAZ o Trick Room. Dentro da mesma
+        prioridade, o mais lento age primeiro (o Showdown usa
+        10000 − Speed). Prioridade continua valendo (Quick Attack vem
+        antes). Acaba no fim do turno (ordem 27).
+      Quick Claw (+0,1 de prioridade quando ativa) e Lagging Tail /
+        Full Incense / Stall (−0,1) ficam fora do Trick Room: agem
+        primeiro / por último em qualquer caso.
+      Gen 8+: a ordem é recalculada antes de cada golpe (Tailwind no
+        meio do turno já muda a ordem de quem ainda não agiu).
+  - Testes (Singles e Doubles), todos iguais ao Showdown:
+      Trick Room usado no turno 1 age por último, vale nos turnos 2 a
+        5 e acaba no fim do turno 5. Usar de novo acaba com ele.
+      Quick Attack age antes mesmo com Trick Room.
+      Com Lagging Tail o Pokémon age por último mesmo com Trick Room.
+      Tailwind: turnos 1 a 4; usar de novo com ele ativo: "já está
+        ativo".
+      Tailwind no meio do turno (Doubles): Machamp (75 → 150 de Speed)
+        passou a agir antes do Gyarados (101) no mesmo turno.
+  - ÚNICO problema encontrado e corrigido: quando Tailwind e Trick Room
+    acabavam no mesmo fim de turno, a mensagem do Trick Room vinha
+    antes. Agora vem primeiro a do Tailwind (ordem 26 antes da 27,
+    igual ao Showdown).
+  - Não mudei: empate de Speed. O simulador sorteia o desempate de cada
+    ação uma vez por turno; o Showdown sorteia de novo a cada ordenação.
+
+========================================================================
+3. "BP FINAL": SÓ A CONTA
+========================================================================
+  - Antes: "BP Final: 82 [Eruption: HP do usuário 81/147]".
+    Agora: "BP Final: 81/147 = 0,55x150 = 82" (o 82 em negrito).
+  - Vale para Eruption / Water Spout (×150), Hard Press (×100) e
+    Flail / Reversal (abaixo), no popup do golpe e no log de cálculo.
+    Os outros golpes continuam como antes.
+  - Testado: "81/153 = 0,53x150 = 79" (Eruption),
+    "330/330 = 1,00x100 = 100" (Hard Press).
+
+========================================================================
+4. FLAIL E REVERSAL
+========================================================================
+  - Tabela do Showdown: r = 48 × HP atual ÷ HP máximo (arredondado
+    para baixo, no mínimo 1):
+      r < 2 → 200 · r < 5 → 150 · r < 10 → 100 · r < 17 → 80 ·
+      r < 33 → 40 · senão → 20.
+    Podem ser críticos e têm o fator aleatório (como qualquer golpe).
+  - Batalha: um botão só para cada um; o BP sai do HP atual do usuário
+    (mesmo valor na batalha, no Dano estimado e no PD). No popup e no
+    log: "BP Final: 48×30/153 = 9 → 100".
+  - Calculadora: igual ao Eruption — barra "HP do usuário" e as
+    variantes de 100% e 10%.
+  - Testado (Typhlosion, 153 de HP): 153 → 20 · 105 → 40 · 53 → 80 ·
+    30 → 100 · 15 → 150 · 6 → 200 · 1 → 200 (Flail e Reversal).
+    Calculadora (390): 100% → 20 BP, 10% → 150 BP, barra em 3% →
+    Flail (200 BP).
+
+========================================================================
+5. MODO ALEATÓRIO: "SHOWDOWN TEAMS"
+========================================================================
+  - Nova opção na caixa do Modo aleatório: "Showdown Teams" (vem
+    desligada). Desligada, o modo aleatório é o mesmo de antes.
+  - Ligada, as equipes saem do gerador do Showdown:
+      Singles: "[Gen 9 Champions] Random Battle", 3 Pokémon.
+      Doubles: "[Gen 9 Champions] Random Doubles Battle", 4 Pokémon.
+    As opções de golpes, itens, habilidades e Mega ficam cinza (não
+    valem com ela ligada). "Lead aleatória" continua valendo.
+  - É o porte do código do Showdown (data/random-battles/champions/
+    teams.ts e o que ele herda de gen9/teams.ts), na mesma ordem:
+      equipe: peso 1x/2x/3x por número de formas, Mega preferida e no
+        máximo uma Mega, Species Clause, limites de tipo (2), fraqueza
+        (3), fraqueza dupla (1), Freeze-Dry (4), Dry Skin / Fluffy
+        contam como fraqueza a Fogo — todos escalados para 3 / 4
+        Pokémon como no Showdown (limite = arredondar(n × tamanho / 6),
+        mínimo 1) —, as listas de Pokémon incompatíveis do Singles e
+        do Doubles, o que a equipe já tem (Stealth Rock, Spikes,
+        clima...), e quem não pode ser lead (Kingambit no Singles;
+        Basculegion e Houndstone no Doubles).
+      set: os golpes obrigatórios, a limpeza da movepool, a habilidade,
+        o item (prioritário, Singles e Doubles), o nível do set, 11 SP
+        em cada stat, IV 31, natureza neutra, Atk 0 sem golpe físico
+        (Foul Play e Body Press não contam), Speed 0 com Trick Room /
+        Gyro Ball / Metal Burst, o ajuste do HP do Showdown
+        (Substitute, Sitrus Berry, fraqueza a Stealth Rock...).
+      Mega: vem na forma base segurando a pedra e Mega Evolui na
+        batalha (como no Showdown).
+  - Os dados do Showdown (sets.json, doubles-sets.json e as espécies,
+    golpes, Mega Stones e tabela de tipos usados por eles) estão
+    dentro do arquivo: funciona sem internet.
+  - Um RNG só para o gerador (random, sample, shuffle...), pronto para
+    receber uma seed no futuro.
+  - Modo Infinito com Showdown Teams: cada Pokémon novo vem de uma
+    equipe nova do Showdown, sem repetir espécie viva e sem 2ª Mega.
+
+  NÍVEL DO SET
+  - Os sets do Showdown têm nível próprio (ex.: 46 a 58). Com Showdown
+    Teams, o Pokémon usa esse nível nos stats e no dano, com a fórmula
+    do Showdown (Champions):
+      stat = (2 × Base + 31 + max(2 × SP − 1, 0)) × Nível ÷ 100 + 5
+      HP   = (2 × Base + 31 + max(2 × SP − 1, 0)) × Nível ÷ 100 + Nível + 10
+    No nível 50 dá exatamente o que o simulador já usava (Base + 20 +
+    SP / Base + 75 + SP). Fora do Showdown Teams tudo continua no 50.
+  - Testado: Bastiodon nível 58 → HP 167, Def 230, Speed 69 (iguais à
+    fórmula).
+
+  O QUE O SIMULADOR AINDA NÃO TEM (lista feita por script, antes de
+  implementar, e conferida à mão no código)
+  - Golpes dos sets SEM a mecânica principal — saem da movepool:
+      Instruct (não existe) · Belly Drum (o HP pela metade + Atk no
+      máximo não existe) · Dragon Energy (o BP não cai com o HP) ·
+      Beak Blast (só tem a prioridade −3; não queima no contato
+      durante o aquecimento) · Raging Bull (não muda de tipo no
+      Tauros-Paldea).
+  - Golpes que ficam, mas com um detalhe faltando:
+      Dragon Darts (no Doubles não escolhe o 2º alvo) · Sparkling Aria
+      (não cura a queimadura do alvo) · Matcha Gotcha (não descongela
+      o alvo). Spirit Shackle e Tri Attack dependem da planilha (efeito
+      secundário "traps" / "Burn; Paralyze; Freeze").
+  - Habilidades dos sets sem efeito na batalha (ficam no set, só não
+    fazem nada): Aftermath, Analytic, Battle Bond, Berserk, Cud Chew,
+    Disguise, Download, Emergency Exit, Filter (só o botão da
+    Calculadora), Flower Veil, Frisk, Healer, Heatproof, Innards Out,
+    Justified, Libero, Mimicry, Natural Cure, Piercing Drill,
+    Pressure, Protean, Punk Rock, Slow Start, Solid Rock, Stakeout,
+    Surge Surfer, Synchronize, Thick Fat, Toxic Boost, Transistor,
+    Unseen Fist, Water Compaction, Zero to Hero.
+  - Itens: todos os que o gerador dá já existem no simulador.
+  - Espécies: Farfetch’d / Sirfetch’d (o Showdown usa ’; o simulador
+    procura com '), Greninja-Bond, Squawkabilly-Blue / -White /
+    -Yellow e Tatsugiri-Curly-Mega não estão nas listas internas do
+    simulador. Se também não estiverem na planilha, saem do sorteio.
+  - Regra no gerador: golpe que não está na planilha (ou é "Past") sai
+    da movepool; set sem nenhum golpe sai; espécie sem set válido ou
+    fora do Dex sai do sorteio. Nada é inventado: se sobrarem menos de
+    4 golpes, o Pokémon vem com a movepool inteira (como no Showdown).
+
+  TESTES (a planilha real não estava aqui: usei um Dex de teste montado
+  com os próprios dados do Showdown)
+  - 200 equipes de Singles e 200 de Doubles: 0 falhas, 0 violações.
+    Conferido em cada equipe: tamanho (3 / 4), no máximo 1 Mega,
+    Species Clause, limites de tipo / fraqueza / fraqueza dupla /
+    Freeze-Dry / Fogo (Dry Skin, Fluffy), incompatibilidades, golpes
+    dentro do set e sem repetir, 4 golpes (ou a movepool inteira se
+    tem 4 ou menos: Ditto, Regidrago sem Dragon Energy, Oranguru sem
+    Instruct, Azumarill sem Belly Drum...), habilidade do set, item
+    conhecido pelo simulador, Mega com a própria pedra, nível do JSON,
+    Atk 0 / Speed 0 do Showdown. Tempo: ~0,7 s para 200 equipes.
+  - Batalha iniciada pelo botão (Singles e Doubles, 1280 e 390) e 5
+    batalhas de cada formato com 6 turnos: sem erros.
+  - O Showdown NÃO foi executado aqui (não instalei nem rodei o
+    código dele): o porte foi conferido regra por regra com o código
+    lido e com os testes acima, não comparando saída com saída.
+  - Regressão (54 testes das Betas 126 a 140, versão antiga × nova,
+    com a mesma seed): 47 iguais; as 7 diferenças são só tempo de
+    animação (mudam até entre duas execuções da mesma versão) e o novo
+    campo "showdownTeams": false nas opções do aleatório.
+
+########################################################################
 CALCULADORA PD — BETA 140
 Mudanças em relação à Beta 139
 ########################################################################
