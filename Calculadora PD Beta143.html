@@ -1237,7 +1237,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 142; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 143; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -8414,7 +8414,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   //  Foul Play não muda (o stat usado é o do próprio alvo). Stored Power / Gyro / Electro Ball / Power Trip não passam por aqui.
   const _aLu = (battle && battle.sides) ? locOfPrepared(attacker) : null, _dLu = (battle && battle.sides) ? defLocOf(defender) : null;
   const _atkUnaware = (_aLu ? abOf(_aLu.side, _aLu.idx) : normKey(attacker.ability || '')) === 'unaware';
-  const _defUnaware = (_dLu ? abOf(_dLu.side, _dLu.idx) : normKey(defender.ability || '')) === 'unaware' && !attackerIgnoresAbility(attacker) && attacker !== defender;
+  const _defUnaware = !__pdNoUnaware && (_dLu ? abOf(_dLu.side, _dLu.idx) : normKey(defender.ability || '')) === 'unaware' && !attackerIgnoresAbility(attacker) && attacker !== defender;   // Beta 143: o PD não leva em conta o Unaware do alvo
   if(atkStages && !_isFoulPlay && !_defUnaware){
     const atkStageKey = _atkSK;
     const stage = atkStages[atkStageKey] || 0;
@@ -12575,6 +12575,9 @@ function speedShown(sd, idx){
   try { return getEffectiveSpeed(sd, idx); }
   finally { battle.sharedPrepared[idx] = sv; if(hadOv) battle.megaOv[idx] = hadOv; else delete battle.megaOv[idx]; }
 }
+// Beta 143: PD x Dano estimado — o PD NÃO leva em conta o Unaware do alvo (os stages de Atk/SpA do atacante — Body Press: Def — contam);
+//  o Dano estimado leva (é o dano de verdade). Só nessa conta do PD a flag fica ligada.
+let __pdNoUnaware = false;
 function battleLivePD(side, m0, overrideBP){
   const st = battle.sides[side];
   let act = getSidePrepared(side), m = m0;
@@ -12591,8 +12594,9 @@ function battleLivePD(side, m0, overrideBP){
   if(_def && act){
     const _mi = act === _mp ? st.activePokeIdx : null, _had = _mi != null && battle.megaOv ? battle.megaOv[_mi] : undefined;
     if(_mi != null){ if(!battle.megaOv) battle.megaOv = {}; if(megaPendTo(side, _mi)) battle.megaOv[_mi] = act.realName || act.name; else delete battle.megaOv[_mi]; }   // prévia da Mega: conta como já Mega (Fire Boost continua etc.); Beta 108: Reverter Mega = forma base
+    __pdNoUnaware = true;
     try { live = computeBattleDamage(act, _def, m, 1, previewSureCrit(act, _def, m), st.stages, battle.sides[_os].stages, ob, getStatusOf(side, st.activePokeIdx), true).calc; } catch(e){ live = null; }
-    finally { if(_mi != null){ if(_had) battle.megaOv[_mi] = _had; else delete battle.megaOv[_mi]; } }
+    finally { __pdNoUnaware = false; if(_mi != null){ if(_had) battle.megaOv[_mi] = _had; else delete battle.megaOv[_mi]; } }
   }
   const bp = (live && live.bpVal) ? live.bpVal : auraAdjBP(ob !== undefined ? ob : m.bpFinal, d, ob !== undefined);
   const bpLabels = (live && live.bpLabels) ? live.bpLabels : (d.bpModifierLabels || []);
@@ -20331,6 +20335,27 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 143
+Mudanças em relação à Beta 142
+########################################################################
+
+========================================================================
+1. UNAWARE: PD E DANO ESTIMADO AGORA SÃO DIFERENTES
+========================================================================
+  - Quando o alvo tem Unaware, o Dano estimado ignora os stages de
+    Atk / SpA do atacante (Body Press: os de Def), como no jogo. O PD
+    NÃO leva em conta o Unaware: os stages do atacante continuam
+    contando. Vale para Singles e Doubles (mesma conta).
+  - Exceção à regra de PD e Dano estimado ligados: só o Unaware do
+    alvo fica de fora do PD; todo o resto continua igual nos dois.
+  - Testado: Machamp com Atk +2 e Big Punch:
+      contra Quagsire (Unaware): PD 86 · 72 e Dano estimado 18%–21%
+        (o mesmo de Atk +0);
+      contra Slowbro (sem Unaware): PD 86 · 72 e Dano estimado
+        35%–41%.
+      Com Atk +0 os dois dão PD 44 · 37 e 18%–21%.
 
 ########################################################################
 CALCULADORA PD — BETA 142

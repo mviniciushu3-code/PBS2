@@ -2,6 +2,27 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 143
+Mudanças em relação à Beta 142
+########################################################################
+
+========================================================================
+1. UNAWARE: PD E DANO ESTIMADO AGORA SÃO DIFERENTES
+========================================================================
+  - Quando o alvo tem Unaware, o Dano estimado ignora os stages de
+    Atk / SpA do atacante (Body Press: os de Def), como no jogo. O PD
+    NÃO leva em conta o Unaware: os stages do atacante continuam
+    contando. Vale para Singles e Doubles (mesma conta).
+  - Exceção à regra de PD e Dano estimado ligados: só o Unaware do
+    alvo fica de fora do PD; todo o resto continua igual nos dois.
+  - Testado: Machamp com Atk +2 e Big Punch:
+      contra Quagsire (Unaware): PD 86 · 72 e Dano estimado 18%–21%
+        (o mesmo de Atk +0);
+      contra Slowbro (sem Unaware): PD 86 · 72 e Dano estimado
+        35%–41%.
+      Com Atk +0 os dois dão PD 44 · 37 e 18%–21%.
+
+########################################################################
 CALCULADORA PD — BETA 142
 Mudanças em relação à Beta 141
 ########################################################################
