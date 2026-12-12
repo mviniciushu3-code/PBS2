@@ -2,6 +2,112 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 144
+Mudanças em relação à Beta 143
+########################################################################
+
+========================================================================
+1. SHOWDOWN TEAMS AGORA É O PADRÃO
+========================================================================
+  - A opção "Showdown Teams" (times do Champions Random Battle /
+    Doubles do Showdown) vem marcada por padrão no modo aleatório.
+    Dá para desmarcar como antes.
+
+========================================================================
+2. COMMANDER (TATSUGIRI + DONDOZO) — SÓ NO DOUBLES
+========================================================================
+  - Tatsugiri com Commander e Dondozo aliado em campo (na entrada de
+    qualquer um dos dois, inclusive como lead): o Tatsugiri entra na
+    boca do Dondozo e o Dondozo ganha +2 em Atk, Def, SpA, SpD e Spe
+    (Contrary / Simple valem). Se o Dondozo já estiver com um
+    Tatsugiri na boca, não ativa de novo.
+  - Enquanto estiver na boca, o Tatsugiri não age (não pede escolha;
+    se ativar no meio do turno, a ação dele no turno é cancelada).
+  - Regras do Pokémon Champions (Showdown data/mods/champions): o
+    Tatsugiri não está mais em campo:
+      golpes do oponente mirados nele vão para o Dondozo;
+      golpe de aliado mirado nele falha (sem alvo);
+      golpes de alcance (Rock Slide, Earthquake...) não atingem o
+      Tatsugiri; no lado do Dondozo viram golpe de alvo único (sem a
+      redução de ×0,75);
+      efeitos de fim de turno não pegam o Tatsugiri.
+  - Os dois não podem trocar (nem com Shed Shell) e não são
+    arrastados: Roar / Whirlwind / Dragon Tail / Circle Throw falham,
+    Red Card é gasto sem efeito, Eject Button não ativa, U-turn e
+    Emergency Exit não trocam.
+  - Se o Dondozo for nocauteado, o Tatsugiri sai da boca e volta a
+    agir normalmente.
+  - Ícone novo (peixe com outro na boca) no card do Dondozo e do
+    Tatsugiri: "Commander", com a explicação ao segurar.
+  - No Singles não tem efeito.
+
+========================================================================
+3. ORDER UP
+========================================================================
+  - Com o Tatsugiri na boca (e em campo), depois do golpe o Dondozo
+    ganha +1 conforme a forma do Tatsugiri: Curly Atk, Droopy Def,
+    Stretchy Spe. Sem Commander, só o dano.
+  - Sheer Force aumenta o dano do Order Up (×1,3) mesmo sem
+    Commander; com Sheer Force o +1 não acontece (Showdown).
+
+========================================================================
+4. ANALYTIC
+========================================================================
+  - Se o Pokémon for o último a agir no turno, o BP é ×1,3 (Showdown:
+    5325/4096). Vale para golpes de dano; troca não conta como "agir"
+    para isso.
+  - Na prévia (PD / Dano estimado), vale se ele for mais lento que
+    todos os outros em campo (Trick Room inverte; empate não).
+
+========================================================================
+5. STAKEOUT
+========================================================================
+  - Atk / SpA ×2 contra um alvo que entrou em campo NESTE turno:
+    troca manual, Volt Switch / U-turn, Emergency Exit, Eject Button.
+    Leads e quem entrou no fim do turno anterior (depois de um
+    nocaute) não contam.
+  - Na prévia, ao clicar num Pokémon do banco o dano já mostra o ×2.
+
+========================================================================
+6. EMERGENCY EXIT
+========================================================================
+  - Quando o HP cai de mais da metade para metade ou menos por um
+    golpe, o Pokémon sai de campo logo depois do golpe (Singles e
+    Doubles; a CPU escolhe sozinha quem entra).
+  - Vale como alvo do golpe e também para o próprio atacante (dano de
+    Rocky Helmet / Rough Skin, Life Orb, recuo).
+  - Sitrus Berry que leva o HP acima da metade impede; se mesmo com a
+    berry o HP continuar na metade ou menos, ativa.
+  - Pokémon Champions (Showdown): Sheer Force do atacante NÃO impede o
+    Emergency Exit, e o usuário do U-turn / Volt Switch troca mesmo
+    assim.
+  - Não ativa por dano de fim de turno (clima, veneno...) nem por
+    armadilhas de entrada.
+
+========================================================================
+7. TEXTOS
+========================================================================
+  - "Outrage — executa o ataque automaticamente neste turno" virou
+    só o nome do golpe ("Outrage").
+  - "Continuar golpe (Turno N)" virou só "Continuar golpe".
+
+========================================================================
+8. TESTES
+========================================================================
+  - Commander (Doubles, Tatsugiri-Droopy + Dondozo): ativou na
+    entrada (Atk/Def/SpA/SpD/Spe +2); Big Punch no Tatsugiri foi para
+    o Dondozo; Rock Slide atingiu só o Dondozo, sem ×0,75; Earthquake
+    do Dondozo atingiu os 2 oponentes e não o Tatsugiri; Roar falhou
+    ("Dondozo não sai (Commander)"); Order Up deu Def +1; Dondozo
+    nocauteado => "Tatsugiri-Droopy saiu da boca do Dondozo". CPU com
+    o par: 3 turnos sem erro.
+  - Analytic: mais lento => ×1,3; mais rápido => nada.
+  - Stakeout: lead => nada; alvo que trocou no turno => ×2; turno
+    seguinte => nada.
+  - Emergency Exit: Singles (jogador e CPU), Doubles, Rocky Helmet no
+    atacante, Sitrus que passa da metade impede.
+
+########################################################################
 CALCULADORA PD — BETA 143
 Mudanças em relação à Beta 142
 ########################################################################

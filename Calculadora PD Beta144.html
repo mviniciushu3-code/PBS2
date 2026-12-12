@@ -1237,7 +1237,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 143; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 144; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1663,6 +1663,7 @@ const MONO_ICONS = {
   stockpile: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',   // Beta 133: Stockpile (pilha de discos)
   futureSight: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/><path d="M12 8v4l2.6 1.6"/>',   // Beta 134: Future Sight (relógio com seta para frente; a bola de cristal é do Psychic Terrain)
   magicRoom: '<path d="M5 21V3h14v18M2.5 21h19"/><path d="M9.2 11.5h5.6l1 6H8.2z"/><path d="M10.6 11.5 12 9l1.4 2.5"/>',   // Beta 138: Magic Room (sala + bolsa de item); antes o brilho era igual ao do Fairy Aura
+  commander: '<path d="M2.5 8.5C6 4 13.5 4 17.5 9l4-3.5v13l-4-3.5c-4 5-11.5 5-15-.5"/><path d="M2.5 8.5L9 12l-6.5 3.5"/><path d="M4.2 12l2.2-1.4v2.8z" fill="currentColor"/><circle cx="13" cy="9.2" r="1" fill="currentColor"/>',   // Beta 144: Commander (Tatsugiri na boca do Dondozo)
   lockOn: '<path d="M8.5 4.8A8 8 0 0 0 8.5 19.2M15.5 4.8a8 8 0 0 1 0 14.4"/><path d="M12 2v5M12 17v5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',   // Beta 138: Lock-On / Mind Reader (mira)
   powerTrick: '<path d="M8 20V4M4.5 7.5 8 4l3.5 3.5M16 4v16M12.5 16.5 16 20l3.5-3.5"/>',   // Beta 138: Power Trick (Atk e Def trocados)
   statSplit: '<path d="M12 3v17M7.5 20.5h9M5 6.5h14"/><path d="M5 6.5 2.5 12.5a2.5 2.5 0 0 0 5 0zM19 6.5l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',   // Beta 138: stats alterados (Power/Guard Split, Speed Swap) — balança
@@ -4402,7 +4403,7 @@ function fieldMons(sd){ const S = battle.sides[sd]; return battle.format === 'do
 function subOf(sd, idx){ const S = battle.sides[sd]; return battle.format === 'doubles' ? ((S.subs || {})[idx] || 0) : (S.activePokeIdx === idx ? (S.sub || 0) : 0); }
 // Beta 139: golpes cujo efeito é secundário no Showdown (secondary: { chance: 100, onHit }) mesmo sem a marca na planilha: Sheer Force
 //  dá o ×1,3 e apaga o efeito (Burning Jealousy: o ×1,3 vale mesmo que ninguém fosse queimado).
-const SF_SECONDARY_MOVES = new Set(['eerie spell', 'burning jealousy', 'alluring voice']);   // Beta 142: Alluring Voice
+const SF_SECONDARY_MOVES = new Set(['eerie spell', 'burning jealousy', 'alluring voice', 'order up']);   // Beta 144: Order Up   // Beta 142: Alluring Voice
 function sheerForceOn(att, info){ return normKey((att && att.ability) || '') === 'sheer force' && !!(info && (info.SecondaryEffect || SF_SECONDARY_MOVES.has(normKey(info.Name || '')))); }
 function battleGroundedIdx(side, idx){ return groundedRule(battle && battle.sharedPrepared ? battle.sharedPrepared[idx] : null, side, idx); }
 // Lado em que o Pokémon (índice do time) está EM CAMPO, ou null.
@@ -4979,6 +4980,7 @@ function ingrainTraps(side, idx){
 // Bloqueio de troca voluntária: Arena Trap do oponente ou Ingrain. Devolve o texto do motivo ou null.
 function switchLockText(side, idx){
   const p = battle.sharedPrepared[idx]; if(!p) return null;
+  if(battle.format === 'doubles' && commanderLocked(side, idx)) return 'Commander: não pode trocar';   // Beta 144 (Shed Shell não solta)
   if(heldItem(side, idx) === 'shed shell' || trapImmune(side, idx) || abOf(side, idx) === 'run away') return null;   // escapam de qualquer prisão
   const t = arenaTrapHolder(side, idx); if(t) return `Preso por Arena Trap de ${t.name}`;
   { const ft = foeAbilityTrap(side, idx); if(ft) return ft; }   // Shadow Tag / Magnet Pull
@@ -5389,6 +5391,7 @@ const DRAG_HIT_MOVES = new Set(['dragon tail','circle throw']);
 function dragHitBlock(ap, tSd, tIdx){
   const tp = battle.sharedPrepared[tIdx];
   if(volPeek(tSd, tIdx).ingrain) return 'Ingrain';
+  if(commanderLocked(tSd, tIdx)) return 'Commander';   // Beta 144
   const ab = normKey(tp.ability || '');
   if((ab === 'suction cups' || ab === 'guard dog') && !attackerIgnoresAbility(ap)) return tp.ability;
   return null;
@@ -6365,6 +6368,8 @@ function condList(side, idx){
   add(!!v.types && v.typeSrc === 'Magic Powder', icoE('magicPowder'), 'Magic Powder', 'virou só Psychic; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
   { const _lo = v.lockOn, _lok = !!_lo && lockOnSure(side, idx, _lo.tSd, _lo.tIdx), _lt = _lok && battle.sharedPrepared[_lo.tIdx];   /* Beta 138 */
     add(_lok, icoE('lockOn'), 'Lock-On', _lt ? 'o próximo golpe contra ' + _lt.name + ' não erra (nem em Fly/Dig)' : '', _lok ? (_lo.until - battle.turn + 1) + 't' : ''); }
+  if(battle.format === 'doubles'){ const _ct = v.commanding != null ? v.commanding : v.commanded;   // Beta 144: Commander
+    add(_ct != null, icoE('commander'), 'Commander', v.commanding != null ? `dentro da boca de ${battle.sharedPrepared[_ct] ? battle.sharedPrepared[_ct].name : 'Dondozo'}: não age, não é alvo e não troca enquanto ele estiver em campo` : `${battle.sharedPrepared[_ct] ? battle.sharedPrepared[_ct].name : 'Tatsugiri'} está na boca: ganhou +2 em Atk/Def/SpA/SpD/Spe; não pode trocar nem ser arrastado`); }
   add(!!v.powerTrick, icoE('powerTrick'), 'Power Trick', 'Ataque e Defesa trocados (os stages não); usar de novo troca de volta; Baton Pass passa');   /* Beta 138 */
   { const _so = storedAltText(side, idx); add(!!_so, icoE('statSplit'), 'Stats alterados', _so || '');   /* Beta 138 */ }
   add(!!v.imprison, icoE('imprison'), 'Imprison', 'os oponentes não podem usar golpes que ele também conhece; acaba quando ele sai de campo');   /* Beta 118 */
@@ -8360,6 +8365,29 @@ function __hasMajorStatus(st){ return !!st && st !== 'Healthy' && st !== 'Fainte
 // ===== Beta 137 — Round ×2 como BP mod (o BP original continua):
 //  · no turno: o Round que age logo depois de outro Round (battle._roundBoost = { idx, turn }, Singles e Doubles);
 //  · prévia no Doubles (PD e dano estimado do botão): o aliado JÁ selecionou Round neste turno. =====
+// ===== Beta 144: Analytic (Showdown onBasePower: nenhum outro Pokémon em campo ainda vai usar golpe neste turno => BP ×5325/4096) =====
+//  No turno: olha a fila (Singles: ações depois desta; Doubles: ações que ainda não foram feitas). Só golpes contam (troca / Mega não);
+//  quem caiu antes de agir não conta (Showdown getAllActive só pega quem está de pé).
+//  Prévia (Dano estimado / PD na escolha): pela Speed — mais lento que TODOS os outros em campo (aliado também); Trick Room inverte;
+//  empate não conta.
+function analyticOn(attacker){
+  if(!battle || !battle.sides || !attacker || normKey(attacker.ability || '') !== 'analytic') return false;
+  const aL = locOfPrepared(attacker); if(!aL) return false;
+  const dbl = battle.format === 'doubles', isMv = z => !!z && (z.type === 'move' || z.type === 'status-move');
+  if(battle._hurtTurn === battle.turn){
+    if(dbl){ const ord = (D.ctx && D.ctx.order) || []; return !ord.some(z => !z.done && isMv(z) && !(z.side === aL.side && z.idx === aL.idx) && dAlive(z.side, z.idx) && dS(z.side).active.includes(z.idx)); }
+    const c = battle._ordCtx; if(!c || !c.ordered || c.turn !== battle.turn) return false;
+    return !c.ordered.some((x, k) => k > c.actionIdx && isMv(x) && x.side !== aL.side && battle.sides[x.side].hp[battle.sides[x.side].activePokeIdx] > 0);
+  }
+  const sp = (sd, i) => dbl ? dSpeed(sd, i) : getEffectiveSpeed(sd, i), me = sp(aL.side, aL.idx), tr = battle.trickRoom > 0;
+  const others = dbl ? ['A', 'B'].flatMap(sd => dActives(sd).filter(x => !(sd === aL.side && x.idx === aL.idx)).map(x => [sd, x.idx]))
+                     : [[aL.side === 'A' ? 'B' : 'A', battle.sides[aL.side === 'A' ? 'B' : 'A'].activePokeIdx]].filter(x => battle.sides[x[0]].hp[x[1]] > 0);
+  return others.length > 0 && others.every(([sd, i]) => { const o = sp(sd, i); return tr ? o < me : o > me; });
+}
+// Beta 144: Stakeout (Showdown onModifyAtk/SpA ×2 se o alvo !activeTurns): alvo que ENTROU neste turno (troca, U-turn, Volt Switch,
+//  Eject Button, Emergency Exit, Red Card...). Lead e quem entrou no fim do turno anterior não contam. Prévia: a troca marcada contra a CPU.
+let __stakeoutView = null;
+function stakeoutOn(attacker, dL){ return !!dL && normKey((attacker && attacker.ability) || '') === 'stakeout' && (enteredThisTurn(dL.side, dL.idx) || __stakeoutView === dL.idx); }
 function roundBoostOn(attacker, moveResult){
   if(!battle || !battle.sides || !attacker || !moveResult) return false;
   if(normKey(baseMoveNameFromKey(moveResult.moveKey || '')) !== 'round') return false;
@@ -8434,6 +8462,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     // Beta 126 (regra 22): Guts / Flare Boost pelo status DA BATALHA (antes vinham do status marcado na Calculadora)
     if(isPhysical && aAb === 'guts' && __hasMajorStatus(atkStatus)) mulA(1.5, 'Guts');
     if(!isPhysical && aAb === 'flare boost' && atkStatus === 'Burned') mulA(1.5, 'Flare Boost');
+    if(!_isFoulPlay && stakeoutOn(attacker, dL)) mulA(2, 'Stakeout');   // Beta 144
     if(!_isFoulPlay){
       if(isPhysical && aAb === 'orichalcum pulse' && sunOn()) mulA(5461/4096, 'Orichalcum Pulse');
       if(!isPhysical && aAb === 'solar power' && aL && sunOnFor(aL.side, aL.idx)) mulA(1.5, 'Solar Power');
@@ -8493,7 +8522,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   const _bpBase = _dyn ? _dyn.bp : moveResult.bpFinal;
   const _hh = !!(extra && extra.hh && extra.hh !== 1);
   if(_hh){ bpVal = Math.trunc(bpVal * extra.hh); _bpLabels.push('Helping Hand (×1.5)'); }   // Helping Hand (Doubles)
-  if(overrideBP === undefined && roundBoostOn(attacker, moveResult)){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push('Round (×2)'); }   // Beta 137: o BP original continua; ×2 é um BP mod
+  if(overrideBP === undefined && roundBoostOn(attacker, moveResult)){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push('Round (×2)'); }
+  if(analyticOn(attacker)){ bpVal = Math.max(1, Math.trunc((bpVal * 5325 + 2047) / 4096)); _bpLabels.push('Analytic (×1,3)'); }   // Beta 144   // Beta 137: o BP original continua; ×2 é um BP mod
   { const _au = (battle && d) ? auraEffect(d.moveType) : null;   // Aura ao vivo (campo atual)
     if(_au){ bpVal = auraAdjBP(bpVal, d, overrideBP !== undefined || !!_dyn || _hh); if(!_bpLabels.includes(_au.label)) _bpLabels.push(_au.label); } }
   // Fire Boost (Flash Fire): vale com a habilidade Flash Fire e CONTINUA depois da Mega Evolução (Champions), mesmo sem a habilidade
@@ -11760,6 +11790,18 @@ function revivalDo(sd, i){
   if(battle.format !== 'doubles' && window._stSnap && window._stSnap[sd]) window._stSnap[sd][i] = 'Healthy';   // o log já diz
   return LF.revived(p.name, S.hp[i], p.hpMax);
 }
+// ===== Beta 144: Emergency Exit (Showdown, mod do Champions) =====
+//  O HP caiu de MAIS da metade para a metade ou menos por um GOLPE DE DANO (depois do último hit, das berries — Sitrus de volta acima da
+//  metade => não ativa —, do Eject Button e do Red Card) => o Pokémon sai (o dono escolhe quem entra; a CPU escolhe sozinha).
+//  Vale para o ALVO do golpe e para o USUÁRIO que se feriu no próprio golpe (recuo, Life Orb, Rough Skin / Rocky Helmet, dano de queda).
+//  Não ativa: confusão, golpes de status (Substitute, Belly Drum, Curse, Pain Split), último Pokémon, quem já sai pelo Eject Button.
+//  Champions (Showdown data/mods/champions): o Sheer Force NÃO impede e o U-turn / Volt Switch de quem bateu continua trocando.
+function eeHpSnap(){ const o = {}; ['A','B'].forEach(sd => { const S = battle.sides[sd]; (battle.format === 'doubles' ? (S.active || []) : [S.activePokeIdx]).forEach(i => { if(i != null) o[sd + ':' + i] = S.hp[i]; }); }); return o; }
+function emergencyExitCrossed(sd, idx, hp0){
+  if(hp0 == null || abOf(sd, idx) !== 'emergency exit') return false;
+  const p = battle.sharedPrepared[idx], hp = battle.sides[sd].hp[idx]; if(!p) return false;
+  return hp > 0 && hp <= p.hpMax / 2 && hp0 > p.hpMax / 2;
+}
 function singlesPivotQueue(q, ctx){
   while(q.length){
     const it = q.shift(), _rv = !!(it.pv && it.pv.revive);
@@ -12010,6 +12052,7 @@ function runTurn(ctx, startIdx){
     const _chIdx = battle.sides[action.side].activePokeIdx;
     const _mvTry = (action.type === 'move' || action.type === 'status-move') && !action.viaDancer;
     if(_mvTry) metroTry(action.side, _chIdx, action.type === 'status-move' ? action.move.Name : (action.move.moveKey || action.move.moveName));   // Beta 126: Metronome (item)
+    const _eeHp0 = eeHpSnap();   // Beta 144: Emergency Exit
     const res = executeAction(action, ordered, actIdx);
     if((action.type === 'move' || action.type === 'status-move') && battle.sides[action.side].activePokeIdx === _chIdx) mresSet(_chIdx, mresFromRes(res));   // Beta 114: Stomping Tantrum
     if(_mvTry) metroAfter(_chIdx, !!res && (res.type === 'semi-charge' || mresFromRes(res) === true));   // protegido / errou / falhou => zera
@@ -12044,6 +12087,13 @@ function runTurn(ctx, startIdx){
         dancersFor(action.side, _chIdx).forEach(d => { const mv = dancerMoveFor(d.idx, _dn); if(mv) _ins.push({ side: d.sd, type: mv.type, pokeIdx: d.idx, move: mv.move, priority: action.priority, speed: 0, noPP: true, viaDancer: true, danceName: (mv.move.Name || mv.move.moveName || _dn) }); });
         if(_ins.length) ordered.splice(actIdx + 1, 0, ..._ins);
       }
+    }
+    if(res && action.type === 'move' && res.type !== 'confusion-hit'){   // Beta 144: Emergency Exit (alvo e usuário; dano de queda também)
+      const _aS = action.side, _dS = _aS === 'A' ? 'B' : 'A', _ai = battle.sides[_aS].activePokeIdx, _di = battle.sides[_dS].activePokeIdx;
+      if(res.type === 'move' && !res.eject && emergencyExitCrossed(_dS, _di, _eeHp0[_dS + ':' + _di]) && getAvailableSwitchTargets(_dS).length){
+        turnLog.actions.push({ side: _dS, type: 'note', text: LF.emergencyExit(getSidePrepared(_dS).name) }); res.eject = _dS; res.ejectVia = 'Emergency Exit'; }
+      if(_ai === _chIdx && emergencyExitCrossed(_aS, _ai, _eeHp0[_aS + ':' + _ai]) && getAvailableSwitchTargets(_aS).length){
+        turnLog.actions.push({ side: _aS, type: 'note', text: LF.emergencyExit(getSidePrepared(_aS).name) }); res.pivot = { passStages: false, passSub: false, via: 'Emergency Exit' }; }
     }
     if(res.pivot || res.eject){
       // Eject Button troca o portador primeiro (o dono escolhe); depois o pivô (U-turn, Baton Pass...) troca quem usou.
@@ -13017,6 +13067,7 @@ const LF = {
   embargoStart: n => `<b>${n}</b> não pode mais usar itens! (Embargo)`,   // Beta 124
   resistBerry: (n, b, ripen) => `<b>${n}</b> comeu a <b>${b}</b>: o dano foi enfraquecido (×${ripen ? '0,25, Ripen' : '0,5'})!`,
   weaknessPolicy: (n, ch) => `<b>${n}</b> usou a <b>Weakness Policy</b>: ${ch}!`,
+  emergencyExit: n => `<b>${n}</b> ativou o <b>Emergency Exit</b>!`,   // Beta 144
   blunderPolicy: (n, ch) => `<b>${n}</b> usou a <b>Blunder Policy</b>: ${ch}!`,   // Beta 142
   mirrorHerb: (n, ch) => `<b>${n}</b> usou a <b>Mirror Herb</b> e copiou as subidas do oponente: ${ch}!`,   // Beta 125
   shedSkin: (n, st) => `<b>${n}</b> curou-se de <b>${st}</b> com Shed Skin!`,
@@ -13532,8 +13583,8 @@ function switchViewTarget(side){
 function withSwitchView(side, fn){
   const t = switchViewTarget(side); if(t == null) return fn();
   const O = battle.sides.A, sv = [O.activePokeIdx, O.stages, O.sub, O.recharge, O.semi];
-  try { O.activePokeIdx = t; O.stages = {Atk:0,Def:0,SpA:0,SpD:0,Spe:0,Acc:0,Eva:0}; O.sub = 0; O.recharge = false; O.semi = null; return fn(); }
-  finally { [O.activePokeIdx, O.stages, O.sub, O.recharge, O.semi] = sv; }
+  try { O.activePokeIdx = t; O.stages = {Atk:0,Def:0,SpA:0,SpD:0,Spe:0,Acc:0,Eva:0}; O.sub = 0; O.recharge = false; O.semi = null; __stakeoutView = t; return fn(); }
+  finally { [O.activePokeIdx, O.stages, O.sub, O.recharge, O.semi] = sv; __stakeoutView = null; }
 }
 function battleSideCardInner(side){
   const s = battle.sides[side];
@@ -13644,7 +13695,7 @@ function battleSideCardInner(side){
     movesHtml = topCardMovesHtml(side, { s, active, ppPool, action, isRecharging, isSemi });
   } else if(isSemi){
     const _sm = getSemi(side) || uproarLockOf(side, s.activePokeIdx);
-    movesHtml = `<div class="battle-recharge-msg">⏳ ${_sm.name} — executa o ataque automaticamente neste turno</div>`;
+    movesHtml = `<div class="battle-recharge-msg">⏳ ${_sm.name}</div>`;   // Beta 144: só o nome do golpe
   } else if(isRecharging){
     movesHtml = `<div class="battle-recharge-msg">🔋 Recarregando — não pode agir neste turno (sem atacar, sem trocar)</div>`;
   } else {
@@ -13729,7 +13780,7 @@ function battleSideCardInner(side){
       const canConfirm = battle.pendingReplacement && battle.pendingReplacement[side] !== null && battle.pendingReplacement[side] !== undefined;
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-confirm="${side}" ${canConfirm ? '' : 'disabled'}>Confirmar</button>`;
     } else if(isSemi){
-      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Continuar golpe (Turno ${battle.turn})</button>`;
+      lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Continuar golpe</button>`;
     } else if(isRecharging){
       lutarInline = `<button class="primary battle-lutar-inline" data-battle-lutar="1">⏭️ Pular turno (recarregando)</button>`;
     } else {
@@ -15577,7 +15628,7 @@ function moveInMovepool(species, move){ const s = movepoolOf(species); return !s
 //  abilities: habilidades aleatórias (ON = qualquer habilidade do jogo; OFF = só as habilidades originais da espécie)
 //  megaUnlimited: várias Megas por equipe (OFF = no máximo uma) · megaItem: a Mega pode segurar qualquer item (OFF = só a própria
 //  Mega Stone) · megaEvolve (só com megaItem OFF): a Mega vem na forma base com a pedra e precisa Mega Evoluir na batalha.
-const RND_DEFAULT = { showdownTeams: false, moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: true, itemsRandom: false, itemsOptimized: true, movesOptimized: true, movesFullRandom: false };   // Beta 136: Moves otimizados (padrão) × Moves totalmente aleatórios   // Beta 132: itens aleatórios / itens otimizados (padrão; um anula o outro)   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
+const RND_DEFAULT = { showdownTeams: true,   /* Beta 144: Showdown Teams é o padrão */ moves: false, abilities: false, megaUnlimited: false, megaItem: false, megaEvolve: true, randomLead: true, itemsRandom: false, itemsOptimized: true, movesOptimized: true, movesFullRandom: false };   // Beta 136: Moves otimizados (padrão) × Moves totalmente aleatórios   // Beta 132: itens aleatórios / itens otimizados (padrão; um anula o outro)   // Beta 81: randomLead = lead sorteada da 1ª equipe aleatória (pula a escolha de leads)   // Beta 77: Mega com item OFF e Mega evoluir necessário ON por padrão   // moves OFF = só o movepool
 function rndOpts(){ return Object.assign({}, RND_DEFAULT, (battleSetup && battleSetup.rnd) || {}); }
 // Sorteio: com "Golpes aleatórios" desligado, só entram golpes do movepool da espécie (sem movepool: qualquer golpe)
 function randomMoveInPool(name, species){ return rndOpts().moves || moveInMovepool(species, name); }
@@ -17640,7 +17691,40 @@ const dOpp = sd => sd === 'A' ? 'B' : 'A';
 const dHuman = sd => sd === 'A' || battle.mode === 'pvp';
 function dStg(sd, idx){ const S = dS(sd); return S.stg[idx] || (S.stg[idx] = dEmptyStg()); }
 function dAlive(sd, idx){ return idx != null && dS(sd).hp[idx] > 0; }
-function dActives(sd){ const S = dS(sd); return S.active.map((idx, slot) => ({ idx, slot })).filter(x => x.idx != null && S.hp[x.idx] > 0); }
+function dActives(sd){ const S = dS(sd); return S.active.map((idx, slot) => ({ idx, slot })).filter(x => x.idx != null && S.hp[x.idx] > 0 && !isCommanding(sd, x.idx)); }   // Beta 144: Tatsugiri no Commander não está em campo (Champions)
+// ===== Beta 144: Commander (Showdown data/abilities.ts + conditions.ts commanding/commanded; Champions scripts.ts) — só Duplas.
+//  Tatsugiri (Commander) com Dondozo aliado em campo: entra na boca dele (vol.commanding = Dondozo), Dondozo ganha +2 em Atk/Def/SpA/SpD/Spe
+//  (vol.commanded = Tatsugiri). Tatsugiri não age nem é alvo (Champions: não está mais em campo; golpes do oponente nele vão para o Dondozo,
+//  golpes de alcance no lado do Dondozo viram de alvo único). Os dois não trocam nem são arrastados. Se o Dondozo cair, o Tatsugiri sai da boca. =====
+function isCommanding(sd, idx){ return !!battle && battle.format === 'doubles' && idx != null && volPeek(sd, idx).commanding != null; }
+function isCommanded(sd, idx){ return !!battle && battle.format === 'doubles' && idx != null && volPeek(sd, idx).commanded != null; }
+function commanderLocked(sd, idx){ return isCommanding(sd, idx) || isCommanded(sd, idx); }
+function baseSpeciesKey(p){ return normKey(spName(p)).split(/[- ]/)[0]; }
+function commanderCheck(sd){
+  if(!battle || battle.format !== 'doubles' || !battle.sides || !battle.sides[sd]) return;
+  const S = dS(sd);
+  S.active.forEach(i => {   // Tatsugiri sai da boca se o Dondozo não está mais em campo
+    if(i == null) return; const v = volPeek(sd, i);
+    if(v.commanding != null && !(S.hp[i] > 0 && S.active.includes(v.commanding) && S.hp[v.commanding] > 0)){ delete volOf(sd, i).commanding; if(S.hp[i] > 0) dLog(`<b>${dP(i).name}</b> saiu da boca do Dondozo.`); }
+  });
+  S.active.forEach(i => {
+    if(i == null || S.hp[i] <= 0 || isCommanding(sd, i)) return;
+    const p = dP(i); if(!p || abOf(sd, i) !== 'commander' || baseSpeciesKey(p) !== 'tatsugiri' || p.transformed) return;
+    const j = S.active.find(k => k != null && k !== i && S.hp[k] > 0); if(j == null) return;
+    const q = dP(j); if(!q || baseSpeciesKey(q) !== 'dondozo' || isCommanded(sd, j)) return;
+    volOf(sd, i).commanding = j; volOf(sd, j).commanded = i;
+    dLog(`<b>${p.name}</b> entrou na boca de <b>${q.name}</b> (Commander)!`);
+    dWith(sd, j, () => { const t = ['Atk','Def','SpA','SpD','Spe'].map(k => changeStage(sd, k, 2)).filter(Boolean).map(fmtStageChange).filter(Boolean).join(', '); if(t) dLog(`${q.name}: ${t}.`); });
+    if(D.ctx && D.ctx.order) D.ctx.order.forEach(z => { if(z.side === sd && z.idx === i && !z.done) z._cmdCancel = true; });   // a ação do Tatsugiri neste turno é cancelada
+  });
+}
+// Order Up (Champions): com o Tatsugiri na boca e em campo, o Dondozo ganha +1 conforme a forma (Curly Atk, Droopy Def, Stretchy Spe).
+function orderUpBoost(sd, idx){
+  const t = volPeek(sd, idx).commanded; if(t == null || !dS(sd).active.includes(t) || dS(sd).hp[t] <= 0) return '';
+  const f = normKey(spName(dP(t))), st = /droopy/.test(f) ? 'Def' : /stretchy/.test(f) ? 'Spe' : 'Atk';
+  let txt = ''; dWith(sd, idx, () => { txt = fmtStageChange(changeStage(sd, st, 1)); });
+  return txt ? `${dP(idx).name}: ${txt} (Order Up).` : '';
+}
 function dBench(sd){ const S = dS(sd); return S.roster.filter(i => S.hp[i] > 0 && !S.active.includes(i)); }
 function dNm(sd, idx){ const p = dP(idx); return `<b>${p ? p.name : '?'}</b>`; }
 function dStatusMove(name){ const k = normKey(name); return STATUS_MOVES[k] || HARDCODED_STATUS_MOVES[k] || DBL_STATUS_MOVES[k] || null; }
@@ -17964,6 +18048,7 @@ function dblInit(){
   ['A','B'].forEach(sd => dS(sd).active.forEach((idx, slot) => { if(idx != null) entries.push({ sd, slot, idx, spd: dSpeed(sd, idx) }); }));
   entries.sort((x, y) => y.spd - x.spd);
   entries.forEach(e => dEnter(e.sd, e.slot, e.idx, false, true));
+  ['A','B'].forEach(commanderCheck);   // Beta 144: Commander com os dois já em campo
   if(battle._tl.lines.length) battle.log.push(battle._tl); battle._tl = null; battle._dpend = null;
   dblPush(); renderBattle();
 }
@@ -18003,6 +18088,7 @@ function dEnter(sd, slot, idx, afterFaint, initial, batonPass){
     else if(c.type === 'terrain-change') dLog(LF.terrainChange(c.name || dP(idx).name, c.terrain));
     else if(c.type === 'seed-activate') dLog(LF.seed(Object.assign({}, c, { name: c.name || dP(idx).name })));
   });
+  if(!initial) commanderCheck(sd);   // Beta 144: Commander (na entrada inicial: depois de todos entrarem)
 }
 function dDoSwitch(sd, slot, to){
   const S = dS(sd), old = S.active[slot];
@@ -18014,6 +18100,7 @@ function dDoSwitch(sd, slot, to){
 /* ---------- alvos ---------- */
 function dResolveTargets(a, m, mk){
   const sd = a.side, o = dOpp(sd), kind = dMoveKind(m, false);
+  if(a._cmdFail && kind !== 'spread') return { list: [] };   // Beta 144: mirou o aliado que está no Commander
   const foes = dActives(o), ally = dActives(sd).filter(x => x.idx !== a.idx);
   if(kind === 'spread'){
     const list = foes.map(x => ({ sd: o, idx: x.idx, slot: x.slot }));
@@ -18078,14 +18165,14 @@ function dChosenCount(){
   ['A','B'].forEach(sd => { if(!dHuman(sd)) return; dS(sd).active.forEach((idx, slot) => { if(!dNeedsInput(sd, slot)) return; need++; if(battle.dp[sd][slot]) have++; }); });
   return { need, have };
 }
-function dNeedsInput(sd, slot){ const S = dS(sd), idx = S.active[slot]; return idx != null && S.hp[idx] > 0 && !S.rech[idx] && !S.semis[idx] && !uproarLockOf(sd, idx); }
+function dNeedsInput(sd, slot){ const S = dS(sd), idx = S.active[slot]; return idx != null && S.hp[idx] > 0 && !isCommanding(sd, idx) && !S.rech[idx] && !S.semis[idx] && !uproarLockOf(sd, idx); }
 function dRunTurn(){
   if(battle.finished || battle.need || battle.await) return;
   const c = dChosenCount(); if(c.have < c.need) return;
   D.cpuTaken = new Set(); D.ui.pick = null; D.ui.tgtMode = null; D.ui.tgtModes = {};
   const acts = [];
   ['A','B'].forEach(sd => dS(sd).active.forEach((idx, slot) => {
-    if(idx == null || !dAlive(sd, idx)) return;
+    if(idx == null || !dAlive(sd, idx) || isCommanding(sd, idx)) return;   // Beta 144: Tatsugiri no Commander não age
     const S = dS(sd); let a = null;
     if(S.rech[idx]) a = { side: sd, slot, idx, type: 'recharge', priority: 0, speed: dSpeed(sd, idx) };
     else if(S.semis[idx]){ const sm = S.semis[idx], m0 = getBattleMoveByKey(dP(idx), sm.moveKey), m = m0 || sm.mv; a = m ? Object.assign({ side: sd, slot, idx, type: 'move', priority: getMovePriority(m.moveKey), speed: dSpeed(sd, idx), move: m, tgt: sm.tgt, semiAttack: true }, m0 ? {} : { noPP: true, viaSleepTalk: true, viaCopycat: true, lmSet: true }) : null; }   // Beta 138: golpe copiado (Copycat)
@@ -18154,8 +18241,10 @@ function dContinue(start){
       const re = rest.slice().sort((p, q) => (!!p._first !== !!q._first) ? (p._first ? -1 : 1) : (p._first && q._first) ? p._first - q._first : (!!p._last !== !!q._last) ? (p._last ? 1 : -1) : (p.priority !== q.priority) ? q.priority - p.priority : (p.speed !== q.speed ? (trR ? p.speed - q.speed : q.speed - p.speed) : (p._tb < q._tb ? -1 : 1)));
       if(re.some((x, k) => x !== rest[k])){ order.splice(i, rest.length, ...re); i--; continue; }
     }
+    const _eeHp0 = eeHpSnap(); battle._confHitIdx = null;   // Beta 144: Emergency Exit
     const r = dExec(a, order);
     a.done = true;
+    ['A','B'].forEach(commanderCheck);   // Beta 144: Dondozo caiu => o Tatsugiri sai da boca
     if((a.type === 'move' || a.type === 'status-move') && !a.viaDancer && !a.viaSleepTalk && battle.mres && battle.mres[a.idx] && battle.mres[a.idx].t === battle.turn && battle.mres[a.idx].r === true){   /* Beta 120: Dancer */
       const dn = a.type === 'status-move' ? a.move.Name : baseMoveNameFromKey(a.move.moveKey || '');
       if(DANCE_MOVES.has(normKey(dn))){
@@ -18172,6 +18261,17 @@ function dContinue(start){
     postStepEffects();   // Sitrus Berry / formas / Protosynthesis
     mirrorHerbFlush().forEach(t => dLog(t));   // Beta 125: Mirror Herb (depois do golpe / da entrada)
     symbiosisFlush().forEach(t => dLog(t));   // Beta 124: Symbiosis (depois da ação: berry, Gem, Weakness Policy...)
+    // Beta 144: Emergency Exit — alvos atingidos (o primeiro; quem já sai pelo Eject Button fica de fora) e o próprio usuário (não na confusão)
+    if(a.type === 'move'){
+      const _rr = r || {}; let _ee = null;
+      ['A','B'].forEach(sd => (dS(sd).active || []).forEach((i, sl) => { if(_ee || i == null || (sd === a.side && i === a.idx) || (_rr.eject && _rr.eject.idx === i)) return;
+        if(emergencyExitCrossed(sd, i, _eeHp0[sd + ':' + i]) && dBench(sd).length) _ee = { sd, slot: sl, idx: i }; }));
+      if(_ee && !_rr.eject){ dLog(LF.emergencyExit(dP(_ee.idx).name)); _ee.via = 'Emergency Exit'; _rr.eject = _ee; }
+      if(battle._confHitIdx !== a.idx && dS(a.side).active[a.slot] === a.idx && emergencyExitCrossed(a.side, a.idx, _eeHp0[a.side + ':' + a.idx]) && dBench(a.side).length){
+        dLog(LF.emergencyExit(dP(a.idx).name)); _rr.pivot = { pass: false, via: 'Emergency Exit' }; }
+      if(!r && (_rr.eject || _rr.pivot)){ if(_rr.eject && dPivotAt(_rr.eject.sd, _rr.eject.slot, _rr.eject.idx, i, { pass: false, via: 'Emergency Exit' })){ if(_rr.pivot) battle.await.then = { a: { side: a.side, slot: a.slot, idx: a.idx }, pv: _rr.pivot }; renderBattle(); return; }
+        if(_rr.pivot && dS(a.side).active[a.slot] === a.idx && dPivot(a, i, _rr.pivot)){ renderBattle(); return; } }
+    }
     // Eject Button primeiro (o portador sai); depois o pivô de quem atacou (U-turn, Volt Switch, Flip Turn...)
     if(r && r.eject){
       if(dPivotAt(r.eject.sd, r.eject.slot, r.eject.idx, i, { pass: false, via: r.eject.via || 'Eject Button' })){ if(r.pivot) battle.await.then = { a: { side: a.side, slot: a.slot, idx: a.idx }, pv: r.pivot }; renderBattle(); return; }
@@ -18187,8 +18287,15 @@ function dTrackFaints(){
       if((S.active || []).includes(i)) powerOfAlchemyLines(sd, i).forEach(t => dLog(t)); }   // Power of Alchemy do aliado
     S.prevAlive[i] = alive;
   }); });
+  ['A','B'].forEach(commanderCheck);   // Beta 144: Dondozo caiu => o Tatsugiri sai da boca
 }
 function dExec(a, order){
+  if(a._cmdCancel || (a.type !== 'recharge' && isCommanding(a.side, a.idx))) return null;   // Beta 144: Commander cancela a ação do Tatsugiri
+  if(a.tgt && (a.type === 'move' || a.type === 'status-move')){ const _ti = dS(a.tgt.sd).active[a.tgt.slot];
+    if(isCommanding(a.tgt.sd, _ti)){
+      if(a.tgt.sd === a.side) a._cmdFail = true;   // aliado no Commander: o golpe falha (sem alvo)
+      else { const fo = dActives(a.tgt.sd); if(fo.length){ const f = fo[Math.floor(battleRandom() * fo.length)]; a.tgt = { sd: a.tgt.sd, slot: f.slot }; a.tIdx0 = f.idx; } }   // oponente no Commander: vai para o Dondozo
+    } }
   const S0 = dS(a.side), _try = (a.type === 'move' || a.type === 'status-move') && S0.active[a.slot] === a.idx && S0.hp[a.idx] > 0;
   battle._chAbort = false; battle._mvStarted = false; battle._mvLines = null;
   if(_try) mresSet(a.idx, false); else if(a.type === 'recharge' && S0.active[a.slot] === a.idx) mresSet(a.idx, null);   // Beta 114: não conseguiu agir => falha
@@ -18242,7 +18349,7 @@ function _dExec(a, order){
   { const cc = confusionCheck(sd, idx);
     if(cc && cc.snapped) dLog(LF.snapOut(dP(idx).name));
     else if(cc && cc.confused) dLog(LF.confused(dP(idx).name));
-    else if(cc && cc.hit){ battle._curAtt = { sd, slot: a.slot }; battle._tl.actions.push(Object.assign({ _dblCalc: true }, cc.hit)); dLog(LF.confusionHit(cc.hit)); battle._curAtt = null; S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } }
+    else if(cc && cc.hit){ battle._confHitIdx = idx; battle._curAtt = { sd, slot: a.slot }; battle._tl.actions.push(Object.assign({ _dblCalc: true }, cc.hit)); dLog(LF.confusionHit(cc.hit)); battle._curAtt = null; S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } }
   { const at = attractBeforeMove(sd, idx); if(at){ at.lines.forEach(t => dLog(t)); if(at.skip){ S.semis[idx] = null; _sp(); battle._chAbort = true; return null; } } }   // Beta 101: paixão (depois da confusão)
   // Beta 103: paralisia por último (Showdown onBeforeMove: confusão 3 → paixão 2 → paralisia 1)
   if(st === 'Paralyzed' && battleRandom() < PARA_SKIP_CHANCE){ dLog(LF.paraSkip(dP(idx).name)); S.semis[idx] = null; _sp(); battle._chAbort = true; return null; }
@@ -18404,18 +18511,19 @@ function _dMoveAct(a, order){
   if(total > 0 && S.hp[idx] > 0 && SELF_STAT_CHANGES[mk]){
     dWith(sd, idx, () => { const ch = SELF_STAT_CHANGES[mk]; const txt = Object.keys(ch).map(k => fmtStageChange(changeStage(sd, k, ch[k]))).join(', '); dLog(`${nm}: ${txt}.`); });
   }
+  if(mk === 'order up' && total > 0 && S.hp[idx] > 0 && !sheerForceOn(att, info)){ const ou = orderUpBoost(sd, idx); if(ou) dLog(ou); }   // Beta 144: Order Up (Sheer Force tira o bônus)
   // Red Card / Eject Button: com vários portadores atingidos, só o mais rápido de cada item ativa.
   let carded = false;
   { const its = (ho.items || []).filter(x => dAlive(x.sd, x.idx) && dS(x.sd).active.includes(x.idx) && heldItem(x.sd, x.idx) === x.it).sort((p, q) => q.spe - p.spe);
     const rc = its.find(x => x.it === 'red card');
-    const rcb = (rc && S.hp[idx] > 0) ? (volPeek(sd, idx).ingrain ? 'Ingrain' : (normKey(att.ability || '') === 'suction cups' ? 'Suction Cups' : null)) : null;
+    const rcb = (rc && S.hp[idx] > 0) ? (volPeek(sd, idx).ingrain ? 'Ingrain' : commanderLocked(sd, idx) ? 'Commander' : (normKey(att.ability || '') === 'suction cups' ? 'Suction Cups' : null)) : null;
     if(rcb){ useItem(rc.sd, rc.idx); dLog(`<b>${dP(rc.idx).name}</b> mostrou o Red Card para <b>${att.name}</b>, mas ele não saiu (${rcb})!`); }   // consumido, mas não troca
     else if(rc && S.hp[idx] > 0 && S.active[a.slot] === idx && dBench(sd).length){
       useItem(rc.sd, rc.idx); dLog(`<b>${dP(rc.idx).name}</b> mostrou o Red Card para <b>${att.name}</b>!`);
       const bench = dBench(sd), to = bench[Math.floor(battleRandom() * bench.length)];
       dLogEntry(LF.dragged(att.name, dP(to).name), true); dEnter(sd, a.slot, to, false); carded = true;
     }
-    const ej = its.find(x => x.it === 'eject button');
+    const ej = its.find(x => x.it === 'eject button' && !commanderLocked(x.sd, x.idx));   // Beta 144: Commander — o Eject Button não ativa
     if(ej && dAlive(ej.sd, ej.idx) && dBench(ej.sd).length){
       useItem(ej.sd, ej.idx); dLog(`<b>${dP(ej.idx).name}</b> usou o Eject Button!`);
       out.eject = { sd: ej.sd, slot: dS(ej.sd).active.indexOf(ej.idx), idx: ej.idx };
@@ -18783,6 +18891,7 @@ function _dStatusAct(a){
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
+  if(a._cmdFail && dMoveKind(m, true) !== 'spread') return fail('não há alvo');   // Beta 144: aliado no Commander
   // Beta 140: Stalwart / Propeller Tail — golpe de status no oponente segue o Pokémon escolhido (o Ally Switch do outro lado não muda o alvo)
   if(ignoresRedirect(att) && a.tgt && a.tgt.sd === o && a.tIdx0 != null && dS(o).active.includes(a.tIdx0) && dAlive(o, a.tIdx0)) a.tgt = { sd: o, slot: dS(o).active.indexOf(a.tIdx0) };
   // Beta 139 (Ally Switch): mirou o aliado, mas a posição agora é do próprio usuário => falha (qualquer golpe; Acupressure incluído)
@@ -19423,6 +19532,7 @@ function dPivotAt(sd, slot, idx, pos, pv){
     battle.await = { kind: 'pivot', sd, slot, idx, pos, pv }; return true;
   }
   if(!dBench(sd).length) return false;
+  if(commanderLocked(sd, idx)) return false;   // Beta 144: Commander — U-turn / Eject Button / Emergency Exit não trocam
   if(!dHuman(sd)){ dPivotDo(sd, slot, idx, dCpuReplacePick(sd), pv); return false; }
   battle.await = { kind: 'pivot', sd, slot, idx, pos, pv };
   return true;
@@ -19793,7 +19903,7 @@ function dblProject(side, slot, fn){
     let _swT = null;
     if(foe != null && b.mode === 'pvc' && side === 'B' && o === 'A' && !b.finished){ const _fs = O.active.indexOf(foe), _ch = _fs >= 0 ? ((b.dd && b.dd[o] && b.dd[o][_fs]) || (b.dp && b.dp[o] && b.dp[o][_fs])) : null;
       if(_ch && _ch.type === 'switch' && _ch.idx != null && b.sharedPrepared[_ch.idx] && O.hp[_ch.idx] > 0) _swT = _ch.idx; }
-    if(_swT != null){ O.activePokeIdx = _swT; O.stages = {Atk:0,Def:0,SpA:0,SpD:0,Spe:0,Acc:0,Eva:0}; O.sub = 0; O.recharge = false; O.semi = null; }
+    if(_swT != null){ O.activePokeIdx = _swT; O.stages = {Atk:0,Def:0,SpA:0,SpD:0,Spe:0,Acc:0,Eva:0}; O.sub = 0; O.recharge = false; O.semi = null; __stakeoutView = _swT; }
     else if(foe != null){ O.activePokeIdx = foe; O.stages = dStg(o, foe); O.sub = O.subs[foe] || 0; O.recharge = !!O.rech[foe]; O.semi = O.semis[foe] || null; }
     b.pendingAction[side] = dblToAction(side, slot); b.pendingAction[o] = null;
     b.awaitingReplacement = { A: false, B: false }; b.awaitingReplacement[side] = awaiting;
@@ -19803,7 +19913,7 @@ function dblProject(side, slot, fn){
   } finally {
     [S.activePokeIdx, S.stages, S.sub, S.recharge, S.semi, S.lastMoveKey] = sv.S;
     [O.activePokeIdx, O.stages, O.sub, O.recharge, O.semi] = sv.O;
-    b.pendingAction[side] = sv.pa[0]; b.pendingAction[o] = sv.pa[1]; b.awaitingReplacement = sv.aw; DBL_CUR = sv.cur;
+    b.pendingAction[side] = sv.pa[0]; b.pendingAction[o] = sv.pa[1]; b.awaitingReplacement = sv.aw; DBL_CUR = sv.cur; __stakeoutView = null;
   }
 }
 function dWithSlot(side, slot, fn){
@@ -20335,6 +20445,112 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 144
+Mudanças em relação à Beta 143
+########################################################################
+
+========================================================================
+1. SHOWDOWN TEAMS AGORA É O PADRÃO
+========================================================================
+  - A opção "Showdown Teams" (times do Champions Random Battle /
+    Doubles do Showdown) vem marcada por padrão no modo aleatório.
+    Dá para desmarcar como antes.
+
+========================================================================
+2. COMMANDER (TATSUGIRI + DONDOZO) — SÓ NO DOUBLES
+========================================================================
+  - Tatsugiri com Commander e Dondozo aliado em campo (na entrada de
+    qualquer um dos dois, inclusive como lead): o Tatsugiri entra na
+    boca do Dondozo e o Dondozo ganha +2 em Atk, Def, SpA, SpD e Spe
+    (Contrary / Simple valem). Se o Dondozo já estiver com um
+    Tatsugiri na boca, não ativa de novo.
+  - Enquanto estiver na boca, o Tatsugiri não age (não pede escolha;
+    se ativar no meio do turno, a ação dele no turno é cancelada).
+  - Regras do Pokémon Champions (Showdown data/mods/champions): o
+    Tatsugiri não está mais em campo:
+      golpes do oponente mirados nele vão para o Dondozo;
+      golpe de aliado mirado nele falha (sem alvo);
+      golpes de alcance (Rock Slide, Earthquake...) não atingem o
+      Tatsugiri; no lado do Dondozo viram golpe de alvo único (sem a
+      redução de ×0,75);
+      efeitos de fim de turno não pegam o Tatsugiri.
+  - Os dois não podem trocar (nem com Shed Shell) e não são
+    arrastados: Roar / Whirlwind / Dragon Tail / Circle Throw falham,
+    Red Card é gasto sem efeito, Eject Button não ativa, U-turn e
+    Emergency Exit não trocam.
+  - Se o Dondozo for nocauteado, o Tatsugiri sai da boca e volta a
+    agir normalmente.
+  - Ícone novo (peixe com outro na boca) no card do Dondozo e do
+    Tatsugiri: "Commander", com a explicação ao segurar.
+  - No Singles não tem efeito.
+
+========================================================================
+3. ORDER UP
+========================================================================
+  - Com o Tatsugiri na boca (e em campo), depois do golpe o Dondozo
+    ganha +1 conforme a forma do Tatsugiri: Curly Atk, Droopy Def,
+    Stretchy Spe. Sem Commander, só o dano.
+  - Sheer Force aumenta o dano do Order Up (×1,3) mesmo sem
+    Commander; com Sheer Force o +1 não acontece (Showdown).
+
+========================================================================
+4. ANALYTIC
+========================================================================
+  - Se o Pokémon for o último a agir no turno, o BP é ×1,3 (Showdown:
+    5325/4096). Vale para golpes de dano; troca não conta como "agir"
+    para isso.
+  - Na prévia (PD / Dano estimado), vale se ele for mais lento que
+    todos os outros em campo (Trick Room inverte; empate não).
+
+========================================================================
+5. STAKEOUT
+========================================================================
+  - Atk / SpA ×2 contra um alvo que entrou em campo NESTE turno:
+    troca manual, Volt Switch / U-turn, Emergency Exit, Eject Button.
+    Leads e quem entrou no fim do turno anterior (depois de um
+    nocaute) não contam.
+  - Na prévia, ao clicar num Pokémon do banco o dano já mostra o ×2.
+
+========================================================================
+6. EMERGENCY EXIT
+========================================================================
+  - Quando o HP cai de mais da metade para metade ou menos por um
+    golpe, o Pokémon sai de campo logo depois do golpe (Singles e
+    Doubles; a CPU escolhe sozinha quem entra).
+  - Vale como alvo do golpe e também para o próprio atacante (dano de
+    Rocky Helmet / Rough Skin, Life Orb, recuo).
+  - Sitrus Berry que leva o HP acima da metade impede; se mesmo com a
+    berry o HP continuar na metade ou menos, ativa.
+  - Pokémon Champions (Showdown): Sheer Force do atacante NÃO impede o
+    Emergency Exit, e o usuário do U-turn / Volt Switch troca mesmo
+    assim.
+  - Não ativa por dano de fim de turno (clima, veneno...) nem por
+    armadilhas de entrada.
+
+========================================================================
+7. TEXTOS
+========================================================================
+  - "Outrage — executa o ataque automaticamente neste turno" virou
+    só o nome do golpe ("Outrage").
+  - "Continuar golpe (Turno N)" virou só "Continuar golpe".
+
+========================================================================
+8. TESTES
+========================================================================
+  - Commander (Doubles, Tatsugiri-Droopy + Dondozo): ativou na
+    entrada (Atk/Def/SpA/SpD/Spe +2); Big Punch no Tatsugiri foi para
+    o Dondozo; Rock Slide atingiu só o Dondozo, sem ×0,75; Earthquake
+    do Dondozo atingiu os 2 oponentes e não o Tatsugiri; Roar falhou
+    ("Dondozo não sai (Commander)"); Order Up deu Def +1; Dondozo
+    nocauteado => "Tatsugiri-Droopy saiu da boca do Dondozo". CPU com
+    o par: 3 turnos sem erro.
+  - Analytic: mais lento => ×1,3; mais rápido => nada.
+  - Stakeout: lead => nada; alvo que trocou no turno => ×2; turno
+    seguinte => nada.
+  - Emergency Exit: Singles (jogador e CPU), Doubles, Rocky Helmet no
+    atacante, Sitrus que passa da metade impede.
 
 ########################################################################
 CALCULADORA PD — BETA 143
