@@ -1237,7 +1237,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 144; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 145; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1850,8 +1850,8 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Calculadora (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
-const HABILIDADES_QUE_AFETAM_DANO = new Set(["Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit"]);
+const HABILIDADES_QUE_AFETAM_DANO = new Set(["Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -3531,6 +3531,11 @@ function calcularTime(pokemons, opts){
         const TPT = {electric:'Electric',grassy:'Grass',misty:'Fairy',psychic:'Psychic'};
         if(TPT[terrenoGolpe]){ moveType = TPT[terrenoGolpe]; bpModifiers.push(2); bpModifierLabels.push(`Terrain Pulse (terreno → ${moveType}, ×2)`); }
       }
+      if(moveNameKey === 'raging bull'){   // Beta 145: Raging Bull do Tauros-Paldea (Combat Fighting, Blaze Fire, Aqua Water); outros: Normal
+        const _tn = normKey(String((poke && (poke.realName || poke.name)) || (dexEntry && dexEntry.Name) || ''));
+        const _rt = /^tauros-?paldea-?combat/.test(_tn) ? 'Fighting' : /^tauros-?paldea-?blaze/.test(_tn) ? 'Fire' : /^tauros-?paldea-?aqua/.test(_tn) ? 'Water' : 'Normal';
+        if(_rt !== moveType){ moveType = _rt; bpModifierLabels.push(`Raging Bull (→${_rt})`); }
+      }
       let acroActive = false;
       if(moveNameKey === normKey('Acrobatics')){
         const d = computarAcrobaticsDefault(poke, pokemonTerrainResolved);
@@ -3593,6 +3598,8 @@ function calcularTime(pokemons, opts){
       if(abilityDano==='Iron Fist' && IRON_FIST_MOVES.has(moveNameKey)){ bpModifiers.push(1.2); bpModifierLabels.push('Iron Fist (×1.2)'); }
       if(abilityDano==='Fire Mane' && moveType==='Fire'){ bpModifiers.push(1.5); bpModifierLabels.push("Fire Mane (×1.5)"); }
       if(abilityDano==="Dragon's Maw" && moveType==='Dragon'){ bpModifiers.push(1.5); bpModifierLabels.push("Dragon's Maw (×1.5)"); }
+      if(abilityDano==='Steelworker' && moveType==='Steel'){ bpModifiers.push(1.5); bpModifierLabels.push('Steelworker (×1.5)'); }   // Beta 145
+      if(abilityDano==='Transistor' && moveType==='Electric'){ bpModifiers.push(5325 / 4096); bpModifierLabels.push('Transistor (×1,3)'); }   // Beta 145: Gen IX 5325/4096
       const steelyDef = (abilityDano===STEELY_SPIRIT_ABILITY);
       const steelyActive = (steelySpiritState[wsKey] !== undefined) ? steelySpiritState[wsKey] : steelyDef;
       if(moveType==='Steel' && steelyActive){ bpModifiers.push(1.5); bpModifierLabels.push('Steely Spirit (×1.5)'); }
@@ -8823,6 +8830,7 @@ function trackFaints(){
 }
 function getRageFistBP(side){
   const s = battle.sides[side], r = s.rage;
+  if(battle.format === 'doubles' && s.rageN) return Math.min(350, 50 + 50 * (s.rageN[s.activePokeIdx] || 0));   // Beta 145: Doubles conta por Pokémon (rageN), também na prévia
   const n = (r && r.idx === s.activePokeIdx && r.entry === (s.currentEntryTurn || 0)) ? r.n : 0;
   return Math.min(350, 50 + 50 * n);
 }
@@ -8832,6 +8840,8 @@ function moveOverrideBP(side, moveKey){
   if(k === 'rage fist') return getRageFistBP(side);
   return undefined;
 }
+// Beta 145: nocautes já acontecidos mas ainda não contados (a linha do nocaute aparece antes do trackFaints) — Last Respects muda o PD na hora
+function faintCountNow(S){ let n = S.faintCount || 0; (S.roster || []).forEach(i => { if(S.prevAlive && S.prevAlive[i] === true && !(S.hp[i] > 0)) n++; }); return n; }
 function getLastRespectsBP(side){
   const s = battle.sides[side];
   return Math.min(LAST_RESPECTS_MAX_BP, 50 + (s.faintCount || 0) * 50);
@@ -11440,7 +11450,16 @@ function battleRedo(){
 function battleCanUndo(){ return !!battle && (battle.historyIdx > 0 || battle._atChoice || !!battle._tpBack); }   // Beta 136: antes do turno 1, o Undo volta à tela de escolha de lead (o botão ficava desligado)
 function battleCanRedo(){ return battle && (battle._atChoice || battle.historyIdx < battle.history.length - 1); }
 
-function applyEntryWeather(side, afterFaint, withHazards, notEntry){   // notEntry (Beta 111): habilidade trocada no modo Arceus — não é entrada (sem Healing Wish / Imposter)
+// Beta 145: Emergency Exit pelas armadilhas de entrada (Showdown battle.ts runSwitch: HP antes x depois da entrada) => battle._eeEntry
+function applyEntryWeather(side, afterFaint, withHazards, notEntry){
+  const _s = battle.sides[side], _i = _s.activePokeIdx, _h0 = _s.hp[_i];
+  if(!notEntry) battle._eeEntry = null;
+  const r = _applyEntryWeather(side, afterFaint, withHazards, notEntry);
+  if(!notEntry && _i != null && emergencyExitCrossed(side, _i, _h0)) battle._eeEntry = { side, idx: _i };
+  return r;
+}
+function eeEntryTake(side, idx){ const e = battle._eeEntry; if(!e || e.side !== side || e.idx !== idx) return false; battle._eeEntry = null; return true; }
+function _applyEntryWeather(side, afterFaint, withHazards, notEntry){   // notEntry (Beta 111): habilidade trocada no modo Arceus — não é entrada (sem Healing Wish / Imposter)
   const s = battle.sides[side];
   const prepared = battle.sharedPrepared[s.activePokeIdx];
   if(!prepared) return [];
@@ -11554,6 +11573,8 @@ function cpuSendOut(side, pick, actions){
   actions.push({ side, type: 'auto-switch', toName: getSidePrepared(side).name, _snap });
   weatherCh.forEach(ch => actions.push({ side, ...ch }));
   trackFaints();
+  if(S.hp[pick] > 0 && eeEntryTake(side, pick) && S.roster.some(i => i !== pick && S.hp[i] > 0)){   // Beta 145: Emergency Exit nas armadilhas => manda outro
+    actions.push({ side, type: 'note', text: LF.emergencyExit(getSidePrepared(side).name) }); return false; }
   return S.hp[pick] > 0;
 }
 // A CPU manda Pokémon até um entrar SEM ser nocauteado pelas armadilhas de entrada (ou acabar o time). true = alguém ficou em campo.
@@ -11729,7 +11750,8 @@ function snapView(){
   ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx; o[sd] = { i, hp: S.hp[i], sub: S.sub || 0, cur: isCursed(S, i), spe: (S.stages && S.stages.Spe) || 0, mg: !!(battle.megaOv && battle.megaOv[i]), iu: !!(S.itemUsed && S.itemUsed[i]), it: battle.sharedPrepared[i] ? { item: battle.sharedPrepared[i].item, itemReal: battle.sharedPrepared[i].itemReal } : null,
     st: (S.status || {})[i] || 'Healthy', slc: (S.sleepCounter || {})[i] || 0, frc: (S.frozenCounter || {})[i] || 0, txc: (S.toxicCounter || {})[i] || 0,
     vol: S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {},
-    sm: S.semi && S.semi.idx === i ? Object.assign({}, S.semi) : null, ill: (battle.illusion && battle.illusion[i] != null) ? battle.illusion[i] : null };   // Beta 142: Illusion acompanha o log
+    sm: S.semi && S.semi.idx === i ? Object.assign({}, S.semi) : null, ill: (battle.illusion && battle.illusion[i] != null) ? battle.illusion[i] : null,
+    rage: S.rage ? Object.assign({}, S.rage) : null, fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects — o PD muda junto com a linha do log   // Beta 142: Illusion acompanha o log
     Object.defineProperty(o[sd], '_pp', { value: battle.sharedPrepared[i], enumerable: false }); });   // Beta 95: semi-invulnerável acompanha o log (o sprite volta assim que o golpe termina) · status / voláteis: aparecem logo depois da linha do log (pres.stView)
   return o;
 }
@@ -11802,6 +11824,13 @@ function emergencyExitCrossed(sd, idx, hp0){
   const p = battle.sharedPrepared[idx], hp = battle.sides[sd].hp[idx]; if(!p) return false;
   return hp > 0 && hp <= p.hpMax / 2 && hp0 > p.hpMax / 2;
 }
+// Beta 145: quem entrou numa troca do meio do turno ativou o Emergency Exit nas armadilhas => troca de novo (primeiro da fila)
+function eePivotChain(side, turnLog, q){
+  const S = battle.sides[side], i = S.activePokeIdx;
+  if(S.hp[i] > 0 && eeEntryTake(side, i) && getAvailableSwitchTargets(side).length){
+    turnLog.actions.push({ side, type: 'note', text: LF.emergencyExit(getSidePrepared(side).name) });
+    q.unshift({ side, pv: { passStages: false, passSub: false, via: 'Emergency Exit' } }); }
+}
 function singlesPivotQueue(q, ctx){
   while(q.length){
     const it = q.shift(), _rv = !!(it.pv && it.pv.revive);
@@ -11809,7 +11838,7 @@ function singlesPivotQueue(q, ctx){
     if(_rv && battle.mode === 'pvc' && it.side === 'B'){ const pk = cpuRevivePick('B'); if(pk != null) ctx.turnLog.actions.push({ side: 'B', type: 'note', text: revivalDo('B', pk) }); continue; }
     if(battle.mode === 'pvc' && it.side === 'B'){
       const pick = tryPickCpuReplacement('B');
-      if(pick !== null && pick !== undefined){ doPivotSwitch('B', pick, it.pv, ctx.turnLog); diffStatus(ctx.turnLog); }
+      if(pick !== null && pick !== undefined){ doPivotSwitch('B', pick, it.pv, ctx.turnLog); diffStatus(ctx.turnLog); eePivotChain('B', ctx.turnLog, q); }
       continue;
     }
     battle.pausedTurn = Object.assign({}, ctx, { pivot: Object.assign({}, it.pv, { side: it.side }), queue: q });
@@ -11830,7 +11859,7 @@ function confirmPivot(side, idx){
   battle.awaitingReplacement = null;
   battle.pendingReplacement = { A: null, B: null };
   if(_rv) ctx.turnLog.actions.push({ side, type: 'note', text: revivalDo(side, idx) });   // Beta 115: Revival Blessing
-  else { doPivotSwitch(side, idx, ctx.pivot, ctx.turnLog); diffStatus(ctx.turnLog); }
+  else { doPivotSwitch(side, idx, ctx.pivot, ctx.turnLog); diffStatus(ctx.turnLog); ctx.queue = ctx.queue || []; eePivotChain(side, ctx.turnLog, ctx.queue); }
   if(ctx.queue && ctx.queue.length && singlesPivotQueue(ctx.queue, { ordered: ctx.ordered, turnLog: ctx.turnLog, actionTargets: ctx.actionTargets, nextIdx: ctx.nextIdx })) return;   // próxima troca da fila (ex.: U-turn depois do Eject Button)
   runTurn(ctx, ctx.nextIdx);
 }
@@ -12095,6 +12124,11 @@ function runTurn(ctx, startIdx){
       if(_ai === _chIdx && emergencyExitCrossed(_aS, _ai, _eeHp0[_aS + ':' + _ai]) && getAvailableSwitchTargets(_aS).length){
         turnLog.actions.push({ side: _aS, type: 'note', text: LF.emergencyExit(getSidePrepared(_aS).name) }); res.pivot = { passStages: false, passSub: false, via: 'Emergency Exit' }; }
     }
+    if(res && action.type === 'switch'){   // Beta 145: Emergency Exit nas armadilhas de quem acabou de entrar
+      const _ni = battle.sides[action.side].activePokeIdx;
+      if(battle.sides[action.side].hp[_ni] > 0 && eeEntryTake(action.side, _ni) && getAvailableSwitchTargets(action.side).length){
+        turnLog.actions.push({ side: action.side, type: 'note', text: LF.emergencyExit(getSidePrepared(action.side).name) }); res.pivot = { passStages: false, passSub: false, via: 'Emergency Exit' }; }
+    }
     if(res.pivot || res.eject){
       // Eject Button troca o portador primeiro (o dono escolhe); depois o pivô (U-turn, Baton Pass...) troca quem usou.
       const _q = [];
@@ -12111,6 +12145,7 @@ function runTurn(ctx, startIdx){
   battle.sides.A.sideProt = null; battle.sides.B.sideProt = null;
   battle._eotEndure = { A: !!battle.sides.A.endure, B: !!battle.sides.B.endure };   // Beta 132: Endure ainda segura o Future Sight
   battle.sides.A.endure = false; battle.sides.B.endure = false;
+  const _eeEot = eeHpSnap();   // Beta 145: Emergency Exit pelo dano de fim de turno (Showdown battle.ts: residualPokemon)
 
   applyEndOfTurnSand(turnLog);
   ['A','B'].forEach(side => { const s = battle.sides[side], idx = s.activePokeIdx, pr = battle.sharedPrepared[idx]; if(!pr || s.hp[idx] <= 0) return;   // Beta 107: Rain Dish / Ice Body no passo do clima (Showdown onWeather, ordem 1)
@@ -12156,6 +12191,9 @@ function runTurn(ctx, startIdx){
 
   const aFainted = battle.sides.A.hp[battle.sides.A.activePokeIdx] <= 0;
   const bFainted = battle.sides.B.hp[battle.sides.B.activePokeIdx] <= 0;
+  const _eeS = {};   // Beta 145: Emergency Exit no fim do turno (clima, veneno, Leech Seed, amarrar...) => sai como um substituto de nocaute
+  ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx;
+    if(S.hp[i] > 0 && emergencyExitCrossed(sd, i, _eeEot[sd + ':' + i]) && getAvailableSwitchTargets(sd).length){ _eeS[sd] = true; turnLog.actions.push({ side: sd, type: 'note', text: LF.emergencyExit(getSidePrepared(sd).name) }); } });
 
   const aHasAlive = battle.sides.A.roster.some(i => battle.sides.A.hp[i] > 0);
   const bHasAlive = battle.sides.B.roster.some(i => battle.sides.B.hp[i] > 0);
@@ -12174,8 +12212,8 @@ function runTurn(ctx, startIdx){
     pushSnapshot(); renderBattle(); return;
   }
 
-  const aw = { A: aFainted, B: bFainted };
-  if(infiniteCpu){ ['A','B'].forEach(sd => { let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, Number(battle.infiniteMode), turnLog, sd === 'A')) aw[sd] = !(battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0); }); }
+  const aw = { A: aFainted || !!_eeS.A, B: bFainted || !!_eeS.B };
+  if(infiniteCpu){ ['A','B'].forEach(sd => { if(_eeS[sd]) return; let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, Number(battle.infiniteMode), turnLog, sd === 'A')) aw[sd] = !(battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0); }); }
 
   if(aw.A || aw.B){
     battle.cpuWaiting = false;
@@ -12243,6 +12281,11 @@ function confirmReplacement(side, idx){
   weatherChanges.forEach(ch => logEntry.actions.push({ side, ...ch }));
   battle.log.push(logEntry);
   battle._presentLog = logEntry;
+  if(s.hp[idx] > 0 && eeEntryTake(side, idx) && getAvailableSwitchTargets(side).length){   // Beta 145: Emergency Exit nas armadilhas => escolhe outro
+    logEntry.actions.push({ side, type: 'note', text: LF.emergencyExit(getSidePrepared(side).name) });
+    if(!battle.awaitingReplacement) battle.awaitingReplacement = { A: false, B: false };
+    battle.awaitingReplacement[side] = true;
+  }
   // Nocauteado pelas armadilhas de entrada: escolhe outro em seguida. O turno não avança e o adversário não age
   // até um Pokémon entrar sem cair (ou o último cair).
   if(!(s.hp[idx] > 0)){
@@ -15046,6 +15089,8 @@ function renderBattle(){
     if(v){ ['A','B'].forEach(sd => { const S = _F.sides[sd]; if(!v[sd]) return; S.activePokeIdx = v[sd].i; S.hp = Object.assign({}, S.hp, { [v[sd].i]: v[sd].hp }); S.sub = v[sd].sub; if(!S.roster.includes(v[sd].i)) S.roster = S.roster.concat([v[sd].i]);
       // Velocidade (stage de Spe) e Mega acompanham o log na hora; o resto continua congelado (regra 13)
       if(v[sd].spe !== undefined) S.stages = Object.assign({}, S.stages, { Spe: v[sd].spe });
+      if(v[sd].rage !== undefined) S.rage = v[sd].rage;   // Beta 145: Rage Fist — PD muda assim que o usuário toma o dano
+      if(v[sd].fc !== undefined) S.faintCount = v[sd].fc;   // Beta 145: Last Respects — PD muda assim que um aliado cai
       if(v[sd].sm !== undefined) S.semi = v[sd].sm;   // Beta 95: some/volta o sprite (Fly, Dig...) junto com a linha do log
       if(v[sd].iu !== undefined) S.itemUsed = Object.assign({}, S.itemUsed, { [v[sd].i]: v[sd].iu });   // item consumido some do card junto com a linha do log
       if(v[sd].it){   // Beta 136: item trocado (Thief, Trick, Knock Off...) só muda no card depois da linha do log que o anuncia
@@ -16283,7 +16328,7 @@ function sdtMakeGen(DATA, hooks){
 //  Instruct (não existe) · Belly Drum (só a lista de custo de HP; metade do HP + Atk máximo não existe) ·
 //  Raging Bull (a troca de tipo do Tauros-Paldea não existe; só a quebra de telas).
 //  Beta 142: Dragon Energy e Beak Blast agora existem e saíram da lista.
-const SDT_NO_MECH = new Set(['instruct', 'belly drum', 'raging bull']);
+const SDT_NO_MECH = new Set(['instruct', 'belly drum']);   // Beta 145: Raging Bull agora muda de tipo
 function sdtNameFix(n){ return String(n || '').replace(/’/g, "'"); }   // Farfetch’d / Sirfetch’d (Showdown) → Farfetch'd
 // Golpe utilizável na batalha: existe na planilha (Moves / Moves2 / lista interna), não é "Past" e a mecânica existe.
 function sdtMoveOk(name, dbl){
@@ -17754,7 +17799,7 @@ function dViewSnap(){
     S.active.forEach(i => { if(i == null) return; iu[i] = !!(S.itemUsed && S.itemUsed[i]); { const _p = battle.sharedPrepared[i]; it[i] = _p ? { item: _p.item, itemReal: _p.itemReal } : null; } sub[i] = S.subs[i] || 0; cur[i] = isCursed(S, i); stg[i] = Object.assign({}, S.stg[i] || dEmptyStg()); rech[i] = !!S.rech[i]; semi[i] = S.semis[i] ? Object.assign({}, S.semis[i]) : null; });
     const vol = {}, slc = {}, frc = {}, txc = {};
     S.active.forEach(i => { if(i == null) return; vol[i] = S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {}; slc[i] = (S.sleepCounter || {})[i] || 0; frc[i] = (S.frozenCounter || {})[i] || 0; txc[i] = (S.toxicCounter || {})[i] || 0; });
-    o[sd] = { hp, st, sub, stg, rech, semi, cur, iu, it, vol, slc, frc, txc, a: S.active.slice() };
+    o[sd] = { hp, st, sub, stg, rech, semi, cur, iu, it, vol, slc, frc, txc, a: S.active.slice(), rn: Object.assign({}, S.rageN || {}), fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects
   });
   o.mg = Object.assign({}, battle.megaOv || {});
   o.ill = Object.assign({}, battle.illusion || {});   // Beta 142: Illusion acompanha o log
@@ -17891,6 +17936,7 @@ function dRenderPres(){
     try {
       ['A','B'].forEach(sd => { const S = _F.sides[sd], w = v && v[sd]; if(!w) return;
         S.hp = Object.assign({}, S.hp, w.hp); S.active = w.a.slice(); S.subs = Object.assign({}, S.subs, w.sub);
+        if(w.rn) S.rageN = Object.assign({}, S.rageN || {}, w.rn); if(w.fc !== undefined) S.faintCount = w.fc;   // Beta 145: PD do Rage Fist / Last Respects muda na hora
         if(w.semi){ S.semis = Object.assign({}, S.semis); Object.keys(w.semi).forEach(k => { S.semis[k] = w.semi[k]; }); }   // Beta 95: semi-invulnerável acompanha o log
         if(w.iu) S.itemUsed = Object.assign({}, S.itemUsed, w.iu);   // item consumido some do card junto com a linha do log
         if(w.it){   // Beta 136: item trocado (Thief, Trick, Knock Off...) só muda no card depois da linha do log que o anuncia
@@ -18089,6 +18135,18 @@ function dEnter(sd, slot, idx, afterFaint, initial, batonPass){
     else if(c.type === 'seed-activate') dLog(LF.seed(Object.assign({}, c, { name: c.name || dP(idx).name })));
   });
   if(!initial) commanderCheck(sd);   // Beta 144: Commander (na entrada inicial: depois de todos entrarem)
+  if(!initial && S.hp[idx] > 0 && eeEntryTake(sd, idx) && dBench(sd).length && !commanderLocked(sd, idx)){ dLog(LF.emergencyExit(p.name)); battle._eeDbl = { sd, slot, idx }; }   // Beta 145: Emergency Exit nas armadilhas
+  else if(battle._eeEntry && battle._eeEntry.side === sd && battle._eeEntry.idx === idx) battle._eeEntry = null;
+}
+// Beta 145: Doubles — quem entrou e ativou o Emergency Exit nas armadilhas troca de novo (pos = posição na ordem do turno)
+function dEePivot(pos, then){
+  for(let g = 0; g < 8 && battle._eeDbl; g++){
+    const e = battle._eeDbl; battle._eeDbl = null;
+    if(dS(e.sd).active[e.slot] !== e.idx || !dAlive(e.sd, e.idx) || !dBench(e.sd).length) continue;
+    if(dPivotAt(e.sd, e.slot, e.idx, pos, { pass: false, via: 'Emergency Exit' })){ if(then) battle.await.then = then; return true; }
+    dTrackFaints();
+  }
+  return false;
 }
 function dDoSwitch(sd, slot, to){
   const S = dS(sd), old = S.active[slot];
@@ -18277,6 +18335,7 @@ function dContinue(start){
       if(dPivotAt(r.eject.sd, r.eject.slot, r.eject.idx, i, { pass: false, via: r.eject.via || 'Eject Button' })){ if(r.pivot) battle.await.then = { a: { side: a.side, slot: a.slot, idx: a.idx }, pv: r.pivot }; renderBattle(); return; }
     }
     if(r && r.pivot && dS(a.side).active[a.slot] === a.idx && dPivot(a, i, r.pivot)) { renderBattle(); return; }
+    if(dEePivot(i)){ renderBattle(); return; }   // Beta 145: Emergency Exit nas armadilhas (troca / U-turn / Eject Button da CPU)
   }
   dEndTurn();
 }
@@ -18455,9 +18514,26 @@ function _dMoveAct(a, order){
   if(spread) dLog(`${_hd}${note}${hhNote} <span style="color:var(--text-dim)">[área ×0,75]</span>`);
   let total = 0, totalAll = 0, anyHit = false, fgHit = false, foeKO = false; const hitMons = [];
   const _spStart = (spread && battle._tl) ? battle._tl.lines.length : -1;
-  for(const t of tg.list){
+  let _dd = null, _ddBl = false;   // Beta 145: Dragon Darts
+  if(mk === 'dragon darts' && !spread && tg.list.length === 1 && tg.list[0].sd !== sd){
+    const t1 = tg.list[0], rd = dRedirFor(t1.sd, sd, idx);
+    const t2x = (rd != null && rd === t1.idx) ? null : dActives(t1.sd).find(x => x.idx !== t1.idx);
+    if(t2x){
+      const t2 = { sd: t1.sd, idx: t2x.idx }, f1 = dartsFail(a, t1.sd, t1.idx, info), f2 = dartsFail(a, t2.sd, t2.idx, info);
+      const accOf = f => f === 'acc' ? false : (f === 'imm' || !f) ? true : undefined;
+      if(!f1 && !f2) _dd = [{ t: t1, n: 1, acc: true }, { t: t2, n: 1, acc: true }];
+      else if(f1 && !f2) _dd = [{ t: t2, n: 2, acc: true }];
+      else if(!f1 && f2) _dd = [{ t: t1, n: 2, acc: true }];
+      else _dd = [{ t: t1, n: f1 === 'imm' ? 1 : null, acc: accOf(f1) }];   // os dois falham: só a falha do alvo escolhido aparece
+      if((f1 === 'acc' && !f2) || (f2 === 'acc' && !f1)) _ddBl = true;   // Blunder Policy: um hit desviado por erro de precisão
+    }
+  }
+  if(_dd && _dd.length > 1){ dLog(`${_hd}${note}${hhNote}`); ho.headTxt = null; ho.headDone = true; }   // dois alvos: cabeçalho + uma linha por alvo (com o nome)
+  const _tgl = _dd ? _dd.map(x => Object.assign({}, x.t, { _n: x.n, _acc: x.acc })) : tg.list;
+  for(const t of _tgl){
     if(battle.finished) break;
-    const r = dHit(a, t.sd, t.idx, ho);
+    if(_dd && !(dS(t.sd).hp[t.idx] > 0)) continue;
+    const r = dHit(a, t.sd, t.idx, _dd ? Object.assign(ho, { dartsHits: t._n, accPre: t._acc }) : ho);
     if(r.hit && r.eff > 0 && !(t.sd === sd && t.idx === idx)){ const _gm = gemConsume(sd, idx, (m.detail && m.detail.moveType) || (info && info.Type) || ''); if(_gm) dLog(_gm); }   // Normal Gem (os outros alvos do golpe em área já foram calculados com o ×1,3) · Beta 136: alvo imune não gasta a gem
     total += r.dealt || 0; totalAll += r.dealtAll || 0; if(r.hit) anyHit = true; if(r.hit && r.eff > 0) fgHit = true;
     if(r.hit && r.sd && r.sd !== sd && !(dS(r.sd).hp[r.idx] > 0)) foeKO = true;
@@ -18465,6 +18541,7 @@ function _dMoveAct(a, order){
     if((mk === 'steel roller' || mk === 'ice spinner') && r.hit && r.eff > 0){ const sr = steelRollerClear(); if(sr) dLog(sr); }   // Steel Roller / Ice Spinner: destroem o terreno (Ice Spinner: mesmo se o usuário cair)
     if(r.hitMon && r.idx !== idx) hitMons.push({ sd: r.sd, idx: r.idx, dragged: !!r.dragged });
   }
+  if(_ddBl && !battle.finished && dS(sd).hp[idx] > 0) dBlunder(sd, idx, mk);   // Blunder Policy: depois do golpe (um hit desviado por erro de precisão)
   // Golpe em área: o HP de todos os alvos cai AO MESMO TEMPO (a 1ª linha "↳" já anima todas as barras).
   if(_spStart >= 0 && battle._tl){
     const _tl = battle._tl, _end = _tl.lines.length - 1;
@@ -18588,6 +18665,24 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     abilityStatusCureLines(tSd, tIdx).forEach(t => dLog(t));   // Beta 109: passou pelo Mold Breaker => a habilidade cura na hora
   });
 }
+// Beta 145: Dragon Darts (Showdown smartTarget: getSmartTargets + hitStep*): 1º hit no alvo escolhido, 2º no aliado dele. Se um dos dois
+//  não levaria dano (proteção, semi-invulnerável, errou pela precisão, imunidade de tipo ou habilidade), os 2 hits vão no outro. Follow Me /
+//  Rage Powder: os 2 hits no centro das atenções. Mirando o aliado: os 2 hits nele. Tatsugiri no Commander nunca é alvo (Champions).
+//  Devolve o motivo da falha ('prot' / 'semi' / 'acc' / 'imm') ou null. A precisão é sorteada aqui (uma vez por alvo, como no Showdown).
+function dartsFail(a, tSd, tIdx, info){
+  const sd = a.side, idx = a.idx, att = dP(idx), def = dP(tIdx), T = dS(tSd), m = a.move, mk = 'dragon darts';
+  const pv = protectionVerdict(mk, { status: false, spread: false, priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
+  if(pv.blocked) return 'prot';
+  const noGuard = normKey(att.ability || '') === 'no guard' || normKey(def.ability || '') === 'no guard' || lockOnSureP(att, def);
+  const ds = T.semis[tIdx];
+  if(ds && ds.kind !== 'charge' && !noGuard && !SEMI_HITTERS[ds.kind].has(mk)) return 'semi';
+  const mtype = (m.detail && m.detail.moveType) || (info && info.Type) || 'Dragon';
+  const acc = (noGuard || teleSureHit(tSd, tIdx, mk, ds)) ? 101 : battleHitAccuracy(mk, info, tSd, tIdx, att);
+  if(battleAccuracyEnabled && acc < 101 && battleRandom() * 100 >= acc) return 'acc';
+  if(abilityTypeImmunity(att, def, mtype, m.moveKey)) return 'imm';
+  if(heldItem(tSd, tIdx) !== 'ring target'){ const c = TYPE_CHART[mtype] || {}; const e = [def.type1, def.type2, def.type3].filter(Boolean).reduce((p, t) => p * (c[t] !== undefined ? c[t] : 1), 1); if(e === 0) return 'imm'; }
+  return null;
+}
 function dHit(a, tSd, tIdx, o){   // Beta 113: Shell Side Arm decide físico/especial contra ESTE alvo
   if(o && o.mk === 'shell side arm'){ const ph = ssaDecide(a.side, a.idx, tSd, tIdx);
     return ssaExec(ph, () => _dHit(a, tSd, tIdx, Object.assign({}, o, { info: MOVES['shell side arm'] || o.info }))); }
@@ -18639,7 +18734,7 @@ function _dHit(a, tSd, tIdx, o){
   const acc = (noGuard || stormNoMiss || teleSureHit(tSd, tIdx, mk, dsemi) || minimizeSureHit(mk, tSd, tIdx, dsemi)) ? 101 : battleHitAccuracy(mk, info, tSd, tIdx, att);   // Telekinesis no alvo: sempre acerta
   if(mk === 'poltergeist'){ flushHead(); dLog(LF.poltergeist(def.name, itemNameNow(tSd, tIdx))); }   // antes da checagem de precisão
   const accRoll = battleRandom() * 100;
-  if(battleAccuracyEnabled && acc < 101 && accRoll >= acc){ dLog(sp ? `errou <b>${def.name}</b>!` : LF.miss({ attackerName: att.name, moveName: m.moveName })); o.headDone = true; dBlunder(sd, idx, mk); return res; }   // Beta 142: Blunder Policy
+  if(o.accPre === false || (o.accPre !== true && battleAccuracyEnabled && acc < 101 && accRoll >= acc)){ dLog(sp ? `errou <b>${def.name}</b>!` : LF.miss({ attackerName: att.name, moveName: m.moveName })); o.headDone = true; dBlunder(sd, idx, mk); return res; }   // Beta 142: Blunder Policy
   { const sbt = screenBreakText(mk, mtype, tSd, tIdx); if(sbt){ flushHead(); dLog(sbt); } }   // Brick Break / Psychic Fangs / Raging Bull: acertou => quebra as telas do lado do alvo (até de aliado) antes do dano
   let semiCut = false;
   if(dsemi && SEMI_GROUND_CANCEL.has(mk) && (dsemi.base === 'fly' || dsemi.base === 'bounce')){ flushHead(); T.semis[tIdx] = null; semiCut = true; dLog(`${dn} foi derrubado e perdeu ${dsemi.name}!`); }
@@ -18672,7 +18767,7 @@ function _dHit(a, tSd, tIdx, o){
   const declared = (m.detail && m.detail.multiHits) || 1;
   const tripleBP = (m.detail && m.detail.tripleHitsBP) || null;   // Triple Axel / Triple Kick
   const skillLink = normKey(att.ability || '') === 'skill link';
-  const nHits = battleMultiHitCount(mk, declared, tripleBP, skillLink);
+  const nHits = o.dartsHits != null ? o.dartsHits : battleMultiHitCount(mk, declared, tripleBP, skillLink);   // Beta 145: Dragon Darts em 2 alvos = 1 hit em cada
   const perHitAcc = battleMultiHitPerHitAcc(mk, tripleBP);
   const hpBefore = T.hp[tIdx], atkStatus = getStatusOf(sd, idx);
   let subAbs = 0, hpDone = 0, totalDmg = 0, lastRes = null, sash = false, endured = false, crit = false, lastRoll = 1, hitsDone = 0, missAt = 0, debrisLayers = 0;
@@ -18812,7 +18907,8 @@ function _dHit(a, tSd, tIdx, o){
   if(HAZARD_CLEAR_USER.has(mk) && dealt > 0 && S.hp[idx] > 0 && !sheerForceOn(att, info)){ const rf = rapidSpinFree(sd, idx); if(rf) dLog(rf); }   // Rapid Spin / Mortal Spin soltam o usuário
   if(BINDING_MOVES.has(mk) && hpDone > 0 && !subbed && T.hp[tIdx] > 0){ const bd = bindApply(sd, idx, tSd, tIdx, baseMoveNameFromKey(m.moveKey)); if(bd) dLog(bd); }   // golpes de amarrar
   if(mk === 'jaw lock' && hpDone > 0 && !subbed) jawLockLines(sd, idx, tSd, tIdx).forEach(t => dLog(t));
-  if(dealt > 0 && !subbed){ T.rageN[tIdx] = (T.rageN[tIdx] || 0) + Math.max(1, hitsDone); }
+  if(dealt > 0 && !subbed){ T.rageN[tIdx] = (T.rageN[tIdx] || 0) + Math.max(1, hitsDone);
+    if(battle._tl && battle._tl.snaps) for(let k = Math.max(0, _ls0 || 0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[tSd] && sn[tSd].rn) sn[tSd].rn[tIdx] = T.rageN[tIdx]; } }   // Beta 145: o PD do Rage Fist muda já na linha do dano
   // Smack Down / Thousand Arrows: o alvo fica no chão (perde Magnet Rise e Telekinesis)
   if((hpDone > 0 || subAbs > 0) && heldItem(tSd, tIdx) === 'air balloon'){ useItem(tSd, tIdx, true); refreshBattlePrepared(); dLog(`O Air Balloon de ${dn} estourou!`); }
   if(GROUNDING_HIT_MOVES.has(mk) && dealt > 0 && !subbed){ const gt = applyGroundingHit(tSd, tIdx, dsemi); if(gt && !semiCut) dLog(gt); }
@@ -19559,6 +19655,7 @@ function dPivotPick(to){
   if(!w || w.kind !== 'pivot' || !dBench(w.sd).includes(to)) return;
   battle.await = null; dPivotDo(w.sd, w.slot, w.idx, to, w.pv);
   dTrackFaints();
+  if(dEePivot(w.pos, w.then)){ renderBattle(); return; }   // Beta 145: Emergency Exit nas armadilhas de quem entrou
   // depois do Eject Button: o atacante que usou U-turn / Volt Switch / Flip Turn também troca
   if(w.then){ const t = w.then; if(dS(t.a.side).active[t.a.slot] === t.a.idx && dAlive(t.a.side, t.a.idx) && dPivot(t.a, w.pos, t.pv)){ renderBattle(); return; } }
   dContinue(w.pos + 1);
@@ -19566,6 +19663,7 @@ function dPivotPick(to){
 
 /* ---------- fim do turno ---------- */
 function dEndTurn(){
+  battle._eeEot = eeHpSnap();   // Beta 145: Emergency Exit pelo dano de fim de turno
   battle._eotEndure = { A: Object.assign({}, dS('A').endure || {}), B: Object.assign({}, dS('B').endure || {}) };   // Beta 132: Endure ainda segura o Future Sight
   ['A','B'].forEach(sd => { const S = dS(sd); S.wide = false; S.quick = false; S.crafty = false; S.mat = false; S.active.forEach(i => { if(i != null){ S.prot[i] = false; if(S.endure) S.endure[i] = false; S.flinch[i] = false; S.hh[i] = false; } }); });
   battle.redir = { A: null, B: null }; battle.redirPowder = { A: false, B: false };
@@ -19630,6 +19728,10 @@ function dEndTurn(){
   mirrorHerbFlush().forEach(t => dLog(t));   // Beta 125: Mirror Herb (fim do turno)
   symbiosisFlush().forEach(t => dLog(t));   // Beta 124: Symbiosis (berries do fim do turno)
   dTrackFaints();
+  { const h0 = battle._eeEot || {}; battle._eeEot = null; battle._eeOut = { A: [], B: [] };   // Beta 145: Emergency Exit no fim do turno => sai como substituto de nocaute
+    ['A','B'].forEach(sd => { const S = dS(sd); let nb = dBench(sd).length; S.active.forEach((i, slot) => {
+      if(i == null || !(S.hp[i] > 0) || nb <= 0 || commanderLocked(sd, i) || !emergencyExitCrossed(sd, i, h0[sd + ':' + i])) return;
+      nb--; battle._eeOut[sd].push(slot); dLog(LF.emergencyExit(dP(i).name)); }); }); }
   dAfterTurn();
 }
 function dTickEnv(){
@@ -19694,7 +19796,8 @@ function dFillSlot(sd, slot, pickFn){
     const pick = pickFn ? pickFn(bench) : bench[0];
     dLogEntry(LF.autoSwitch(sd, entryName(sd, pick, slot)));
     dEnter(sd, slot, pick, true); dTrackFaints();
-    if(S.hp[pick] > 0) return true;
+    if(S.hp[pick] > 0 && !(battle._eeDbl && battle._eeDbl.idx === pick)) return true;
+    battle._eeDbl = null;   // Beta 145: Emergency Exit nas armadilhas => entra o próximo
   }
   return false;
 }
@@ -19704,11 +19807,11 @@ function dAfterTurn(){
   // REGRA: a CPU JAMAIS entra em campo antes de o player humano escolher o seu (nocaute duplo/simultâneo).
   const need = { A: [], B: [] }, cpuWait = [];
   ['A','B'].forEach(sd => {
-    const S = dS(sd), bench = dBench(sd), empty = [];
-    S.active.forEach((i, slot) => { if(i == null || S.hp[i] <= 0) empty.push(slot); });
+    const S = dS(sd), bench = dBench(sd), empty = [], _eo = (battle._eeOut && battle._eeOut[sd]) || [];
+    S.active.forEach((i, slot) => { if(i == null || S.hp[i] <= 0 || _eo.includes(slot)) empty.push(slot); });   // Beta 145: + Emergency Exit
     if(!empty.length) return;
     const k = Math.min(empty.length, bench.length);
-    empty.slice(k).forEach(slot => { S.active[slot] = null; });
+    empty.slice(k).forEach(slot => { if(!(S.hp[S.active[slot]] > 0)) S.active[slot] = null; });
     if(!k){ dSyncActive(sd); return; }
     if(!dHuman(sd)){ cpuWait.push(sd); return; }          // CPU: adiada até o(s) humano(s) escolherem
     if(bench.length <= empty.length){ empty.slice(0, k).forEach(slot => dFillSlot(sd, slot)); return; }
@@ -19716,15 +19819,15 @@ function dAfterTurn(){
   });
   if(dFinishIfOut()) return;
   if(need.A.length || need.B.length){ battle.need = need; battle.cpuRep = cpuWait; dblPush(); renderBattle(); return; }
-  dCpuEnterPending(cpuWait);
+  dCpuEnterPending(cpuWait); battle._eeOut = null;
   if(dFinishIfOut()) return;
   dNextTurn();
 }
 // Entrada da CPU no campo — só chamada depois que todos os humanos já escolheram (ver dAfterTurn / dReplacePick).
 function dCpuEnterPending(list){
   (list || []).forEach(sd => {
-    const S = dS(sd), empty = [];
-    S.active.forEach((i, slot) => { if(i == null || S.hp[i] <= 0) empty.push(slot); });
+    const S = dS(sd), empty = [], _eo = (battle._eeOut && battle._eeOut[sd]) || [];
+    S.active.forEach((i, slot) => { if(i == null || S.hp[i] <= 0 || _eo.includes(slot)) empty.push(slot); });   // Beta 145: + Emergency Exit
     empty.forEach(slot => dFillSlot(sd, slot, bench => bench.length === 1 ? bench[0] : dCpuReplacePick(sd)));
     dSyncActive(sd);
   });
@@ -19734,17 +19837,18 @@ function dReplacePick(sd, idx){
   const slot = nd[sd].shift();
   dLogEntry(LF.autoSwitch(sd, entryName(sd, idx, slot)));
   dEnter(sd, slot, idx, true); dTrackFaints();
+  const _eeR = !!(battle._eeDbl && battle._eeDbl.idx === idx); battle._eeDbl = null;   // Beta 145: Emergency Exit nas armadilhas => pede outro
   // Nocauteado pelas armadilhas de entrada: o mesmo lugar pede outro Pokémon em seguida (o adversário espera).
-  if(!(dS(sd).hp[idx] > 0)){
+  if(!(dS(sd).hp[idx] > 0) || _eeR){
     const b = dBench(sd).length;
     if(b > 0) nd[sd].unshift(slot);
     if(nd[sd].length > b) nd[sd] = nd[sd].slice(0, b);
     if(dSideDead(sd) && dFinishIfOut()) return;
   }
-  if(!nd.A.length && !nd.B.length){ const _cw = battle.cpuRep; battle.cpuRep = null; battle.need = null; dCpuEnterPending(_cw); if(dFinishIfOut()) return; dNextTurn(); } else renderBattle();
+  if(!nd.A.length && !nd.B.length){ const _cw = battle.cpuRep; battle.cpuRep = null; battle.need = null; dCpuEnterPending(_cw); battle._eeOut = null; if(dFinishIfOut()) return; dNextTurn(); } else renderBattle();
 }
 function dNextTurn(){
-  battle.need = null; battle.await = null;
+  battle.need = null; battle.await = null; battle._eeOut = null; battle._eeDbl = null;
   ['A','B'].forEach(sd => { const S = dS(sd); S.active.forEach((i, slot) => { if(i != null && S.hp[i] <= 0) S.active[slot] = null; }); dSyncActive(sd); });
   battle.megaPend = { A: {}, B: {} };
   ['A','B'].forEach(sd => { const W = (battle.wish || {})[sd]; if(W) Object.keys(W).forEach(k => { if(W[k].turn <= battle.turn) delete W[k]; }); });   // Beta 111: Wish de posição vazia expira
@@ -20445,6 +20549,101 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 145
+Mudanças em relação à Beta 144
+########################################################################
+
+========================================================================
+1. EMERGENCY EXIT — AGORA TAMBÉM NO FIM DO TURNO E NAS ARMADILHAS
+========================================================================
+  - Correção do que a Beta 144 dizia ("não ativa por dano de fim de
+    turno nem por armadilhas de entrada"): essa falta era da
+    calculadora, não do jogo. No Showdown (sim/battle.ts) o Emergency
+    Exit também ativa quando o HP cai para metade ou menos por:
+      dano de fim de turno (veneno, queimadura, clima, Leech Seed,
+        Salt Cure, Curse...);
+      armadilhas de entrada (Stealth Rock, Spikes...) ao entrar.
+  - Singles:
+      jogador: aparece a escolha do próximo Pokémon na hora;
+      CPU: envia outro Pokémon sozinha;
+      entrada no meio do turno (troca normal ou U-turn / Volt Switch)
+        com armadilha: a escolha aparece e o turno continua depois.
+  - Doubles:
+      fim do turno: o slot do Pokémon que saiu pede a escolha
+        (com só 1 no banco ele entra sozinho); CPU escolhe sozinha;
+      entrada no meio do turno com armadilha: pede a escolha do slot
+        e o turno continua depois.
+  - Só ativa se houver alguém no banco para entrar (como antes).
+
+========================================================================
+2. RAGE FIST / LAST RESPECTS — PD MUDA NA HORA
+========================================================================
+  - Rage Fist: quando o usuário toma dano, o PD do botão muda na mesma
+    hora em que o golpe do oponente aparece no log (antes ficava o
+    valor de antes do turno até o fim da apresentação).
+    Ex.: Annihilape 24 · 20 → 46 · 38 depois de levar um golpe.
+  - Last Respects: quando um aliado é nocauteado, o PD muda junto com
+    a linha do nocaute no log.
+  - Doubles: a prévia do PD do Rage Fist usa a contagem de golpes
+    recebidos de cada Pokémon (a mesma que o golpe usa). No Doubles a
+    grade de golpes fica escondida durante a apresentação e já aparece
+    com o PD novo.
+
+========================================================================
+3. DRAGON DARTS — DOUBLES (IGUAL AO SHOWDOWN)
+========================================================================
+  - Mirado em um oponente: um hit no alvo escolhido e um hit no outro
+    oponente. O log mostra o cabeçalho e uma linha por alvo.
+  - Se um dos alvos não puder ser atingido, os dois hits vão no outro:
+      imune pelo tipo (ex.: Fairy) ou por habilidade (Levitate...);
+      protegido (Protect, Detect...);
+      semi-invulnerável (Fly, Dig...);
+      errou por precisão;
+      Tatsugiri dentro do Dondozo (Commander).
+  - Se os dois não puderem ser atingidos, só a falha do alvo escolhido
+    aparece (ex.: "imune" uma vez só).
+  - Blunder Policy ativa quando um hit foi desviado porque errou por
+    precisão (a linha da Blunder Policy aparece depois do golpe).
+  - Follow Me / Rage Powder: os dois hits vão no Pokémon que atrai a
+    atenção.
+  - Mirado no aliado: os dois hits vão no aliado.
+  - Wide Guard não bloqueia (não é golpe em área).
+  - Focus Sash / Sturdy continuam valendo hit por hit.
+  - Singles: sem mudança (os dois hits no oponente).
+
+========================================================================
+4. TAUROS DE PALDEA — NOMES E SPRITES
+========================================================================
+  - Os nomes usados são Tauros-Paldea-Combat, Tauros-Paldea-Blaze e
+    Tauros-Paldea-Aqua (os dados da calculadora e dos times do
+    Showdown já usam esses nomes; não existe "Tauros-A/B/C" no
+    arquivo).
+  - Sprites conferidas no cliente do Showdown (battle-dex-data.ts):
+    Combat 1256, Blaze 1257, Aqua 1258 — iguais às da calculadora.
+
+========================================================================
+5. RAGING BULL
+========================================================================
+  - Tipo pela forma do usuário (calculadora e batalha):
+      Tauros-Paldea-Combat → Fighting;
+      Tauros-Paldea-Blaze  → Fire;
+      Tauros-Paldea-Aqua   → Water;
+      qualquer outro       → Normal.
+    O log de cálculo mostra "Raging Bull (→Tipo)".
+  - Quebra Light Screen, Reflect e Aurora Veil do lado do alvo (mesmo
+    se for aliado) antes do dano. Não quebra se errar ou se o alvo for
+    imune ao tipo (ex.: Combat contra Ghost).
+
+========================================================================
+6. STEELWORKER E TRANSISTOR
+========================================================================
+  - Steelworker: golpes do tipo Steel ×1,5.
+  - Transistor (Geração IX): golpes do tipo Electric ×1,3
+    (5325/4096).
+  - Entram como modificador do golpe, do mesmo jeito que Dragon's Maw
+    e Water Bubble já entravam, e aparecem no log de cálculo e no PD.
 
 ########################################################################
 CALCULADORA PD — BETA 144

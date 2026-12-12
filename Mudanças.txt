@@ -2,6 +2,101 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 145
+Mudanças em relação à Beta 144
+########################################################################
+
+========================================================================
+1. EMERGENCY EXIT — AGORA TAMBÉM NO FIM DO TURNO E NAS ARMADILHAS
+========================================================================
+  - Correção do que a Beta 144 dizia ("não ativa por dano de fim de
+    turno nem por armadilhas de entrada"): essa falta era da
+    calculadora, não do jogo. No Showdown (sim/battle.ts) o Emergency
+    Exit também ativa quando o HP cai para metade ou menos por:
+      dano de fim de turno (veneno, queimadura, clima, Leech Seed,
+        Salt Cure, Curse...);
+      armadilhas de entrada (Stealth Rock, Spikes...) ao entrar.
+  - Singles:
+      jogador: aparece a escolha do próximo Pokémon na hora;
+      CPU: envia outro Pokémon sozinha;
+      entrada no meio do turno (troca normal ou U-turn / Volt Switch)
+        com armadilha: a escolha aparece e o turno continua depois.
+  - Doubles:
+      fim do turno: o slot do Pokémon que saiu pede a escolha
+        (com só 1 no banco ele entra sozinho); CPU escolhe sozinha;
+      entrada no meio do turno com armadilha: pede a escolha do slot
+        e o turno continua depois.
+  - Só ativa se houver alguém no banco para entrar (como antes).
+
+========================================================================
+2. RAGE FIST / LAST RESPECTS — PD MUDA NA HORA
+========================================================================
+  - Rage Fist: quando o usuário toma dano, o PD do botão muda na mesma
+    hora em que o golpe do oponente aparece no log (antes ficava o
+    valor de antes do turno até o fim da apresentação).
+    Ex.: Annihilape 24 · 20 → 46 · 38 depois de levar um golpe.
+  - Last Respects: quando um aliado é nocauteado, o PD muda junto com
+    a linha do nocaute no log.
+  - Doubles: a prévia do PD do Rage Fist usa a contagem de golpes
+    recebidos de cada Pokémon (a mesma que o golpe usa). No Doubles a
+    grade de golpes fica escondida durante a apresentação e já aparece
+    com o PD novo.
+
+========================================================================
+3. DRAGON DARTS — DOUBLES (IGUAL AO SHOWDOWN)
+========================================================================
+  - Mirado em um oponente: um hit no alvo escolhido e um hit no outro
+    oponente. O log mostra o cabeçalho e uma linha por alvo.
+  - Se um dos alvos não puder ser atingido, os dois hits vão no outro:
+      imune pelo tipo (ex.: Fairy) ou por habilidade (Levitate...);
+      protegido (Protect, Detect...);
+      semi-invulnerável (Fly, Dig...);
+      errou por precisão;
+      Tatsugiri dentro do Dondozo (Commander).
+  - Se os dois não puderem ser atingidos, só a falha do alvo escolhido
+    aparece (ex.: "imune" uma vez só).
+  - Blunder Policy ativa quando um hit foi desviado porque errou por
+    precisão (a linha da Blunder Policy aparece depois do golpe).
+  - Follow Me / Rage Powder: os dois hits vão no Pokémon que atrai a
+    atenção.
+  - Mirado no aliado: os dois hits vão no aliado.
+  - Wide Guard não bloqueia (não é golpe em área).
+  - Focus Sash / Sturdy continuam valendo hit por hit.
+  - Singles: sem mudança (os dois hits no oponente).
+
+========================================================================
+4. TAUROS DE PALDEA — NOMES E SPRITES
+========================================================================
+  - Os nomes usados são Tauros-Paldea-Combat, Tauros-Paldea-Blaze e
+    Tauros-Paldea-Aqua (os dados da calculadora e dos times do
+    Showdown já usam esses nomes; não existe "Tauros-A/B/C" no
+    arquivo).
+  - Sprites conferidas no cliente do Showdown (battle-dex-data.ts):
+    Combat 1256, Blaze 1257, Aqua 1258 — iguais às da calculadora.
+
+========================================================================
+5. RAGING BULL
+========================================================================
+  - Tipo pela forma do usuário (calculadora e batalha):
+      Tauros-Paldea-Combat → Fighting;
+      Tauros-Paldea-Blaze  → Fire;
+      Tauros-Paldea-Aqua   → Water;
+      qualquer outro       → Normal.
+    O log de cálculo mostra "Raging Bull (→Tipo)".
+  - Quebra Light Screen, Reflect e Aurora Veil do lado do alvo (mesmo
+    se for aliado) antes do dano. Não quebra se errar ou se o alvo for
+    imune ao tipo (ex.: Combat contra Ghost).
+
+========================================================================
+6. STEELWORKER E TRANSISTOR
+========================================================================
+  - Steelworker: golpes do tipo Steel ×1,5.
+  - Transistor (Geração IX): golpes do tipo Electric ×1,3
+    (5325/4096).
+  - Entram como modificador do golpe, do mesmo jeito que Dragon's Maw
+    e Water Bubble já entravam, e aparecem no log de cálculo e no PD.
+
+########################################################################
 CALCULADORA PD — BETA 144
 Mudanças em relação à Beta 143
 ########################################################################
