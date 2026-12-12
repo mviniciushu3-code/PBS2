@@ -1237,7 +1237,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 139; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 140; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -4529,7 +4529,7 @@ function illusionSyncLines(){
 //   null  = não conta: TODOS os alvos se protegeram (Protect e afins), turno de carga (Solar Beam, Fly...), recarga.
 //  No Doubles, golpe em área: basta 1 alvo atingido para contar como acerto; ninguém atingido => falhou se pelo menos um
 //  alvo escapou por erro/imunidade/habilidade; se todos escaparam só por proteção => null. Trocar de Pokémon apaga.
-function mresSet(idx, r){ if(!battle || idx == null) return; if(!battle.mres) battle.mres = {}; battle.mres[idx] = { t: battle.turn, r }; }
+function mresSet(idx, r, prot){ if(!battle || idx == null) return; if(!battle.mres) battle.mres = {}; battle.mres[idx] = { t: battle.turn, r, prot: !!prot }; }
 function mresClear(idx){ if(battle && battle.mres && idx != null) delete battle.mres[idx]; if(battle && battle.metro && idx != null) delete battle.metro[idx]; }   // Beta 126: trocar também zera o Metronome (item)
 // ===== Beta 126 — METRONOME (item) (Gen 5+, Showdown items.ts: onTryMove + onModifyDamage chainModify([4096,4915,5734,6553,7372,8192][n])) =====
 //  battle.metro[idx] = { mv, n, t, ok }: n = usos SEGUIDOS e bem-sucedidos do mesmo golpe antes deste (0 a 5 → ×1 / ×1,2 / ×1,4 / ×1,6 / ×1,8 / ×2).
@@ -4555,7 +4555,8 @@ function metroMultFor(sd, idx, mvName){
   const n = st.t === battle.turn ? st.n : (st.ok && st.t === battle.turn - 1 ? st.n + 1 : 0);   // durante o golpe: o n atual · prévia: o próximo uso
   return METRO_MODS[Math.min(n, 5)] / 4096;
 }
-function lastMoveFailed(idx){ const m = battle && battle.mres && battle.mres[idx]; return !!m && m.t === battle.turn - 1 && m.r === false; }
+// Beta 140: Temper Flare não dobra se QUALQUER alvo do último golpe se protegeu (Stomping Tantrum dobra se os outros erraram/eram imunes)
+function lastMoveFailed(idx, mk){ const m = battle && battle.mres && battle.mres[idx]; return !!m && m.t === battle.turn - 1 && m.r === false && !(mk === 'temper flare' && m.prot); }
 const STOMP_MOVES = new Set(['stomping tantrum','temper flare']);
 const MRES_PROT_RX = /se protegeu|foi protegid/, MRES_FAIL_RX = /errou|Errou|imune|não é afetado|absorveu|invulnerável|mas falhou|não havia alvo|sem alvo|nada aconteceu|Nada aconteceu/;
 function mresFromLines(lines){ const L = lines || []; if(L.some(l => MRES_PROT_RX.test(l)) && !L.some(l => MRES_FAIL_RX.test(l))) return null; return false; }
@@ -4577,6 +4578,7 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
   if(_illCh && oldIdx === newIdx) refreshBattlePrepared();
   if(oldIdx === newIdx && oldIdx != null) return '';   // entrada inicial (já estava no lugar): não apaga nada
   mresClear(oldIdx); mresClear(newIdx);   // Beta 114: Stomping Tantrum — trocar apaga o resultado do último golpe
+  [oldIdx, newIdx].forEach(i => { if(i == null) return; if(battle._raised) delete battle._raised[side + i]; if(battle._lowered) delete battle._lowered[side + i]; });   // Beta 140 (Showdown: sair de campo zera)
   const old = (oldIdx != null && oldIdx !== newIdx) ? (S.vol[oldIdx] || {}) : {};
   if(old.transform && old.transform.ppSaved) S.pp[oldIdx] = Object.assign({}, old.transform.ppSaved);   // Beta 110: Transform acaba ao sair — PP originais voltam
   // Regenerator: quem sai de campo VIVO recupera 1/3 do HP máx. (arredondado para baixo). Vale a habilidade EFETIVA
@@ -5344,7 +5346,7 @@ function electricStatusAbsorb(aSd, aIdx, tSd, tIdx, m){
 // Storm Drain faz o mesmo com golpes de status Water (Soak).
 function dLightningRodStatus(sd, idx, m, tSd, tIdx){
   const _t = statusMoveTypeFor(m, idx), rod = _t === 'Electric' ? 'lightning rod' : _t === 'Water' ? 'storm drain' : null;
-  if(!rod || attackerIgnoresAbility(dP(idx)) || ignoresSubs(dP(idx))) return null;   // Stalwart: não é atraído
+  if(!rod || attackerIgnoresAbility(dP(idx)) || ignoresRedirect(dP(idx))) return null;   // Stalwart / Propeller Tail: não é atraído
   const o = sd === 'A' ? 'B' : 'A'; if(tSd !== o) return null;
   if(normKey(dP(tIdx).ability || '') === rod) return null;
   const f = dActives(o).find(x => x.idx !== tIdx && normKey(dP(x.idx).ability || '') === rod);
@@ -7228,6 +7230,8 @@ function _sortRandomMoves(poke, arr){
 // Stalwart (Champions): ignora o substituto dos alvos nos golpes do usuário (dano e status) e ignora o que atrai golpes
 //  (Follow Me / Rage Powder / Lightning Rod / Storm Drain). Showdown: tracksTarget (Battle#getTarget) para o redirecionamento.
 function ignoresSubs(p){ return normKey((p && p.ability) || '') === 'stalwart'; }
+// Beta 140: Stalwart e Propeller Tail ignoram quem atrai golpes (Follow Me, Rage Powder, Lightning Rod, Storm Drain) e o Ally Switch
+function ignoresRedirect(p){ return ['stalwart', 'propeller tail'].includes(normKey((p && p.ability) || '')); }
 function subUp(n, p){ return (ignoresSubs(p) || normKey((p && p.ability) || '') === 'infiltrator') ? 0 : (n || 0); }   // Stalwart / Infiltrator (Showdown: move.infiltrates) passam pelo substituto também em golpes de status
 // Blaze / Torrent / Overgrow / Swarm (só na batalha): o stat de ataque ×1,5 quando o HP está em 1/3 ou menos
 const PINCH_ABILITIES = { 'blaze': { type: 'Fire', name: 'Blaze' }, 'torrent': { type: 'Water', name: 'Torrent' }, 'overgrow': { type: 'Grass', name: 'Overgrow' }, 'swarm': { type: 'Bug', name: 'Swarm' } };
@@ -7462,11 +7466,12 @@ function prepareBattleSide(pokeIdx, env){
         && !isPastMove(m.moveKey)   // coluna "Past" da planilha: golpe ainda fora do jogo não entra na batalha
         && !(normKey(baseMoveNameFromKey(m.moveKey)) === 'knock off' && /#noitem/.test(m.moveKey))   // Knock Off: uma versão só (o ×1,5 é decidido na hora)
         && !(normKey(baseMoveNameFromKey(m.moveKey)) === 'rising voltage' && /#rvU/.test(m.moveKey))   // Beta 104: Rising Voltage — um golpe só (o ×2 é decidido na hora, pelo alvo)
-        && !(WEIGHT_BASED_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && /#w3/.test(m.moveKey)))   // Low Kick / Grass Knot: uma versão só (o BP vem do peso do alvo na hora)
+        && !(WEIGHT_BASED_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) && /#w3/.test(m.moveKey))
+        && !((HP_SCALING_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey))) || HARD_PRESS_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey)))) && /#HP10(?!\d)/.test(m.moveKey)))   // Beta 140: Eruption / Water Spout / Hard Press — um golpe só (o BP vem do HP na hora)   // Low Kick / Grass Knot: uma versão só (o BP vem do peso do alvo na hora)
         .filter(m => !OHKO_MOVES.has(normKey(baseMoveNameFromKey(m.moveKey || ''))))   // Beta 127: OHKO montado à parte (buildOHKOMove)
         .concat((poke.moves || []).filter(x => OHKO_MOVES.has(normKey(x)) && !isPastMove(x)).map(x => buildOHKOMove(pr, (findMoveInfo(x) || {}).Name || x)))
         .concat((poke.moves || []).some(x => normKey(x) === 'final gambit') ? [buildFinalGambitMove(pr)] : [])
-        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k) || STORED_POWER_MOVES.has(_k) || SPEED_BALL_MOVES.has(_k) || _k === 'rising voltage') ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
+        .concat((poke.moves || []).filter(x => COUNTER_FAMILY[normKey(x)] && !isPastMove(x)).map(x => buildCounterMove(pr, (findMoveInfo(x) || {}).Name || x)))).map(m => { const _k = normKey(baseMoveNameFromKey(m.moveKey)); return _k === 'last respects' ? Object.assign({}, m, { moveName: 'Last Respects' }) : _k === 'rage fist' ? Object.assign({}, m, { moveName: 'Rage Fist' }) : (WEIGHT_BASED_MOVES.has(_k) || HEAVY_SLAM_MOVES.has(_k) || HP_SCALING_MOVES.has(_k) || HARD_PRESS_MOVES.has(_k) || STORED_POWER_MOVES.has(_k) || SPEED_BALL_MOVES.has(_k) || _k === 'rising voltage') ? Object.assign({}, m, { moveName: baseMoveNameFromKey(m.moveKey) }) : m; }),
       statusMoves,
       sprMap: Object.fromEntries(pr.moveResults.filter(m => m.moveKey && m.moveKey.endsWith('Spr')).map(m => [m.moveKey.slice(0, -3), m])),
       struggle: buildStruggleMove(poke, pr),
@@ -7691,6 +7696,38 @@ function battleHitRecord(srcSd, srcIdx, tSd, tIdx){
   if(!battle.hitLog || battle.hitLog.turn !== battle.turn) battle.hitLog = { turn: battle.turn, list: [] };
   battle.hitLog.list.push({ srcSd, srcIdx, tSd, tIdx });
 }
+// ===== Beta 140: Hard Press / Assurance / Payback / Lash Out =====
+function hardPressBP(hp, mx){ return Math.floor(Math.floor((100 * (100 * Math.floor(hp * 4096 / mx)) + 2048 - 1) / 4096) / 100) || 1; }
+// "Levou dano neste turno" (Showdown hurtThisTurn): qualquer perda de HP — golpe, recuo, Life Orb, confusão, armadilhas, Rocky Helmet…
+//  (dano no substituto não conta). Pontos de checagem: começo do turno, antes e depois de cada ação e na hora da consulta.
+function hurtCk(){
+  if(!battle || !battle.sides || battle._hurtTurn !== battle.turn) return;
+  const ck = battle._hpCk || (battle._hpCk = {}), H = battle._hurt || (battle._hurt = {});
+  ['A','B'].forEach(sd => { const S = battle.sides[sd]; (S.roster || []).forEach(i => { const k = sd + i, h = S.hp[i]; if(ck[k] != null && h < ck[k]) H[k] = true; ck[k] = h; }); });
+}
+function hurtTurnStart(){ if(!battle || !battle.sides) return; battle._hurtTurn = battle.turn; battle._hurt = {}; battle._hpCk = {}; hurtCk(); }
+// Custos de HP (Showdown directDamage / sethp: NÃO marcam hurtThisTurn): Substitute, Shed Tail, Belly Drum, Clangorous Soul, Fillet Away,
+//  Curse (Ghost), Pain Split e o recuo do Struggle. Depois deles o ponto de checagem é refeito sem marcar.
+const HP_COST_NOHURT = new Set(['substitute','shed tail','belly drum','clangorous soul','fillet away','curse','pain split']);
+function hurtSync(){ if(!battle || !battle.sides || battle._hurtTurn !== battle.turn) return; const ck = battle._hpCk || (battle._hpCk = {}); ['A','B'].forEach(sd => { const S = battle.sides[sd]; (S.roster || []).forEach(i => { ck[sd + i] = S.hp[i]; }); }); }
+function hurtAfter(a){ if(a && a.type === 'status-move' && a.move && HP_COST_NOHURT.has(normKey(a.move.Name || ''))) hurtSync(); else hurtCk(); }
+function hurtThisTurn(sd, idx){ if(!battle || battle._hurtTurn !== battle.turn) return false; hurtCk(); return !!(battle._hurt || {})[sd + idx]; }
+// Payback ×2: o alvo NÃO entrou neste turno e não vai mais agir neste turno (já agiu, usou item, trocou antes etc.)
+function paybackDoubles(tSd, tIdx, aSd, aIdx){
+  if(!battle || !battle.sides || enteredThisTurn(tSd, tIdx)) return false;
+  if(battle._hurtTurn !== battle.turn){   // fora do turno (dano estimado / PD na escolha): prevê pela ordem de Speed (Trick Room inverte)
+    if(aSd == null || aIdx == null) return false;
+    const sp = (sd, i) => battle.format === 'doubles' ? dSpeed(sd, i) : getEffectiveSpeed(sd, i), ts = sp(tSd, tIdx), us = sp(aSd, aIdx);
+    return battle.trickRoom > 0 ? ts < us : ts > us;
+  }
+  if(battle.format === 'doubles'){ const ord = (D.ctx && D.ctx.order) || []; return !ord.some(z => z.side === tSd && z.idx === tIdx && !z.done); }
+  const c = battle._ordCtx; if(!c || !c.ordered || c.turn !== battle.turn) return false;
+  const pos = c.ordered.findIndex(x => x.side === tSd); return !(pos > c.actionIdx);
+}
+// Lash Out: stat do usuário caiu neste turno (Showdown statsLoweredThisTurn: só por boost() — Haze, Clear Smog, Topsy-Turvy, Psych Up,
+//  trocas de stages e Spectral Thief NÃO contam; bloqueado (Clear Amulet / Clear Body / Mirror Armor) ou já em −6 não conta; Contrary
+//  e Simple contam pela mudança real; queda por Intimidate antes do turno 1 vale no turno 1; sair de campo zera)
+function statsLoweredThisTurn(sd, idx){ return !!(battle && battle._lowered && battle._lowered[sd + idx] === battle.turn); }
 function damagedByThisTurn(tSd, tIdx, srcSd, srcIdx){
   const h = battle && battle.hitLog;
   return !!h && h.turn === battle.turn && h.list.some(r => r.tSd === tSd && r.tIdx === tIdx && r.srcSd === srcSd && r.srcIdx === srcIdx);
@@ -7768,6 +7805,28 @@ function battleDynBaseBP(attacker, defender, moveResult, atkStages){
   } else if(k === 'spit up'){   // Beta 133: BP 100 × cargas de Stockpile
     const aL = locOfPrepared(attacker), sp = aL ? stockpileOf(aL.side, aL.idx) : null; if(!sp) return null;
     base = 100 * sp.layers; note = `Spit Up: ${sp.layers} carga${sp.layers === 1 ? '' : 's'}`;
+  } else if(HP_SCALING_MOVES.has(k)){
+    // Beta 140: Eruption / Water Spout (Showdown basePowerCallback: 150 × HP ÷ HP máx., depois clampIntRange => inteiro para baixo, mín. 1)
+    const aL = locOfPrepared(attacker); if(!aL) return null;
+    const hp = Math.max(0, battle.sides[aL.side].hp[aL.idx] || 0), mx = attacker.hpMax || 1;
+    base = Math.max(1, Math.floor(150 * hp / mx)); note = `${baseMoveNameFromKey(moveResult.moveKey)}: HP do usuário ${hp}/${mx}`;
+  } else if(HARD_PRESS_MOVES.has(k)){
+    // Beta 140: Hard Press (Showdown): ⌊⌊(100 × (100 × ⌊HP × 4096 ÷ HP máx.⌋) + 2047) ÷ 4096⌋ ÷ 100⌋, mín. 1 — HP do ALVO
+    const dL = defLocOf(defender) || locOfPrepared(defender); if(!dL) return null;
+    const hp = Math.max(0, battle.sides[dL.side].hp[dL.idx] || 0), mx = (battle.sharedPrepared[dL.idx] || defender).hpMax || 1;
+    base = hardPressBP(hp, mx); note = `Hard Press: HP do alvo ${Math.round(hp / mx * 100)}%`;
+  } else if(k === 'assurance'){
+    // Beta 140: Assurance (Showdown: target.hurtThisTurn) — o alvo já perdeu HP neste turno, por qualquer fonte => 120
+    const dL = defLocOf(defender); if(!dL || !hurtThisTurn(dL.side, dL.idx)) return null;
+    base = (Number(d.basePower) || 60) * 2; note = 'Assurance: o alvo já levou dano neste turno (×2)';
+  } else if(k === 'payback'){
+    // Beta 140: Payback (Gen 5+; Showdown: newlySwitched || queue.willMove(target) => 50, senão 100)
+    const dL = defLocOf(defender), aL = locOfPrepared(attacker); if(!dL || !paybackDoubles(dL.side, dL.idx, aL && aL.side, aL && aL.idx)) return null;
+    base = (Number(d.basePower) || 50) * 2; note = 'Payback: o alvo já agiu neste turno (×2)';
+  } else if(k === 'lash out'){
+    // Beta 140: Lash Out (Showdown: source.statsLoweredThisTurn => ×2)
+    const aL = locOfPrepared(attacker); if(!aL || !statsLoweredThisTurn(aL.side, aL.idx)) return null;
+    base = (Number(d.basePower) || 75) * 2; note = 'Lash Out: stat do usuário caiu neste turno (×2)';
   } else if(REVENGE_MOVES.has(k)){
     const aL = locOfPrepared(attacker), dL = defLocOf(defender);
     if(!aL || !dL || !damagedByThisTurn(aL.side, aL.idx, dL.side, dL.idx)) return null;
@@ -8401,7 +8460,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if(_L && statusX2Applies(_mk, _L.side, _L.idx)){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push((moveResult.moveName || baseMoveNameFromKey(moveResult.moveKey)) + ': alvo com ' + (STATUS_X2_MOVES[_mk] === 'poison' ? 'veneno' : 'status') + ' (×2)'); } }
   if(__ssaLabel) _bpLabels.push(__ssaLabel);
   { const _mk = normKey(baseMoveNameFromKey(moveResult.moveKey || ''));   // Beta 114: Stomping Tantrum / Temper Flare — o golpe do turno anterior falhou => ×2
-    if(STOMP_MOVES.has(_mk) && battle && battle.sides && attacker && attacker.pokeIdx != null && lastMoveFailed(attacker.pokeIdx)){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push((moveResult.moveName || baseMoveNameFromKey(moveResult.moveKey)) + ': golpe anterior falhou (×2)'); } }
+    if(STOMP_MOVES.has(_mk) && battle && battle.sides && attacker && attacker.pokeIdx != null && lastMoveFailed(attacker.pokeIdx, _mk)){ bpVal = Math.trunc(bpVal * 2); _bpLabels.push((moveResult.moveName || baseMoveNameFromKey(moveResult.moveKey)) + ': golpe anterior falhou (×2)'); } }
   if(normKey(baseMoveNameFromKey(moveResult.moveKey || '')) === 'knock off' && battle && battle.sides && !_bpLabels.some(l => /knocked off|knock off/i.test(l))){
     const _L = defLocOf(defender); if(_L && knockOffRemovable(attacker, _L.side, _L.idx)){ bpVal = Math.trunc((bpVal * 6144 + 2047) / 4096); _bpLabels.push('Knock Off: alvo com item (×1,5)'); }
   }
@@ -9820,7 +9879,8 @@ function changeStage(side, stat, delta, opts){
   const after = Math.max(-6, Math.min(6, before + eff));
   S.stages[stat] = after;
   const r = { stat, requested: delta, delta: eff, before, after, contrary, changed: after !== before };
-  if(after > before){ mirrorHerbNote(side, S.activePokeIdx, stat, after - before); if(battle._raised) battle._raised[side + S.activePokeIdx] = true; }   // Beta 139: Burning Jealousy (Imposter/Transform copiam os stages direto: não contam)   // Beta 125: Mirror Herb do oponente anota a subida
+  if(after > before){ mirrorHerbNote(side, S.activePokeIdx, stat, after - before); (battle._raised || (battle._raised = {}))[side + S.activePokeIdx] = battle.turn; }
+  if(after < before) (battle._lowered || (battle._lowered = {}))[side + S.activePokeIdx] = battle.turn;   // Beta 140: Lash Out   // Beta 139: Burning Jealousy (Imposter/Transform copiam os stages direto: não contam)   // Beta 125: Mirror Herb do oponente anota a subida
   // Defiant / Competitive: stat REDUZIDO por um oponente => Atk +2 / SpA +2
   if(opts && opts.byFoe && r.changed && after < before){
     const p = getSidePrepared(side), ab = normKey((p && p.ability) || ''), re = [];
@@ -10004,7 +10064,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     }
     if(dS.hp[dIdx] <= 0) return;
     let key = normKey(secPick(effect));
-    if(key === 'jealousy'){ if(!(battle._bjSnap || {})[dSide + dIdx]) return; key = 'burn'; }   // Beta 139: Burning Jealousy
+    if(key === 'jealousy'){ if((battle._bjSnap || {})[dSide + dIdx] !== battle.turn) return; key = 'burn'; }   // Beta 139: Burning Jealousy
     if(key === 'flinch'){ if(battle._flinchOK && !flinchImmune(defender, attackerIgnoresAbility(attacker))){ dS.flinched = true; out.push(`${defender.name} hesitou`); } return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(aS.hp[aS.activePokeIdx] > 0){ const _ce = cantEscapeApply(aSide, aS.activePokeIdx, dSide, dIdx, moveInfo.Name); if(_ce.text) out.push(_ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(dSide, dIdx); return; }   // sem mensagem (como no jogo)
@@ -10022,6 +10082,11 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
   return out;
 }
 function executeAction(action, ordered, actionIdx){
+  if(ordered && !action.viaSleepTalk && !action.viaBounce) battle._ordCtx = { ordered, actionIdx, turn: battle.turn };   // Beta 140: Payback (quem ainda vai agir)
+  hurtCk();   // Beta 140: Assurance
+  try { return executeAction0(action, ordered, actionIdx); } finally { hurtAfter(action); }
+}
+function executeAction0(action, ordered, actionIdx){
   const mk = action && action.type === 'move' && action.move ? normKey(baseMoveNameFromKey(action.move.moveKey || '')) : '';
   const svM = __moldMove, svC = __moldCalled;
   if(mk === 'burning jealousy') battle._bjSnap = Object.assign({}, battle._raised || {});   // Beta 139: quem subiu stat ANTES do golpe (o Weakness Policy do próprio golpe não conta)
@@ -10936,9 +11001,11 @@ function _executeAction(action, ordered, actionIdx){
     if((abK === 'magic guard' && !isStruggleMove) || (!isStruggleMove && !ROCK_HEAD_NO_BLOCK.has(_rk) && abK === 'rock head')){   // Magic Guard não evita o recuo do Struggle
       recoilBlockedBy = attacker.ability;
     } else {
+      if(isStruggleMove) hurtCk();   // Beta 140: o recuo do Struggle não conta para o Assurance (Showdown directDamage)
       const before = attackerSideState.hp[attackerActiveIdx];
       const after = Math.max(0, before - recoilBase);
       attackerSideState.hp[attackerActiveIdx] = after;
+      if(isStruggleMove) hurtSync();
       recoilDmg = before - after;
       attackerFainted = after <= 0;
       if(recoilDmg > 0) _aft(LF.recoil(attacker.name, recoilDmg, after, attacker.hpMax));
@@ -11158,6 +11225,7 @@ function snapshotBattle(){
     finished: battle.finished,
     winner: battle.winner,
     rngSeed: battle.rngSeed,
+    rlFlags: JSON.parse(JSON.stringify({ r: battle._raised || {}, l: battle._lowered || {} })),   // Beta 140: subiu/caiu stat no turno (Undo)
     rngCounter: battle.rngCounter,
     weather: battle.weather,
     terrain: battle.terrain,
@@ -11190,6 +11258,7 @@ function restoreSnapshot(snap){
   battle.finished = snap.finished;
   battle.winner = snap.winner;
   battle.rngSeed = snap.rngSeed;
+  if(snap.rlFlags){ battle._raised = snap.rlFlags.r; battle._lowered = snap.rlFlags.l; }   // Beta 140
   battle.rngCounter = snap.rngCounter;
   battle.weather = snap.weather || 'none';
   battle.terrain = snap.terrain || 'none';
@@ -11667,7 +11736,10 @@ function confirmPivot(side, idx){
   runTurn(ctx, ctx.nextIdx);
 }
 function resolveBattleTurn(){
-  if(battle) battle._raised = {};   // Beta 139: "subiu stat neste turno" (Burning Jealousy; Showdown statsRaisedThisTurn zera a cada turno)
+  // Beta 139/140: "subiu / caiu stat neste turno" (Burning Jealousy / Lash Out). Showdown zera a cada turno, MENOS no turno 1
+  //  (o que aconteceu na entrada dos leads — Intimidate, Intrepid Sword — vale no turno 1).
+  if(battle && battle.turn !== 1){ battle._raised = {}; battle._lowered = {}; }
+  if(battle) hurtTurnStart();   // Beta 140: Assurance
   if(battle && battle.format === 'doubles') return dRunTurn();
   window._stSnap = snapStatus();
   if(!battle || battle.finished) return;
@@ -13410,7 +13482,7 @@ function battleSideCardInner(side){
     const curBtns = _cur.map(i => { const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 ? Math.floor((hpp/p.hpMax)*100) : 0;
       return `<button type="button" class="battle-action-btn bench-cur${hpp > 0 ? '' : ' bench-cur-ko'}" data-bench-view="${i}" title="Em campo — ver detalhes">
         <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${shinyIco(p)}</div>
-        <div class="battle-action-sub">${hpp > 0 ? `${hpp}/${p.hpMax} ${pctS}%` : 'Nocauteado'} · em campo</div>
+        <div class="battle-action-sub">${hpp > 0 ? `${hpp}/${p.hpMax} ${pctS}%` : 'Nocauteado'}</div>
       </button>`; });
     const _x = i => `<button type="button" class="ros-del-x" data-roster-del="${side}" data-idx="${i}" title="Excluir da equipe" aria-label="Excluir">${monoIcon('x')}</button>`;
     const _cells = curBtns.map(h => _ros ? `<div class="ros-cell">${h}</div>` : h).concat(_ros ? btns.map((h, k) => `<div class="ros-cell">${h}${_x(list[k])}</div>`) : btns);
@@ -17217,7 +17289,7 @@ function dResolveTargets(a, m, mk){
       const mt = (m.detail && m.detail.moveType) || (info && info.Type) || '';
       const want = mt === 'Water' ? 'storm drain' : mt === 'Electric' ? 'lightning rod' : null;
       // Beta 110: Mold Breaker NÃO impede o redirecionamento (Showdown: o alvo é escolhido antes do ignoreAbility); só ignora a imunidade
-      if(want && !ignoresSubs(dP(a.idx))){ const f = foes.find(x => normKey(dP(x.idx).ability || '') === want); if(f) tIdx = f.idx; }
+      if(want && !ignoresRedirect(dP(a.idx))){ const f = foes.find(x => normKey(dP(x.idx).ability || '') === want); if(f) tIdx = f.idx; }
     }
   }
   return { list: [{ sd: tgt.sd, idx: tIdx }], spread: false };
@@ -17227,7 +17299,7 @@ function dResolveTargets(a, m, mk){
 // Redirecionamento (Follow Me / Rage Powder) para golpes do atacante (aSd, aIdx). Rage Powder não atrai quem é imune a pó.
 function dRedirFor(o, aSd, aIdx){
   const rd = battle.redir && battle.redir[o]; if(rd == null) return null;
-  if(ignoresSubs(dP(aIdx))) return null;   // Stalwart: não é atraído
+  if(ignoresRedirect(dP(aIdx))) return null;   // Stalwart / Propeller Tail: não é atraído
   if(battle.redirPowder && battle.redirPowder[o] && powderImmune(dP(aIdx), aSd, aIdx)) return null;
   return rd;
 }
@@ -17362,13 +17434,14 @@ function dExec(a, order){
   if(_try) mresSet(a.idx, false); else if(a.type === 'recharge' && S0.active[a.slot] === a.idx) mresSet(a.idx, null);   // Beta 114: não conseguiu agir => falha
   const _mvTry = _try && !a.viaDancer;
   if(_mvTry) metroTry(a.side, a.idx, a.type === 'status-move' ? a.move.Name : (a.move.moveKey || a.move.moveName));   // Beta 126: Metronome (item)
-  let r; try { r = _dExec(a, order); } finally { battle._ppHold = null; }
+  hurtCk();   // Beta 140: Assurance
+  let r; try { r = _dExec(a, order); } finally { battle._ppHold = null; hurtAfter(a); }
   if(_try && battle._mvStarted){   // Beta 114: Stomping Tantrum / Temper Flare
     const L = battle._mvLines || [];
     let mr;
     if(a.type === 'move') mr = battle._mvOk ? true : (dS(a.side).semis && dS(a.side).semis[a.idx] && !a.semiAttack) ? null : mresFromLines(L);
     else mr = (L.length > 0 && !L.some(l => MOVE_FAIL_RX.test(l))) ? true : mresFromLines(L);
-    mresSet(a.idx, mr);
+    mresSet(a.idx, mr, L.some(l => MRES_PROT_RX.test(l)));   // Beta 140: alguém se protegeu (Temper Flare)
     if(_mvTry) metroAfter(a.idx, mr === true || (a.type === 'move' && !!(dS(a.side).semis && dS(a.side).semis[a.idx]) && !a.semiAttack));   // Beta 126: carga conta como sucesso
   }
   if(_try) chargeAfterAction(a.side, a.idx, a, !battle._chAbort);   // Electric Boost: golpe Electric usado (ou tentado e impedido)
@@ -17549,7 +17622,7 @@ function _dMoveAct(a, order){
   if(recoilBase > 0 && S.hp[idx] > 0){
     const ab = normKey(dP(idx).ability || '');   // habilidade atual (ex.: Rock Head que virou Mummy sofre recuo)
     if((ab === 'magic guard' && !m.isStruggle) || (!m.isStruggle && !ROCK_HEAD_NO_BLOCK.has(rk) && ab === 'rock head')) dLog(`${nm} não sofre recuo (${dP(idx).ability}).`);
-    else { const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - recoilBase); dLog(LF.recoil(att.name, b - S.hp[idx], S.hp[idx], att.hpMax));   // recuo: depois do dano e do nocaute do alvo
+    else { if(m.isStruggle) hurtCk(); const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - recoilBase); if(m.isStruggle) hurtSync(); dLog(LF.recoil(att.name, b - S.hp[idx], S.hp[idx], att.hpMax));   // recuo: depois do dano e do nocaute do alvo
       if(S.hp[idx] <= 0){ dLog(LF.faint(att.name)); faintFirst(foeKO ? dOpp(sd) : sd); } }
   }
   // Autodestruição: dano no usuário → nocaute do usuário → nocaute do(s) alvo(s). O usuário cai primeiro.
@@ -17630,7 +17703,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     }
     if(T.hp[tIdx] <= 0) return;
     let key = normKey(secPick(effect));
-    if(key === 'jealousy'){ if(!(battle._bjSnap || {})[tSd + tIdx]) return; key = 'burn'; }   // Beta 139: Burning Jealousy
+    if(key === 'jealousy'){ if((battle._bjSnap || {})[tSd + tIdx] !== battle.turn) return; key = 'burn'; }   // Beta 139: Burning Jealousy
     if(key === 'flinch'){ if(dFlinchOK(tSd, tIdx) && !flinchImmune(def, attackerIgnoresAbility(att))) T.flinch[tIdx] = true; return; }   // só se o alvo ainda vai agir
     if(key === 'traps'){ if(dS(sd).hp[idx] > 0){ const ce = cantEscapeApply(sd, idx, tSd, tIdx, info.Name); if(ce.text) dLog(ce.text); } return; }   // Spirit Shackle / Anchor Shot
     if(key === 'throat chop'){ throatChopApply(tSd, tIdx); return; }   // sem mensagem (como no jogo)
@@ -17946,6 +18019,8 @@ function _dStatusAct(a){
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
   const H = `<b>${att.name}</b> usou <b>${m.Name}</b>`;
   const fail = r => { dLog(LF.moveFail(att.name, m.Name, r)); return null; };
+  // Beta 140: Stalwart / Propeller Tail — golpe de status no oponente segue o Pokémon escolhido (o Ally Switch do outro lado não muda o alvo)
+  if(ignoresRedirect(att) && a.tgt && a.tgt.sd === o && a.tIdx0 != null && dS(o).active.includes(a.tIdx0) && dAlive(o, a.tIdx0)) a.tgt = { sd: o, slot: dS(o).active.indexOf(a.tIdx0) };
   // Beta 139 (Ally Switch): mirou o aliado, mas a posição agora é do próprio usuário => falha (qualquer golpe; Acupressure incluído)
   if(a.tgt && a.tgt.sd === sd && a.slot0 != null && a.tgt.slot !== a.slot0 && S.active[a.tgt.slot] === idx) return fail('o alvo mudou de posição');
   { const foeT = statusTargetsFoe(mk, m), all = FIELD_ALL_STATUS.has(mk);   // prioridade: Armor Tail / Queenly Majesty / Psychic Terrain
@@ -19489,6 +19564,129 @@ function btRenderTabs(){
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 140
+Mudanças em relação à Beta 139
+########################################################################
+
+========================================================================
+1. TRI ATTACK
+========================================================================
+  - Nada mudou no código: a planilha corrigida ("Burn; Paralyze;
+    Freeze") já é lida como três efeitos, 1/3 cada, um só por vez
+    (mesma regra da Beta 139).
+
+========================================================================
+2. BANCO: SEM O TEXTO "EM CAMPO"
+========================================================================
+  - O Pokémon atual no banco mostra só o HP ("153/153 100%") ou
+    "Nocauteado". A borda tracejada azul que marca quem está em campo
+    continua.
+
+========================================================================
+3. ERUPTION, WATER SPOUT E HARD PRESS NA BATALHA
+========================================================================
+  - Na batalha agora existe um botão só para cada um destes golpes
+    (antes apareciam as variantes da Calculadora, de HP 100% e 10%).
+    A Calculadora continua com as duas variantes.
+  - O BP sai do HP atual de verdade, como no Showdown, e é o mesmo
+    na batalha, no Dano estimado e no PD:
+      Eruption / Water Spout: 150 × HP do USUÁRIO ÷ HP máximo,
+        arredondado para baixo, no mínimo 1.
+      Hard Press: usa o HP do ALVO: 100 × HP ÷ HP máximo (com o
+        arredondamento em 4096 do Showdown), no mínimo 1.
+  - Testado (Singles): Typhlosion 153/153 → BP 150 (PD 130 · 109);
+    76/153 → BP 74 (PD 65 · 55); 1 HP → BP 1. Dano real no Blissey:
+    73–82 com HP cheio e 36–43 com metade.
+    Hard Press do Jirachi no Typhlosion: alvo cheio → 100; alvo
+    76/153 → 49; alvo com 1 HP → 1. Dano real: 240–261 contra 114–135 (alvo na metade).
+  - Testado (Doubles): Gyarados com metade do HP → um botão só de
+    Water Spout, Dano estimado com BP 75 e o golpe acertou os dois
+    oponentes.
+
+========================================================================
+4. ASSURANCE (Gen V+)
+========================================================================
+  - BP 60 → 120 se o alvo já levou dano NESTE turno, de qualquer
+    fonte: golpe, recuo (Double-Edge), Life Orb, confusão, armadilhas
+    de entrada etc.
+  - Não conta (conferido no código do Showdown, onde estes custos não
+    são "dano"): dano no substituto, e os custos de HP do Substitute,
+    Shed Tail, Clangorous Soul, Curse (Ghost), Pain Split e o recuo do
+    Struggle.
+  - Testado (Singles): alvo sem dano → 60; alvo usou Double-Edge
+    antes → 120; alvo com Life Orb → 120; alvo criou Substitute antes
+    → 60 (o golpe bateu no substituto); alvo usou Struggle antes → 60.
+  - Testado (Doubles): alvo usou Double-Edge → 120; alvo levou um
+    Tackle do meu aliado antes → 120.
+
+========================================================================
+5. PAYBACK (Gen V+)
+========================================================================
+  - BP 50 → 100 se o alvo já agiu neste turno (ou usou item). Desde a
+    Gen V NÃO dobra quando o alvo acabou de entrar por troca.
+  - Dano estimado e PD (antes do turno): dobra se o alvo é mais rápido
+    que o usuário (o Trick Room inverte); empate não dobra.
+  - Testado (Singles): Persian (mais rápido) agiu antes do Snorlax →
+    100; Persian trocou por Blissey → 50; Persian usando Payback contra
+    o Snorlax mais lento → 50; com Trick Room → prévia 100.
+  - Testado (Doubles): alvo mais rápido → prévia 100 e dano com 100;
+    alvo mais lento → 50; alvo trocou → 50.
+
+========================================================================
+6. LASH OUT (pesquisa das exceções)
+========================================================================
+  - BP 75 → 150 se algum stat do usuário CAIU neste turno.
+  - A Bulbapedia bloqueou o acesso (verificação da Cloudflare), então
+    as exceções foram conferidas no código do Showdown. Só conta queda
+    feita como "boost" negativo de verdade:
+      Contam: Intimidate (inclusive o de entrada antes do turno 1, que
+        vale no turno 1), golpes do oponente que baixam stat, queda
+        do próprio golpe (Close Combat etc.).
+      Não contam: Haze, Clear Smog, Topsy-Turvy, Psych Up, Power/
+        Guard/Heart Swap e Spectral Thief (mudam o stage direto);
+        queda bloqueada (Clear Amulet, Clear Body etc.); stat que já
+        estava em −6; Contrary (a queda vira subida, não conta).
+      Sair de campo zera o registro.
+  - Testado (Singles): Intimidate de entrada → 150 no turno 1 e 75 no
+    turno 2; Intimidate de quem entrou por troca → 150 (prévia 75 antes
+    da troca); com Clear Amulet → 75; Atk em −6 → 75; Contrary → 75;
+    Haze (+2 → 0) → 75; Topsy-Turvy (+2 → −2) → 75; depois do Close
+    Combat do turno anterior, prévia 75.
+  - O Undo devolve esse registro junto com o turno desfeito.
+  - A Burning Jealousy (Beta 139) passou a usar o mesmo registro por
+    turno.
+
+========================================================================
+7. STOMPING TANTRUM E TEMPER FLARE
+========================================================================
+  - Stomping Tantrum: continua como antes (dobra se o último golpe
+    errou, falhou ou foi impedido; alvo único protegido não dobra; com
+    vários alvos, dobra se algum protegeu e os outros erraram ou
+    foram imunes).
+  - Temper Flare: igual, mas NÃO dobra se QUALQUER alvo do último
+    golpe se protegeu.
+  - Testado (Doubles): Bulldoze com Persian protegido e Gyarados imune
+    → Stomping Tantrum 150, Temper Flare 75. Thunderbolt em alvo
+    protegido → os dois 75. Stomping Tantrum que falhou no Gyarados
+    (imune) → os dois 150 no turno seguinte.
+
+========================================================================
+8. STALWART E PROPELLER TAIL
+========================================================================
+  - Os dois ignoram o redirecionamento: Follow Me, Rage Powder, Ally
+    Switch, Lightning Rod e Storm Drain. Vale também para golpes de
+    status (ex.: Thunder Wave segue o alvo escolhido depois do Ally
+    Switch).
+  - Só o Stalwart ignora o substituto (Gen IX); o Propeller Tail não.
+  - Testado (Doubles), Dracovish (Stalwart) e Arrokuda (Propeller
+    Tail): Liquidation no Snorlax com Follow Me do Blissey → acertou o
+    Snorlax; Thunderbolt com Pikachu (Lightning Rod) ao lado → acertou
+    o Snorlax; Snorlax usou Ally Switch → o golpe (e o Thunder Wave)
+    seguiu o Snorlax; Snorlax com substituto → Stalwart acertou o HP,
+    Propeller Tail quebrou o substituto. Gyarados (sem essas
+    habilidades) foi atraído pelo Follow Me e pela Lightning Rod.
 
 ########################################################################
 CALCULADORA PD — BETA 139

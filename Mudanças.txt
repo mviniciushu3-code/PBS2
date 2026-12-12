@@ -2,6 +2,129 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 140
+Mudanças em relação à Beta 139
+########################################################################
+
+========================================================================
+1. TRI ATTACK
+========================================================================
+  - Nada mudou no código: a planilha corrigida ("Burn; Paralyze;
+    Freeze") já é lida como três efeitos, 1/3 cada, um só por vez
+    (mesma regra da Beta 139).
+
+========================================================================
+2. BANCO: SEM O TEXTO "EM CAMPO"
+========================================================================
+  - O Pokémon atual no banco mostra só o HP ("153/153 100%") ou
+    "Nocauteado". A borda tracejada azul que marca quem está em campo
+    continua.
+
+========================================================================
+3. ERUPTION, WATER SPOUT E HARD PRESS NA BATALHA
+========================================================================
+  - Na batalha agora existe um botão só para cada um destes golpes
+    (antes apareciam as variantes da Calculadora, de HP 100% e 10%).
+    A Calculadora continua com as duas variantes.
+  - O BP sai do HP atual de verdade, como no Showdown, e é o mesmo
+    na batalha, no Dano estimado e no PD:
+      Eruption / Water Spout: 150 × HP do USUÁRIO ÷ HP máximo,
+        arredondado para baixo, no mínimo 1.
+      Hard Press: usa o HP do ALVO: 100 × HP ÷ HP máximo (com o
+        arredondamento em 4096 do Showdown), no mínimo 1.
+  - Testado (Singles): Typhlosion 153/153 → BP 150 (PD 130 · 109);
+    76/153 → BP 74 (PD 65 · 55); 1 HP → BP 1. Dano real no Blissey:
+    73–82 com HP cheio e 36–43 com metade.
+    Hard Press do Jirachi no Typhlosion: alvo cheio → 100; alvo
+    76/153 → 49; alvo com 1 HP → 1. Dano real: 240–261 contra 114–135 (alvo na metade).
+  - Testado (Doubles): Gyarados com metade do HP → um botão só de
+    Water Spout, Dano estimado com BP 75 e o golpe acertou os dois
+    oponentes.
+
+========================================================================
+4. ASSURANCE (Gen V+)
+========================================================================
+  - BP 60 → 120 se o alvo já levou dano NESTE turno, de qualquer
+    fonte: golpe, recuo (Double-Edge), Life Orb, confusão, armadilhas
+    de entrada etc.
+  - Não conta (conferido no código do Showdown, onde estes custos não
+    são "dano"): dano no substituto, e os custos de HP do Substitute,
+    Shed Tail, Clangorous Soul, Curse (Ghost), Pain Split e o recuo do
+    Struggle.
+  - Testado (Singles): alvo sem dano → 60; alvo usou Double-Edge
+    antes → 120; alvo com Life Orb → 120; alvo criou Substitute antes
+    → 60 (o golpe bateu no substituto); alvo usou Struggle antes → 60.
+  - Testado (Doubles): alvo usou Double-Edge → 120; alvo levou um
+    Tackle do meu aliado antes → 120.
+
+========================================================================
+5. PAYBACK (Gen V+)
+========================================================================
+  - BP 50 → 100 se o alvo já agiu neste turno (ou usou item). Desde a
+    Gen V NÃO dobra quando o alvo acabou de entrar por troca.
+  - Dano estimado e PD (antes do turno): dobra se o alvo é mais rápido
+    que o usuário (o Trick Room inverte); empate não dobra.
+  - Testado (Singles): Persian (mais rápido) agiu antes do Snorlax →
+    100; Persian trocou por Blissey → 50; Persian usando Payback contra
+    o Snorlax mais lento → 50; com Trick Room → prévia 100.
+  - Testado (Doubles): alvo mais rápido → prévia 100 e dano com 100;
+    alvo mais lento → 50; alvo trocou → 50.
+
+========================================================================
+6. LASH OUT (pesquisa das exceções)
+========================================================================
+  - BP 75 → 150 se algum stat do usuário CAIU neste turno.
+  - A Bulbapedia bloqueou o acesso (verificação da Cloudflare), então
+    as exceções foram conferidas no código do Showdown. Só conta queda
+    feita como "boost" negativo de verdade:
+      Contam: Intimidate (inclusive o de entrada antes do turno 1, que
+        vale no turno 1), golpes do oponente que baixam stat, queda
+        do próprio golpe (Close Combat etc.).
+      Não contam: Haze, Clear Smog, Topsy-Turvy, Psych Up, Power/
+        Guard/Heart Swap e Spectral Thief (mudam o stage direto);
+        queda bloqueada (Clear Amulet, Clear Body etc.); stat que já
+        estava em −6; Contrary (a queda vira subida, não conta).
+      Sair de campo zera o registro.
+  - Testado (Singles): Intimidate de entrada → 150 no turno 1 e 75 no
+    turno 2; Intimidate de quem entrou por troca → 150 (prévia 75 antes
+    da troca); com Clear Amulet → 75; Atk em −6 → 75; Contrary → 75;
+    Haze (+2 → 0) → 75; Topsy-Turvy (+2 → −2) → 75; depois do Close
+    Combat do turno anterior, prévia 75.
+  - O Undo devolve esse registro junto com o turno desfeito.
+  - A Burning Jealousy (Beta 139) passou a usar o mesmo registro por
+    turno.
+
+========================================================================
+7. STOMPING TANTRUM E TEMPER FLARE
+========================================================================
+  - Stomping Tantrum: continua como antes (dobra se o último golpe
+    errou, falhou ou foi impedido; alvo único protegido não dobra; com
+    vários alvos, dobra se algum protegeu e os outros erraram ou
+    foram imunes).
+  - Temper Flare: igual, mas NÃO dobra se QUALQUER alvo do último
+    golpe se protegeu.
+  - Testado (Doubles): Bulldoze com Persian protegido e Gyarados imune
+    → Stomping Tantrum 150, Temper Flare 75. Thunderbolt em alvo
+    protegido → os dois 75. Stomping Tantrum que falhou no Gyarados
+    (imune) → os dois 150 no turno seguinte.
+
+========================================================================
+8. STALWART E PROPELLER TAIL
+========================================================================
+  - Os dois ignoram o redirecionamento: Follow Me, Rage Powder, Ally
+    Switch, Lightning Rod e Storm Drain. Vale também para golpes de
+    status (ex.: Thunder Wave segue o alvo escolhido depois do Ally
+    Switch).
+  - Só o Stalwart ignora o substituto (Gen IX); o Propeller Tail não.
+  - Testado (Doubles), Dracovish (Stalwart) e Arrokuda (Propeller
+    Tail): Liquidation no Snorlax com Follow Me do Blissey → acertou o
+    Snorlax; Thunderbolt com Pikachu (Lightning Rod) ao lado → acertou
+    o Snorlax; Snorlax usou Ally Switch → o golpe (e o Thunder Wave)
+    seguiu o Snorlax; Snorlax com substituto → Stalwart acertou o HP,
+    Propeller Tail quebrou o substituto. Gyarados (sem essas
+    habilidades) foi atraído pelo Follow Me e pela Lightning Rod.
+
+########################################################################
 CALCULADORA PD — BETA 139
 Mudanças em relação à Beta 138
 ########################################################################
