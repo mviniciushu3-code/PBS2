@@ -2,6 +2,131 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 142
+Mudanças em relação à Beta 141
+########################################################################
+
+========================================================================
+1. SHOWDOWN TEAMS: TAMANHO DO TIME = O DO MODO ALEATÓRIO
+========================================================================
+  - Corrigido: na Beta 141 o tamanho estava fixo em 3 (Singles) e 4
+    (Doubles). Agora é o mesmo do modo aleatório: 6 no normal e N no
+    modo Infinito (no Doubles, no mínimo 4), limitado a 1–6 como no
+    Showdown. O limite de repetição de tipo/fraqueza também segue o
+    tamanho (Showdown: round(base × tamanho ÷ 6), mínimo 1).
+  - Testado: 200 times Singles + 200 Doubles para cada tamanho
+    (6, 3, 4 e 1): 0 falhas e 0 regras quebradas.
+  - Os 11 SP em todos os stats estão CERTOS: o randomSet do Champions
+    no Showdown (data/random-battles/champions/teams.ts, linha 948)
+    usa evs = 11 em todos os stats e IVs 31. Os stats conferem com a
+    fórmula (ex.: Kangaskhan nível 54: HP 205 = 205).
+
+========================================================================
+2. MEGA
+========================================================================
+  - Clicar no botão da Mega não muda mais o sprite / nome do Pokémon
+    em campo no banco (a prévia da Mega vale só para o card e o dano).
+  - Mega Evolução bloqueada durante o rampage (Outrage, Thrash, Petal
+    Dance...): o botão some, a marcação é desfeita e a CPU também não
+    Mega Evolui nesse turno (Singles e Doubles).
+
+========================================================================
+3. CLIQUE NO BANCO → DANO ESTIMADO DA CPU NAQUELE POKÉMON
+========================================================================
+  - Contra a CPU: ao escolher a troca para um Pokémon do banco, o
+    "Dano estimado" da CPU passa a ser contra o Pokémon que vai entrar
+    (stages zerados, sem substituto). Voltando a escolha, volta ao que
+    está em campo. Singles e Doubles.
+  - Só contra a CPU: no PvP o Player 2 não pode ver a escolha do
+    Player 1.
+  - Testado: Machamp (Big Punch) contra Charizard 10%–12%; com a troca
+    para Blissey marcada: 61%–72%; desmarcando: 10%–12% de novo.
+
+========================================================================
+4. ZOROARK: SPRITE VERDADEIRO ANTES DE SAIR NOCAUTEADO
+========================================================================
+  - Showdown: a ilusão acaba no golpe (antes do "foi nocauteado").
+    Agora o log fica "A ilusão de Snorlax acabou: era Zoroark! Zoroark
+    foi nocauteado!" e o sprite / nome viram Zoroark nessa linha,
+    antes de sair de campo. Singles e Doubles.
+  - Corrigido também (já existia na Beta 141): no Doubles, um Zoroark
+    da CPU que entrava no meio do turno aparecia com o sprite
+    verdadeiro na linha de entrada.
+
+========================================================================
+5. BELCH
+========================================================================
+  - Só pode ser usado depois que o Pokémon COMEU uma Berry nesta
+    batalha: a própria Berry, ou a do alvo com Bug Bite / Pluck.
+    Continua valendo depois de trocar, de ser nocauteado e revivido e
+    de usar Recycle. Antes disso o botão fica bloqueado ("Belch: só
+    depois de comer uma Berry nesta batalha"). O Undo volta isso junto.
+  - Fling e Natural Gift NÃO existem na batalha, então "ser atingido
+    por Fling com Berry" ainda não conta (e Fling / Natural Gift
+    próprios também não contariam, como no jogo).
+  - Testado: bloqueado no início; Blissey comeu a Sitrus Berry →
+    liberado.
+
+========================================================================
+6. LOG E VISUAL
+========================================================================
+  - Golpe em alvo imune não mostra mais "CRIT!" (ex.: "Manectric usou
+    Thunderbolt! 0% (0 HP) (imune)").
+  - Raio da Speed: quando os dois lados trocam (ou a CPU troca), o
+    raio só aparece / muda depois que os dois Pokémon novos estão em
+    campo. Singles e Doubles.
+  - Animação de HP: a barra andava em degraus de 1% (largura
+    arredondada) e o texto de HP era reescrito em todo quadro. Agora a
+    largura muda de forma contínua (decimal) e o texto só é escrito
+    quando o número muda. Sem perda de desempenho (60 quadros/s no PC;
+    no celular simulado 6× mais lento, também mais leve).
+  - Effect Spore antes do recuo (Double-Edge) está CERTO: no Showdown
+    o Effect Spore roda dentro do golpe (DamagingHit) e o recuo é
+    aplicado depois (battle-actions.ts, applyRecoilDamage). Não mudei.
+  - Palafin: o ícone usado é o do Palafin (forma Zero), que é parecido
+    com o Finizen, mas é outro. Não mudei.
+
+========================================================================
+7. GOLPES E ITEM NOVOS
+========================================================================
+  - Dragon Energy: mesma conta do Eruption (150 × HP ÷ HP máx., para
+    baixo, mínimo 1), também na Calculadora (barra "HP do usuário").
+    Ainda não está na planilha; quando entrar, já funciona. Saiu da
+    lista de golpes sem mecânica do Showdown Teams.
+    Testado: Regidrago 87/175 → "87/175 = 0,50x150 = 74".
+  - Alluring Voice: se o alvo subiu algum stat NESTE turno antes do
+    golpe, fica confuso (mesma regra do Burning Jealousy: Shield Dust
+    e Covert Cloak bloqueiam; Sheer Force tira e dá ×1,3; Safeguard e
+    Own Tempo protegem). Golpe sonoro (Soundproof, Throat Chop,
+    passa pelo substituto).
+    Testado: Scizor usou Swords Dance antes → confuso; sem subir
+    nada → nada.
+  - Blunder Policy (Showdown hitStepAccuracy): errou no teste de
+    precisão → consumida e Speed +2 (golpes de dano e de status).
+    NÃO ativa: OHKO (Fissure, Sheer Cold...), quando Triple Kick /
+    Triple Axel / Population Bomb param no meio, semi-invulnerável
+    (Fly, Dig...), imunidade e proteção. No Doubles, golpe em área:
+    o primeiro alvo errado já gasta. Gasta mesmo com Speed em +6.
+    Dragon Darts no Doubles ainda não troca de alvo (já não trocava),
+    mas o erro ativa a Blunder Policy normalmente.
+    Testado: Singles (golpe de dano e Hypnosis) e Doubles: "Machamp
+    usou Miss Move, mas errou! Machamp usou a Blunder Policy: Spe +2!".
+    Fissure errado: nada.
+  - Beak Blast: no início do turno (junto do Focus Punch, depois das
+    trocas e da Mega) aparece "X começou a aquecer o bico!", qualquer
+    que seja o status (sono, paralisia e confusão só são testados na
+    hora do golpe, com prioridade −3). Enquanto aquece, quem fizer
+    CONTATO com ele (adversário ou aliado) é queimado, sem sorteio
+    (imunidades normais de queimadura; Safeguard; substituto
+    bloqueia). Acaba quando ele usa o golpe. Bulletproof é imune ao
+    golpe, mas não à queimadura. Não pode ser chamado por Sleep Talk.
+    Saiu da lista de golpes sem mecânica do Showdown Teams.
+    Testado (Singles e Doubles): Machamp com Big Punch → queimado;
+    Arcanine (Fire) → não; golpe sem contato → não; Toucannon dormindo
+    → aquece e queima mesmo assim; Hitmontop (Bulletproof) → queimado
+    e imune ao Beak Blast.
+
+########################################################################
 CALCULADORA PD — BETA 141
 Mudanças em relação à Beta 140
 ########################################################################
