@@ -2,6 +2,110 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 146
+Mudanças em relação à Beta 145
+########################################################################
+
+========================================================================
+1. BEAT UP — IGUAL AO SHOWDOWN, COM O POKÉMON DE CADA HIT NO LOG
+========================================================================
+  - Como funciona no Showdown (data/moves.ts, Pokémon Champions não
+    muda o golpe):
+      a lista de quem bate é o TIME do lado na ordem atual do time,
+        com o usuário (sempre, mesmo com status) e os aliados que
+        não estão nocauteados e não têm status (Burn, Poison,
+        Paralysis, Sleep, Freeze). Confusão não é status e não tira
+        ninguém da lista;
+      um hit para cada Pokémon da lista (ex.: time de 4 saudáveis =
+        4 hits);
+      BP de cada hit = 5 + ⌊Atk base da espécie ÷ 10⌋ (o Atk base, não o
+        Atk do Pokémon; nature, SPs e stages não contam);
+      a espécie é a do set: um Mega usa o Atk base da forma normal
+        (ex.: Absol com Absolite = Atk base 130 → BP 18, não o 150 do
+        Mega);
+      dano de cada hit é calculado com o Atk do USUÁRIO (stats, stages,
+        item, habilidade do usuário); só o BP vem do outro Pokémon;
+      uma checagem de precisão só (no começo); cada hit tem o próprio
+        crítico e o próprio roll;
+      Technician olha o BP de cada hit (todos ≤ 60, então ×1,5 em
+        todos).
+  - A ordem do time (por que "parece" que o usuário é sempre o 1º):
+      o Showdown guarda o time numa lista. Quem entra numa posição de
+        campo troca de LUGAR na lista com quem estava nela. No Singles
+        a posição de campo é a 1ª da lista, então quem está em campo é
+        sempre o 1º => o usuário do Beat Up sempre bate primeiro.
+      Os seguintes vêm na ordem da lista, que muda com as trocas.
+        Ex.: time A, B, C (A em campo). A → B: B, A, C. B → C: C, A, B.
+        C → A: A, C, B. Beat Up do A: A, C, B.
+      No Doubles as posições 1 e 2 da lista são os dois em campo (slot
+        1, slot 2). O Pokémon do slot 2 usando Beat Up bate DEPOIS do
+        aliado do slot 1 (o usuário não é necessariamente o 1º).
+        Ally Switch troca as posições 1 e 2 da lista.
+      Início da batalha: os leads primeiro, depois o resto na ordem do
+        time.
+  - Log de cálculo: cada hit mostra o Pokémon e o Atk base usado.
+      Ex.: "Skuntank → Blissey · Beat Up · Hit 2/3 (Machamp, Atk base
+        130 → BP 18)" e "BP Final: 18" (com Technician: "18 → 27").
+  - Dano estimado / PD na batalha: usam a lista atual do time (quem
+    estiver nocauteado ou com status sai na hora).
+  - Aba Calculadora: Beat Up tinha BP "—" na planilha e aparecia como
+    golpe de status. Agora conta como golpe físico: o usuário e os
+    outros Pokémon do time da Calculadora (até 6), todos considerados
+    saudáveis.
+
+========================================================================
+2. TOXIC THREAD (POKÉMON CHAMPIONS)
+========================================================================
+  - Alvo: Spe −2 e envenena (Poisoned). No Champions a queda é −2
+    (no jogo base era −1). Não depende mais do texto da planilha.
+  - Os dois efeitos são independentes:
+      alvo Poison / Steel, já com status, Safeguard, Misty Terrain,
+        habilidade que impede veneno => só a queda de Spe;
+      alvo já em Spe −6 => "Spe -2 (limite)" e mesmo assim envenena.
+  - Vale no Singles, no Doubles e quando volta pelo Magic Bounce.
+
+========================================================================
+3. STENCH
+========================================================================
+  - Golpe de dano do usuário: 10% de chance de fazer o alvo hesitar
+    (flinch), sorteada a cada hit.
+  - Não acumula com King's Rock / Razor Fang (continua 10%; o log diz
+    "hesitou (King's Rock)" quando os dois existem) e não vale para
+    golpes que já fazem hesitar.
+  - Log: "Snorlax hesitou (Stench)".
+
+========================================================================
+4. JUSTIFIED
+========================================================================
+  - Atingido por golpe de dano do tipo Dark: Atk +1 (cada hit de um
+    golpe de vários hits conta).
+  - Não ativa quando o golpe acerta o Substitute.
+  - Log: "Lucario Atk +1 (Justified)".
+
+========================================================================
+5. TOXIC BOOST (POKÉMON CHAMPIONS)
+========================================================================
+  - Com Poisoned ou Badly Poisoned: golpes FÍSICOS com BP ×2 (no jogo
+    base era ×1,5). Calculadora e Batalha.
+  - Ex.: Zangoose Body Slam em Snorlax: 48 saudável → 93 envenenado.
+
+========================================================================
+6. TEXTOS E INTERFACE
+========================================================================
+  - Preso por Spirit Shackle / Mean Look / Block / Spider Web / Jaw
+    Lock...: o aviso agora é só "Não pode fugir" (sem "— dá para ver
+    o banco, mas não trocar"). Os outros avisos (Arena Trap, Shadow
+    Tag, Ingrain...) não mudaram.
+  - Banco e botões de alvo: Pokémon com HP acima de 0 mostra no mínimo
+    1% (1 HP aparecia como 0%).
+  - Doubles, Pollen Puff no aliado: o Dano estimado mostra o HP
+    recuperado ("HP recuperado em Snorlax: +87 HP (49%) → 147/175"),
+    e a grade de alvos mostra "+49% HP" no aliado.
+      Cura = 50% do HP máximo do aliado, limitada ao que falta;
+      HP cheio => "falha (HP cheio)"; Heal Block => "falha (Heal
+        Block)"; Bulletproof => "imune (Bulletproof)".
+
+########################################################################
 CALCULADORA PD — BETA 145
 Mudanças em relação à Beta 144
 ########################################################################
