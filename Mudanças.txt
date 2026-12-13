@@ -13,8 +13,13 @@ Mudanças em relação à Beta 146
     sozinha ao abrir. Não é mais preciso enviar a planilha.
   - Mensagem: "✓ Planilha embutida carregada: N Pokémon, N golpes de
     dano, N golpes de status."
-  - O campo de arquivo continua: enviar outra planilha substitui a
-    embutida (até recarregar a página).
+  - Planilha embutida: a versão final enviada (Pokémon Battle Studio
+    Data). Em relação à anterior: Farfetch'd e Mabosstiff agora M-C;
+    Triple Axel (as 4 linhas) com Multistrike marcado.
+  - O painel de envio de planilha foi OCULTADO (não existe mais envio).
+    Ele só reaparece, com a mensagem de erro, se a planilha embutida não
+    puder ser lida. Os painéis do Teambuilder foram renumerados (01 Paste
+    do Showdown, 01+ Times prontos, 02 Comparativo entre golpes).
   - Ler a planilha continua precisando de internet (a biblioteca de
     planilhas vem de fora, como antes). Sem internet aparece um aviso.
 
@@ -48,6 +53,72 @@ Mudanças em relação à Beta 146
   - O nome do site ("Calculadora de Potencial de Dano"), o nome do
     arquivo ("Calculadora PD BetaN.html") e o histórico das versões
     anteriores neste arquivo não mudaram.
+
+========================================================================
+5. RIVALRY (GEN V+, SHOWDOWN)
+========================================================================
+  - Na Batalha: BP ×1,25 se quem ataca e o alvo têm o MESMO gênero;
+    BP ×0,75 se têm gêneros OPOSTOS; sem efeito se um dos dois não tem
+    gênero. Não aumenta mais o dano de confusão (Gen V+).
+  - Entra no BP (Showdown onBasePower), com arredondamento em 4096, e
+    aparece nos BP mods do log de cálculo ("Rivalry: mesmo gênero
+    (×1,25)" / "Rivalry: gênero oposto (×0,75)").
+  - Transform: vale o gênero copiado.
+  - No Teambuilder não há alvo (nem gênero do alvo), então o Rivalry não
+    muda o PD lá.
+
+========================================================================
+6. DMOD 12 — OTHER REFEITO (ORDEM OFICIAL + ENCADEAMENTO EM 4096)
+========================================================================
+  - Como é calculado agora (Teambuilder e Batalha): começa em 4096,
+    multiplica por cada efeito NA ORDEM abaixo, arredondando a cada passo
+    (0,5 para cima), e no fim divide por 4096. Ex.: Multiscale + Life
+    Orb = 4096 × 0,5 = 2048 → × 5324/4096 = 2662 → Other = 2662/4096.
+    Antes era só a multiplicação direta, sem ordem nem arredondamento.
+  - Ordem:
+       1 Behemoth Blade/Bash, Dynamax Cannon (não há Dynamax: nunca ativa)
+       2 Minimize (×2)
+       3 Earthquake / Magnitude contra alvo em Dig (×2)
+       4 Surf / Whirlpool contra alvo em Dive (×2)
+       5 Reflect / Light Screen / Aurora Veil (não somam entre si)
+       6 Collision Course / Electro Drift (super efetivo, ×5461/4096)
+       7 Multiscale / Shadow Shield (×0,5, HP cheio)
+       8 Fluffy / Aura Guard (contato, ×0,5)
+       9 Punk Rock (golpe sonoro, ×0,5)
+      10 Ice Scales (golpe especial, ×0,5)
+      11 Friend Guard (aliado do alvo, ×0,75)
+      12 Filter / Solid Rock / Prism Armor (super efetivo, ×0,75)
+      13 Neuroforce · 14 Sniper · 15 Tinted Lens
+      16 Fluffy (Fogo, ×2)
+      17 Berries de resistência (+ Ripen)
+      18 Expert Belt · 19 Life Orb · 20 Metronome (item)
+    O xOther manual do Teambuilder entra por último.
+  - Batalha (automático, pelo estado real da batalha):
+      Minimize: era só o Flying Press; agora são todos os golpes do
+        Showdown com a flag "minimize": Body Slam, Dragon Rush, Flying
+        Press, Heat Crash, Heavy Slam, Malicious Moonsault, Steamroller,
+        Stomp e Supercell Slam (dano ×2 e sempre acertam; não acertam
+        alvo semi-invulnerável). Double Iron Bash (só Gen 7) e Phantom
+        Force (só Gen 6) perderam a interação no Showdown Gen 9.
+      Dig / Dive: o ×2 era um passo separado depois do Other; agora é
+        parte do Other (posições 3 e 4).
+      NOVOS na Batalha: Punk Rock, Ice Scales, Friend Guard (Doubles),
+        Filter, Solid Rock e Prism Armor. Mold Breaker e parecidos
+        ignoram todos, menos Shadow Shield e Prism Armor.
+      Dry Skin contra Fogo saiu do Other: é BP ×1,25 (Showdown
+        onSourceBasePower) e aparece nos BP mods.
+      O log de cálculo ("Other ▸") mostra os 20 itens na ordem, o valor
+        em 4096 depois de cada um e o total (ex.: 2662/4096).
+  - Teambuilder (Dmod Select): botões novos, na ordem do Other:
+      Minimize (só nos golpes da lista), Alvo em Dig (Earthquake /
+      Magnitude), Alvo em Dive (Surf / Whirlpool), Reflect (golpe
+      físico) ou Light Screen (golpe especial), Punk Rock (só golpes
+      sonoros), Ice Scales (só golpes especiais), Berry (super efetivo;
+      golpe Normal para a Chilan) e Metronome (usos seguidos 0 a 5, só
+      com o item Metronome).
+      O botão Filter já existia; agora a dica dele diz que vale também
+      para Solid Rock e Prism Armor. A dica do Multiscale diz que vale
+      também para Shadow Shield.
 
 ########################################################################
 CALCULADORA PD — BETA 146
