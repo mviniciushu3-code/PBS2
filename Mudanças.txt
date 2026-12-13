@@ -2,6 +2,54 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 147
+Mudanças em relação à Beta 146
+########################################################################
+
+========================================================================
+1. PLANILHA EMBUTIDA NO SITE
+========================================================================
+  - A planilha agora vem dentro do próprio arquivo do site e carrega
+    sozinha ao abrir. Não é mais preciso enviar a planilha.
+  - Mensagem: "✓ Planilha embutida carregada: N Pokémon, N golpes de
+    dano, N golpes de status."
+  - O campo de arquivo continua: enviar outra planilha substitui a
+    embutida (até recarregar a página).
+  - Ler a planilha continua precisando de internet (a biblioteca de
+    planilhas vem de fora, como antes). Sem internet aparece um aviso.
+
+========================================================================
+2. ABA "MOVES1" (NOVO NOME DA ABA DE GOLPES DE DANO)
+========================================================================
+  - O site procurava a aba "Moves". Com o nome novo "Moves1" ele pegava
+    a 4ª aba da planilha, que agora é a "Items" (os itens viravam
+    "golpes de dano").
+  - Agora aceita "Moves" ou "Moves1".
+
+========================================================================
+3. SÍMBOLO DE GÊNERO NA BATALHA
+========================================================================
+  - Botão novo no menu da Batalha: "♂♀ Gênero" (ligado por padrão;
+    a escolha fica salva no navegador).
+  - Ligado: o nome do Pokémon na Batalha mostra ♂ (macho) ou ♀ (fêmea)
+    logo depois do nome. Pokémon sem gênero não mostra nada.
+  - Shiny: o símbolo de Shiny vem depois do de gênero.
+  - Aparece no Pokémon em campo, banco, botões de troca, alvos do
+    Doubles, seleção de time e tela de preparação.
+  - Transform: mostra o gênero copiado. Illusion ativa: mostra o gênero
+    (e o Shiny) do Pokémon imitado, como o sprite.
+  - Ícones monocromáticos novos (♂ e ♀).
+
+========================================================================
+4. ABA "CALCULADORA" AGORA SE CHAMA "TEAMBUILDER"
+========================================================================
+  - O botão da aba e todas as referências à aba no código (textos,
+    dicas e comentários) passaram de "Calculadora" para "Teambuilder".
+  - O nome do site ("Calculadora de Potencial de Dano"), o nome do
+    arquivo ("Calculadora PD BetaN.html") e o histórico das versões
+    anteriores neste arquivo não mudaram.
+
+########################################################################
 CALCULADORA PD — BETA 146
 Mudanças em relação à Beta 145
 ########################################################################
