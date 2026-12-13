@@ -1743,6 +1743,7 @@ function monoEmojiScan(root){
     if(n.nodeType !== 3) return;
     const t = n.nodeValue; if(!t || !(EMOJI_ANY_RE.test(t) || t.indexOf('️') >= 0)) return;
     const par = n.parentNode; if(!par || (par.closest && par.closest('svg'))) return;
+    if(par.classList && par.classList.contains('emo-gray') && par.childNodes.length === 1) return;   // Beta 147: emoji já convertido (♂ ♀ ...): não converte de novo (evitava laço infinito com o MutationObserver)
     const frag = document.createDocumentFragment(); let last = 0;
     const re = new RegExp(EMOJI_RE.source + '|(\\p{Extended_Pictographic})(?!\uFE0E)\uFE0F?', 'gu'); let m;
     while((m = re.exec(t))){
@@ -21007,6 +21008,17 @@ Mudanças em relação à Beta 146
       O log de cálculo ("Other ▸") mostra os 20 itens na ordem, o valor
         em 4096 depois de cada um e o total (ex.: 2662/4096).
   - O Other do Teambuilder não mudou.
+
+========================================================================
+7. CORREÇÃO: SITE TRAVAVA AO ABRIR AS NOTAS DA VERSÃO
+========================================================================
+  - Clicar no ícone das notas (Mudanças.txt) travava a página inteira
+    (nenhum botão respondia). Causa: as notas desta versão têm os
+    símbolos ♂ e ♀; o conversor de emojis do site trocava o símbolo por
+    um símbolo cinza, via a troca como novidade e trocava de novo, sem
+    parar.
+  - Agora um símbolo já convertido não é convertido de novo. As notas
+    abrem normalmente e o botão Fechar funciona (PC e celular).
 
 ########################################################################
 CALCULADORA PD — BETA 146

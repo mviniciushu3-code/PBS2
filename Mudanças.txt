@@ -110,6 +110,17 @@ Mudanças em relação à Beta 146
         em 4096 depois de cada um e o total (ex.: 2662/4096).
   - O Other do Teambuilder não mudou.
 
+========================================================================
+7. CORREÇÃO: SITE TRAVAVA AO ABRIR AS NOTAS DA VERSÃO
+========================================================================
+  - Clicar no ícone das notas (Mudanças.txt) travava a página inteira
+    (nenhum botão respondia). Causa: as notas desta versão têm os
+    símbolos ♂ e ♀; o conversor de emojis do site trocava o símbolo por
+    um símbolo cinza, via a troca como novidade e trocava de novo, sem
+    parar.
+  - Agora um símbolo já convertido não é convertido de novo. As notas
+    abrem normalmente e o botão Fechar funciona (PC e celular).
+
 ########################################################################
 CALCULADORA PD — BETA 146
 Mudanças em relação à Beta 145
