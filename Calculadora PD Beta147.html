@@ -2202,7 +2202,7 @@ function seedSpDBonus(poke){ if(__seedsDisabled) return 0; const k = normKey(pok
 let DEX = {}, MOVES = {}, STATUS_MOVES = {}, currentPokemons = [];
 // Recarregar / fechar sem querer: o navegador pede confirmação quando há planilha carregada ou batalha em andamento
 window.addEventListener('beforeunload', e => { try { if(Object.keys(DEX).length || (typeof battle !== 'undefined' && battle) || (typeof BT !== 'undefined' && BT.tabs.length)){ e.preventDefault(); e.returnValue = ''; return ''; } } catch(err){} });
-let critState={}, weatherState={}, terrainState={}, glaiveRushState={}, burnState={}, multiHitState={}, helpingHandState={}, bpCustomMultState={}, otherMultState={}, auroraVeilState={}, multiscaleState={}, friendGuardState={}, filterState={}, fluffyState={}, auraGuardState={}, flashFireAtivadoState={}, defesaCustomState={}, auraState={}, fallenState={}, chargeAtivadoState={}, steelySpiritState={}, acrobaticsNoItemState={}, knockOffItemState={}, lowKickState={}, lowKickTargetState={}, effectivenessState={}, stageState={}, hpState={}, hpPercentState={}, hpMaxOverrideState={}, hpUnlockedState={}, evUnlockedState={}, hpResBonusState={}, rageFistState={}, foulPlayBaseState={}, foulPlayNatureState={}, foulPlayFinalState={}, foulPlayTargetNameState={}, foulPlaySPState={}, hsBpIdx={}, hsUserPokeName={}, hsTargetPokeName={}, hsUserWeightOverride={}, hsTargetWeightOverride={}, flingBPState={}, risingVoltageTargetGroundedState={}, otherExtraState={};
+let critState={}, weatherState={}, terrainState={}, glaiveRushState={}, burnState={}, multiHitState={}, helpingHandState={}, bpCustomMultState={}, otherMultState={}, auroraVeilState={}, multiscaleState={}, friendGuardState={}, filterState={}, fluffyState={}, auraGuardState={}, flashFireAtivadoState={}, defesaCustomState={}, auraState={}, fallenState={}, chargeAtivadoState={}, steelySpiritState={}, acrobaticsNoItemState={}, knockOffItemState={}, lowKickState={}, lowKickTargetState={}, effectivenessState={}, stageState={}, hpState={}, hpPercentState={}, hpMaxOverrideState={}, hpUnlockedState={}, evUnlockedState={}, hpResBonusState={}, rageFistState={}, foulPlayBaseState={}, foulPlayNatureState={}, foulPlayFinalState={}, foulPlayTargetNameState={}, foulPlaySPState={}, hsBpIdx={}, hsUserPokeName={}, hsTargetPokeName={}, hsUserWeightOverride={}, hsTargetWeightOverride={}, flingBPState={}, risingVoltageTargetGroundedState={};
 let openHPPanels = new Set(), deleteMode = false, deletedMoveKeys = {};
 let displayMode = 'dr', resRankFiltro = 'all', rankFiltro = 'all', openEVPanels = new Set();
 let openMoveRows = new Set(), openDmodSelect = new Set(), openBuilds = new Set(), openRollsPanels = new Set();
@@ -2381,12 +2381,12 @@ function efetividadeParaTipos(sel, ehDualType){
   }
 }
 
-// ===== Beta 147: Other (Dmod 12) — ordem oficial e encadeamento em 4096 =====
+// ===== Beta 147: Other da BATALHA (Dmod 12) — ordem oficial e encadeamento em 4096 =====
 //  Começa em 4096, multiplica por cada valor NA ORDEM abaixo e arredonda a cada passo (0,5 para cima); no fim divide por 4096.
 const OTHER_ORDER_LABELS = [[1,'Dynamax (Behemoth Blade/Bash, Dynamax Cannon)'],[2,'Minimize'],[3,'Earthquake / Magnitude x Dig'],[4,'Surf / Whirlpool x Dive'],
   [5,'Reflect / Light Screen / Aurora Veil'],[6,'Collision Course / Electro Drift'],[7,'Multiscale / Shadow Shield'],[8,'Fluffy / Aura Guard (contato)'],
   [9,'Punk Rock'],[10,'Ice Scales'],[11,'Friend Guard'],[12,'Filter / Solid Rock / Prism Armor'],[13,'Neuroforce'],[14,'Sniper'],[15,'Tinted Lens'],
-  [16,'Fluffy (Fogo)'],[17,'Berries'],[18,'Expert Belt'],[19,'Life Orb'],[20,'Metronome (item)'],[30,'xOther (manual)']];
+  [16,'Fluffy (Fogo)'],[17,'Berries'],[18,'Expert Belt'],[19,'Life Orb'],[20,'Metronome (item)']];
 function otherOrd(n){
   const s = String(n || '').toLowerCase();
   if(/dynamax|behemoth/.test(s)) return 1;
@@ -2417,44 +2417,31 @@ function chainOther(comps){
   arr.forEach(c => { v = Math.floor(v * c.mult + 0.5 + 1e-9); run.push(v); });
   return { comps: arr, v4096: v, mult: v / 4096, run };
 }
-const OTHER_SEMI_MOVES = { 'earthquake': 'Dig', 'magnitude': 'Dig', 'surf': 'Dive', 'whirlpool': 'Dive' };
-const OTHER_METRO_MODS = [4096, 4915, 5734, 6553, 7372, 8192];   // Metronome (item): 1 + 819/4096 por uso seguido, máximo ×2
-function otherExtraOf(wsKey){ return otherExtraState[wsKey] || (otherExtraState[wsKey] = {}); }
-function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive, moveType, isPhysical}){
+function calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive, moveType}){
   const comps = [];
   const superEfetivo = efetividadeMult > 1;
   const naoMuitoEfetivo = efetividadeMult < 1 && efetividadeMult > 0;
   const ability = poke.abilityUsed;
   const item = (poke.item||'').trim();
-  const moveNome = moveInfo.Name, mk = normKey(moveNome || '');
-  const ox = otherExtraState[wsKey] || {};
-  const fisico = isPhysical !== undefined ? !!isPhysical : /f[ií]sico|physical/i.test(moveInfo.Category || '');
-  if(ox.minimize && MINIMIZE_MOVES.has(mk)) comps.push({nome:'Minimize (' + moveNome + ')', mult:2});
-  if(ox.semi && OTHER_SEMI_MOVES[mk]) comps.push({nome:'Alvo em ' + OTHER_SEMI_MOVES[mk] + ' (' + moveNome + ')', mult:2});
-  const telaInf = !criticalActive && ability !== 'Infiltrator';
-  if(telaInf && auroraVeilState[wsKey]) comps.push({nome:'Aurora Veil', mult:2732/4096});
-  else if(telaInf && ox.screen) comps.push({nome: fisico ? 'Reflect' : 'Light Screen', mult:2732/4096});
+  const moveNome = moveInfo.Name;
+  if(auroraVeilState[wsKey] && !criticalActive && ability !== 'Infiltrator') comps.push({nome:'Aurora Veil', mult:2732/4096});
   if((moveNome==='Collision Course'||moveNome==='Electro Drift') && superEfetivo) comps.push({nome:moveNome, mult:5461/4096});
   if(multiscaleState[wsKey]) comps.push({nome:'Multiscale', mult:0.5});
   const fluffyOn = !!fluffyState[wsKey];
   const auraGuardOn = !!auraGuardState[wsKey];
   if((fluffyOn || auraGuardOn) && moveInfo.Contact){ comps.push({nome: fluffyOn ? 'Fluffy' : 'Aura Guard', mult:0.5}); }
-  if(ox.punk && SOUND_BASED_MOVES.has(mk)) comps.push({nome:'Punk Rock', mult:0.5});
-  if(ox.ice && !fisico) comps.push({nome:'Ice Scales', mult:0.5});
+  if(fluffyOn && moveType === 'Fire') comps.push({nome:'Fluffy (Fogo)', mult:2});
   if(friendGuardState[wsKey]) comps.push({nome:'Friend Guard', mult:0.75});
   if(filterState[wsKey] && superEfetivo) comps.push({nome:'Filter', mult:0.75});
   if(ability==='Neuroforce' && superEfetivo) comps.push({nome:'Neuroforce', mult:1.25});
   if(ability==='Sniper' && criticalActive) comps.push({nome:'Sniper', mult:1.5});
   if(ability==='Tinted Lens' && naoMuitoEfetivo) comps.push({nome:'Tinted Lens', mult:2});
-  if(fluffyOn && moveType === 'Fire') comps.push({nome:'Fluffy (Fogo)', mult:2});
-  if(ox.berry && (superEfetivo || moveType === 'Normal')) comps.push({nome:'Berry', mult:0.5});
   if(normKey(item)==='expert belt' && superEfetivo) comps.push({nome:'Expert Belt', mult:4915/4096});
   if(normKey(item)==='life orb') comps.push({nome:'Life Orb', mult:5324/4096});
-  if(normKey(item)==='metronome' && ox.metro > 0) comps.push({nome:'Metronome (' + ox.metro + ' uso' + (ox.metro > 1 ? 's' : '') + ' seguido' + (ox.metro > 1 ? 's' : '') + ')', mult: OTHER_METRO_MODS[Math.min(5, ox.metro)] / 4096});
   const xOtherManual = otherMultState[wsKey] !== undefined ? otherMultState[wsKey] : 1;
   if(xOtherManual !== 1) comps.push({nome:'xOther (manual)', mult:xOtherManual});
-  const ch = chainOther(comps);
-  return { mult: ch.mult, comps: ch.comps };
+  const mult = comps.reduce((acc,c)=>acc*c.mult, 1);
+  return { mult, comps };
 }
 
 function calcDRSteps({zMoveMult, atkFinal, bpFinal, defesa, spreadActive, parentalBondActive, weatherMult, glaiveRushActive, criticalActive, rollMult, stabMult, burnActive, isPhysical, type1Mult, type2Mult, otherMult, multiHits}){
@@ -3750,7 +3737,7 @@ function calcularTime(pokemons, opts){
 
       const moveKey = pokeIdx+'::'+moveKeyBase;
       const criticalNormal = critState[moveKey] !== undefined ? critState[moveKey] : CRITICO_PADRAO_MOVES.has(moveNameKey);
-      const otherNormal = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalNormal, moveType, isPhysical});
+      const otherNormal = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalNormal, moveType});
       const otherMult = otherNormal.mult;
       const parentalBondActive = abilityDano==='Parental Bond';
       const burnParaDR = burnEfetivo && !gutsAtivo;
@@ -3815,7 +3802,7 @@ function calcularTime(pokemons, opts){
       if(isSpreadMove){
         const sprKey = pokeIdx+'::'+moveKeyBase+'Spr';
         const criticalSpr = critState[sprKey] !== undefined ? critState[sprKey] : CRITICO_PADRAO_MOVES.has(moveNameKey);
-        const otherSpr = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalSpr, moveType, isPhysical});
+        const otherSpr = calcOtherComponents({wsKey, poke, moveInfo, efetividadeMult, criticalActive:criticalSpr, moveType});
         const critMultSpr = criticalSpr ? 1.5 : 1.0;
         const burnMultSpr = (burnEfetivo && isPhysical && !gutsAtivo) ? 0.5 : 1.0;
         const dmodExibidoSpr = stabMult * weatherMult * critMultSpr * burnMultSpr * glaiveMult * otherSpr.mult * 0.75 * parentalMult;
@@ -7478,8 +7465,8 @@ function isPastMove(moveKeyOrName){ const mi = findMoveInfo(baseMoveNameFromKey(
 // (botões, estágios, status marcado, HP, crítico, efetividade, Multiscale…) é trocado por um estado VAZIO e depois devolvido.
 const __CALC_ONLY_POKE_FIELDS = ['status', 'stageDef', 'stageSpD', 'pokemonStage', '_orbSt'];
 function __calcStateSwap(nv){
-  const old = { otherExtraState, critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState, varBPState };
-  otherExtraState = nv.otherExtraState || {}; critState = nv.critState || {}; weatherState = nv.weatherState || {}; terrainState = nv.terrainState || {}; glaiveRushState = nv.glaiveRushState || {}; burnState = nv.burnState || {}; multiHitState = nv.multiHitState || {}; helpingHandState = nv.helpingHandState || {}; bpCustomMultState = nv.bpCustomMultState || {}; otherMultState = nv.otherMultState || {}; auroraVeilState = nv.auroraVeilState || {}; multiscaleState = nv.multiscaleState || {}; friendGuardState = nv.friendGuardState || {}; filterState = nv.filterState || {}; fluffyState = nv.fluffyState || {}; auraGuardState = nv.auraGuardState || {}; flashFireAtivadoState = nv.flashFireAtivadoState || {}; defesaCustomState = nv.defesaCustomState || {}; auraState = nv.auraState || {}; fallenState = nv.fallenState || {}; chargeAtivadoState = nv.chargeAtivadoState || {}; steelySpiritState = nv.steelySpiritState || {}; acrobaticsNoItemState = nv.acrobaticsNoItemState || {}; knockOffItemState = nv.knockOffItemState || {}; lowKickState = nv.lowKickState || {}; lowKickTargetState = nv.lowKickTargetState || {}; effectivenessState = nv.effectivenessState || {}; stageState = nv.stageState || {}; hpState = nv.hpState || {}; hpPercentState = nv.hpPercentState || {}; hpMaxOverrideState = nv.hpMaxOverrideState || {}; hpUnlockedState = nv.hpUnlockedState || {}; evUnlockedState = nv.evUnlockedState || {}; hpResBonusState = nv.hpResBonusState || {}; rageFistState = nv.rageFistState || {}; foulPlayBaseState = nv.foulPlayBaseState || {}; foulPlayNatureState = nv.foulPlayNatureState || {}; foulPlayFinalState = nv.foulPlayFinalState || {}; foulPlayTargetNameState = nv.foulPlayTargetNameState || {}; foulPlaySPState = nv.foulPlaySPState || {}; hsBpIdx = nv.hsBpIdx || {}; hsUserPokeName = nv.hsUserPokeName || {}; hsTargetPokeName = nv.hsTargetPokeName || {}; hsUserWeightOverride = nv.hsUserWeightOverride || {}; hsTargetWeightOverride = nv.hsTargetWeightOverride || {}; flingBPState = nv.flingBPState || {}; risingVoltageTargetGroundedState = nv.risingVoltageTargetGroundedState || {}; varBPState = nv.varBPState || {};
+  const old = { critState, weatherState, terrainState, glaiveRushState, burnState, multiHitState, helpingHandState, bpCustomMultState, otherMultState, auroraVeilState, multiscaleState, friendGuardState, filterState, fluffyState, auraGuardState, flashFireAtivadoState, defesaCustomState, auraState, fallenState, chargeAtivadoState, steelySpiritState, acrobaticsNoItemState, knockOffItemState, lowKickState, lowKickTargetState, effectivenessState, stageState, hpState, hpPercentState, hpMaxOverrideState, hpUnlockedState, evUnlockedState, hpResBonusState, rageFistState, foulPlayBaseState, foulPlayNatureState, foulPlayFinalState, foulPlayTargetNameState, foulPlaySPState, hsBpIdx, hsUserPokeName, hsTargetPokeName, hsUserWeightOverride, hsTargetWeightOverride, flingBPState, risingVoltageTargetGroundedState, varBPState };
+  critState = nv.critState || {}; weatherState = nv.weatherState || {}; terrainState = nv.terrainState || {}; glaiveRushState = nv.glaiveRushState || {}; burnState = nv.burnState || {}; multiHitState = nv.multiHitState || {}; helpingHandState = nv.helpingHandState || {}; bpCustomMultState = nv.bpCustomMultState || {}; otherMultState = nv.otherMultState || {}; auroraVeilState = nv.auroraVeilState || {}; multiscaleState = nv.multiscaleState || {}; friendGuardState = nv.friendGuardState || {}; filterState = nv.filterState || {}; fluffyState = nv.fluffyState || {}; auraGuardState = nv.auraGuardState || {}; flashFireAtivadoState = nv.flashFireAtivadoState || {}; defesaCustomState = nv.defesaCustomState || {}; auraState = nv.auraState || {}; fallenState = nv.fallenState || {}; chargeAtivadoState = nv.chargeAtivadoState || {}; steelySpiritState = nv.steelySpiritState || {}; acrobaticsNoItemState = nv.acrobaticsNoItemState || {}; knockOffItemState = nv.knockOffItemState || {}; lowKickState = nv.lowKickState || {}; lowKickTargetState = nv.lowKickTargetState || {}; effectivenessState = nv.effectivenessState || {}; stageState = nv.stageState || {}; hpState = nv.hpState || {}; hpPercentState = nv.hpPercentState || {}; hpMaxOverrideState = nv.hpMaxOverrideState || {}; hpUnlockedState = nv.hpUnlockedState || {}; evUnlockedState = nv.evUnlockedState || {}; hpResBonusState = nv.hpResBonusState || {}; rageFistState = nv.rageFistState || {}; foulPlayBaseState = nv.foulPlayBaseState || {}; foulPlayNatureState = nv.foulPlayNatureState || {}; foulPlayFinalState = nv.foulPlayFinalState || {}; foulPlayTargetNameState = nv.foulPlayTargetNameState || {}; foulPlaySPState = nv.foulPlaySPState || {}; hsBpIdx = nv.hsBpIdx || {}; hsUserPokeName = nv.hsUserPokeName || {}; hsTargetPokeName = nv.hsTargetPokeName || {}; hsUserWeightOverride = nv.hsUserWeightOverride || {}; hsTargetWeightOverride = nv.hsTargetWeightOverride || {}; flingBPState = nv.flingBPState || {}; risingVoltageTargetGroundedState = nv.risingVoltageTargetGroundedState || {}; varBPState = nv.varBPState || {};
   return old;
 }
 function battleIsolated(poke, fn){
@@ -17096,22 +17083,12 @@ function renderResults(teamResults){
             <div class="dmod-select-panel${dmodSelectAberto?' open':''}" data-wskey="${wsKey}">
               ${showSteelyInside ? `<label class="crit-toggle"><input type="checkbox" class="steely-spirit-check" data-wskey="${wsKey}" ${steelyAtual?'checked':''}> Steely Spirit</label>` : ''}
               ${showChargeInside ? `<label class="crit-toggle"><input type="checkbox" class="charge-ativado-check" data-wskey="${wsKey}" ${chargeAtivadoAtual?'checked':''}> Charge</label>` : ''}
-              ${(() => { const _ox = otherExtraState[wsKey] || {}, _mk = normKey(baseMoveNameFromKey(mr.moveKey || '')), _ck = (cls, on, lbl, tip) => `<label class="crit-toggle"${tip ? ` title="${tip}"` : ''}><input type="checkbox" class="other-x-check" data-ox="${cls}" data-wskey="${wsKey}" ${on?'checked':''}> ${lbl}</label>`;
-                return (MINIMIZE_MOVES.has(_mk) ? _ck('minimize', _ox.minimize, 'Minimize', 'Alvo usou Minimize: dano ×2') : '')
-                  + (OTHER_SEMI_MOVES[_mk] ? _ck('semi', _ox.semi, 'Alvo em ' + OTHER_SEMI_MOVES[_mk], 'Alvo no turno semi-invulnerável: dano ×2') : '')
-                  + _ck('screen', _ox.screen, d.isPhysical ? 'Reflect' : 'Light Screen', 'Não soma com Aurora Veil; crítico e Infiltrator ignoram'); })()}
               <label class="crit-toggle"><input type="checkbox" class="aurora-veil-check" data-wskey="${wsKey}" ${auroraVeilAtual?'checked':''}> Aurora Veil</label>
-              <label class="crit-toggle" title="Multiscale / Shadow Shield (alvo com HP cheio)"><input type="checkbox" class="multiscale-check" data-wskey="${wsKey}" ${multiscaleAtual?'checked':''}> Multiscale</label>
+              <label class="crit-toggle"><input type="checkbox" class="multiscale-check" data-wskey="${wsKey}" ${multiscaleAtual?'checked':''}> Multiscale</label>
+              <label class="crit-toggle"><input type="checkbox" class="friend-guard-check" data-wskey="${wsKey}" ${friendGuardAtual?'checked':''}> Friend Guard</label>
+              <label class="crit-toggle"><input type="checkbox" class="filter-check" data-wskey="${wsKey}" ${filterAtual?'checked':''}> Filter</label>
               <label class="crit-toggle"><input type="checkbox" class="fluffy-check" data-wskey="${wsKey}" ${fluffyOn?'checked':''}> Fluffy</label>
               <label class="crit-toggle"><input type="checkbox" class="auraguard-check" data-wskey="${wsKey}" ${auraGuardOn?'checked':''}> Aura Guard</label>
-              ${(() => { const _ox = otherExtraState[wsKey] || {}, _mk = normKey(baseMoveNameFromKey(mr.moveKey || '')), _ck = (cls, on, lbl, tip) => `<label class="crit-toggle"${tip ? ` title="${tip}"` : ''}><input type="checkbox" class="other-x-check" data-ox="${cls}" data-wskey="${wsKey}" ${on?'checked':''}> ${lbl}</label>`;
-                return (SOUND_BASED_MOVES.has(_mk) ? _ck('punk', _ox.punk, 'Punk Rock', 'Alvo com Punk Rock: golpe sonoro ×0,5') : '')
-                  + (!d.isPhysical ? _ck('ice', _ox.ice, 'Ice Scales', 'Alvo com Ice Scales: golpe especial ×0,5') : ''); })()}
-              <label class="crit-toggle"><input type="checkbox" class="friend-guard-check" data-wskey="${wsKey}" ${friendGuardAtual?'checked':''}> Friend Guard</label>
-              <label class="crit-toggle" title="Filter / Solid Rock / Prism Armor: super efetivo ×0,75"><input type="checkbox" class="filter-check" data-wskey="${wsKey}" ${filterAtual?'checked':''}> Filter</label>
-              ${(() => { const _ox = otherExtraState[wsKey] || {}, _it = normKey(pr.item || '');
-                return `<label class="crit-toggle" title="Berry de resistência no alvo: super efetivo do tipo dela ×0,5 (Chilan: golpe Normal)"><input type="checkbox" class="other-x-check" data-ox="berry" data-wskey="${wsKey}" ${_ox.berry?'checked':''}> Berry</label>`
-                  + (_it === 'metronome' ? `<div class="control" style="max-width:150px;"><label style="text-transform:none;">Metronome (usos seguidos)</label><select class="other-metro-select" data-wskey="${wsKey}">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===(_ox.metro||0)?'selected':''}>${n} (×${fmtN(OTHER_METRO_MODS[n]/4096, 4)})</option>`).join('')}</select></div>` : ''); })()}
               <label class="crit-toggle"><input type="checkbox" class="glaive-check" data-wskey="${wsKey}" ${glaiveAtual?'checked':''}> Glaive Rush</label>
             </div>
             <div class="control-row" style="margin-bottom:12px;">
@@ -17394,8 +17371,6 @@ function renderResults(teamResults){
         if(hhEl) hhEl.addEventListener('change', (e)=>{ helpingHandState[wsKey] = e.target.checked; computeAndRender(); });
         const dmodBtn = row.querySelector('.dmod-select-btn');
         if(dmodBtn) dmodBtn.addEventListener('click', (e)=>{ e.stopPropagation(); const painel = row.querySelector('.dmod-select-panel'); const abrindo = !painel.classList.contains('open'); painel.classList.toggle('open', abrindo); e.target.textContent = `Dmod Select ${abrindo?'▾':'▸'}`; if(abrindo) openDmodSelect.add(wsKey); else openDmodSelect.delete(wsKey); });
-        row.querySelectorAll('.other-x-check').forEach(el => el.addEventListener('change', (e)=>{ otherExtraOf(wsKey)[el.dataset.ox] = e.target.checked; computeAndRender(); }));   // Beta 147
-        row.querySelectorAll('.other-metro-select').forEach(el => el.addEventListener('change', (e)=>{ otherExtraOf(wsKey).metro = parseInt(e.target.value, 10) || 0; computeAndRender(); }));
         const avEl = row.querySelector('.aurora-veil-check');
         if(avEl) avEl.addEventListener('change', (e)=>{ auroraVeilState[wsKey] = e.target.checked; computeAndRender(); });
         const msEl = row.querySelector('.multiscale-check');
@@ -20991,9 +20966,9 @@ Mudanças em relação à Beta 146
     muda o PD lá.
 
 ========================================================================
-6. DMOD 12 — OTHER REFEITO (ORDEM OFICIAL + ENCADEAMENTO EM 4096)
+6. DMOD 12 — OTHER DA BATALHA REFEITO (ORDEM OFICIAL + 4096)
 ========================================================================
-  - Como é calculado agora (Teambuilder e Batalha): começa em 4096,
+  - Como é calculado agora na Batalha: começa em 4096,
     multiplica por cada efeito NA ORDEM abaixo, arredondando a cada passo
     (0,5 para cima), e no fim divide por 4096. Ex.: Multiscale + Life
     Orb = 4096 × 0,5 = 2048 → × 5324/4096 = 2662 → Other = 2662/4096.
@@ -21015,8 +20990,7 @@ Mudanças em relação à Beta 146
       16 Fluffy (Fogo, ×2)
       17 Berries de resistência (+ Ripen)
       18 Expert Belt · 19 Life Orb · 20 Metronome (item)
-    O xOther manual do Teambuilder entra por último.
-  - Batalha (automático, pelo estado real da batalha):
+  - O que mudou (tudo automático, pelo estado real da batalha):
       Minimize: era só o Flying Press; agora são todos os golpes do
         Showdown com a flag "minimize": Body Slam, Dragon Rush, Flying
         Press, Heat Crash, Heavy Slam, Malicious Moonsault, Steamroller,
@@ -21032,16 +21006,7 @@ Mudanças em relação à Beta 146
         onSourceBasePower) e aparece nos BP mods.
       O log de cálculo ("Other ▸") mostra os 20 itens na ordem, o valor
         em 4096 depois de cada um e o total (ex.: 2662/4096).
-  - Teambuilder (Dmod Select): botões novos, na ordem do Other:
-      Minimize (só nos golpes da lista), Alvo em Dig (Earthquake /
-      Magnitude), Alvo em Dive (Surf / Whirlpool), Reflect (golpe
-      físico) ou Light Screen (golpe especial), Punk Rock (só golpes
-      sonoros), Ice Scales (só golpes especiais), Berry (super efetivo;
-      golpe Normal para a Chilan) e Metronome (usos seguidos 0 a 5, só
-      com o item Metronome).
-      O botão Filter já existia; agora a dica dele diz que vale também
-      para Solid Rock e Prism Armor. A dica do Multiscale diz que vale
-      também para Shadow Shield.
+  - O Other do Teambuilder não mudou.
 
 ########################################################################
 CALCULADORA PD — BETA 146
