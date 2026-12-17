@@ -196,8 +196,9 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .res-ico{ width:11px; height:11px; vertical-align:-1px; display:inline-block; }   /* ícones da RES (física / especial), bem pequenos */
   .res-ico.res-ico-w{ width:auto; height:11px; }   /* ícones brancos (64×48): mesma altura, proporção mantida */
   .battle-action-btn.bench-ko{ opacity:.38; cursor:default; pointer-events:none; filter:grayscale(1); }   /* banco: nocauteado esmaecido, sem clique */
-  .battle-action-btn.bench-cur{ border-style:dashed; border-color:var(--turn-blue); }   /* Beta 139: Pokémon em campo no banco (só ver) */
+  .battle-action-btn.bench-cur{ border-style:solid; border-color:var(--turn-blue); }   /* Beta 139: Pokémon em campo no banco (só ver) · Beta 149: linha contínua (sem tracejado) */
   .battle-action-btn.bench-cur .battle-action-sub{ color:var(--turn-blue); }
+  .battle-action-btn.bench-card .battle-action-title, .battle-action-btn.bench-card .battle-action-sub{ white-space:nowrap; overflow:hidden; }   /* Beta 149: card do banco sempre do mesmo tamanho (o texto diminui: benchFit) */
   .battle-action-btn.bench-cur-ko{ opacity:.38; filter:grayscale(1); }
   .bench-ball, .battle-actions-label .mono-ic.bench-ball{ width:18px; height:18px; }
   /* Beta 85: títulos "Pokémon" e "Cura" (clique recolhe/expande); pokébola e potion com a mesma altura */
@@ -1239,7 +1240,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 148; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 149; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1698,7 +1699,7 @@ const MONO_ICONS = {
   magicPowder: '<path d="M8 10h8l1.5 9.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 10l1-2h4l1 2"/><circle cx="8" cy="4" r=".8" fill="currentColor"/><circle cx="12" cy="3" r=".8" fill="currentColor"/><circle cx="16" cy="4.5" r=".8" fill="currentColor"/>',   // Beta 118: Magic Powder (saquinho de pó)
   pumpkin: '<path d="M12 7.5c-5 0-8.5 2.8-8.5 6.8S7 21 12 21s8.5-2.7 8.5-6.7S17 7.5 12 7.5z"/><path d="M12 7.5c-2.2 2.6-2.2 10.9 0 13.5M12 7.5c2.2 2.6 2.2 10.9 0 13.5"/><path d="M12 7.5V4.5l2.5-1.5"/>',
   forestCurse: '<path d="M12 2 5 11.5h4L5.5 17h13L15 11.5h4z"/><path d="M12 17v5"/>',
-  transform: '<rect x="2.5" y="2.5" width="8.5" height="8.5" rx="1.5" stroke-dasharray="2.2 2"/><path d="M6.75 14v1.5a3 3 0 0 0 3 3H12"/><path d="m10 16 2.5 2.5L10 21"/><circle cx="18" cy="15" r="4"/>',   // Beta 148: Transform (forma tracejada que vira outra)
+  transform: '<path d="M4.5 19c-1.6 0-2-2-.6-2.6.3-.9.3-1.9.1-2.9-1.7-.1-2.3-1.9-1-2.6.9-.4 1.9 0 2.4.7C6.5 7.8 9.3 5.6 12.5 5.8c3.4.2 6 2.7 6.4 5.8.7-.8 2-.9 2.5-.1.6 1-.2 2.3-1.7 2.3.1 1 0 2-.3 2.8 1.4.7 1 2.6-.5 2.4z"/><circle cx="10" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12.2" r=".9" fill="currentColor" stroke="none"/><path d="M9.3 15.2c1.9.9 4.1.9 6 0"/>',   // Beta 149: Transform (silhueta do Ditto)
   typePlus: '<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.5" cy="8" r="1.2"/><path d="M13 10.5v6M10 13.5h6"/>',
   wideOpen: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 2-2 6 4 3-3 5 1 6"/>',
   gastro: '<path d="M5 20 12 4l7 16M8 14h8"/><path d="M3 3l18 18"/>',
@@ -1761,6 +1762,24 @@ function monoEmojiScan(root){
   };
   walk(root);
 }
+// Beta 149: cards do banco com tamanho fixo — se o nome (ou o HP) não cabe numa linha, a fonte diminui até caber (mínimo 7px).
+function benchFit(root){
+  (root || document).querySelectorAll('.bench-card .battle-action-title, .bench-card .battle-action-sub').forEach(el => {
+    el.style.fontSize = '';
+    if(!el.clientWidth || el.scrollWidth <= el.clientWidth + 0.5) return;
+    let fs = parseFloat(getComputedStyle(el).fontSize) || 12;
+    while(el.scrollWidth > el.clientWidth + 0.5 && fs > 7){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+}
+(function benchFitObserver(){
+  let pend = false;
+  const run = () => { pend = false; benchFit(document); };
+  const start = () => {
+    new MutationObserver(() => { if(!pend){ pend = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', () => { if(!pend){ pend = true; requestAnimationFrame(run); } });
+  };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
 (function monoEmojiObserver(){
   const start = () => {
     monoEmojiScan(document.body);
@@ -1857,7 +1876,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -2114,7 +2133,8 @@ const MEGA_STONES = [
   { stone: "Baxcalibrite", base: ["Baxcalibur"], mega: ["Baxcalibur-Mega"] },
   { stone: "Glimmoranite", base: ["Glimmora"], mega: ["Glimmora-Mega"] },
   { stone: "Magearnite", base: ["Magearna", "Magearna-Original"], mega: ["Magearna-Mega"] },
-  { stone: "Tatsugirinite", base: ["Tatsugiri", "Tatsugiri-Curly", "Tatsugiri-Droopy", "Tatsugiri-Stretchy"], mega: ["Tatsugiri-Mega"] },
+  { stone: "Tatsugirinite", base: ["Tatsugiri", "Tatsugiri-Curly", "Tatsugiri-Droopy", "Tatsugiri-Stretchy"], mega: ["Tatsugiri-Curly-Mega", "Tatsugiri-Droopy-Mega", "Tatsugiri-Stretchy-Mega", "Tatsugiri-Mega"],
+    byBase: [["Tatsugiri", ["Tatsugiri-Curly-Mega", "Tatsugiri-Mega"]], ["Tatsugiri-Curly", ["Tatsugiri-Curly-Mega", "Tatsugiri-Mega"]], ["Tatsugiri-Droopy", ["Tatsugiri-Droopy-Mega", "Tatsugiri-Mega"]], ["Tatsugiri-Stretchy", ["Tatsugiri-Stretchy-Mega", "Tatsugiri-Mega"]]] },   // Beta 149: a planilha tem uma Mega por forma (Showdown: tatsugiricurlymega / droopy / stretchy)
 ];
 const MEGA_STONE_NAMES = MEGA_STONES.map(e => e.stone);
 function megaEntryForStone(item){ const k = normKey(item || ''); return k ? (MEGA_STONES.find(e => normKey(e.stone) === k) || null) : null; }
@@ -2123,7 +2143,9 @@ function megaPickDex(list){ return list.find(n => typeof findDexEntry === 'funct
 function megaFormFor(species, item){
   const e = megaEntryForStone(item); if(!e) return null;
   const k = normKey(limparNomeParaBusca(species || ''));
-  return e.base.some(b => normKey(b) === k) ? megaPickDex(e.mega) : null;
+  if(!e.base.some(b => normKey(b) === k)) return null;
+  if(e.byBase){ const bb = e.byBase.find(x => normKey(x[0]) === k); if(bb) return megaPickDex(bb[1]); }   // Beta 149: Mega por forma (Tatsugiri)
+  return megaPickDex(e.mega);
 }
 // `species` é a Mega desta pedra?
 function isMegaOfStone(species, item){ const e = megaEntryForStone(item); const k = normKey(limparNomeParaBusca(species || '')); return !!e && e.mega.some(m => normKey(m) === k); }
@@ -3561,6 +3583,9 @@ function calcularTime(pokemons, opts){
         stageSel = stageState[wsKey] !== undefined ? stageState[wsKey] : defDoGolpe;
         stageMult = STAGE_MULT[stageSel];
       }
+      { const _ck = pokeIdx + '::' + moveKeyBase;   // Beta 149: crítico ignora a queda de Atk/SpA (Showdown getDamage: atkBoosts < 0 => 0)
+        const _cr = critState[_ck] !== undefined ? critState[_ck] : CRITICO_PADRAO_MOVES.has(moveNameKey);
+        if(_cr && stageSel < 0) stageMult = 1; }
 
       const baseStat = dexEntry[statName];
       const nMult = natureMult(poke.nature, statName);
@@ -8638,7 +8663,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   const _isFoulPlay = FOUL_PLAY_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')));
   if(_isFoulPlay && defender && defender.atkFinalClean){
     let fpAtk = defender.atkFinalClean;
-    const fpStage = defStages ? (defStages.Atk || 0) : 0;
+    let fpStage = defStages ? (defStages.Atk || 0) : 0;
+    if(isCrit && fpStage < 0) fpStage = 0;   // Beta 149: crítico ignora stage de ataque negativo
     if(fpStage !== 0) fpAtk = Math.floor(fpAtk * STAGE_MULT[fpStage]);
     const fpChain = (d.attackChainLabels || []).reduce((a, l) => a * ((l && l.mult) || 1), 1);
     if(fpChain !== 1) fpAtk = pokeRound(fpAtk * fpChain);
@@ -8652,12 +8678,14 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   const _defUnaware = !__pdNoUnaware && (_dLu ? abOf(_dLu.side, _dLu.idx) : normKey(defender.ability || '')) === 'unaware' && !attackerIgnoresAbility(attacker) && attacker !== defender;   // Beta 143: o PD não leva em conta o Unaware do alvo
   if(atkStages && !_isFoulPlay && !_defUnaware){
     const atkStageKey = _atkSK;
-    const stage = atkStages[atkStageKey] || 0;
+    let stage = atkStages[atkStageKey] || 0;
+    if(isCrit && stage < 0) stage = 0;   // Beta 149: crítico ignora queda de Atk/SpA do atacante (Showdown getDamage)
     if(stage !== 0) atkVal = Math.floor(atkVal * STAGE_MULT[stage]);
   }
   if(defStages && !_atkUnaware && !IGNORE_DEF_STAGE_MOVES.has(normKey(baseMoveNameFromKey(moveResult.moveKey || '')))){   // Beta 111: Sacred Sword / Darkest Lariat ignoram os stages de defesa
     const defStageKey = hitsDef ? 'Def' : 'SpD';
-    const stage = defStages[defStageKey] || 0;
+    let stage = defStages[defStageKey] || 0;
+    if(isCrit && stage > 0) stage = 0;   // Beta 149: crítico ignora subida de Def/SpD do alvo (Showdown getDamage)
     if(stage !== 0) defVal = Math.floor(defVal * STAGE_MULT[stage]);
   }
   // Habilidades com sol / Protosynthesis (só na batalha): multiplicam o Atk final (ou SpA) e a Def final (ou SpD)
@@ -8682,6 +8710,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     // Beta 108 — Water Bubble (Showdown onSourceModifyAtk/SpA ×0,5 nos golpes Fire contra o portador — quebrável por Mold Breaker).
     //  O ×2 nos golpes Water do portador já vem do Teambuilder (bpModifiers 'Water Bubble (×2)').
     if(d.moveType === 'Fire' && normKey(defender.ability || '') === 'water bubble' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Water Bubble');
+    // Beta 149 — Thick Fat (Showdown onSourceModifyAtk/SpA chainModify(0.5), breakable): golpes Fire ou Ice contra o portador usam metade do Atk/SpA.
+    if((d.moveType === 'Fire' || d.moveType === 'Ice') && normKey(defender.ability || '') === 'thick fat' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Thick Fat');
     if(!hitsDef && dL && flowerGiftOn(dL.side) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Flower Gift');
     // Fur Coat (Showdown onModifyDef chainModify(2)): Def ×2 do Pokémon com a habilidade contra golpe físico. Mold Breaker ignora.
     //  Não vale no dano da confusão (cálculo próprio) nem aumenta o Body Press do próprio usuário (regra do usuário).
@@ -11435,7 +11465,8 @@ function _executeAction(action, ordered, actionIdx){
   if(HAZARD_ON_HIT[moveNameKey] && attackerSideState.hp[attackerActiveIdx] > 0 && setHazard(defSide, HAZARD_ON_HIT[moveNameKey])) hitNote += ' ' + hazardSetText(defSide, HAZARD_ON_HIT[moveNameKey]);
   if(HAZARD_CLEAR_USER.has(moveNameKey) && dealt > 0 && clearHazards(action.side)) hitNote += ` As armadilhas do campo de ${sideTitle(action.side)} foram removidas!`;
   let pivot = null;
-  if(PIVOT_DAMAGE_MOVES.has(moveNameKey) && attackerSideState.hp[attackerActiveIdx] > 0 && getAvailableSwitchTargets(action.side).length > 0) pivot = { passStages: false, passSub: false, via: action.move.moveName };
+  if(PIVOT_DAMAGE_MOVES.has(moveNameKey) && lastRes && lastRes.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && getAvailableSwitchTargets(action.side).length > 0) pivot =   // Beta 149: alvo imune => não troca (o golpe não conectou)
+    { passStages: false, passSub: false, via: action.move.moveName };
   // Eject Button / Red Card: o portador levou dano (não o substituto), não caiu e o golpe não tem o boost do Sheer Force. Depois do último hit.
   // Dragon Tail / Circle Throw: decide o arrasto ANTES do Eject Button / Red Card (que então não ativam)
   let dragHit = false;
@@ -11831,8 +11862,9 @@ function singlesSideAlive(sd){ const S = battle.sides[sd]; return S.roster.some(
 // Singles: depois de um nocaute fora da ordem normal (armadilhas na entrada), encerra a batalha se algum lado ficou sem Pokémon.
 function singlesEndIfOut(turnLog){
   const N = Number(battle.infiniteMode) || 0, inf = battle.mode === 'pvc' && N > 0;
-  if(inf) ['A','B'].forEach(sd => { let g = 0; while(!singlesSideAlive(sd) && g++ < 30 && infiniteRefill(sd, N, turnLog)); });
-  const a = singlesSideAlive('A'), b = singlesSideAlive('B');
+  const _pendB = inf && battle.cpuWaiting && !!battle._infB;   // Beta 149: a equipe nova da CPU ainda vai entrar (nocaute duplo)
+  if(inf) ['A','B'].forEach(sd => { if(sd === 'B' && _pendB) return; let g = 0; while(!singlesSideAlive(sd) && g++ < 30 && infiniteRefill(sd, N, turnLog)); });
+  const a = singlesSideAlive('A'), b = _pendB || singlesSideAlive('B');
   if(a && b) return false;
   battle.finished = true; battle.winner = (!a && !b) ? 'draw' : (a ? 'A' : 'B');
   battle.awaitingReplacement = null; battle.cpuWaiting = false;
@@ -11843,6 +11875,14 @@ function singlesEndIfOut(turnLog){
 function cpuEnterAfterWait(entry){
   if(!battle.cpuWaiting) return;
   battle.cpuWaiting = false;
+  const _inf = battle._infB; battle._infB = null;
+  if(_inf){   // Beta 149: modo infinito — o time da CPU acabou no nocaute duplo
+    const _N = Number(battle.infiniteMode) || 0, B = battle.sides.B;
+    if(_inf.lead != null) activateInfinite('B', _inf.lead, entry);   // lead escolhida antes (sem saber a minha): entram juntas
+    else if(_inf.refill) infiniteRefill('B', _N, entry);              // equipe nova gerada agora; a CPU vê o meu Pokémon em campo
+    if(!(B.hp[B.activePokeIdx] > 0) && singlesSideAlive('B')) cpuSendOutChain('B', battle.sides.A.activePokeIdx, entry.actions);   // caiu nas armadilhas
+    return;
+  }
   const knows = !battleSetup.hideMyLead;
   cpuSendOutChain('B', knows ? battle.sides.A.activePokeIdx : null, entry.actions);
 }
@@ -12454,10 +12494,34 @@ function runTurn(ctx, startIdx){
   }
 
   const aw = { A: aFainted || !!_eeS.A, B: bFainted || !!_eeS.B };
-  if(infiniteCpu){ ['A','B'].forEach(sd => { if(_eeS[sd]) return; let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, Number(battle.infiniteMode), turnLog, sd === 'A')) aw[sd] = !(battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0); }); }
+  battle._infB = null;
+  if(infiniteCpu){
+    const _N = Number(battle.infiniteMode), _alive = sd => battle.sides[sd].hp[battle.sides[sd].activePokeIdx] > 0;
+    const _last = sd => aw[sd] && !_eeS[sd] && ((_N === 1 && sd === 'B') || !singlesSideAlive(sd));   // o time acabou (1 por vez: a CPU sempre)
+    const wA = _last('A'), wB = _last('B');
+    if(aw.A && aw.B && wA && !wB){
+      // Beta 149 — nocaute duplo, só o MEU time acabou: a CPU (ainda tem Pokémon) escolhe primeiro; depois a minha equipe nova
+      //  é gerada e eu escolho a lead já vendo o Pokémon dela em campo.
+      cpuSendOutChain('B', null, turnLog.actions); aw.B = false;
+      if(!singlesSideAlive('B')) infiniteRefill('B', _N, turnLog);   // (a CPU perdeu o resto nas armadilhas)
+      infiniteRefill('A', _N, turnLog, true); aw.A = !_alive('A');
+    } else if(aw.A && aw.B && wB && !wA){
+      // Beta 149 — só o time da CPU acabou: eu escolho primeiro; a equipe nova da CPU só é gerada depois (cpuEnterAfterWait),
+      //  e ela escolhe a lead sabendo o meu Pokémon em campo.
+      battle._infB = { refill: true }; aw.B = false;
+    } else if(aw.A && aw.B && wA && wB){
+      // Beta 149 — os dois times acabaram: as duas equipes novas; cada um escolhe a lead SEM saber a do outro (a CPU escolhe agora,
+      //  antes de mim) e as duas entram juntas depois da minha escolha.
+      infiniteRefill('A', _N, turnLog, 'all');
+      const _st = {}; infiniteRefill('B', _N, turnLog, false, _st);
+      battle._infB = { lead: _st.lead != null ? _st.lead : null }; aw.B = false; aw.A = !_alive('A');
+    } else {
+      ['A','B'].forEach(sd => { if(_eeS[sd]) return; let _g = 0; while(aw[sd] && _g++ < 30 && infiniteRefill(sd, _N, turnLog, sd === 'A')) aw[sd] = !_alive(sd); });
+    }
+  }
 
   if(aw.A || aw.B){
-    battle.cpuWaiting = false;
+    battle.cpuWaiting = !!battle._infB;
     if(aw.B && battle.mode === 'pvc'){
       const iKnowCpu = !battleSetup.hideCpuLead;
       if(aw.A && !iKnowCpu){
@@ -13934,13 +13998,13 @@ function battleSideCardInner(side){
     const _ros = rosterCanEdit();
     const btns = list.length ? list.map(i => {
       const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 && hpp > 0 ? Math.max(1, Math.floor((hpp/p.hpMax)*100)) : 0;   /* Beta 146: mínimo 1% */
-      if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-ko" disabled tabindex="-1">
+      if(!(hpp > 0)) return `<button type="button" class="battle-action-btn bench-card bench-ko" disabled tabindex="-1">
         <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${nameMarks(p)}</div>
         <div class="battle-action-sub">Nocauteado</div>
       </button>`;
       const sel = can && action && action.type === 'switch' && action.targetIdx === i;
       const attrs = can ? `data-side="${side}" data-action-type="switch" data-action-value="${i}"` : `data-bench-view="${i}" title="Ver detalhes"`;
-      return `<button type="button" class="battle-action-btn${sel?' selected':''}" ${attrs}>${benchFasterThanOpp(side, i) ? '<span class="bench-fast" title="Mais rápido">⚡︎</span>' : ''}
+      return `<button type="button" class="battle-action-btn bench-card${sel?' selected':''}" ${attrs}>${benchFasterThanOpp(side, i) ? '<span class="bench-fast" title="Mais rápido">⚡︎</span>' : ''}
         <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${nameMarks(p)}</div>
         <div class="battle-action-sub">${hpp}/${p.hpMax} ${pctS}%</div>
       </button>`;
@@ -13949,7 +14013,7 @@ function battleSideCardInner(side){
     const _cur = (battle.format === 'doubles' ? (s.active || []) : [s.activePokeIdx]).filter(i => i != null && battle.sharedPrepared[i]);
     // Beta 142: o banco mostra o Pokémon REAL (a prévia da Mega não muda nome nem sprite aqui)
     const curBtns = megaRealDo(() => _cur.map(i => { const p = battle.sharedPrepared[i], hpp = s.hp[i], pctS = p.hpMax > 0 && hpp > 0 ? Math.max(1, Math.floor((hpp/p.hpMax)*100)) : 0;
-      return `<button type="button" class="battle-action-btn bench-cur${hpp > 0 ? '' : ' bench-cur-ko'}" data-bench-view="${i}" title="Em campo — ver detalhes">
+      return `<button type="button" class="battle-action-btn bench-card bench-cur${hpp > 0 ? '' : ' bench-cur-ko'}" data-bench-view="${i}" title="Em campo — ver detalhes">
         <div class="battle-action-title">${pkIcon(iconNameOf(p))}${p.name}${nameMarks(p)}</div>
         <div class="battle-action-sub">${hpp > 0 ? `${hpp}/${p.hpMax} ${pctS}%` : 'Nocauteado'}</div>
       </button>`; }));
@@ -14899,12 +14963,17 @@ function infiniteTeamReset(side, emit){
     if(gone.length && emit) emit(LF.infHazardReset(sideTitle(side), gone.join(', ')));
   }
 }
-function infiniteRefill(side, N, turnLog, deferLead){
+// deferLead: true = o jogador escolhe a lead (se vier mais de 1) · 'all' = escolhe sempre (Beta 149: nocaute duplo com os dois times acabando).
+// store (Beta 149): objeto — a lead da CPU é escolhida agora (store.lead) mas só entra depois (cpuEnterAfterWait: entram juntos).
+function infiniteRefill(side, N, turnLog, deferLead, store){
   const S = battle.sides[side], other = side === 'A' ? 'B' : 'A';
   if(N === 1 && side === 'B'){
     const faintedIdx = S.activePokeIdx;
     const idx = addInfiniteMon(side); if(idx === null) return false;
-    dropMon(side, faintedIdx); infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t })); activateInfinite(side, idx, turnLog); return true;
+    dropMon(side, faintedIdx); infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t }));
+    turnLog.actions.push({ side, type: 'note', text: 'O time do oponente foi derrotado e substituído por 1 novo Pokémon!' });   // Beta 149
+    if(store){ store.lead = idx; return true; }
+    activateInfinite(side, idx, turnLog); return true;
   }
   if(S.roster.some(i => S.hp[i] > 0)) return false;
   if(N >= 3) battle.score[other]++;
@@ -14914,8 +14983,12 @@ function infiniteRefill(side, N, turnLog, deferLead){
   old.forEach(i => dropMon(side, i));
   infiniteTeamReset(side, t => turnLog.actions.push({ type: 'note', text: t }));
   S.faintCount = 0;   // nova equipe: a contagem do Last Respects recomeça
-  if(deferLead && created.length > 1){ turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon! Escolha a lead.` }); return true; }   // jogador escolhe a lead na troca
-  activateInfinite(side, (battle.mode === 'pvc' && side === 'B') ? cpuInfiniteLeadPick(side, created) : created[0], turnLog);   /* Beta 123: lead inteligente da CPU */
+  const _defer = deferLead === 'all' || (deferLead && created.length > 1);
+  turnLog.actions.push({ side, type: 'note', text: `${side === 'A' ? 'Seu time' : 'O time do oponente'} foi derrotado e substituído por ${created.length} ${created.length > 1 ? 'novos Pokémon' : 'novo Pokémon'}!${_defer ? ' Escolha a lead.' : ''}` });   // Beta 149: o log aparece para os dois lados
+  if(_defer) return true;   // jogador escolhe a lead na troca
+  const _lead = (battle.mode === 'pvc' && side === 'B') ? cpuInfiniteLeadPick(side, created) : created[0];   /* Beta 123: lead inteligente da CPU */
+  if(store){ store.lead = _lead; return true; }
+  activateInfinite(side, _lead, turnLog);
   return true;
 }
 function updateScoreBar(){
@@ -15440,8 +15513,8 @@ function renderBattleInner(){
   const logBlockHtml = `<div class="battle-log-col">
     <div class="battle-log-header">
       <div class="battle-log-title" style="cursor:pointer;" data-toggle-log>${monoIcon('log')} Log</div>
-      ${battleManual.weather ? envSelectHtml('weather') : weatherChip}
-      ${battleManual.terrain ? envSelectHtml('terrain') : terrainChip}
+      ${battleManual.weather ? envSelectHtml('weather') : (wLabel ? weatherChip : '')}
+      ${battleManual.terrain ? envSelectHtml('terrain') : (tLabel ? terrainChip : '')}
       ${(() => { const _ar = auraResolve(); if(_ar.bar && auraBarEnabled) return auraSelectHtml('data-aura-sel="battle" class="aura-sel-battle"', 'font-family:var(--font-mono);font-size:11px;');
         if(_ar.bar) return `<div class="env-chip" title="Aura pelas habilidades em campo (para editar, ligue a Barra de Aura no Modo Arceus)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>`;   /* Beta 122: com a opção Off a barra só mostra, não edita */
         return (_ar.manual && _ar.mode !== 'none') ? `<div class="env-chip" title="Aura escolhida à mão (continua ativa até ser trocada)">${auraIcon(_ar.mode)}<span class="env-value">${AURA_LABELS[_ar.mode] || _ar.mode}${_ar.inv ? ' invertida' : ''}</span></div>` : ''; })()}
@@ -18875,7 +18948,7 @@ function _dMoveAct(a, order){
       useItem(ej.sd, ej.idx); dLog(`<b>${dP(ej.idx).name}</b> usou o Eject Button!`);
       out.eject = { sd: ej.sd, slot: dS(ej.sd).active.indexOf(ej.idx), idx: ej.idx };
     } }
-  if(!carded && PIVOT_DAMAGE_MOVES.has(mk) && S.hp[idx] > 0 && dBench(sd).length) out.pivot = { pass: false, via: mn };   // com Eject Button o atacante também troca (depois)
+  if(!carded && PIVOT_DAMAGE_MOVES.has(mk) && fgHit && S.hp[idx] > 0 && dBench(sd).length) out.pivot = { pass: false, via: mn };   // com Eject Button o atacante também troca (depois)
   return out;
 }
 function dSetStatus(tSd, tIdx, st, by){
@@ -20021,7 +20094,8 @@ function dTickEnv(){
   tickEnvironment(fake);
   fake.actions.forEach(x => { if(x.type === 'weather-end') dLog(LF.weatherEnd(x.weather)); else if(x.type === 'terrain-end') dLog(LF.terrainEnd(x.terrain)); else if(x.type === 'note') dLog(x.text); });
 }
-function dInfiniteRefill(sd, N){
+// hold (Beta 149): CPU — escolhe as leads agora, mas elas só entram depois do jogador (battle._dInfLeads; ver dCpuEnterPending).
+function dInfiniteRefill(sd, N, hold){
   const S = dS(sd), other = dOpp(sd);
   if(S.roster.some(i => S.hp[i] > 0)) return false;
   battle.score[other]++;
@@ -20034,7 +20108,7 @@ function dInfiniteRefill(sd, N){
     old.forEach(i => { dropMon(sd, i); }); S.active = [null, null];
     created.forEach(i => { S.stg[i] = dEmptyStg(); S.entry[i] = 0; S.prevAlive[i] = true; });
     dSyncActive(sd);
-    dLog(`${sd === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon!`);
+    dLog(`Seu time foi derrotado e substituído por ${created.length} novos Pokémon! Escolha ${created.length > 1 ? 'as leads' : 'a lead'}.`);
     battlePreview = { wave: true, stage: sd, team: { [sd]: created.slice() }, picks: { [sd]: [] } };
     return true;
   }
@@ -20045,19 +20119,22 @@ function dInfiniteRefill(sd, N){
   old.forEach(i => { dropMon(sd, i); S.active = S.active.map(x => x === i ? null : x); });
   created.forEach(i => { S.stg[i] = dEmptyStg(); S.entry[i] = 0; S.prevAlive[i] = true; });
   S.active = [null, null]; dSyncActive(sd);
-  dLog(`${sd === 'A' ? 'Seu' : 'O'} time foi substituído por ${created.length} novos Pokémon!`);
+  dLog(`${sd === 'A' ? 'Seu time' : 'O time do oponente'} foi derrotado e substituído por ${created.length} novos Pokémon!`);
   { /* Beta 123: as 2 leads da CPU pela mesma lógica da lead inicial (cpuInfiniteLeadPick); o resto fica no banco */
     const pool = created.slice(), leads = [];
     while(leads.length < 2 && pool.length){ const f = cpuInfiniteLeadPick(sd, pool); leads.push(f); pool.splice(pool.indexOf(f), 1); }
+    if(hold){ battle._dInfLeads = Object.assign(battle._dInfLeads || {}, { [sd]: leads }); return true; }
     leads.forEach((i, slot) => { dLogEntry(LF.autoSwitch(sd, entryName(sd, i, slot))); dEnter(sd, slot, i, true); }); }   // um de cada vez
   return true;
 }
 // Fim de batalha (algum lado sem Pokémon). true = acabou.
 function dFinishIfOut(){
   const inf = battle.mode === 'pvc' && Number(battle.infiniteMode) > 0;
-  if(inf && battle.infiniteMode >= 3){ ['A','B'].forEach(sd => { if(dSideDead(sd)) dInfiniteRefill(sd, Number(battle.infiniteMode)); }); }
+  const _dfr = sd => !!(battle._dInfDefer && battle._dInfDefer[sd]);   // Beta 149: a equipe nova desse lado só é gerada depois do jogador escolher
+  if(inf && battle.infiniteMode >= 3){ ['A','B'].forEach(sd => { if(dSideDead(sd) && !_dfr(sd)) dInfiniteRefill(sd, Number(battle.infiniteMode), !dHuman(sd) && !!battle._dInfHold); }); }
+  battle._dInfHold = false;
   if(battlePreview && battlePreview.wave){ dblPush(); renderBattle(); return true; }   // pausa: o jogador escolhe a nova equipe (o turno continua no Confirmar)
-  const aD = dSideDead('A'), bD = dSideDead('B');
+  const aD = dSideDead('A') && !_dfr('A'), bD = dSideDead('B') && !_dfr('B');
   if(!aD && !bD) return false;
   const oz = battle._oozeFirst && battle._oozeFirst.turn === battle.turn ? battle._oozeFirst.side : null;   // Liquid Ooze: o usuário caiu antes
   battle.finished = true; battle.winner = aD && bD ? (oz ? (oz === 'A' ? 'B' : 'A') : 'draw') : (aD ? 'B' : 'A'); battle.need = null; battle.cpuRep = null;
@@ -20079,6 +20156,20 @@ function dFillSlot(sd, slot, pickFn){
   return false;
 }
 function dAfterTurn(){
+  // Beta 149 — Modo Infinito, nocaute duplo (o turno acaba com os dois lados precisando de Pokémon):
+  //  · só a equipe do jogador acabou: a CPU (ainda tem Pokémon) escolhe primeiro; a equipe nova do jogador vem depois, já vendo o campo;
+  //  · só a equipe da CPU acabou: o jogador escolhe primeiro; a equipe nova da CPU só é gerada depois (as leads sabendo o campo);
+  //  · as duas acabaram: cada um escolhe as leads sem saber as do outro (a CPU escolhe agora) e elas entram juntas.
+  if(battle.mode === 'pvc' && Number(battle.infiniteMode) >= 3 && !battle._dInfDbl){
+    const _emp = sd => { const S = dS(sd); return S.active.some(i => i == null || S.hp[i] <= 0); };
+    ['A','B'].forEach(h => { if(!dHuman(h)) return; const c = dOpp(h); if(dHuman(c)) return;
+      const hd = dSideDead(h), cd = dSideDead(c);
+      if(hd && !cd && _emp(c)) dCpuEnterPending([c]);
+      else if(cd && !hd && _emp(h) && dBench(h).length){ battle._dInfDefer = Object.assign(battle._dInfDefer || {}, { [c]: true }); }
+      else if(hd && cd) battle._dInfHold = true;
+    });
+    battle._dInfDbl = true;   // só na primeira passada do fim do turno
+  }
   if(dFinishIfOut()) return;
   // Substituições
   // REGRA: a CPU JAMAIS entra em campo antes de o player humano escolher o seu (nocaute duplo/simultâneo).
@@ -20089,7 +20180,7 @@ function dAfterTurn(){
     if(!empty.length) return;
     const k = Math.min(empty.length, bench.length);
     empty.slice(k).forEach(slot => { if(!(S.hp[S.active[slot]] > 0)) S.active[slot] = null; });
-    if(!k){ dSyncActive(sd); return; }
+    if(!k){ if(battle._dInfDefer && battle._dInfDefer[sd]) cpuWait.push(sd); dSyncActive(sd); return; }   // Beta 149: equipe nova adiada
     if(!dHuman(sd)){ cpuWait.push(sd); return; }          // CPU: adiada até o(s) humano(s) escolherem
     if(bench.length <= empty.length){ empty.slice(0, k).forEach(slot => dFillSlot(sd, slot)); return; }
     need[sd] = empty.slice(0, k);
@@ -20103,6 +20194,14 @@ function dAfterTurn(){
 // Entrada da CPU no campo — só chamada depois que todos os humanos já escolheram (ver dAfterTurn / dReplacePick).
 function dCpuEnterPending(list){
   (list || []).forEach(sd => {
+    if(battle._dInfDefer && battle._dInfDefer[sd]){   // Beta 149: só agora a equipe nova (as leads já sabendo o campo do jogador)
+      delete battle._dInfDefer[sd]; if(dSideDead(sd)){ dInfiniteRefill(sd, Number(battle.infiniteMode)); return; }
+    }
+    const _held = battle._dInfLeads && battle._dInfLeads[sd];
+    if(_held){   // Beta 149: leads escolhidas antes, sem saber as do jogador — entram agora
+      delete battle._dInfLeads[sd];
+      _held.forEach((i, slot) => { if(dS(sd).active[slot] == null && dS(sd).hp[i] > 0){ dLogEntry(LF.autoSwitch(sd, entryName(sd, i, slot))); dEnter(sd, slot, i, true); dTrackFaints(); } });
+    }
     const S = dS(sd), empty = [], _eo = (battle._eeOut && battle._eeOut[sd]) || [];
     S.active.forEach((i, slot) => { if(i == null || S.hp[i] <= 0 || _eo.includes(slot)) empty.push(slot); });   // Beta 145: + Emergency Exit
     empty.forEach(slot => dFillSlot(sd, slot, bench => bench.length === 1 ? bench[0] : dCpuReplacePick(sd)));
@@ -20125,7 +20224,7 @@ function dReplacePick(sd, idx){
   if(!nd.A.length && !nd.B.length){ const _cw = battle.cpuRep; battle.cpuRep = null; battle.need = null; dCpuEnterPending(_cw); battle._eeOut = null; if(dFinishIfOut()) return; dNextTurn(); } else renderBattle();
 }
 function dNextTurn(){
-  battle.need = null; battle.await = null; battle._eeOut = null; battle._eeDbl = null;
+  battle.need = null; battle.await = null; battle._eeOut = null; battle._eeDbl = null; battle._dInfDbl = false; battle._dInfDefer = null; battle._dInfLeads = null;   // Beta 149
   ['A','B'].forEach(sd => { const S = dS(sd); S.active.forEach((i, slot) => { if(i != null && S.hp[i] <= 0) S.active[slot] = null; }); dSyncActive(sd); });
   battle.megaPend = { A: {}, B: {} };
   ['A','B'].forEach(sd => { const W = (battle.wish || {})[sd]; if(W) Object.keys(W).forEach(k => { if(W[k].turn <= battle.turn) delete W[k]; }); });   // Beta 111: Wish de posição vazia expira
@@ -20981,6 +21080,127 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 149
+Mudanças em relação à Beta 148
+########################################################################
+
+========================================================================
+1. GOLPE CRÍTICO IGNORA STAT CHANGES (GRAVE — CORRIGIDO)
+========================================================================
+  Igual ao Showdown:
+  - No crítico, os stages NEGATIVOS de ataque do atacante são
+    ignorados (contam como 0).
+  - No crítico, os stages POSITIVOS de defesa do alvo são ignorados.
+  - Os stages a favor do atacante continuam valendo (+Atk do atacante,
+    −Def do alvo).
+  - Foul Play: o stage negativo de Atk do alvo também é ignorado no
+    crítico.
+  - Batalha (Singles e Doubles) e PD/Dano estimado. No Teambuilder,
+    com o crítico marcado no golpe (ou golpe de crítico garantido), o
+    stage negativo escolhido é ignorado.
+  Conferido: Close Combat crítico com −2 Atk contra +2 Def = o mesmo
+  dano do crítico sem stages; com +2 Atk contra −2 Def = ×1,5 do dano
+  sem crítico.
+
+========================================================================
+2. VOLT SWITCH / U-TURN / FLIP TURN SÓ TROCAM SE O GOLPE CONECTAR
+========================================================================
+  - O efeito de sair de campo só ativa se o golpe acertar.
+  - Não troca contra alvo imune (ex.: Volt Switch em tipo Ground),
+    quando erra ou quando o alvo usa Protect.
+  - Singles e Doubles.
+
+========================================================================
+3. THICK FAT
+========================================================================
+  - Golpes Fire e Ice contra o Pokémon com Thick Fat usam metade do
+    Atk/SpA do atacante (×0,5, igual ao Showdown).
+  - Mold Breaker e parecidas ignoram.
+  - Vale na Batalha (Singles e Doubles), no PD e no Dano estimado.
+
+========================================================================
+4. MODO INFINITO — NOCAUTE DUPLO
+========================================================================
+  Quando os dois Pokémon caem no mesmo turno:
+  - Só um dos times acabou: escolhe primeiro quem ainda tem Pokémon.
+    A equipe nova do time que acabou só é gerada depois, e a lead dela
+    é escolhida já sabendo do Pokémon que entrou do outro lado.
+      · Meu time acabou: a CPU manda o Pokémon dela; depois vem a minha
+        equipe nova e eu escolho a lead vendo o Pokémon dela em campo.
+      · O time da CPU acabou: eu escolho o meu; só então a CPU recebe a
+        equipe nova e escolhe a lead sabendo o meu Pokémon.
+  - Os dois times acabaram: as duas equipes novas são geradas; cada
+    lado escolhe a lead sem saber a do outro (a CPU escolhe antes de
+    mim, sem ver a minha) e as duas entram juntas.
+  - Singles e Doubles (no Doubles vale para as 2 leads).
+
+========================================================================
+5. MODO INFINITO — LOG DA EQUIPE SUBSTITUÍDA
+========================================================================
+  - O log agora mostra sempre quando um time acaba, dos dois lados e
+    em qualquer opção (inclusive Showdown Teams):
+      "Seu time foi derrotado e substituído por N novos Pokémon!"
+      "O time do oponente foi derrotado e substituído por N novos
+       Pokémon!"
+  - Quando eu escolho a lead da equipe nova, a linha termina com
+    "Escolha a lead." (Doubles: "Escolha as leads.").
+  - Antes, no Singles, a troca do time da CPU não aparecia no log.
+
+========================================================================
+6. MEGA DO TATSUGIRI
+========================================================================
+  - O botão de Mega Evoluir aparece no Tatsugiri com Tatsugirinite.
+  - Cada forma vira a sua Mega, como no Showdown: Tatsugiri (Curly) →
+    Tatsugiri-Curly-Mega, Tatsugiri-Droopy → Tatsugiri-Droopy-Mega,
+    Tatsugiri-Stretchy → Tatsugiri-Stretchy-Mega.
+
+========================================================================
+7. DITTO NÃO MEGA EVOLUI
+========================================================================
+  - Conferido: o Ditto transformado não mostra o botão de Mega, mesmo
+    copiando um Pokémon que teria Mega (a Mega olha a espécie real e a
+    pedra que ela segura). O bloqueio já existia; testado de novo.
+
+========================================================================
+8. ÍCONE DO TRANSFORM BASEADO NO DITTO
+========================================================================
+  - O ícone do Transform agora é a silhueta do Ditto (corpo mole, dois
+    olhinhos e o sorriso). Continua monocromático e único.
+
+========================================================================
+9. CARDS DO BANCO COM O MESMO TAMANHO
+========================================================================
+  - Todos os cards do banco (inclusive o Pokémon atual e os
+    nocauteados) têm a mesma altura.
+  - Se o nome ou o texto não couber, a fonte diminui até caber (não
+    quebra mais em duas linhas).
+
+========================================================================
+10. CONTORNO DO POKÉMON ATUAL
+========================================================================
+  - A linha azul em volta do Pokémon atual (no banco) agora é contínua,
+    sem falhas (antes era tracejada).
+
+========================================================================
+11. CLIMA E TERRENO
+========================================================================
+  - Com a edição manual desligada e sem clima/terreno ativo, o campo de
+    Clima/Terreno não aparece. Aparece quando houver um ativo ou quando
+    a edição manual estiver ligada.
+
+========================================================================
+12. VERIFICADOS (SEM MUDANÇA NO CÓDIGO)
+========================================================================
+  - Toxic Boost: testado de novo e está funcionando: golpes físicos com
+    o Pokémon envenenado (Poison ou Badly Poisoned) ficam com BP ×2
+    ("Toxic Boost (×2)" no BP Final) no Teambuilder e na Batalha
+    (Singles e Doubles); Toxic Orb envenena. Ex.: Close Combat 120 →
+    240. Não consegui reproduzir a falha.
+  - Sugestão de golpe no modo Arceus: a lista de sugestões ao digitar
+    um golpe novo (botão "+") aparece em Singles e Doubles, em 390 px e
+    1280 px. Não consegui reproduzir a falha.
 
 ########################################################################
 CALCULADORA PD — BETA 148

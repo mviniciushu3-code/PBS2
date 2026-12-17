@@ -2,6 +2,127 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 149
+Mudanças em relação à Beta 148
+########################################################################
+
+========================================================================
+1. GOLPE CRÍTICO IGNORA STAT CHANGES (GRAVE — CORRIGIDO)
+========================================================================
+  Igual ao Showdown:
+  - No crítico, os stages NEGATIVOS de ataque do atacante são
+    ignorados (contam como 0).
+  - No crítico, os stages POSITIVOS de defesa do alvo são ignorados.
+  - Os stages a favor do atacante continuam valendo (+Atk do atacante,
+    −Def do alvo).
+  - Foul Play: o stage negativo de Atk do alvo também é ignorado no
+    crítico.
+  - Batalha (Singles e Doubles) e PD/Dano estimado. No Teambuilder,
+    com o crítico marcado no golpe (ou golpe de crítico garantido), o
+    stage negativo escolhido é ignorado.
+  Conferido: Close Combat crítico com −2 Atk contra +2 Def = o mesmo
+  dano do crítico sem stages; com +2 Atk contra −2 Def = ×1,5 do dano
+  sem crítico.
+
+========================================================================
+2. VOLT SWITCH / U-TURN / FLIP TURN SÓ TROCAM SE O GOLPE CONECTAR
+========================================================================
+  - O efeito de sair de campo só ativa se o golpe acertar.
+  - Não troca contra alvo imune (ex.: Volt Switch em tipo Ground),
+    quando erra ou quando o alvo usa Protect.
+  - Singles e Doubles.
+
+========================================================================
+3. THICK FAT
+========================================================================
+  - Golpes Fire e Ice contra o Pokémon com Thick Fat usam metade do
+    Atk/SpA do atacante (×0,5, igual ao Showdown).
+  - Mold Breaker e parecidas ignoram.
+  - Vale na Batalha (Singles e Doubles), no PD e no Dano estimado.
+
+========================================================================
+4. MODO INFINITO — NOCAUTE DUPLO
+========================================================================
+  Quando os dois Pokémon caem no mesmo turno:
+  - Só um dos times acabou: escolhe primeiro quem ainda tem Pokémon.
+    A equipe nova do time que acabou só é gerada depois, e a lead dela
+    é escolhida já sabendo do Pokémon que entrou do outro lado.
+      · Meu time acabou: a CPU manda o Pokémon dela; depois vem a minha
+        equipe nova e eu escolho a lead vendo o Pokémon dela em campo.
+      · O time da CPU acabou: eu escolho o meu; só então a CPU recebe a
+        equipe nova e escolhe a lead sabendo o meu Pokémon.
+  - Os dois times acabaram: as duas equipes novas são geradas; cada
+    lado escolhe a lead sem saber a do outro (a CPU escolhe antes de
+    mim, sem ver a minha) e as duas entram juntas.
+  - Singles e Doubles (no Doubles vale para as 2 leads).
+
+========================================================================
+5. MODO INFINITO — LOG DA EQUIPE SUBSTITUÍDA
+========================================================================
+  - O log agora mostra sempre quando um time acaba, dos dois lados e
+    em qualquer opção (inclusive Showdown Teams):
+      "Seu time foi derrotado e substituído por N novos Pokémon!"
+      "O time do oponente foi derrotado e substituído por N novos
+       Pokémon!"
+  - Quando eu escolho a lead da equipe nova, a linha termina com
+    "Escolha a lead." (Doubles: "Escolha as leads.").
+  - Antes, no Singles, a troca do time da CPU não aparecia no log.
+
+========================================================================
+6. MEGA DO TATSUGIRI
+========================================================================
+  - O botão de Mega Evoluir aparece no Tatsugiri com Tatsugirinite.
+  - Cada forma vira a sua Mega, como no Showdown: Tatsugiri (Curly) →
+    Tatsugiri-Curly-Mega, Tatsugiri-Droopy → Tatsugiri-Droopy-Mega,
+    Tatsugiri-Stretchy → Tatsugiri-Stretchy-Mega.
+
+========================================================================
+7. DITTO NÃO MEGA EVOLUI
+========================================================================
+  - Conferido: o Ditto transformado não mostra o botão de Mega, mesmo
+    copiando um Pokémon que teria Mega (a Mega olha a espécie real e a
+    pedra que ela segura). O bloqueio já existia; testado de novo.
+
+========================================================================
+8. ÍCONE DO TRANSFORM BASEADO NO DITTO
+========================================================================
+  - O ícone do Transform agora é a silhueta do Ditto (corpo mole, dois
+    olhinhos e o sorriso). Continua monocromático e único.
+
+========================================================================
+9. CARDS DO BANCO COM O MESMO TAMANHO
+========================================================================
+  - Todos os cards do banco (inclusive o Pokémon atual e os
+    nocauteados) têm a mesma altura.
+  - Se o nome ou o texto não couber, a fonte diminui até caber (não
+    quebra mais em duas linhas).
+
+========================================================================
+10. CONTORNO DO POKÉMON ATUAL
+========================================================================
+  - A linha azul em volta do Pokémon atual (no banco) agora é contínua,
+    sem falhas (antes era tracejada).
+
+========================================================================
+11. CLIMA E TERRENO
+========================================================================
+  - Com a edição manual desligada e sem clima/terreno ativo, o campo de
+    Clima/Terreno não aparece. Aparece quando houver um ativo ou quando
+    a edição manual estiver ligada.
+
+========================================================================
+12. VERIFICADOS (SEM MUDANÇA NO CÓDIGO)
+========================================================================
+  - Toxic Boost: testado de novo e está funcionando: golpes físicos com
+    o Pokémon envenenado (Poison ou Badly Poisoned) ficam com BP ×2
+    ("Toxic Boost (×2)" no BP Final) no Teambuilder e na Batalha
+    (Singles e Doubles); Toxic Orb envenena. Ex.: Close Combat 120 →
+    240. Não consegui reproduzir a falha.
+  - Sugestão de golpe no modo Arceus: a lista de sugestões ao digitar
+    um golpe novo (botão "+") aparece em Singles e Doubles, em 390 px e
+    1280 px. Não consegui reproduzir a falha.
+
+########################################################################
 CALCULADORA PD — BETA 148
 Mudanças em relação à Beta 147
 ########################################################################
