@@ -2,6 +2,97 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 150
+Mudanças em relação à Beta 149
+########################################################################
+
+========================================================================
+1. PIERCING DRILL E UNSEEN FIST
+========================================================================
+  Iguais no Champions (Showdown, mod champions):
+  - Golpe de CONTATO do Pokémon atravessa a proteção do alvo e causa
+    1/4 do dano (×0,25).
+  - Proteções atravessadas: Protect, Detect, King's Shield, Spiky
+    Shield, Baneful Bunker, Burning Bulwark, Silk Trap, Obstruct, Wide
+    Guard, Quick Guard e Mat Block.
+  - O ×0,25 é o último modificador do dano (depois do "Other", no lugar
+    do Z-Move na fórmula). Aparece nos passos do cálculo com o nome da
+    habilidade.
+  - O efeito de contato da PROTEÇÃO não acontece (sem dano do Spiky
+    Shield, sem queda do King's Shield etc.). Todo o resto continua
+    valendo (Rough Skin, Rocky Helmet, efeitos do golpe...).
+  - Golpe sem contato continua bloqueado.
+  - Log: "X não conseguiu se proteger totalmente (Piercing Drill de
+    Y)!".
+  - Singles e Doubles (no Doubles vale por alvo).
+
+========================================================================
+2. HEATPROOF
+========================================================================
+  - Golpes Fire contra o Pokémon com Heatproof usam metade do Atk/SpA
+    do atacante (Gen 9). Mold Breaker e parecidas ignoram.
+  - Queimadura: perde 1/32 do HP no fim do turno (em vez de 1/16).
+  - Singles e Doubles.
+
+========================================================================
+3. MARVEL SCALE
+========================================================================
+  - Com status não volátil (burn, poison, paralysis, sleep, freeze),
+    Def ×1,5. Mold Breaker ignora.
+  - Batalha (Singles e Doubles): dano, Dano estimado, barra de Stats e
+    RES.
+  - Teambuilder: com o status marcado no Pokémon, a Def e a RES física
+    já contam o ×1,5 (ex.: Milotic: Def 99 → 148).
+
+========================================================================
+4. GRASS PELT
+========================================================================
+  - Com Grassy Terrain ativo, Def ×1,5. Mold Breaker ignora.
+  - Batalha (Singles e Doubles): dano, barra de Stats e RES.
+
+========================================================================
+5. SURGE SURFER E QUICK FEET
+========================================================================
+  - Surge Surfer: Speed ×2 com Electric Terrain ativo.
+  - Quick Feet: com status não volátil, Speed ×1,5, e a paralisia não
+    reduz a Speed.
+  - Valem na ordem dos turnos e na barra de Stats (Singles e Doubles).
+
+========================================================================
+6. LONG REACH
+========================================================================
+  - Os golpes do Pokémon com Long Reach não fazem contato: não ativam
+    nada que dependa de contato (Rough Skin, Rocky Helmet, Static,
+    Flame Body, Effect Spore, Fluffy, efeito de contato das proteções
+    etc.).
+  - Singles e Doubles.
+
+========================================================================
+7. MERCILESS
+========================================================================
+  - Golpes do Pokémon com Merciless contra alvo envenenado (Poison ou
+    Badly Poisoned) são sempre críticos.
+  - Não vale se o alvo tem Battle Armor ou Shell Armor (Mold Breaker
+    ignora essas duas). Lucky Chant não existe no simulador.
+  - O Dano estimado e o PD já mostram o crítico garantido.
+  - Singles e Doubles.
+
+========================================================================
+8. RECARREGANDO
+========================================================================
+  - A mensagem do Pokémon que precisa recarregar agora é só
+    "Recarregando".
+
+========================================================================
+9. VERIFICADO (SEM MUDANÇA NO CÓDIGO)
+========================================================================
+  - Sprite da Mega do Tatsugiri: na Beta 149, depois de Mega Evoluir,
+    o sprite da Mega aparece nas três formas (Curly, Droopy, Stretchy),
+    em Singles e Doubles, no card, no banco, com a CPU e com o "Mega
+    Agora" do modo Arceus. Antes de evoluir (só com o botão marcado) o
+    sprite continua o normal, como em todas as Megas desde a Beta 122.
+
+########################################################################
 CALCULADORA PD — BETA 149
 Mudanças em relação à Beta 148
 ########################################################################

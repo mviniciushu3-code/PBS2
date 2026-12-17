@@ -1240,7 +1240,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 149; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 150; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1876,7 +1876,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -3356,7 +3356,9 @@ function calcularTime(pokemons, opts){
 
     // Beta 125: Eviolite (Def e SpD ×1,5 se a espécie ainda evolui) e Assault Vest (SpD ×1,5): multiplicadores do stat (depois do stage e do clima)
     const _itC = calcItemKey(poke), _evio = _itC === 'eviolite' && isNfeSpecies(__evioSpecies || dexEntry.Name);
-    const defItemMults = _evio ? [1.5] : [], spdItemMults = (_evio ? [1.5] : []).concat(_itC === 'assault vest' ? [1.5] : []);
+    // Beta 150: Marvel Scale (status não volátil marcado no Teambuilder) — Def ×1,5, junto com os itens (a batalha aplica ao vivo)
+    const _marvel = normKey(poke.abilityUsed || '') === 'marvel scale' && __hasMajorStatus(poke.status !== undefined ? poke.status : 'Healthy');
+    const defItemMults = (_evio ? [1.5] : []).concat(_marvel ? [1.5] : []), spdItemMults = (_evio ? [1.5] : []).concat(_itC === 'assault vest' ? [1.5] : []);
     const defFinalSteps = calcDefenseStat(dexEntry.Def, poke.evs['Def'], poke.nature, 'Def', STAGE_MULT[stageDefResolved], snowDefBoost, defItemMults);
     const spdFinalSteps = calcDefenseStat(dexEntry.SpD, poke.evs['SpD'], poke.nature, 'SpD', STAGE_MULT[stageSpDResolved], sandSpDBoost, spdItemMults);
     // Sem os itens (a batalha aplica o item DEPOIS dos stages da batalha)
@@ -3390,6 +3392,7 @@ function calcularTime(pokemons, opts){
     if(snowDefBoost !== 1) resBoostParts.push('Snow Def ×1.5');
     if(sandSpDBoost !== 1) resBoostParts.push('Sand SpD ×1.5');
     if(_evio) resBoostParts.push('Eviolite Def/SpD ×1.5');
+    if(_marvel) resBoostParts.push('Marvel Scale Def ×1.5');
     if(_itC === 'assault vest') resBoostParts.push('Assault Vest SpD ×1.5');
     const resBoostIndicator = resBoostParts.join(' · ');
 
@@ -4108,13 +4111,25 @@ function protectAttempt(kind, last, turn){
   const streak = (last && last.turn === turn - 1) ? (last.streak || 0) : 0;
   return { streak, pct: kind === 'check' ? protectChancePct(streak) : 101 };
 }
-// mv = { status, spread, priority, contact, foeStatus } · st = { prot (chave do golpe de proteção), wide, quick, crafty, mat }
+// Beta 150 — Long Reach (Showdown onModifyMove: delete move.flags['contact']): os golpes do Pokémon não fazem contato
+//  (sem Rough Skin / Rocky Helmet / Static / Effect Spore / Fluffy / Poison Touch / efeito de contato das proteções etc.).
+function lrInfo(att, info){ return (info && info.Contact && att && normKey(att.ability || '') === 'long reach') ? Object.assign({}, info, { Contact: false }) : info; }
+// Beta 150 — Piercing Drill / Unseen Fist (Champions: onHitProtect + bypassProtect): golpe de CONTATO atravessa a proteção do alvo
+//  (Protect, Detect, King's Shield, Spiky Shield, Baneful Bunker, Burning Bulwark, Silk Trap, Obstruct, Wide Guard, Quick Guard, Mat Block)
+//  e causa 1/4 do dano (último modificador, depois do Other — mesmo lugar do Z-Move). O efeito de contato da proteção não acontece.
+function piercesProtect(att, info){ const a = normKey((att && att.ability) || ''); return (a === 'piercing drill' || a === 'unseen fist') && !!(info && info.Contact); }
+const PIERCE_ABILITY_NAME = { 'piercing drill': 'Piercing Drill', 'unseen fist': 'Unseen Fist' };
+// mv = { status, spread, priority, contact, foeStatus, pierce } · st = { prot (chave do golpe de proteção), wide, quick, crafty, mat }
 function protectionVerdict(mk, mv, st){
   const ignoring = PROTECT_IGNORING.has(mk), breaker = PROTECT_BREAKING.has(mk);
   const anyActive = !!(st.prot || st.wide || st.quick || st.mat);
   const pm = st.prot ? PROTECT_MOVES[st.prot] : null;
   if(!mv.status){
     if(ignoring) return { blocked: false, lift: breaker && anyActive };
+    if(mv.pierce){   // Beta 150: Piercing Drill / Unseen Fist — atravessa (1/4 do dano)
+      const by = st.mat ? 'mat block' : pm ? st.prot : (st.quick && mv.priority > 0) ? 'quick guard' : (st.wide && mv.spread) ? 'wide guard' : null;
+      return by ? { blocked: false, pierced: by } : { blocked: false };
+    }
     if(st.mat) return { blocked: true, by: 'mat block' };
     if(pm) return { blocked: true, by: st.prot, contact: mv.contact ? pm.contact : null };
     if(st.quick && mv.priority > 0) return { blocked: true, by: 'quick guard' };
@@ -7123,6 +7138,8 @@ function abilitySpeedMult(sd, idx){
   if(abOf(sd, idx) === 'sand rush' && sandOn()) m *= 2;
   if(abOf(sd, idx) === 'slush rush' && snowOn()) m *= 2;
   if(unburdenOn(sd, idx)) m *= 2;   // Beta 77: Unburden
+  if(abOf(sd, idx) === 'surge surfer' && battle.terrain === 'electric') m *= 2;   // Beta 150: Surge Surfer (Showdown onModifySpe ×2 no Electric Terrain)
+  if(abOf(sd, idx) === 'quick feet' && __hasMajorStatus(getStatusOf(sd, idx))) m *= 1.5;   // Beta 150: Quick Feet (com status: Spe ×1,5)
   const pr = volPeek(sd, idx).proto; if(pr && pr.stat === 'Spe') m *= 1.5;
   return m;
 }
@@ -8712,10 +8729,15 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if(d.moveType === 'Fire' && normKey(defender.ability || '') === 'water bubble' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Water Bubble');
     // Beta 149 — Thick Fat (Showdown onSourceModifyAtk/SpA chainModify(0.5), breakable): golpes Fire ou Ice contra o portador usam metade do Atk/SpA.
     if((d.moveType === 'Fire' || d.moveType === 'Ice') && normKey(defender.ability || '') === 'thick fat' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Thick Fat');
+    // Beta 150 — Heatproof (Gen 9; Showdown onSourceModifyAtk/SpA chainModify(0.5), breakable): golpes Fire contra o portador usam metade do Atk/SpA.
+    if(d.moveType === 'Fire' && normKey(defender.ability || '') === 'heatproof' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Heatproof');
     if(!hitsDef && dL && flowerGiftOn(dL.side) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Flower Gift');
     // Fur Coat (Showdown onModifyDef chainModify(2)): Def ×2 do Pokémon com a habilidade contra golpe físico. Mold Breaker ignora.
     //  Não vale no dano da confusão (cálculo próprio) nem aumenta o Body Press do próprio usuário (regra do usuário).
     if(hitsDef && normKey(defender.ability || '') === 'fur coat' && !attackerIgnoresAbility(attacker)) mulD(2, 'Fur Coat');
+    // Beta 150 — Marvel Scale (com status não volátil) e Grass Pelt (Grassy Terrain): Def ×1,5 (Showdown onModifyDef chainModify(1.5), breakable)
+    if(hitsDef && dL && normKey(defender.ability || '') === 'marvel scale' && __hasMajorStatus(getStatusOf(dL.side, dL.idx)) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Marvel Scale');
+    if(hitsDef && normKey(defender.ability || '') === 'grass pelt' && battle.terrain === 'grassy' && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Grass Pelt');
     const dp = dL && volPeek(dL.side, dL.idx).proto;
     if(dp && dp.stat === (hitsDef ? 'Def' : 'SpD') && !attackerIgnoresAbility(attacker)) mulD(5325/4096, 'Protosynthesis');
     if(dL && (hitsDef === !!_wr) && heldItem(dL.side, dL.idx) === 'assault vest') mulD(1.5, 'Assault Vest');   // Beta 124 · Beta 125: no Wonder Room vale o stat guardado (SpD) consultado
@@ -8833,7 +8855,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
   { const _eff = t1 * t2 * t3, _aAbL = normKey(attacker.ability || ''), _aLL = (battle && battle.sides) ? locOfPrepared(attacker) : null;
     const _aIt = _aLL ? heldItem(_aLL.side, _aLL.idx) : normKey(attacker.item || ''), _mvN = baseMoveNameFromKey(moveResult.moveKey || ''), _mk = normKey(_mvN);
     const _dL = (battle && battle.sides) ? defLocOf(defender) : null, _ign = attackerIgnoresAbility(attacker), _dab = normKey(defender.ability || '');
-    const _mi = findMoveInfo(_mvN);
+    const _mi = lrInfo(attacker, findMoveInfo(_mvN));   // Beta 150: Long Reach (sem contato = sem Fluffy)
     // 2. Minimize
     if(MINIMIZE_MOVES.has(_mk) && _dL && volPeek(_dL.side, _dL.idx).minimize) otherAll.push({ nome: 'Minimize (' + _mvN + ')', mult: 2 });
     // 3 / 4. alvo em Dig / Dive
@@ -8889,7 +8911,7 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     }
     otherDetail = { before, items, total: otherTotal, v4096: _och.v4096, result: val };
   }
-  if(d.zMult && d.zMult !== 1) ap('Z-Move', d.zMult); else sk('Z-Move'); // Z-Move ainda não existe no jogo, mas já está no algoritmo
+  if(d.zMult && d.zMult !== 1) ap('Z-Move', d.zMult); else if(extra && extra.pierce) ap(PIERCE_ABILITY_NAME[normKey(attacker.ability || '')] || 'Proteção atravessada', 0.25); else sk('Z-Move'); // Z-Move ainda não existe no jogo, mas já está no algoritmo · Beta 150: Piercing Drill / Unseen Fist atravessando a proteção = ×0,25 (mesmo passo)
   if(!noMulti && d.multiHits > 1){ val *= d.multiHits; steps.push({ label: 'Multi', mult: d.multiHits, result: val }); allSteps.push({ label: 'Multi', mult: d.multiHits, result: val }); }
   const calc = { atkBase: _isFoulPlay ? (defender.atkFinalClean || moveResult.atkFinal) : moveResult.atkFinal, atkStage: _isFoulPlay ? (defStages ? (defStages.Atk || 0) : 0) : (atkStages ? (atkStages[_atkSK]||0) : 0), atkVal, foulPlay: _isFoulPlay,
     defBase: _defBase, defStage: defStages ? (defStages[hitsDef?'Def':'SpD']||0) : 0, defVal,
@@ -8904,7 +8926,11 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
 function previewSureCrit(attacker, defender, moveResult){
   if(!battleCritEnabled || !moveResult || moveResult.isStruggle) return false;
   const mk = normKey(baseMoveNameFromKey(moveResult.moveKey || ''));
-  if(!CRITICO_PADRAO_MOVES.has(mk) || DIRECT_DAMAGE_MOVES.has(mk)) return false;
+  if(DIRECT_DAMAGE_MOVES.has(mk)) return false;
+  // Beta 150: Merciless — alvo envenenado (Poison / Badly Poisoned) = crítico garantido
+  const _dl = (defender && battle && battle.sides) ? defLocOf(defender) : null;
+  const _merc = !!(attacker && normKey(attacker.ability || '') === 'merciless' && _dl && ['Poisoned','Badly Poisoned'].includes(getStatusOf(_dl.side, _dl.idx)));
+  if(!CRITICO_PADRAO_MOVES.has(mk) && !_merc) return false;
   if(defender && ['battle armor','shell armor'].includes(normKey(defender.ability || '')) && !attackerIgnoresAbility(attacker)) return false;
   return true;
 }
@@ -9105,7 +9131,7 @@ function getEffectiveSpeed(side, idx){
   let spe = prepared.speFinal;
   { const _s = battle.sides[side]; if(_s && idx === _s.activePokeIdx && _s.stages) spe = stageVal(spe, _s.stages.Spe || 0); }
   { const _m = abilitySpeedMult(side, idx); if(_m !== 1) spe = Math.floor(spe * _m); }   // Chlorophyll / Protosynthesis
-  if (getStatusOf(side, idx) === 'Paralyzed') spe = Math.floor(spe / 2);
+  if (getStatusOf(side, idx) === 'Paralyzed' && abOf(side, idx) !== 'quick feet') spe = Math.floor(spe / 2);   // Beta 150: Quick Feet não perde Speed pela paralisia
   if(battle.tailwind && battle.tailwind[side] > 0) spe *= 2;   /* Beta 118: Tailwind no Singles */
   return spe;
 }
@@ -9680,6 +9706,8 @@ function battlePassiveMods(sd, idx, P){
   if(P.defFinalNI && P.defNoWxNI && P.defFinalNI !== P.defNoWxNI) add('Def', 'Snow', 1.5);
   if(P.spdFinalNI && P.spdNoWxNI && P.spdFinalNI !== P.spdNoWxNI) add('SpD', 'Sand', 1.5);
   if(ab === 'fur coat') add('Def', 'Fur Coat', 2);
+  if(ab === 'marvel scale' && __hasMajorStatus(st)) add('Def', 'Marvel Scale', 1.5);   // Beta 150
+  if(ab === 'grass pelt' && battle.terrain === 'grassy') add('Def', 'Grass Pelt', 1.5);   // Beta 150
   if(it === 'assault vest') add('SpD', 'Assault Vest', 1.5);
   if(evioliteOn(sd, idx)){ add('Def', 'Eviolite', 1.5); add('SpD', 'Eviolite', 1.5); }
   if(P.speItemMult && P.speItemMult !== 1 && !itemGoneIdx(idx, sd)) add('Spe', P.speItemMult > 1 ? 'Choice Scarf' : 'Iron Ball', P.speItemMult);
@@ -9688,7 +9716,9 @@ function battlePassiveMods(sd, idx, P){
   if(ab === 'sand rush' && sandOn()) add('Spe', 'Sand Rush', 2);
   if(ab === 'slush rush' && snowOn()) add('Spe', 'Slush Rush', 2);
   if(unburdenOn(sd, idx)) add('Spe', 'Unburden', 2);
-  if(st === 'Paralyzed') add('Spe', 'Paralisia', 0.5);
+  if(ab === 'surge surfer' && battle.terrain === 'electric') add('Spe', 'Surge Surfer', 2);   // Beta 150
+  if(ab === 'quick feet' && __hasMajorStatus(st)) add('Spe', 'Quick Feet', 1.5);   // Beta 150
+  if(st === 'Paralyzed' && ab !== 'quick feet') add('Spe', 'Paralisia', 0.5);
   if(battle.tailwind && battle.tailwind[sd] > 0) add('Spe', 'Tailwind', 2);
   return M;
 }
@@ -9725,6 +9755,7 @@ function rollCrit(aSd, aIdx, moveKey, tSd, tIdx){
   if(DIRECT_DAMAGE_MOVES.has(mk)) return false;
   if(tp && ['battle armor','shell armor'].includes(normKey(tp.ability || '')) && !attackerIgnoresAbility(ap)) return false;
   if(CRITICO_PADRAO_MOVES.has(mk)) return true;
+  if(ap && normKey(ap.ability || '') === 'merciless' && ['Poisoned','Badly Poisoned'].includes(getStatusOf(tSd, tIdx))) return true;   // Beta 150: Merciless (alvo envenenado = sempre crítico)
   const st = critStageOf(aSd, aIdx) + (HIGH_CRIT_MOVES.has(mk) ? 1 : 0);
   if(st >= 3) return true;
   return Math.floor(battleRandom() * [24, 8, 2][st]) < 1;
@@ -11091,8 +11122,9 @@ function _executeAction(action, ordered, actionIdx){
   // Beta 148: Protean / Libero (Showdown onPrepareHit) — depois das falhas de "antes do golpe" (acima: Fake Out, Sucker Punch, Upper Hand,
   //  Armor Tail / Queenly Majesty, Damp, chuva/sol extremos, Snore, Poltergeist...) e antes de Protect / precisão / imunidade.
   if(!action.move.isStruggle && proteanPending(action.side, attackerActiveIdx)){ const _pt = proteanTry(action.side, attackerActiveIdx, action.move.moveKey, (action.move.detail && action.move.detail.moveType) || ''); if(_pt){ (battle._preLines || (battle._preLines = [])).push(_pt); attacker = getSidePrepared(action.side); } }
-  { const _pInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
-    const _pv = protectionVerdict(moveNameKey, { status: false, spread: !!(action.move.detail && action.move.detail.isSpreadCapable), priority: effMovePriority(attacker, action.move.moveKey), contact: !!(_pInfo && _pInfo.Contact) }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
+  let _pierced = null;   // Beta 150: Piercing Drill / Unseen Fist atravessou a proteção
+  { const _pInfo = lrInfo(attacker, findMoveInfo(baseMoveNameFromKey(action.move.moveKey)));
+    const _pv = protectionVerdict(moveNameKey, { status: false, spread: !!(action.move.detail && action.move.detail.isSpreadCapable), priority: effMovePriority(attacker, action.move.moveKey), contact: !!(_pInfo && _pInfo.Contact), pierce: piercesProtect(attacker, _pInfo) }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
     if(_pv.blocked){
       let _sk = false, _note = '', _fnt = false;
       if(SELF_KO_MOVES.has(moveNameKey)){ attackerSideState.hp[attackerActiveIdx] = 0; _sk = true; faintFirst(action.side); }
@@ -11110,6 +11142,7 @@ function _executeAction(action, ordered, actionIdx){
       return { side: action.side, type: 'blocked', attackerName: attacker.name, moveName: action.move.moveName, defenderName: defender.name, by: _pv.by, note: _note, attackerFainted: _sk || _fnt, selfKO: _sk };
     }
     if(_pv.lift){ defenderSideState.protected = false; defenderSideState.sideProt = null; preNote += ` A proteção de ${defender.name} foi quebrada por ${action.move.moveName}!`; }
+    if(_pv.pierced){ _pierced = _pv.pierced; preNote += ` ${LF.pierce(attacker, defender)}`; }
   }
 
   if(psychicTerrainBlocks(attacker, action.move.moveKey, defSide, defenderSideState.activePokeIdx, action.side))
@@ -11127,7 +11160,7 @@ function _executeAction(action, ordered, actionIdx){
 
   if(moveNameKey === 'poltergeist') (battle._preLines || (battle._preLines = [])).push(LF.poltergeist(defender.name, itemNameNow(defSide, defenderSideState.activePokeIdx)));   // antes da checagem de precisão
   const accRoll = battleRandom() * 100;
-  const moveInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
+  const moveInfo = lrInfo(attacker, findMoveInfo(baseMoveNameFromKey(action.move.moveKey)));   // Beta 150: Long Reach
   const noGuardOn = normKey(attacker.ability||'') === 'no guard' || normKey(defender.ability||'') === 'no guard' || lockOnSureP(attacker, defender);   // Beta 137: Lock-On
   const _mtAcc = (action.move.detail && action.move.detail.moveType) || (moveInfo && moveInfo.Type) || '';
   const _dAb = normKey(defender.ability || '');
@@ -11204,7 +11237,7 @@ function _executeAction(action, ordered, actionIdx){
     const hitCrit = rollCrit(action.side, attackerActiveIdx, action.move.moveKey, defSide, s.activePokeIdx);   // estágio de crítico
     const hitRollIdx = Math.floor(battleRandom() * 16);
     const hitBP = tripleBP ? calcBpFinal(tripleBP[h], bpModsForBase(action.move.detail || {}, tripleBP[h], attacker).mods) : overrideBP;
-    const r = computeBattleDamage(attacker, defender, hitMove, ROLL_MULTS[hitRollIdx], hitCrit, attackerSideState.stages, defenderSideState.stages, hitBP, h === 0 ? attackerStatus : getStatusOf(action.side, attackerActiveIdx), nHits > 1 || !!tripleBP);   // status do atacante ao vivo (queimou no hit anterior)
+    const r = computeBattleDamage(attacker, defender, hitMove, ROLL_MULTS[hitRollIdx], hitCrit, attackerSideState.stages, defenderSideState.stages, hitBP, h === 0 ? attackerStatus : getStatusOf(action.side, attackerActiveIdx), nHits > 1 || !!tripleBP, _pierced ? { pierce: _pierced } : undefined);   // status do atacante ao vivo (queimou no hit anterior)
     lastRes = r;
     // Normal Gem (Showdown: onSourceTryPrimaryHit, depois da checagem de imunidade de tipo): alvo imune (Ghost) não gasta a gem
     if(h === 0 && r.typeEff > 0){ const _gm = gemConsume(action.side, attackerActiveIdx, (action.move.detail && action.move.detail.moveType) || (moveInfo && moveInfo.Type) || ''); if(_gm) preNote += ' ' + _gm; }
@@ -11899,7 +11932,7 @@ function applyEndOfTurnStatusDamage(turnLog){
     const maxHp = prepared.hpMax;
     let dmg = 0, heal = 0;
     let label = '';
-    if (st === 'Burned') { dmg = _mg ? 0 : Math.floor(maxHp / 16); label = 'queimadura'; }
+    if (st === 'Burned') { dmg = _mg ? 0 : (normKey(prepared.ability || '') === 'heatproof' ? Math.max(1, Math.floor(maxHp / 32)) : Math.floor(maxHp / 16)); label = 'queimadura'; }   // Beta 150: Heatproof = metade (1/32)
     else if (st === 'Poisoned' || st === 'Badly Poisoned') {
       const _ph = normKey(prepared.ability || '') === 'poison heal';
       let n = 1;
@@ -13285,6 +13318,7 @@ function logHpMark(html){
   return battleLogShowHp ? out : out.replace(/<span class="lg-hp">[^<]*<\/span>/g, '');
 }
 const LF = {
+  pierce: (a, d) => `<b>${d.name}</b> não conseguiu se proteger totalmente (${PIERCE_ABILITY_NAME[normKey(a.ability || '')] || 'habilidade'} de <b>${a.name}</b>)!`,   // Beta 150
   encoreStart: (n, mv) => `<b>${n}</b> recebeu um Encore! (só pode usar <b>${mv}</b> por ${ENCORE_TURNS} turnos)`,
   encoreEnd: (n) => `O Encore de <b>${n}</b> acabou!`,
   attractStart: (n, s) => `<b>${n}</b> se apaixonou por <b>${s}</b>!`,
@@ -14063,7 +14097,7 @@ function battleSideCardInner(side){
     const _sm = getSemi(side) || uproarLockOf(side, s.activePokeIdx);
     movesHtml = `<div class="battle-recharge-msg">⏳ ${_sm.name}</div>`;   // Beta 144: só o nome do golpe
   } else if(isRecharging){
-    movesHtml = `<div class="battle-recharge-msg">🔋 Recarregando — não pode agir neste turno (sem atacar, sem trocar)</div>`;
+    movesHtml = `<div class="battle-recharge-msg">🔋 Recarregando</div>`;
   } else {
     const allMoveBtns = [];
     const forcedStruggle = sideHasNoPP(side) && !!active.struggle;
@@ -18329,7 +18363,7 @@ function dSpeed(sd, idx){
   const p = dP(idx); if(!p) return 0;
   let v = stageVal(p.speFinal, dStg(sd, idx).Spe || 0);
   { const _m = abilitySpeedMult(sd, idx); if(_m !== 1) v = Math.floor(v * _m); }   // Chlorophyll / Protosynthesis
-  if(getStatusOf(sd, idx) === 'Paralyzed') v = Math.floor(v / 2);
+  if(getStatusOf(sd, idx) === 'Paralyzed' && abOf(sd, idx) !== 'quick feet') v = Math.floor(v / 2);   // Beta 150: Quick Feet
   if(battle.tailwind && battle.tailwind[sd] > 0) v *= 2;
   return v;
 }
@@ -18784,7 +18818,7 @@ function dMoveAct(a, order){
 function _dMoveAct(a, order){
   if(a.move && !a.move.isStruggle){ const fm = getBattleMoveByKey(dP(a.idx), a.move.moveKey); if(fm) a.move = fm; }   // tipo atual (Electrify / Plasma Fists)
   const sd = a.side, S = dS(sd), idx = a.idx, att = dP(idx), m = a.move;
-  const mk = normKey(baseMoveNameFromKey(m.moveKey)), info = findMoveInfo(baseMoveNameFromKey(m.moveKey));
+  const mk = normKey(baseMoveNameFromKey(m.moveKey)), info = lrInfo(att, findMoveInfo(baseMoveNameFromKey(m.moveKey)));   // Beta 150: Long Reach
   const nm = dNm(sd, idx), mn = m.moveName;
   let note = '';
   if(!a.viaSleepTalk && disableBlocks(sd, idx, m.moveKey)){ if(a.semiAttack) S.semis[idx] = null; dLog(LF.disableBlock(att.name, mn)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
@@ -19014,7 +19048,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
 //  Devolve o motivo da falha ('prot' / 'semi' / 'acc' / 'imm') ou null. A precisão é sorteada aqui (uma vez por alvo, como no Showdown).
 function dartsFail(a, tSd, tIdx, info){
   const sd = a.side, idx = a.idx, att = dP(idx), def = dP(tIdx), T = dS(tSd), m = a.move, mk = 'dragon darts';
-  const pv = protectionVerdict(mk, { status: false, spread: false, priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
+  const pv = protectionVerdict(mk, { status: false, spread: false, priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact), pierce: piercesProtect(att, info) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
   if(pv.blocked) return 'prot';
   const noGuard = normKey(att.ability || '') === 'no guard' || normKey(def.ability || '') === 'no guard' || lockOnSureP(att, def);
   const ds = T.semis[tIdx];
@@ -19047,7 +19081,8 @@ function _dHit(a, tSd, tIdx, o){
     const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
     if(!x || x.done || x.type !== 'move'){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
   }
-  { const _pv = protectionVerdict(mk, { status: false, spread: dMoveKind(m, false) === 'spread', priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
+  let pierced = null;   // Beta 150: Piercing Drill / Unseen Fist
+  { const _pv = protectionVerdict(mk, { status: false, spread: dMoveKind(m, false) === 'spread', priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact), pierce: piercesProtect(att, info) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
     if(_pv.blocked){
       let note = '', fnt = false;
       if(_pv.contact && S.hp[idx] > 0){
@@ -19066,6 +19101,7 @@ function _dHit(a, tSd, tIdx, o){
       o.headDone = true; return res;
     }
     if(_pv.lift){ T.prot[tIdx] = false; T.wide = false; T.quick = false; T.mat = false; dLog(`A proteção de <b>${def.name}</b> foi quebrada por <b>${m.moveName}</b>!`); }
+    if(_pv.pierced){ pierced = _pv.pierced; flushHead(); dLog(LF.pierce(att, def)); }
   }
   if(psychicTerrainBlocks(att, m.moveKey, tSd, tIdx, sd)){ dLog(sp ? `${LF.psyTerrainBlock(def.name)}` : LF.moveFail(att.name, m.moveName, LF.psyTerrainBlock(def.name))); o.headDone = true; return res; }   // Psychic Terrain
   const noGuard = normKey(att.ability || '') === 'no guard' || normKey(def.ability || '') === 'no guard' || lockOnSureP(att, def);   // Beta 137: Lock-On
@@ -19127,7 +19163,7 @@ function _dHit(a, tSd, tIdx, o){
     const hc = rollCrit(sd, idx, m.moveKey, tSd, tIdx);   // estágio de crítico
     const ri = Math.floor(battleRandom() * 16);
     const hbp = tripleBP ? calcBpFinal(tripleBP[h], bpModsForBase(m.detail || {}, tripleBP[h], att).mods) : o.obp;
-    const r = dCalc(sd, idx, tSd, tIdx, mv, ROLL_MULTS[ri], hc, hbp, nHits > 1 || !!tripleBP, (o.hhMult || 1) !== 1 ? { hh: o.hhMult } : null);
+    const r = dCalc(sd, idx, tSd, tIdx, mv, ROLL_MULTS[ri], hc, hbp, nHits > 1 || !!tripleBP, ((o.hhMult || 1) !== 1 || pierced) ? Object.assign({}, (o.hhMult || 1) !== 1 ? { hh: o.hhMult } : {}, pierced ? { pierce: pierced } : {}) : null);
     lastRes = r; lastRoll = ROLL_MULTS[ri]; hitsDone++; if(hc) crit = true;
     const _hb = T.hp[tIdx];
     const curSub = T.subs[tIdx] || 0; let hitSub = false, ifb = false;
@@ -20035,7 +20071,7 @@ function dEndTurn(){
     leechTick(sd, idx, t => dLog(t));   // Beta 107: Leech Seed (Showdown 8: depois do Ingrain, antes do veneno/queimadura)
     if(S.hp[idx] <= 0) return;
     const mg = normKey(p.ability || '') === 'magic guard', max = p.hpMax; let dmg = 0, heal = 0, label = '';
-    if(st === 'Burned'){ dmg = mg ? 0 : Math.floor(max / 16); label = 'queimadura'; }
+    if(st === 'Burned'){ dmg = mg ? 0 : (normKey(p.ability || '') === 'heatproof' ? Math.max(1, Math.floor(max / 32)) : Math.floor(max / 16)); label = 'queimadura'; }   // Beta 150: Heatproof = metade (1/32)
     else if(st === 'Poisoned' || st === 'Badly Poisoned'){
       let n = 1; if(st === 'Badly Poisoned'){ S.toxicCounter[idx] = Math.min(15, (S.toxicCounter[idx] || 0) + 1); n = S.toxicCounter[idx]; }
       label = st === 'Poisoned' ? 'veneno' : 'veneno grave';
@@ -21080,6 +21116,97 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 150
+Mudanças em relação à Beta 149
+########################################################################
+
+========================================================================
+1. PIERCING DRILL E UNSEEN FIST
+========================================================================
+  Iguais no Champions (Showdown, mod champions):
+  - Golpe de CONTATO do Pokémon atravessa a proteção do alvo e causa
+    1/4 do dano (×0,25).
+  - Proteções atravessadas: Protect, Detect, King's Shield, Spiky
+    Shield, Baneful Bunker, Burning Bulwark, Silk Trap, Obstruct, Wide
+    Guard, Quick Guard e Mat Block.
+  - O ×0,25 é o último modificador do dano (depois do "Other", no lugar
+    do Z-Move na fórmula). Aparece nos passos do cálculo com o nome da
+    habilidade.
+  - O efeito de contato da PROTEÇÃO não acontece (sem dano do Spiky
+    Shield, sem queda do King's Shield etc.). Todo o resto continua
+    valendo (Rough Skin, Rocky Helmet, efeitos do golpe...).
+  - Golpe sem contato continua bloqueado.
+  - Log: "X não conseguiu se proteger totalmente (Piercing Drill de
+    Y)!".
+  - Singles e Doubles (no Doubles vale por alvo).
+
+========================================================================
+2. HEATPROOF
+========================================================================
+  - Golpes Fire contra o Pokémon com Heatproof usam metade do Atk/SpA
+    do atacante (Gen 9). Mold Breaker e parecidas ignoram.
+  - Queimadura: perde 1/32 do HP no fim do turno (em vez de 1/16).
+  - Singles e Doubles.
+
+========================================================================
+3. MARVEL SCALE
+========================================================================
+  - Com status não volátil (burn, poison, paralysis, sleep, freeze),
+    Def ×1,5. Mold Breaker ignora.
+  - Batalha (Singles e Doubles): dano, Dano estimado, barra de Stats e
+    RES.
+  - Teambuilder: com o status marcado no Pokémon, a Def e a RES física
+    já contam o ×1,5 (ex.: Milotic: Def 99 → 148).
+
+========================================================================
+4. GRASS PELT
+========================================================================
+  - Com Grassy Terrain ativo, Def ×1,5. Mold Breaker ignora.
+  - Batalha (Singles e Doubles): dano, barra de Stats e RES.
+
+========================================================================
+5. SURGE SURFER E QUICK FEET
+========================================================================
+  - Surge Surfer: Speed ×2 com Electric Terrain ativo.
+  - Quick Feet: com status não volátil, Speed ×1,5, e a paralisia não
+    reduz a Speed.
+  - Valem na ordem dos turnos e na barra de Stats (Singles e Doubles).
+
+========================================================================
+6. LONG REACH
+========================================================================
+  - Os golpes do Pokémon com Long Reach não fazem contato: não ativam
+    nada que dependa de contato (Rough Skin, Rocky Helmet, Static,
+    Flame Body, Effect Spore, Fluffy, efeito de contato das proteções
+    etc.).
+  - Singles e Doubles.
+
+========================================================================
+7. MERCILESS
+========================================================================
+  - Golpes do Pokémon com Merciless contra alvo envenenado (Poison ou
+    Badly Poisoned) são sempre críticos.
+  - Não vale se o alvo tem Battle Armor ou Shell Armor (Mold Breaker
+    ignora essas duas). Lucky Chant não existe no simulador.
+  - O Dano estimado e o PD já mostram o crítico garantido.
+  - Singles e Doubles.
+
+========================================================================
+8. RECARREGANDO
+========================================================================
+  - A mensagem do Pokémon que precisa recarregar agora é só
+    "Recarregando".
+
+========================================================================
+9. VERIFICADO (SEM MUDANÇA NO CÓDIGO)
+========================================================================
+  - Sprite da Mega do Tatsugiri: na Beta 149, depois de Mega Evoluir,
+    o sprite da Mega aparece nas três formas (Curly, Droopy, Stretchy),
+    em Singles e Doubles, no card, no banco, com a CPU e com o "Mega
+    Agora" do modo Arceus. Antes de evoluir (só com o botão marcado) o
+    sprite continua o normal, como em todas as Megas desde a Beta 122.
 
 ########################################################################
 CALCULADORA PD — BETA 149
