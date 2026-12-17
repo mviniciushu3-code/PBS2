@@ -2,6 +2,118 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 151
+Mudanças em relação à Beta 150
+########################################################################
+
+========================================================================
+1. REDO DEPOIS DO U-TURN / VOLT SWITCH (CORREÇÃO)
+========================================================================
+  Singles:
+  - Undo na tela de escolha do U-turn (antes de escolher quem entra)
+    volta para o começo do turno e o Redo agora volta para a mesma
+    tela de escolha (antes o Redo não fazia nada).
+  - Depois de escolher: Undo volta para a escolha, Undo de novo volta
+    para o começo do turno; o Redo agora faz o caminho inverso (primeiro
+    a tela de escolha, depois o fim do turno). Antes o Redo pulava a
+    tela de escolha.
+  Doubles:
+  - Undo na tela de escolha do U-turn voltava DOIS passos (para o turno
+    anterior; no turno 1, não fazia nada). Agora volta para o começo do
+    turno atual.
+  - Redo refaz o turno com as mesmas escolhas e o mesmo RNG e para de
+    novo na tela de escolha (mesmo log, mesmo dano).
+  - O mesmo código cobre as outras escolhas no meio do turno (Eject
+    Button, Emergency Exit, Revival Blessing); o teste foi feito com o
+    U-turn.
+
+========================================================================
+2. SPECIAL ORDER
+========================================================================
+  - SpA +1 a cada entrada (Showdown onStart). As Megas do Tatsugiri têm
+    essa habilidade: ativa ao Mega Evoluir.
+
+========================================================================
+3. DOWNLOAD
+========================================================================
+  - Ao entrar (ou ao ganhar a habilidade): soma a Def e a SpD de TODOS
+    os oponentes em campo. Def total >= SpD total => SpA +1 (empate =
+    SpA); senão Atk +1. Sem oponente em campo: nada.
+  - Conta os estágios de stat; não conta itens, habilidades (Marvel
+    Scale...) nem outros modificadores. Substituto não impede.
+  - Wonder Room: usa o valor guardado do próprio stat com o estágio do
+    stat trocado (como no Showdown).
+  - Log: "Porygon-Z Atk +1 (Download: Def 85 < SpD 130 do oponente)".
+
+========================================================================
+4. ANGER POINT
+========================================================================
+  - Acerto crítico no Pokémon (não no substituto) que não o nocauteia
+    => Atk vai a +6. Log: "Atk +6 (máximo: +6) (Anger Point)".
+
+========================================================================
+5. BERSERK
+========================================================================
+  - Golpe de dano de outro Pokémon (oponente ou aliado) leva o HP de
+    acima da metade para a metade ou menos => SpA +1.
+  - Golpe de 1 hit com Sitrus Berry: o Berserk ativa ANTES da berry.
+  - Golpe multi-hit (Water Shuriken, Double Kick, Parental Bond, Dragon
+    Darts...): a checagem vem depois da berry e usa o dano total do
+    golpe (só ativa se o HP ainda estiver na metade ou menos).
+    Observação: a calculadora come a Sitrus depois do último hit do
+    golpe (não no meio da sequência de hits); isso não mudou.
+  - Dano indireto (veneno, clima, recuo, Future Sight...) não ativa.
+  - Sheer Force: no Showdown padrão (e na Bulbapedia) o Sheer Force
+    impede o Berserk, mas no mod do Champions NÃO impede. Segui o
+    Champions (regra 16).
+
+========================================================================
+6. STEADFAST
+========================================================================
+  - Spe +1 sempre que o Pokémon hesita (só quando a mensagem de hesitar
+    aparece; vale também no Dancer hesitando).
+
+========================================================================
+7. WATER COMPACTION
+========================================================================
+  - Golpe Water que acerta o Pokémon => Def +2 (a cada hit de golpe
+    multi-hit). Não dá imunidade. Substituto não ativa.
+
+========================================================================
+8. MOODY
+========================================================================
+  - No fim do turno: +2 num stat aleatório que não esteja em +6 e −1 em
+    OUTRO stat aleatório que não esteja em −6. Só Atk / Def / SpA / SpD
+    / Spe (Gen 8+: nunca precisão nem evasão).
+  - Log: "Glalie Moody: SpA +2, SpD -1".
+
+========================================================================
+9. OPPORTUNIST
+========================================================================
+  - Copia as subidas de stat do OPONENTE (a quantidade que de fato
+    subiu), somando várias subidas do mesmo momento. Não copia as do
+    aliado nem as dadas pela Opportunist / Mirror Herb.
+  - Aplica no mesmo momento da Mirror Herb: depois do golpe, depois da
+    entrada e no fim do turno. A habilidade não é consumida.
+  - Log: "Espathra copiou as subidas do oponente com Opportunist: Atk
+    +1, Spe +1!".
+
+========================================================================
+10. SUPERSWEET SYRUP
+========================================================================
+  - Uma vez por batalha (vale para o Pokémon, mesmo trocando e voltando):
+    ao entrar, Evasion −1 nos oponentes em campo (Doubles: os dois).
+  - Substituto: não é afetado. Clear Body, Mirror Armor, Defiant etc.
+    agem como em qualquer queda causada pelo oponente.
+
+========================================================================
+11. ILLUMINATE (GEN 9)
+========================================================================
+  - Outros Pokémon não baixam a precisão dele (Mold Breaker ignora).
+  - Os golpes dele ignoram os estágios de evasão do alvo.
+  - Wonder Skin e Sand Veil do alvo continuam valendo.
+
+########################################################################
 CALCULADORA PD — BETA 150
 Mudanças em relação à Beta 149
 ########################################################################
