@@ -1239,7 +1239,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 147; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 148; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1698,6 +1698,7 @@ const MONO_ICONS = {
   magicPowder: '<path d="M8 10h8l1.5 9.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 10l1-2h4l1 2"/><circle cx="8" cy="4" r=".8" fill="currentColor"/><circle cx="12" cy="3" r=".8" fill="currentColor"/><circle cx="16" cy="4.5" r=".8" fill="currentColor"/>',   // Beta 118: Magic Powder (saquinho de pó)
   pumpkin: '<path d="M12 7.5c-5 0-8.5 2.8-8.5 6.8S7 21 12 21s8.5-2.7 8.5-6.7S17 7.5 12 7.5z"/><path d="M12 7.5c-2.2 2.6-2.2 10.9 0 13.5M12 7.5c2.2 2.6 2.2 10.9 0 13.5"/><path d="M12 7.5V4.5l2.5-1.5"/>',
   forestCurse: '<path d="M12 2 5 11.5h4L5.5 17h13L15 11.5h4z"/><path d="M12 17v5"/>',
+  transform: '<rect x="2.5" y="2.5" width="8.5" height="8.5" rx="1.5" stroke-dasharray="2.2 2"/><path d="M6.75 14v1.5a3 3 0 0 0 3 3H12"/><path d="m10 16 2.5 2.5L10 21"/><circle cx="18" cy="15" r="4"/>',   // Beta 148: Transform (forma tracejada que vira outra)
   typePlus: '<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.5" cy="8" r="1.2"/><path d="M13 10.5v6M10 13.5h6"/>',
   wideOpen: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m12 2-2 6 4 3-3 5 1 6"/>',
   gastro: '<path d="M5 20 12 4l7 16M8 14h8"/><path d="M3 3l18 18"/>',
@@ -1856,7 +1857,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -3688,6 +3689,7 @@ function calcularTime(pokemons, opts){
       if(abilityDano==="Dragon's Maw" && moveType==='Dragon'){ bpModifiers.push(1.5); bpModifierLabels.push("Dragon's Maw (×1.5)"); }
       if(abilityDano==='Steelworker' && moveType==='Steel'){ bpModifiers.push(1.5); bpModifierLabels.push('Steelworker (×1.5)'); }   // Beta 145
       if(abilityDano==='Transistor' && moveType==='Electric'){ bpModifiers.push(5325 / 4096); bpModifierLabels.push('Transistor (×1,3)'); }   // Beta 145: Gen IX 5325/4096
+      if(abilityDano==='Punk Rock' && SOUND_BASED_MOVES.has(moveNameKey)){ bpModifiers.push(5325 / 4096); bpModifierLabels.push('Punk Rock (×1,3)'); }   // Beta 148: Showdown punkrock onBasePower chainModify([5325, 4096]) nos golpes sonoros (a defesa ×0,5 fica no Other da Batalha)
       const steelyDef = (abilityDano===STEELY_SPIRIT_ABILITY);
       const steelyActive = (steelySpiritState[wsKey] !== undefined) ? steelySpiritState[wsKey] : steelyDef;
       if(moveType==='Steel' && steelyActive){ bpModifiers.push(1.5); bpModifierLabels.push('Steely Spirit (×1.5)'); }
@@ -3704,7 +3706,11 @@ function calcularTime(pokemons, opts){
 
       const bpFinal = calcBpFinal(basePowerEfetivo, bpModifiers);
       const stab = __battleStabTypes ? __battleStabTypes.includes(moveType) : (dexEntry.Type1 === moveType || dexEntry.Type2 === moveType);   // batalha: tipo efetivo (Burn Up, Reflect Type, tipo adicionado)
-      const stabMult = stab ? ((abilityDano===ADAPTABILITY)?2.0:1.5) : 1.0;
+      // Beta 148: Protean / Libero — o usuário vira do tipo do golpe ANTES de atacar => STAB em todo golpe (menos Future Sight / Doom Desire e
+      //  golpe sem tipo). Teambuilder: sempre (é o 1º golpe da entrada). Batalha: só enquanto não foi usado nesta entrada (depois vale o tipo novo).
+      const _ptOn = (__battleProteanStab !== null ? __battleProteanStab : (abilityDano === 'Protean' || abilityDano === 'Libero')) && proteanMoveOK(moveNameKey, moveType);
+      const stabFinal = stab || _ptOn;
+      const stabMult = stabFinal ? ((abilityDano===ADAPTABILITY)?2.0:1.5) : 1.0;
 
       let weatherMult = 1.0;
       if(climaGolpe==='sun'){ if(moveType==='Fire') weatherMult=1.5; if(moveType==='Water') weatherMult=0.5; }
@@ -3761,7 +3767,7 @@ function calcularTime(pokemons, opts){
         afterBase: statSteps.afterBase, afterNature, afterStage, afterHustle, afterChain,
         chainProduct: statSteps.chainProduct, attackChainLabels,
         basePower: basePowerEfetivo, bpModifierLabels, bpMods: bpModifiers.slice(), tripleHitsBP,
-        stab, stabMult, weatherMult, critMult, burnMult, glaiveMult, parentalMult, spreadMult: 1, zMult: 1, otherMult, otherComps: otherNormal.comps, moveType,
+        stab: stabFinal, stabMult, weatherMult, critMult, burnMult, glaiveMult, parentalMult, spreadMult: 1, zMult: 1, otherMult, otherComps: otherNormal.comps, moveType,
         dmodExibido, dmodReal, efetividadeMult, efetividadeSel, efetKey,
         climaGolpe, terrenoGolpe, stageSel, stageMult, hustleMult,
         isBodyPressLike,
@@ -4786,12 +4792,57 @@ function typesOverrideFor(pokeIdx){
   return { types: v.types || (tf ? tf.types : null), add: v.addType || (tf ? tf.addType : ''), roost };
 }
 let __battleStabTypes = null;   // tipos efetivos do Pokémon sendo preparado na batalha (STAB); null fora da batalha
+let __battleProteanStab = null;   // Beta 148: batalha — Protean / Libero ainda não usado nesta entrada (true/false); null fora da batalha
 // ===== Burn Up / Forest's Curse / Trick-or-Treat / Reflect Type (Singles e Doubles; Showdown data/moves.ts + sim/pokemon.ts) =====
 //  Tipos base atuais (sem o adicionado) = getTypes(true) do Showdown.
 function baseTypesNow(p){ return p ? [p.type1, p.type2].filter(Boolean) : []; }
 function typeLabel(arr){ const t = (arr || []).filter(x => x && x !== '???'); return t.length ? t.join('/') : 'sem tipo'; }   // '???' não conta
 function setBattleTypes(sd, idx, types, src){ const v = volOf(sd, idx); v.types = types.slice(); delete v.addType; if(src) v.typeSrc = src; else delete v.typeSrc; refreshBattlePrepared(); }   // setType: apaga o tipo adicionado
 function clearTypeChange(sd, idx){ if(!sd) return false; const v = volPeek(sd, idx); if(!v.types && !v.addType) return false; delete v.types; delete v.addType; return true; }   // troca de forma
+// ===== Beta 148 — PROTEAN / LIBERO (Singles e Doubles). Showdown data/abilities.ts protean / libero (as duas são idênticas) =====
+//  onPrepareHit: logo antes do golpe acertar o usuário vira SÓ do tipo do golpe (setType: apaga o tipo adicionado). Gen 9: uma vez por
+//  entrada em campo (effectState.protean); sair de campo zera. Champions: Mega Evoluir volta aos tipos da forma Mega e libera de novo
+//  (a habilidade é reaplicada na troca de forma). Ganhar a habilidade de novo (Skill Swap, Role Play, Transform...) também libera
+//  (Showdown setAbility recria o estado). Anular/trocar a habilidade NÃO devolve o tipo antigo.
+//  Não ativa: Struggle, golpe sem tipo ('???'), Future Sight / Doom Desire (futuremove), golpe que chama outro (Sleep Talk, Copycat,
+//  Metronome...: o golpe CHAMADO ativa com o tipo dele), golpe refletido (Magic Bounce), usuário já só do tipo do golpe, Arceus/Silvally.
+//  Também não ativa quando o golpe falha ANTES (TryMove / Try: Fake Out fora do 1º turno, Sucker Punch, Upper Hand, Rest, Protect que
+//  falhou, Damp, chuva/sol extremos, Armor Tail / Queenly Majesty, Snore, Poltergeist, Steel Roller, Stockpile, Last Resort...).
+//  Ativa mesmo se o golpe errar, for bloqueado por Protect, cair em imunidade de tipo ou falhar depois.
+const PROTEAN_ABILITIES = { 'protean': 'Protean', 'libero': 'Libero' };
+const PROTEAN_CALLS_MOVE = new Set(['assist','copycat','me first','metronome','mirror move','nature power','sleep talk']);
+function proteanName(sd, idx){ return (battle && battle.sides && sd) ? (PROTEAN_ABILITIES[abOf(sd, idx)] || '') : ''; }
+function proteanPending(sd, idx){ return !!proteanName(sd, idx) && !volPeek(sd, idx).protean; }
+function proteanMoveOK(mvName, type){
+  const mk = normKey(baseMoveNameFromKey(mvName || ''));
+  return !!mk && mk !== 'struggle' && !FUTURE_MOVES.has(mk) && !PROTEAN_CALLS_MOVE.has(mk) && !!type && type !== '???' && type !== 'Typeless';
+}
+// Tenta ativar. Devolve a linha do log ('' se não ativou).
+function proteanTry(sd, idx, mvName, type){
+  const ab = proteanName(sd, idx); if(!ab || volPeek(sd, idx).protean || !proteanMoveOK(mvName, type)) return '';
+  const p = battle.sharedPrepared[idx]; if(!p || !(battle.sides[sd].hp[idx] > 0)) return '';
+  if(typesOfP(p).join() === type) return '';   // já é só desse tipo (Showdown: source.getTypes().join() !== type)
+  if(/^(arceus|silvally)/.test(baseNameOf(spName(p)))) return '';   // setType falha
+  volOf(sd, idx).protean = true;
+  setBattleTypes(sd, idx, [type], ab);
+  return LF.pureType(p.name, type, ab);
+}
+// Golpes de STATUS que falham antes do PrepareHit (onTry / onPrepareHit do próprio golpe): aí a Protean/Libero não ativa.
+//  Protect & cia. NÃO entram aqui: a tentativa é feita dentro do bloco de proteção, depois do teste de sucesso.
+function proteanPreFail(sd, idx, m, tSd, tIdx){
+  const mk = normKey(baseMoveNameFromKey((m && (m.moveKey || m.Name)) || '')), p = battle.sharedPrepared[idx], S = battle.sides[sd];
+  if(!p) return true;
+  if(protectKind(mk)) return true;
+  { const fr = battleMoveFailReason(sd, idx, m, tSd, tIdx); if(fr && mk !== 'spite') return true; }   // Spite falha no onHit (depois)
+  if(mk === 'rest' && (asleepLike(sd, idx) || restFail(sd, idx))) return true;
+  if(mk === 'destiny bond' && volPeek(sd, idx).destinyBond) return true;
+  if(mk === 'teleport' && !getAvailableSwitchTargets(sd).length) return true;
+  if((mk === 'follow me' || mk === 'rage powder') && battle.format !== 'doubles') return true;
+  if(mk === 'aurora veil' && !snowOn()) return true;
+  if(mk === 'no retreat' && volPeek(sd, idx).noRetreat) return true;
+  if(mk === 'clangorous soul' && (S.hp[idx] <= p.hpMax * 33 / 100 || p.hpMax === 1)) return true;
+  return false;
+}
 // Burn Up: falha se o usuário não é Fire (e aí nem descongela). Depois de acertar, o tipo Fire vira '???' (Fire puro => sem tipo).
 // Beta 104: Double Shock = o mesmo com o tipo Electric (Showdown doubleshock: onTryMove falha sem Electric; self.onHit setType ???).
 const TYPE_LOSE_MOVES = { 'burn up': 'Fire', 'double shock': 'Electric' };
@@ -4912,7 +4963,7 @@ function transformApply(aSd, aIdx, tSd, tIdx, attIgnores){
   const tf = { name: spName(tp), display: (illusionShownPrep(tIdx) ? spName(tp) : tp.name), evs: Object.assign({}, tc.evs || tp.evs || {}), nature: tc.nature || tp.nature || '',
     moves: (tc.moves || []).slice(), moveOrder: (tc._btlMoveOrder || []).slice(), ability: tp.ability || '', types: ty, addType: tp.type3 || '',
     gender: (tc.gender === 'M' || tc.gender === 'F') ? tc.gender : 'N', shiny: !!tc.shiny, hpMax: ap.hpMax, ppSaved: Object.assign({}, S.pp[aIdx] || {}) };
-  const v = volOf(aSd, aIdx); v.transform = tf; delete v.types; delete v.addType; delete v.abil; delete v.traced;   // a cópia substitui tipos/habilidade mudados antes
+  const v = volOf(aSd, aIdx); v.transform = tf; delete v.types; delete v.addType; delete v.abil; delete v.traced; delete v.protean; delete v.typeSrc;   // Beta 148: Transform reaplica a habilidade (Protean / Libero liberado)   // a cópia substitui tipos/habilidade mudados antes
   // stages: todos copiados
   const sa = stagesOf(aSd, aIdx), st = stagesOf(tSd, tIdx); Object.keys(st).forEach(k => { sa[k] = st[k]; });
   refreshBattlePrepared();
@@ -5172,6 +5223,7 @@ const MUMMY_IMMUNE = new Set([...ABIL_CANT_SUPPRESS, 'mummy']);   // Beta 106: i
 const WANDERING_SPIRIT_FAIL = new Set(['as one','battle bond','comatose','commander','disguise','flower gift','forecast','hunger switch','ice face','illusion','imposter','multitype','neutralizing gas','power of alchemy','receiver','rks system','schooling','shields down','stance change','wonder guard','zen mode','zero to hero','gulp missile']);
 const ALCHEMY_FAIL = new Set(['power of alchemy','receiver','trace','forecast','flower gift','multitype','ice face','illusion','wonder guard','zen mode','imposter','stance change','power construct','schooling','comatose','shields down','disguise','rks system','battle bond','wandering spirit','hunger switch','as one','zero to hero','commander','protosynthesis','quark drive','poison puppeteer']);
 function setFieldAbility(sd, idx, ab, src){ const v = volOf(sd, idx); delete v.traced; v.abil = ab; v.abilSrc = src;
+  delete v.protean;   // Beta 148: habilidade nova = estado novo (Showdown setAbility) — o Protean / Libero recebido pode ativar
   delete v.started;   // Beta 107: habilidade nova = efeito de entrada de novo (Showdown setAbility/skillSwap: singleEvent Start), mesmo que seja igual à anterior
   if(normKey(ab || '') === 'truant'){ if(v.lastActTurn === battle.turn) v.truant = true; else delete v.truant; }   // Beta 98: Truant onStart (já agiu neste turno => vadia na próxima)
   refreshBattlePrepared(); }
@@ -6513,6 +6565,8 @@ function condList(side, idx){
   add(v.addType === 'Ghost', icoE('pumpkin'), 'Trick-or-Treat', 'ganhou o tipo Ghost; some ao sair de campo');   /* Beta 118 */
   add(!!v.types && v.typeSrc === 'Soak', icoE('soak'), 'Soak', 'virou só Water; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
   add(!!v.types && v.typeSrc === 'Magic Powder', icoE('magicPowder'), 'Magic Powder', 'virou só Psychic; some ao sair de campo, na troca de forma ou no Transform');   /* Beta 118 */
+  { const _tf = v.transform && S.hp[idx] > 0 ? v.transform : null;   /* Beta 148: Transform (ícone próprio) */
+    add(!!_tf, icoE('transform'), 'Transform', _tf ? `copiou ${_tf.display}: espécie, tipos, habilidade, stats (menos o HP), stages e golpes (5 PP cada); acaba ao sair de campo` : ''); }
   { const _lo = v.lockOn, _lok = !!_lo && lockOnSure(side, idx, _lo.tSd, _lo.tIdx), _lt = _lok && battle.sharedPrepared[_lo.tIdx];   /* Beta 138 */
     add(_lok, icoE('lockOn'), 'Lock-On', _lt ? 'o próximo golpe contra ' + _lt.name + ' não erra (nem em Fly/Dig)' : '', _lok ? (_lo.until - battle.turn + 1) + 't' : ''); }
   if(battle.format === 'doubles'){ const _ct = v.commanding != null ? v.commanding : v.commanded;   // Beta 144: Commander
@@ -7213,6 +7267,7 @@ function megaApply(side, idx, revert){
     battle.megaOv[idx] = to; if(!megaUnlimited(side)) battle.megaUsed[side] = true;
   }
   clearTypeChange(side, idx);   // troca de forma: volta aos tipos da forma nova (Burn Up / Reflect Type / tipo adicionado somem)
+  { const _fv = fieldSideOf(idx) ? volOf(side, idx) : null; if(_fv){ delete _fv.protean; delete _fv.typeSrc; } }   // Beta 148 (Champions): Mega Evoluir libera o Protean / Libero de novo
   refreshBattlePrepared();
   const p1 = battle.sharedPrepared[idx], S = battle.sides[side];
   if(S.hp[idx] > p1.hpMax) S.hp[idx] = p1.hpMax;
@@ -7608,6 +7663,8 @@ function prepareBattleSide(pokeIdx, env){
       if(_tyOv.roost){ b = b.filter(t => t !== 'Flying'); if(!b.length) b = ['Normal']; }   // Beta 104: Roost (Showdown getTypes: vazio => Normal)
       return b.concat(_tyOv.add ? [_tyOv.add] : []); })() : null;
     __battleStabTypes = _effTypes;
+    { const _pfs = (battle && battle.sides && !__battleInitPrep) ? fieldSideOf(pokeIdx) : null;   // Beta 148: Protean / Libero ainda não usado (no banco: sempre — entra zerado)
+      __battleProteanStab = (battle && battle.sides) ? (!!PROTEAN_ABILITIES[normKey(poke.abilityUsed || '')] && !(_pfs && volPeek(_pfs, pokeIdx).protean)) : null; }
     { const _nf = __battleInitPrep || !battle, _fs = _nf ? null : fieldSideOf(pokeIdx);
       __battleGroundFn = (dex, ab, it) => groundedRule(_effTypes ? { type1: _effTypes[0], type2: _effTypes[1] || '', type3: _effTypes[2] || '', ability: ab, item: it } : { type1: dex.Type1, type2: dex.Type2, ability: ab, item: it }, _fs, pokeIdx, _nf); }
     { __rawOv = storedRawOv(pokeIdx, poke); }   // Beta 138: stats guardados alterados (Power Trick, Power/Guard Split, Speed Swap)
@@ -7617,7 +7674,7 @@ function prepareBattleSide(pokeIdx, env){
         const _o = MOVES['shell side arm']; MOVES['shell side arm'] = Object.assign({}, _o, { Category: 'Físico', Contact: true });
         try { const _sp = Object.assign({}, poke, { moves: ['Shell Side Arm'] }); _ssaPR = battleIsolated(_sp, () => calcularTime([_sp], opts)).teamResults[0] || null; } catch(e){ _ssaPR = null; } finally { MOVES['shell side arm'] = _o; }
       }
-    } finally { __seedsDisabled = false; __auraDynamic = false; __battleDynBoost = false; __battleGroundFn = null; __battleStabTypes = null; __rawOv = null; __lvCtx = null; }
+    } finally { __seedsDisabled = false; __auraDynamic = false; __battleDynBoost = false; __battleGroundFn = null; __battleStabTypes = null; __battleProteanStab = null; __rawOv = null; __lvCtx = null; }
     if(!teamResults[0]) return null;
     const pr = teamResults[0];
     const dex = findDexEntry(pr.pokeName);
@@ -10366,6 +10423,22 @@ function executeAction0(action, ordered, actionIdx){
     return _executeAction(action, ordered, actionIdx);
   } finally { __moldMove = svM; __moldCalled = svC; }
 }
+// Sucker Punch / Thunderclap (Singles): falha se o oponente não vai usar golpe de dano depois do usuário. Beta 148: virou função (o Protean também consulta).
+function suckerFailsS(ordered, actionIdx, defSide){
+  const oppAction = ordered ? ordered.find(a => a.side === defSide) : null;
+  let oppIsAttacking = false;
+  if(oppAction && (oppAction.type === 'move' || oppAction.type === 'status-move')){
+    const oppBaseName = baseMoveNameFromKey(oppAction.move.Name || oppAction.move.moveKey);
+    const oppMoveInfo = findMoveInfo(oppBaseName);
+    if(oppMoveInfo){
+      const cat = String(oppMoveInfo.Category).toLowerCase();
+      oppIsAttacking = cat.includes('physical') || cat.includes('special') || cat.includes('físic') || cat.includes('especi');
+    }
+  }
+  const oppPos = ordered ? ordered.findIndex(a => a.side === defSide) : -1;
+  const userFirst = (actionIdx !== undefined && actionIdx >= 0) && (oppPos < 0 || actionIdx < oppPos);
+  return !oppIsAttacking || !userFirst;
+}
 function _executeAction(action, ordered, actionIdx){
   if(!action.viaBounce && battle.sides[action.side].flinched && (action.type === 'move' || action.type === 'status-move')){
     battle.sides[action.side].flinched = false;
@@ -10426,6 +10499,12 @@ function _executeAction(action, ordered, actionIdx){
     if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); if(!action.viaSleepTalk || action.lmSet) attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
     copycatMark(action, action.move.Name);   // Beta 138: Copycat
     if(!action.viaBounce) choiceLockSet(action.side, attackerActiveIdx, action.move.Name);
+    // Beta 148: Protean / Libero (PrepareHit: antes de Good as Gold, Magic Bounce, Protect do alvo e precisão)
+    if(!action.viaBounce && proteanPending(action.side, attackerActiveIdx)){
+      let _ptNo = proteanPreFail(action.side, attackerActiveIdx, action.move, defSide, defenderSideState.activePokeIdx);
+      if(!_ptNo && (statusTargetsFoe(moveNameKey, action.move) || FIELD_ALL_STATUS.has(moveNameKey)) && priorityGuardHolder(attacker, action.move.Name, [defender])) _ptNo = true;
+      if(!_ptNo){ const _pt = proteanTry(action.side, attackerActiveIdx, action.move.Name, statusMoveTypeFor(action.move, attackerActiveIdx)); if(_pt){ (battle._preLines || (battle._preLines = [])).push(_pt); attacker = getSidePrepared(action.side); } }
+    }
     // Beta 103: Good as Gold do alvo (antes da precisão; Protect e semi-invulnerável continuam vindo antes)
     if((statusTargetsFoe(moveNameKey, action.move) || (moveNameKey === 'curse' && hasTypeP(attacker, 'Ghost'))) && !defenderSideState.protected && !getSemi(defSide)
       && goodAsGoldBlocks(attacker, attackerActiveIdx, defSide, defenderSideState.activePokeIdx))
@@ -10805,6 +10884,7 @@ function _executeAction(action, ordered, actionIdx){
           }
           attackerSideState.lastProtectTurn = battle.turn; attackerSideState.lastProtectStreak = _streak + 1;
         }
+        if(!action.viaBounce){ const _pt = proteanTry(action.side, attackerActiveIdx, _pn, statusMoveTypeFor(action.move, attackerActiveIdx)); if(_pt) (battle._preLines || (battle._preLines = [])).push(_pt); }   // Beta 148: Protean depois do teste de sucesso
         if(PROTECT_MOVES[moveNameKey]) attackerSideState.protected = moveNameKey;
         else if(moveNameKey === 'endure') attackerSideState.endure = true;
         else (attackerSideState.sideProt || (attackerSideState.sideProt = {}))[PROTECT_SIDE_FLAG[moveNameKey]] = true;
@@ -10960,6 +11040,27 @@ function _executeAction(action, ordered, actionIdx){
     const _dp = normKey(defender.ability || '') === 'damp' ? defender.name : attacker.name;
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: 'Damp de ' + _dp + ' impede explosões' };
   }
+  // Beta 148: Fake Out / Sucker Punch / Upper Hand (onTry) e Armor Tail / Queenly Majesty falham ANTES do Protect do alvo (como no Doubles)
+  if(FIRST_TURN_MOVES.has(moveNameKey)){   // Fake Out / First Impression
+    const entTurn = attackerSideState.currentEntryTurn || 0;
+    if(battle.turn !== entTurn + 1){
+      return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: baseMoveNameFromKey(action.move.moveKey || action.move.Name), reason: 'não é o primeiro turno em campo' };
+    }
+  }
+  if(SUCKER_PUNCH_MOVES.has(moveNameKey) && suckerFailsS(ordered, actionIdx, defSide)){
+    return { side: action.side, type: 'sucker-fail', attackerName: attacker.name, moveName: action.move.moveName };
+  }
+  // Upper Hand (Showdown onTry): falha se o alvo não vai usar, depois dele, um golpe de dano com prioridade de +1 a +3
+  //  (prioridade efetiva: Gale Wings etc. contam). Se acertar, o flinch vem do efeito secundário da planilha (100%).
+  if(moveNameKey === 'upper hand'){
+    const _uj = ordered ? ordered.findIndex((x, k) => k > actionIdx && x.side === defSide) : -1, _ux = _uj >= 0 ? ordered[_uj] : null;
+    if(!upperHandTargetOK(_ux)) return { side: action.side, type: 'sucker-fail', attackerName: attacker.name, moveName: action.move.moveName };
+  }
+  { const _pg = priorityGuardHolder(attacker, action.move.moveKey, [defender]);
+    if(_pg) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pg.ability + ' de ' + _pg.name }; }
+  // Beta 148: Protean / Libero (Showdown onPrepareHit) — depois das falhas de "antes do golpe" (acima: Fake Out, Sucker Punch, Upper Hand,
+  //  Armor Tail / Queenly Majesty, Damp, chuva/sol extremos, Snore, Poltergeist...) e antes de Protect / precisão / imunidade.
+  if(!action.move.isStruggle && proteanPending(action.side, attackerActiveIdx)){ const _pt = proteanTry(action.side, attackerActiveIdx, action.move.moveKey, (action.move.detail && action.move.detail.moveType) || ''); if(_pt){ (battle._preLines || (battle._preLines = [])).push(_pt); attacker = getSidePrepared(action.side); } }
   { const _pInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
     const _pv = protectionVerdict(moveNameKey, { status: false, spread: !!(action.move.detail && action.move.detail.isSpreadCapable), priority: effMovePriority(attacker, action.move.moveKey), contact: !!(_pInfo && _pInfo.Contact) }, Object.assign({ prot: defenderSideState.protected || null }, defenderSideState.sideProt || {}));
     if(_pv.blocked){
@@ -10981,8 +11082,6 @@ function _executeAction(action, ordered, actionIdx){
     if(_pv.lift){ defenderSideState.protected = false; defenderSideState.sideProt = null; preNote += ` A proteção de ${defender.name} foi quebrada por ${action.move.moveName}!`; }
   }
 
-  { const _pg = priorityGuardHolder(attacker, action.move.moveKey, [defender]);
-    if(_pg) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: _pg.ability + ' de ' + _pg.name }; }
   if(psychicTerrainBlocks(attacker, action.move.moveKey, defSide, defenderSideState.activePokeIdx, action.side))
     return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.moveName, reason: LF.psyTerrainBlock(defender.name) };
 
@@ -10996,38 +11095,7 @@ function _executeAction(action, ordered, actionIdx){
     }
   }
 
-  if(FIRST_TURN_MOVES.has(moveNameKey)){   // Fake Out / First Impression
-    const entTurn = attackerSideState.currentEntryTurn || 0;
-    if(battle.turn !== entTurn + 1){
-      return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: baseMoveNameFromKey(action.move.moveKey || action.move.Name), reason: 'não é o primeiro turno em campo' };
-    }
-  }
-
-  if(SUCKER_PUNCH_MOVES.has(moveNameKey)){
-    const oppAction = ordered ? ordered.find(a => a.side === defSide) : null;
-    let oppIsAttacking = false;
-    if(oppAction && (oppAction.type === 'move' || oppAction.type === 'status-move')){
-      const oppBaseName = baseMoveNameFromKey(oppAction.move.Name || oppAction.move.moveKey);
-      const oppMoveInfo = findMoveInfo(oppBaseName);
-      if(oppMoveInfo){
-        const cat = String(oppMoveInfo.Category).toLowerCase();
-        oppIsAttacking = cat.includes('physical') || cat.includes('special') || cat.includes('físic') || cat.includes('especi');
-      }
-    }
-    const oppPos = ordered ? ordered.findIndex(a => a.side === defSide) : -1;
-    const userFirst = (actionIdx !== undefined && actionIdx >= 0) && (oppPos < 0 || actionIdx < oppPos);
-    if(!oppIsAttacking || !userFirst){
-      return { side: action.side, type: 'sucker-fail', attackerName: attacker.name, moveName: action.move.moveName };
-    }
-  }
-
-  // Upper Hand (Showdown onTry): falha se o alvo não vai usar, depois dele, um golpe de dano com prioridade de +1 a +3
-  //  (prioridade efetiva: Gale Wings etc. contam). Se acertar, o flinch vem do efeito secundário da planilha (100%).
-  if(moveNameKey === 'upper hand'){
-    const _uj = ordered ? ordered.findIndex((x, k) => k > actionIdx && x.side === defSide) : -1, _ux = _uj >= 0 ? ordered[_uj] : null;
-    if(!upperHandTargetOK(_ux)) return { side: action.side, type: 'sucker-fail', attackerName: attacker.name, moveName: action.move.moveName };
-  }
-  if(moveNameKey === 'poltergeist') battle._preLines = [LF.poltergeist(defender.name, itemNameNow(defSide, defenderSideState.activePokeIdx))];   // antes da checagem de precisão
+  if(moveNameKey === 'poltergeist') (battle._preLines || (battle._preLines = [])).push(LF.poltergeist(defender.name, itemNameNow(defSide, defenderSideState.activePokeIdx)));   // antes da checagem de precisão
   const accRoll = battleRandom() * 100;
   const moveInfo = findMoveInfo(baseMoveNameFromKey(action.move.moveKey));
   const noGuardOn = normKey(attacker.ability||'') === 'no guard' || normKey(defender.ability||'') === 'no guard' || lockOnSureP(attacker, defender);   // Beta 137: Lock-On
@@ -18696,6 +18764,14 @@ function _dMoveAct(a, order){
       const _pg = priorityGuardHolder(att, m.moveKey, dActives(_fs).filter(x => dAlive(_fs, x.idx)).map(x => dP(x.idx)));
       if(_pg){ dLog(LF.moveFail(att.name, mn, _pg.ability + ' de ' + _pg.name)); return null; }
     } }
+  // Beta 148: Protean / Libero (PrepareHit: antes de Protect, precisão e imunidade). Sucker Punch / Upper Hand que vão falhar no alvo não ativam.
+  if(!m.isStruggle && proteanPending(sd, idx)){
+    const _t0 = tg.list[0], _x = (order && _t0) ? order.find(z => z.idx === _t0.idx && z.side === _t0.sd) : null;
+    let _ptNo = false;
+    if(SUCKER_PUNCH_MOVES.has(mk) && _t0 && _t0.sd !== sd) _ptNo = !_x || _x.done || _x.type !== 'move';
+    if(mk === 'upper hand' && _t0 && _t0.sd !== sd) _ptNo = !_x || _x.done || !upperHandTargetOK(_x);
+    if(!_ptNo){ const _pt = proteanTry(sd, idx, m.moveKey, (m.detail && m.detail.moveType) || (info && info.Type) || ''); if(_pt) dLog(_pt); }   // _dHit relê o Pokémon preparado (tipos novos)
+  }
   const spread = tg.spread && tg.list.length > 1;
   let obp = dWith(sd, idx, () => { S.rage = { idx, entry: S.currentEntryTurn || 0, n: S.rageN[idx] || 0 }; return moveOverrideBP(sd, m.moveKey); });
   if(mk === 'round' && a._roundSrc) battle._roundBoost = { idx, turn: battle.turn };   // Beta 136/137: Round depois de outro Round no turno = ×2 (BP mod)
@@ -18889,6 +18965,15 @@ function _dHit(a, tSd, tIdx, o){
   let mv = (o.spread && att.sprMap && att.sprMap[m.moveKey]) ? att.sprMap[m.moveKey] : m;
   const nm = dNm(sd, idx), dn = dNm(tSd, tIdx), res = { dealt: 0, hit: false };
   const sp = !!o.spread, flushHead = () => { if(o.headTxt && !o.headDone) dLog(o.headTxt); o.headDone = true; };
+  // Beta 148: Upper Hand / Sucker Punch falham ANTES do Protect do alvo (Showdown onTry vem antes do TryHit)
+  if(mk === 'upper hand'){   // Upper Hand: o alvo precisa ainda ir usar um golpe de dano com prioridade +1 a +3
+    const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
+    if(!x || x.done || !upperHandTargetOK(x)){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
+  }
+  if(SUCKER_PUNCH_MOVES.has(mk)){
+    const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
+    if(!x || x.done || x.type !== 'move'){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
+  }
   { const _pv = protectionVerdict(mk, { status: false, spread: dMoveKind(m, false) === 'spread', priority: effMovePriority(att, m.moveKey), contact: !!(info && info.Contact) }, { prot: T.prot[tIdx] || null, wide: T.wide, quick: T.quick, crafty: false, mat: T.mat });
     if(_pv.blocked){
       let note = '', fnt = false;
@@ -18914,14 +18999,6 @@ function _dHit(a, tSd, tIdx, o){
   const dsemi = T.semis[tIdx];
   if(dsemi && dsemi.kind !== 'charge' && !noGuard && !SEMI_HITTERS[dsemi.kind].has(mk)){ dLog(sp ? `<b>${def.name}</b> está invulnerável!` : LF.miss({ attackerName: att.name, moveName: m.moveName, semiDodge: def.name })); o.headDone = true; return res; }
   if(telepathyBlocks(sd, idx, tSd, tIdx, att)){ flushHead(); dLog(LF.telepathy(def.name)); return res; }   // Beta 108: Telepathy
-  if(mk === 'upper hand'){   // Upper Hand: o alvo precisa ainda ir usar um golpe de dano com prioridade +1 a +3
-    const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
-    if(!x || x.done || !upperHandTargetOK(x)){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
-  }
-  if(SUCKER_PUNCH_MOVES.has(mk)){
-    const x = o.order.find(z => z.idx === tIdx && z.side === tSd);
-    if(!x || x.done || x.type !== 'move'){ dLog(LF.moveFail(att.name, m.moveName)); o.headDone = true; return res; }
-  }
   const mtype = (m.detail && m.detail.moveType) || (info && info.Type) || '';
   const dAb = normKey(def.ability || '');
   const stormNoMiss = !dsemi && !attackerIgnoresAbility(att) && ((mtype === 'Water' && dAb === 'storm drain') || (mtype === 'Electric' && dAb === 'lightning rod'));
@@ -19170,7 +19247,8 @@ function dStatusAct(a){
   try { return _dStatusAct(a); } finally { __moldMove = svM; }
 }
 function _dStatusAct(a){
-  const sd = a.side, S = dS(sd), idx = a.idx, att = dP(idx), m = a.move, mk = normKey(m.Name), nm = dNm(sd, idx), o = dOpp(sd);
+  const sd = a.side, S = dS(sd), idx = a.idx, m = a.move, mk = normKey(m.Name), nm = dNm(sd, idx), o = dOpp(sd);
+  let att = dP(idx);   // let: a Protean/Libero troca o tipo antes do efeito
   if(!a.viaSleepTalk && !a.viaBounce && disableBlocks(sd, idx, m.Name)){ dLog(LF.disableBlock(att.name, m.Name)); return null; }   // Disable (onBeforeMove): falha sem gastar PP
   if(!a.viaSleepTalk && !a.viaBounce && imprisonBlocks(sd, idx, m.Name)){ dLog(LF.imprisonBlock(att.name, m.Name)); return null; }   /* Beta 120: Imprison (onFoeBeforeMove): não age, sem gastar PP */
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.Name)){ dLog(LF.healBlockCant(att.name, m.Name)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
@@ -19191,6 +19269,9 @@ function _dStatusAct(a){
     const tg0 = (a.tgt && a.tgt.sd === o) ? dS(o).active[a.tgt.slot] : null;
     const tIdx0 = tg0 != null && dAlive(o, tg0) ? tg0 : (foeT && !(a.tgt && a.tgt.sd === sd) && dActives(o)[0] ? dActives(o)[0].idx : null);
     if((foeT && tIdx0 != null) || all){ const pg = priorityGuardHolder(att, m.Name, dActives(o).map(x => dP(x.idx))); if(pg) return fail(pg.ability + ' de ' + pg.name); }
+    // Beta 148: Protean / Libero (PrepareHit: antes de Psychic Terrain, Good as Gold, Magic Bounce, Protect do alvo e precisão)
+    if(!a.viaBounce && proteanPending(sd, idx) && !proteanPreFail(sd, idx, m, tIdx0 != null ? o : null, tIdx0)){
+      const _pt = proteanTry(sd, idx, m.Name, statusMoveTypeFor(m, idx)); if(_pt){ dLog(_pt); att = dP(idx); } }
     if(foeT && tIdx0 != null && psychicTerrainBlocks(att, m.Name, o, tIdx0, sd)) return fail(LF.psyTerrainBlock(dP(tIdx0).name)); }
   { // Beta 103: Good as Gold — o alvo (oponente, aliado escolhido, ou o aliado dos golpes One Ally / All Allies / Self/Ally)
     const rg = moveRangeOf(m, true), foeT = statusTargetsFoe(mk, m) || (mk === 'curse' && hasTypeP(att, 'Ghost'));
@@ -19660,6 +19741,7 @@ function _dStatusAct(a){
         if(at.pct < 101 && battleRandom() * 100 >= at.pct){ S.lastProtectTurn[idx] = -10; S.protStreak[idx] = 0; dLog(LF.protectFail(att.name, m.Name)); return null; }   // falhou: a sequência recomeça
         S.lastProtectTurn[idx] = battle.turn; S.protStreak[idx] = streak + 1;
       }
+      if(!a.viaBounce){ const _pt = proteanTry(sd, idx, m.Name, statusMoveTypeFor(m, idx)); if(_pt){ dLog(_pt); att = dP(idx); } }   // Beta 148: Protean depois do teste de sucesso
       if(PROTECT_MOVES[mk]) S.prot[idx] = mk;
       else if(mk === 'endure'){ if(!S.endure) S.endure = {}; S.endure[idx] = true; }
       else S[PROTECT_SIDE_FLAG[mk]] = true;
@@ -20899,6 +20981,91 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 148
+Mudanças em relação à Beta 147
+########################################################################
+
+========================================================================
+1. ÍCONE PRÓPRIO DO TRANSFORM
+========================================================================
+  - Ícone novo (monocromático e único): um quadrado tracejado (a forma
+    antiga) e uma seta curva que leva a um círculo (a forma nova).
+  - Aparece nos ícones de condição do Pokémon na Batalha enquanto ele
+    estiver transformado (golpe Transform ou habilidade Imposter).
+  - Ao segurar / passar o mouse: "Transform: copiou X: espécie, tipos,
+    habilidade, stats (menos o HP), stages e golpes (5 PP cada); acaba
+    ao sair de campo".
+  - Singles e Doubles.
+
+========================================================================
+2. PUNK ROCK
+========================================================================
+  - Golpes sonoros do Pokémon com Punk Rock: BP ×1,3 (5325/4096, igual
+    ao Showdown). Aparece em "BP Final" como "Punk Rock (×1,3)".
+  - Vale no Teambuilder e na Batalha (Singles e Doubles).
+  - O dano recebido de golpes sonoros pela metade (×0,5) já existia e
+    continua igual.
+
+========================================================================
+3. PROTEAN E LIBERO
+========================================================================
+  As duas são idênticas (conferido no código do Showdown).
+  - Logo antes de usar o golpe, o Pokémon vira SÓ do tipo do golpe.
+    Log: "Greninja virou do tipo Ice (Protean)!" (aparece antes da
+    linha do golpe).
+  - Gen 9: ativa UMA vez por entrada em campo. Sair de campo libera de
+    novo.
+  - Champions: Mega Evoluir volta aos tipos da forma Mega (ex.: Water/
+    Dark) e a habilidade pode ativar de novo.
+  - Também libera de novo quando ganha a habilidade outra vez (Skill
+    Swap, Role Play, Transform / Imposter...).
+  - Ativa mesmo se o golpe errar, for bloqueado por Protect, Psychic
+    Terrain ou Good as Gold, cair em imunidade de tipo ou falhar depois.
+  - NÃO ativa quando:
+      * o Pokémon já é só do tipo do golpe;
+      * o golpe falha antes de começar: Fake Out fora do 1º turno,
+        Sucker Punch / Upper Hand sem alvo válido, Armor Tail / Queenly
+        Majesty, Protect / Detect que falhou no teste
+        de sucesso, Rest sem poder dormir, Destiny Bond seguido,
+        Teleport sem ninguém no banco, Aurora Veil sem neve, No Retreat
+        repetido, Clangorous Soul sem HP, Follow Me / Rage Powder no
+        Singles, Snore, Stockpile cheio, Spit Up / Swallow sem carga,
+        Last Resort, Steel Roller sem terreno, Poltergeist sem item...;
+      * Struggle, Future Sight / Doom Desire, golpe refletido pelo
+        Magic Bounce;
+      * golpe que chama outro (Sleep Talk, Metronome, Copycat...): quem
+        ativa é o golpe chamado, com o tipo dele;
+      * Arceus / Silvally.
+  - Golpes de status também ativam (Protect vira Normal, etc.).
+  - Curse (Champions): quem não é Ghost vira Ghost pela Protean e a
+    Curse amaldiçoa um OPONENTE ALEATÓRIO (no Singles, o da frente).
+  - STAB: enquanto a habilidade ainda não ativou nesta entrada, todos os
+    golpes contam com STAB (×1,5) no dano estimado e no cálculo. Depois
+    de ativar, vale o tipo atual.
+  - TEAMBUILDER: um Pokémon com Protean / Libero mostra STAB em todos os
+    golpes (é como ele chega no primeiro golpe).
+  - Singles e Doubles.
+
+========================================================================
+4. FAKE OUT / SUCKER PUNCH / UPPER HAND CONTRA PROTECT
+========================================================================
+  - Antes: contra um alvo que usou Protect, Fake Out fora do 1º turno,
+    Sucker Punch sem golpe de dano do alvo e Upper Hand sem alvo válido
+    mostravam "se protegeu".
+  - Agora falham antes do Protect ("mas falhou!"), como no Showdown
+    (o teste do golpe vem antes do Protect).
+  - Armor Tail / Queenly Majesty no Singles também vêm antes do Protect
+    (no Doubles já era assim).
+  - Singles e Doubles.
+
+========================================================================
+5. CORREÇÃO: POLTERGEIST
+========================================================================
+  - O aviso do Poltergeist ("X está prestes a ser atacado pelo seu
+    item!") agora é somado às outras linhas que aparecem antes do golpe,
+    em vez de apagá-las (necessário para a linha da Protean / Libero).
 
 ########################################################################
 CALCULADORA PD — BETA 147

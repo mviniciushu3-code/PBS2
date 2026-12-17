@@ -2,6 +2,91 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 148
+Mudanças em relação à Beta 147
+########################################################################
+
+========================================================================
+1. ÍCONE PRÓPRIO DO TRANSFORM
+========================================================================
+  - Ícone novo (monocromático e único): um quadrado tracejado (a forma
+    antiga) e uma seta curva que leva a um círculo (a forma nova).
+  - Aparece nos ícones de condição do Pokémon na Batalha enquanto ele
+    estiver transformado (golpe Transform ou habilidade Imposter).
+  - Ao segurar / passar o mouse: "Transform: copiou X: espécie, tipos,
+    habilidade, stats (menos o HP), stages e golpes (5 PP cada); acaba
+    ao sair de campo".
+  - Singles e Doubles.
+
+========================================================================
+2. PUNK ROCK
+========================================================================
+  - Golpes sonoros do Pokémon com Punk Rock: BP ×1,3 (5325/4096, igual
+    ao Showdown). Aparece em "BP Final" como "Punk Rock (×1,3)".
+  - Vale no Teambuilder e na Batalha (Singles e Doubles).
+  - O dano recebido de golpes sonoros pela metade (×0,5) já existia e
+    continua igual.
+
+========================================================================
+3. PROTEAN E LIBERO
+========================================================================
+  As duas são idênticas (conferido no código do Showdown).
+  - Logo antes de usar o golpe, o Pokémon vira SÓ do tipo do golpe.
+    Log: "Greninja virou do tipo Ice (Protean)!" (aparece antes da
+    linha do golpe).
+  - Gen 9: ativa UMA vez por entrada em campo. Sair de campo libera de
+    novo.
+  - Champions: Mega Evoluir volta aos tipos da forma Mega (ex.: Water/
+    Dark) e a habilidade pode ativar de novo.
+  - Também libera de novo quando ganha a habilidade outra vez (Skill
+    Swap, Role Play, Transform / Imposter...).
+  - Ativa mesmo se o golpe errar, for bloqueado por Protect, Psychic
+    Terrain ou Good as Gold, cair em imunidade de tipo ou falhar depois.
+  - NÃO ativa quando:
+      * o Pokémon já é só do tipo do golpe;
+      * o golpe falha antes de começar: Fake Out fora do 1º turno,
+        Sucker Punch / Upper Hand sem alvo válido, Armor Tail / Queenly
+        Majesty, Protect / Detect que falhou no teste
+        de sucesso, Rest sem poder dormir, Destiny Bond seguido,
+        Teleport sem ninguém no banco, Aurora Veil sem neve, No Retreat
+        repetido, Clangorous Soul sem HP, Follow Me / Rage Powder no
+        Singles, Snore, Stockpile cheio, Spit Up / Swallow sem carga,
+        Last Resort, Steel Roller sem terreno, Poltergeist sem item...;
+      * Struggle, Future Sight / Doom Desire, golpe refletido pelo
+        Magic Bounce;
+      * golpe que chama outro (Sleep Talk, Metronome, Copycat...): quem
+        ativa é o golpe chamado, com o tipo dele;
+      * Arceus / Silvally.
+  - Golpes de status também ativam (Protect vira Normal, etc.).
+  - Curse (Champions): quem não é Ghost vira Ghost pela Protean e a
+    Curse amaldiçoa um OPONENTE ALEATÓRIO (no Singles, o da frente).
+  - STAB: enquanto a habilidade ainda não ativou nesta entrada, todos os
+    golpes contam com STAB (×1,5) no dano estimado e no cálculo. Depois
+    de ativar, vale o tipo atual.
+  - TEAMBUILDER: um Pokémon com Protean / Libero mostra STAB em todos os
+    golpes (é como ele chega no primeiro golpe).
+  - Singles e Doubles.
+
+========================================================================
+4. FAKE OUT / SUCKER PUNCH / UPPER HAND CONTRA PROTECT
+========================================================================
+  - Antes: contra um alvo que usou Protect, Fake Out fora do 1º turno,
+    Sucker Punch sem golpe de dano do alvo e Upper Hand sem alvo válido
+    mostravam "se protegeu".
+  - Agora falham antes do Protect ("mas falhou!"), como no Showdown
+    (o teste do golpe vem antes do Protect).
+  - Armor Tail / Queenly Majesty no Singles também vêm antes do Protect
+    (no Doubles já era assim).
+  - Singles e Doubles.
+
+========================================================================
+5. CORREÇÃO: POLTERGEIST
+========================================================================
+  - O aviso do Poltergeist ("X está prestes a ser atacado pelo seu
+    item!") agora é somado às outras linhas que aparecem antes do golpe,
+    em vez de apagá-las (necessário para a linha da Protean / Libero).
+
+########################################################################
 CALCULADORA PD — BETA 147
 Mudanças em relação à Beta 146
 ########################################################################
