@@ -2,6 +2,129 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 155
+Mudanças em relação à Beta 154
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES DO TURNO (CORREÇÃO GRAVE)
+========================================================================
+  - Causa: na Beta 154, ao incluir a correção do PD ao trocar de
+    Pokémon, um comentário foi colocado na mesma linha do código que
+    monta a tela congelada da animação (Singles). Tudo o que vinha
+    depois na linha virou comentário e parou de rodar: o HP, o
+    substituto e a equipe deixaram de acompanhar o log.
+  - Efeito que aparecia: a barra de HP ficava parada durante a
+    animação e só mudava no fim; a tela não seguia as linhas do log
+    (parecia que dava para agir antes da animação e do log).
+  - Correção: o código voltou a ficar em linha própria. Conferido
+    quadro a quadro com a mesma semente de sorteio da Beta 153: a
+    barra de HP volta a cair junto com a linha do golpe, igual à
+    Beta 153. Conferi também as outras linhas adicionadas na Beta 154:
+    nenhuma outra tinha código escondido em comentário.
+  - O Doubles usa outro caminho de animação e não foi afetado.
+
+========================================================================
+2. BOTÃO "ADICIONAR" DO MODO EDIÇÃO (390 px)
+========================================================================
+  - No Doubles em 390 px, o botão "Adicionar" (adicionar golpe) saía
+    para fora do card e ficava cortado.
+  - Agora o campo do nome do golpe encolhe só o necessário para o
+    botão caber no card (Singles e Doubles, 390 e 1280 px). Nada mais
+    mudou de lugar; em 1280 px o layout continua o mesmo.
+
+========================================================================
+3. ADIÇÃO DE POKÉMON NUMA EQUIPE DO SHOWDOWN TEAMS
+========================================================================
+  - Modo edição → Adição de Pokémon: se a equipe foi gerada pelo
+    Showdown Teams, o Pokémon adicionado segue as regras do gerador:
+      · a lista só tem espécies com set do Showdown no formato
+        (Singles: sets de Singles · Doubles: sets de Doubles);
+      · sem espécie repetida na equipe (Species Clause);
+      · sem uma 2ª Mega se a equipe já tem uma;
+      · o Pokémon vem com um set do Showdown (mesmo gerador da
+        equipe): golpes, habilidade, item, nível do set e SP 11.
+        O que a equipe já tem (Stealth Rock, Defog, chuva...) entra
+        no sorteio do set, como na equipe gerada.
+      · a opção de colar uma build não aparece nesse caso (ela não
+        seguiria as regras).
+  - Equipe que não veio do Showdown Teams: tudo continua igual
+    (lista da planilha com build aleatória e opção de colar build).
+
+========================================================================
+4. ÍCONE DA PRESSURE
+========================================================================
+  - Pokémon em campo que está diante de um oponente com Pressure
+    mostra o ícone "Pressionado (Pressure)" (novo, monocromático e
+    único: uma placa empurrando para baixo) nas condições do card.
+  - Segurar / passar o mouse: "golpes dele que miram <Pokémon com
+    Pressure> gastam 1 PP a mais".
+  - Some quando o Pokémon com Pressure sai de campo ou cai, ou perde
+    a habilidade. Singles e Doubles.
+
+========================================================================
+5. CURIOUS MEDICINE
+========================================================================
+  - Ao entrar em campo, zera os stages (Atk, Def, SpA, SpD, Spe,
+    precisão e evasão) do aliado em campo, com a mensagem no log.
+  - Doubles. No Singles não há aliado: não faz nada.
+
+========================================================================
+6. FLOWER VEIL
+========================================================================
+  - Protege o portador (se for Grass) e os aliados Grass em campo:
+      · outros Pokémon não baixam os stats deles (golpes, efeitos
+        secundários, Intimidate, Sticky Web...). A queda que o próprio
+        Pokémon causa (Leaf Storm, Weak Armor...) continua.
+      · com Contrary, vale o resultado depois do Contrary (ex.: um
+        aumento que vira queda é bloqueado).
+      · status não volátil vindo de outro Pokémon (golpes de status,
+        efeitos secundários, Static / Flame Body / Poison Point,
+        Effect Spore, Poison Touch, Synchronize, Toxic Spikes...) e o
+        Yawn são bloqueados.
+      · não impede: o sono de um Yawn já aplicado antes, Rest,
+        Flame Orb / Toxic Orb.
+  - Mold Breaker / Teravolt / Turboblaze ignoram (habilidade
+    quebrável, como no Showdown).
+  - Spectral Thief ainda não existe na batalha.
+  - Singles e Doubles.
+
+========================================================================
+7. RECEIVER
+========================================================================
+  - Quando o aliado em campo cai (qualquer causa), o Receiver vira a
+    habilidade dele (com o efeito de entrada: ex. Intimidate ativa).
+  - Não ativa se o aliado tinha: Receiver, Power of Alchemy, Trace,
+    Forecast, Flower Gift, Multitype, Illusion, Wonder Guard, Zen
+    Mode, Imposter, Stance Change, Power Construct, Schooling,
+    Comatose, Shields Down, Disguise, RKS System, Battle Bond,
+    Wandering Spirit, Ice Face, Hunger Switch, As One, Zero to Hero,
+    Commander, Protosynthesis, Quark Drive, Neutralizing Gas.
+  - Gen 9: o Gulp Missile PODE ser recebido.
+  - O Receiver não pode ser copiado por Role Play nem Trace; Role Play
+    e Entrainment usados por um Pokémon com Receiver falham.
+  - Doubles (no Singles não há aliado em campo).
+
+========================================================================
+8. QUICK DRAW
+========================================================================
+  - Golpe de dano: 30% de chance de agir primeiro dentro da mesma
+    prioridade, anunciado no início do turno ("agiu primeiro por causa
+    da Quick Draw!"). Golpe de status não ativa.
+  - Quick Draw ativada => a Quick Claw nem sorteia. Juntas: 44% de
+    chance (conferido: 44,9% em 4000 sorteios).
+  - Vários Pokémon com Quick Draw / Quick Claw ativadas: entre eles
+    vale a Speed normal.
+  - A Custap Berry ainda não existe na batalha.
+  - Singles e Doubles.
+
+========================================================================
+9. LISTA DE HABILIDADES COM EFEITO
+========================================================================
+  - Curious Medicine, Flower Veil, Receiver e Quick Draw entraram na
+    lista de habilidades implementadas.
+
+########################################################################
 CALCULADORA PD — BETA 154
 Mudanças em relação à Beta 153
 ########################################################################
