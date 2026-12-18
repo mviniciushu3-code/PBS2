@@ -1240,7 +1240,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 152; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 153; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1692,6 +1692,7 @@ const MONO_ICONS = {
   disable: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M4 21 20 3"/>',
   fireBoost: '<path d="M9 22a5.6 5.6 0 0 1-5.6-5.6c0-2.6 1.6-4.2 2.6-6.1.5 1.3 1.4 2.3 2.5 2.8-.4-3 .9-5.8 3.5-7.8-.2 2.7 1 4.6 2.4 6.2 1.2 1.4 2.2 2.9 2.2 4.9A5.6 5.6 0 0 1 9 22z"/><path d="M9 22c-1.6 0-2.7-1.2-2.7-2.7 0-1.5 1.2-2.4 2.1-3.8.9 1.4 2.3 2.3 2.3 3.8 0 1.5-.8 2.7-1.7 2.7z"/><path d="M19 13V4M16 7l3-3 3 3"/>',
   elecBoost: '<path d="M10 3 3.5 12.5H9L8 21l7-10.5H9.5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
+  disguiseBusted: '<path d="M5 20.5c.4-4.4 1-7.4 2.6-9.9C9 8.4 11 7.2 13.2 7.2c2.2 0 3.7 1.1 4.6 3 .9 1.9 1.3 5 1.4 10.3l-1.9-1.4-1.8 1.4-1.8-1.4-1.8 1.4-1.8-1.4-1.8 1.4-1.6-1.4z"/><path d="M13.2 7.2c.3-2.2 1.6-3.7 3.8-4.2-.8 1-1.2 2.2-1.1 3.6"/><path d="M7.6 10.6l1.3 1.5-1 1.3 1.3 1.5"/><circle cx="12.4" cy="13" r=".9" fill="currentColor"/><circle cx="15.6" cy="13" r=".9" fill="currentColor"/>',   // Beta 153: Disguise quebrado (pano do Mimikyu rasgado, orelha caída)
   noiceFace: '<path d="M12 5c-5.1 0-8.6 3.7-8.6 8.3 0 4.6 3.7 7.7 8.6 7.7s8.6-3.1 8.6-7.7C20.6 8.7 17.1 5 12 5z"/><path d="M12 5c-.3-1.6.6-2.9 2-3"/><path d="M6.6 13.2c0-2.6 2.4-4.3 5.4-4.3s5.4 1.7 5.4 4.3c0 2.7-2.4 5-5.4 5s-5.4-2.3-5.4-5z"/><circle cx="9.8" cy="12.4" r=".9" fill="currentColor"/><circle cx="14.2" cy="12.4" r=".9" fill="currentColor"/><path d="M11 14.6h2l-1 1.4z" fill="currentColor"/>',
   yawn: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5q1.5 1.3 3 0M13.5 9.5q1.5 1.3 3 0"/><ellipse cx="12" cy="15.5" rx="2" ry="2.5"/>',
   imprison: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M4 12h16"/>',   // Beta 118: Imprison (cela)
@@ -1876,7 +1877,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath","Innards Out","Costar","Disguise"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -5150,6 +5151,13 @@ function abilityStartChanges(sd, idx, afterFaint){
   if(normKey(ab || '') === 'screen cleaner'){ const g = clearScreens('A').concat(clearScreens('B')); if(g.length) out.push({ type: 'note', text: LF.screenCleaner(p.name, [...new Set(g)]) }); }
   if(normKey(ab || '') === 'anticipation' && anticipationShudders(sd, idx)) out.push({ type: 'note', text: LF.anticipation(p.name) });
   if(normKey(ab || '') === 'hospitality') hospitalityLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Beta 115
+  if(normKey(ab || '') === 'costar' && battle.format === 'doubles'){   // Beta 153: Costar (Showdown onStart): copia os stages e o crítico (Focus Energy / Dragon Cheer) do aliado
+    const al = dActives(sd).find(x => x.idx !== idx);
+    if(al){ const src = stagesOf(sd, al.idx), dst = stagesOf(sd, idx); [...new Set(Object.keys(dst).concat(Object.keys(src)))].forEach(k => { dst[k] = src[k] || 0; });
+      const v = volOf(sd, idx), va = volPeek(sd, al.idx); delete v.pumped; delete v.pumpedSrc; if(va.pumped){ v.pumped = va.pumped; v.pumpedSrc = va.pumpedSrc; }
+      const ch = Object.keys(src).filter(k => src[k]).map(k => `${k} ${src[k] > 0 ? '+' : ''}${src[k]}`); if(va.pumped) ch.push(`crítico +${va.pumped} (${va.pumpedSrc})`);
+      out.push({ type: 'note', text: `<b>${p.name}</b> copiou as mudanças de status de <b>${battle.sharedPrepared[al.idx].name}</b> (Costar)${ch.length ? ': ' + ch.join(', ') : ': nenhuma mudança'}.` }); }
+  }
   if(normKey(ab || '') === 'pressure') out.push({ type: 'note', text: `<b>${p.name}</b> está exercendo a sua Pressure!` });   // Beta 152
   // Beta 151: Special Order (Showdown onStart): SpA +1 a cada entrada
   if(normKey(ab || '') === 'special order') out.push({ type: 'note', text: `<b>${p.name}</b> ${withMon(sd, idx, () => fmtStageChange(changeStage(sd, 'SpA', 1)))} (Special Order)` });
@@ -5555,6 +5563,33 @@ function iceFaceRestoreLines(onlySd, onlyIdx){
     if(battle.iceFace[i] === 'noice' && isEiscue(p) && abOf(sd, i) === 'ice face'){ delete battle.iceFace[i]; out.push(LF.iceFaceRestore(p.name)); }
   }));
   return out;
+}
+// ===== Beta 153 — Disguise (Mimikyu; Showdown onDamage / onCriticalHit / onEffectiveness / onUpdate) =====
+//  O 1º golpe de dano que ATINGE o Mimikyu (não o substituto; imunidade de tipo vem antes) não causa dano, não é crítico e não tem
+//  efetividade (sem Weakness Policy). Depois o disfarce cai: forma Busted, tipo volta a Ghost/Fairy e perde 1/8 do HP máx. (Gen 8+;
+//  pode desmaiar). Também bloqueia o dano da confusão e do Future Sight / Doom Desire. Multi-hit: só o 1º hit. Mold Breaker /
+//  Teravolt / Turboblaze e Moongeist Beam / Sunsteel Strike / Photon Geyser atravessam sem quebrar. Fica quebrado ao trocar.
+//  Air Balloon estoura mesmo sem dano. Guardado em battle.iceFace[idx] = 'busted' (mesmo lugar do Noice Face). =====
+function isMimikyu(p){ return !!p && /^mimikyu/.test(normKey(spName(p))); }
+function disguiseBlocks(attacker, tSd, tIdx, r){
+  const p = battle.sharedPrepared[tIdx];
+  if(!p || !isMimikyu(p) || normKey(p.ability || '') !== 'disguise' || (attacker && attackerIgnoresAbility(attacker))) return false;
+  if(battle.iceFace && battle.iceFace[tIdx] === 'busted') return false;
+  return !!r && r.typeEff > 0;
+}
+function disguiseMark(tIdx){ if(!battle.iceFace) battle.iceFace = {}; battle.iceFace[tIdx] = 'busted'; }
+function disguiseBust(sd, idx){
+  const p = battle.sharedPrepared[idx], S = battle.sides[sd]; if(clearTypeChange(sd, idx)) refreshBattlePrepared();
+  const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.floor(p.hpMax / 8));
+  return LF.disguiseBust(p.name, b - S.hp[idx], S.hp[idx], p.hpMax);
+}
+// ===== Beta 153 — Innards Out (Showdown onDamagingHit): nocauteado por um golpe => quem bateu leva o dano que o golpe causou
+//  (multi-hit: a soma de todos os hits, de uma vez). Qualquer golpe (não precisa de contato). Magic Guard impede. Devolve o dano. =====
+function innardsOutHurt(aSd, aIdx, tSd, tIdx, dmg){
+  const A = battle.sides[aSd], ap = battle.sharedPrepared[aIdx];
+  if(!ap || !(dmg > 0) || !(A.hp[aIdx] > 0) || (aSd === tSd && aIdx === tIdx) || abOf(tSd, tIdx) !== 'innards out' || battle.sides[tSd].hp[tIdx] > 0) return 0;
+  if(normKey(ap.ability || '') === 'magic guard') return 0;
+  const b = A.hp[aIdx]; A.hp[aIdx] = Math.max(0, b - dmg); return b - A.hp[aIdx];
 }
 // ===== Wonder Guard: só golpe de dano super efetivo acerta (Struggle sempre). Imunidade de tipo vem antes. Mold Breaker ignora. =====
 function wonderGuardBlocks(attacker, defender, moveResult, eff){
@@ -6371,6 +6406,7 @@ function futureTick(sd, slot){
     if(battle.format === 'doubles'){ S.subs = S.subs || {}; S.subs[tIdx] = left; } else S.sub = left;
     return `${head}${effT} O substituto de <b>${tp.name}</b> recebeu o dano.${left <= 0 ? ' O substituto quebrou!' : ''}${_lo()}`;
   }
+  if(disguiseBlocks(onF ? att : null, sd, tIdx, r)){ disguiseMark(tIdx); return `${head} ${disguiseBust(sd, tIdx)}${S.hp[tIdx] <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${_lo()}`; }   // Beta 153: Disguise
   const before = S.hp[tIdx]; let after = Math.max(0, before - r.damage), sv = '';
   if(after <= 0 && before === tp.hpMax && abOf(sd, tIdx) === 'sturdy' && !(onF && attackerIgnoresAbility(att))){ after = 1; sv = 'Sturdy'; }
   else if(after <= 0 && before === tp.hpMax && heldItem(sd, tIdx) === 'focus sash'){ after = 1; sv = 'Focus Sash'; useItem(sd, tIdx); }
@@ -6379,7 +6415,7 @@ function futureTick(sd, slot){
   S.hp[tIdx] = after;
   const _rb = resistBerryEat(sd, tIdx, r.calc, before);   // berry de resistência: o cálculo já reduziu o dano; aqui ela é comida
   if(_rb) battle._futBerry = { sd, idx: tIdx };
-  return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">${LF.dmgAmt(before - after, tp.hpMax)}</span>${lgHp(` (${before} → ${after}/${tp.hpMax})`)}${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${_lo()}`;
+  return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">${LF.dmgAmt(before - after, tp.hpMax)}</span>${lgHp(` (${before} → ${after}/${tp.hpMax})`)}${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${(() => { if(!onF || after > 0) return ''; const io = innardsOutHurt(f.sd, f.idx, sd, tIdx, before - after); return io > 0 ? ' ' + LF.contactHurt(att.name, 'Innards Out', io, A.hp[f.idx], att.hpMax) : ''; })()}${_lo()}`;   // Beta 153: Innards Out (só com o usuário em campo)
 }
 // Endure do turno (o fim de turno zera o Endure antes dos residuais: a foto fica em battle._eotEndure)
 function futureEndureOn(sd, idx){ const E = battle._eotEndure; if(!E) return false; return battle.format === 'doubles' ? !!(E[sd] && E[sd][idx]) : !!E[sd]; }
@@ -6669,6 +6705,7 @@ function condList(side, idx){
   add(v.charge, icoE('elecBoost'), 'Electric Boost', 'o próximo golpe Electric tem poder ×2; some quando ele usar (ou tentar usar) um golpe Electric, ou sair de campo');
   add(battle.electrify && battle.electrify[idx] === battle.turn, '🔌', 'Electrify', 'os golpes dele viram Electric neste turno');
   add(battle.iceFace && battle.iceFace[idx] === 'noice', icoE('noiceFace'), 'Noice Face (Ice Face quebrado)', 'volta ao Ice Face quando a neve começa ou ao entrar na neve');
+  add(battle.iceFace && battle.iceFace[idx] === 'busted', icoE('disguiseBusted'), 'Disguise quebrado', 'o disfarce já foi desfeito: os próximos golpes causam dano normal (continua ao trocar)');   // Beta 153
   add(battle.megaOv && battle.megaOv[idx], MEGA_ICON, 'Mega Evoluído', p ? p.name : '');
   return out;
 }
@@ -6817,17 +6854,19 @@ function confusionCheck(sd, idx){
   const atkVal = as ? Math.floor(atkBase * STAGE_MULT[as]) : atkBase, defVal = ds ? Math.floor(defBase * STAGE_MULT[ds]) : defBase;
   const baseVal = Math.trunc((atkVal * 40 / defVal) * lvDmgFactor(p.level)) + 2;
   const ri = Math.floor(battleRandom() * 16), roll = ROLL_MULTS[ri], dmg = Math.max(1, Math.trunc(baseVal * roll + 1e-9));
-  const hpBefore = S.hp[idx]; let after = Math.max(0, hpBefore - dmg), survived = '';
+  const _dsgC = disguiseBlocks(null, sd, idx, { typeEff: 1 }); if(_dsgC) disguiseMark(idx);   // Beta 153: Disguise bloqueia o dano da confusão
+  const hpBefore = S.hp[idx]; let after = _dsgC ? hpBefore : Math.max(0, hpBefore - dmg), survived = '';
   if(after <= 0 && hpBefore === p.hpMax && normKey(p.ability || '') === 'sturdy'){ after = 1; survived = 'Sturdy'; }
   else if(after <= 0 && hpBefore === p.hpMax && heldItem(sd, idx) === 'focus sash'){ after = 1; survived = 'Focus Sash'; useItem(sd, idx); }
   else if(after <= 0 && heldItem(sd, idx) === 'focus band' && battleRandom() < 0.1){ after = 1; survived = 'Focus Band'; }
   S.hp[idx] = after;
+  const _dsgT = _dsgC ? disguiseBust(sd, idx) : ''; after = S.hp[idx];
   const sk = l => ({ label: l, mult: 1, result: baseVal, skipped: true });
   const calc = { atkBase, atkStage: as, atkVal, defBase, defStage: ds, defVal, foulPlay: false, statName: 'Atk/Def', bpBase: 40, bpVal: 40, bpLabels: ['Confusão: Typeless físico'], atkLabels: [],
     dmodReal: 1, otherMult: 1, otherDetail: null, otherComps: [], baseVal, steps: [{ label: 'Roll', mult: roll, result: dmg }],
     allSteps: [sk('Critical'), { label: 'Roll', mult: roll, result: dmg }, { label: 'STAB', mult: 1, result: dmg, skipped: true }, { label: 'Type', mult: 1, result: dmg, skipped: true }],
     isCrit: false, roll, stab: 1, t1: 1, t2: 1, burned: false, multi: 1, damage: dmg };
-  return { hit: { type: 'confusion-hit', _confCalc: true, name: p.name, attackerName: p.name, defenderName: p.name, moveName: 'Confusão', damage: dmg, hpBefore, hpAfter: after, defenderAfter: after, hpMax: p.hpMax, defenderMax: p.hpMax, calc, rollIdx: ri, survived } };
+  return { hit: { type: 'confusion-hit', _confCalc: true, name: p.name, attackerName: p.name, defenderName: p.name, moveName: 'Confusão', damage: _dsgC ? 0 : dmg, hpBefore, hpAfter: after, defenderAfter: after, hpMax: p.hpMax, defenderMax: p.hpMax, calc, rollIdx: ri, survived, dsg: _dsgT } };
 }
 // Golpes de status que confundem o alvo (com mudança de stage NO ALVO antes): Swagger Atk +2, Flatter SpA +1.
 const CONFUSE_STATUS = { 'confuse ray': null, 'sweet kiss': null, 'swagger': ['Atk', 2], 'flatter': ['SpA', 1], 'teeter dance': null };   // Beta 115: Teeter Dance (Doubles: todos os adjacentes)
@@ -11420,7 +11459,7 @@ function _executeAction(action, ordered, actionIdx){
   let subAbsorbed = 0, subBroken = false, focusSashConsumed = false, endureHeld = false, totalDamage = 0, hpDamageDone = 0, lastRes = null, missAt = 0, debrisLayers = 0;
   const _debris = normKey(defender.ability || '') === 'toxic debris' && !attackerIgnoresAbility(attacker) && !!(action.move.detail && action.move.detail.isPhysical);
   const _cRA = (moveInfo && moveInfo.Contact) ? contactRecoilAbility(defender) : null;
-  let contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false, _msCK = false;
+  let _dsgHit = false, contactHurt = 0, focusBandHits = 0, hitMove = action.move, helmetHurt = 0, _helmetKO = false, _msCK = false;
   const abilNotes = [];
   let berryNote = '';   // Beta 135: berry de resistência (golpe de 1 hit) sai ANTES do dano no log
   let _csPending = null;   // Static / Flame Body / Spicy Spray de golpe de 1 hit: aplicado depois (como antes)
@@ -11442,6 +11481,8 @@ function _executeAction(action, ordered, actionIdx){
     const curSub = s.sub || 0;
     let _ifb = false;
     if(!(curSub > 0 && !subBypass) && iceFaceBlocks(attacker, defSide, s.activePokeIdx, action.move.moveKey)){ _ifb = true; abilNotes.push(iceFaceBreak(s.activePokeIdx)); }   // Ice Face: sem dano
+    let _dsgB = false;
+    if(!_ifb && !(curSub > 0 && !subBypass) && disguiseBlocks(attacker, defSide, s.activePokeIdx, r)){ _ifb = true; _dsgB = true; _dsgHit = true; disguiseMark(s.activePokeIdx); }   // Beta 153: Disguise (sem dano, sem crítico)
     if(_ifb){ /* nenhum dano neste hit */ }
     else if(curSub > 0 && !subBypass){
       toSub = Math.min(curSub, r.damage); s.sub = curSub - toSub; subAbsorbed += toSub; if(s.sub <= 0) subBroken = true;
@@ -11484,7 +11525,7 @@ function _executeAction(action, ordered, actionIdx){
       const _krc = kingsRockChance(attacker, action.side, attackerActiveIdx, moveInfo, moveNameKey, defender);
       if(_krc && (battleSecAlways || battleRandom() * 100 < _krc)){ _krFlinch = true; battle.sides[defSide].flinched = true; }
     }
-    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: _hsnap, pre: _hPre, bu: _buList ? _buList[h] : undefined });
+    hits.push({ damage: _ifb ? 0 : r.damage, toHp, toSub, roll: ROLL_MULTS[hitRollIdx], rollIdx: hitRollIdx, isCrit: _dsgB ? false : hitCrit, calc: r.calc, hpBefore: hpPre, hpAfter: s.hp[s.activePokeIdx], snap: _hsnap, pre: _hPre, bu: _buList ? _buList[h] : undefined });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon. Multistrike: o status vale já para o hit seguinte e a linha sai logo depois do hit.
     if(toSub === 0 && !_ifb && r.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !_csPending){
       const _cs = contactStatusRoll(defender, attacker, moveInfo, action.side, attackerActiveIdx, defSide, s.activePokeIdx);
@@ -11507,6 +11548,7 @@ function _executeAction(action, ordered, actionIdx){
       const _cal = contactAbilityLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx);
       if(_cal.length){ _cal.forEach(t => (_ms ? _hN : abilNotes).push(t)); attacker = getSidePrepared(action.side); defender = getSidePrepared(defSide); hitMove = getBattleMoveByKey(attacker, action.move.moveKey) || hitMove; }
     }
+    if(_dsgB) (_ms ? _hN : abilNotes).push(disguiseBust(defSide, s.activePokeIdx));   // Beta 153: Disguise caiu (−1/8 do HP)
     if(_ms){ berryMidHitLines(defSide, s.activePokeIdx).forEach(t => _hN.push(t)); berryMidHitLines(action.side, attackerActiveIdx).forEach(t => _hN.push(t)); }   // Beta 152: Sitrus / Oran logo depois do hit
     if(_hN.length){ const _hr = hits[hits.length - 1]; (_hr.notes || (_hr.notes = [])).push(..._hN); _hr.snap2 = snapView(); }   // linhas e animação logo depois do hit
     if(attackerSideState.hp[attackerActiveIdx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
@@ -11539,7 +11581,8 @@ function _executeAction(action, ordered, actionIdx){
     else if(_da === 'seed sower'){ if(setBattleTerrain('grassy', defSide, battle.turn)){ hitNote = ` ${defender.name} criou o Grassy Terrain!`; refreshBattlePrepared(); } }
   }
   const _afHurt = (moveInfo && moveInfo.Contact && hpDamageDone > 0 && !(subAbsorbed > 0 && hpDamageDone === 0)) ? aftermathHurt(action.side, attackerActiveIdx, defSide, s.activePokeIdx) : 0;   // Beta 152: Aftermath
-  const _contactKO = (contactHurt > 0 || helmetHurt > 0 || _afHurt > 0 || _msCK) && attackerSideState.hp[attackerActiveIdx] <= 0;
+  const _ioHurt = (hpDamageDone > 0 && !(subAbsorbed > 0 && hpDamageDone === 0)) ? innardsOutHurt(action.side, attackerActiveIdx, defSide, s.activePokeIdx, hpDamageDone) : 0;   // Beta 153: Innards Out
+  const _contactKO = (contactHurt > 0 || helmetHurt > 0 || _afHurt > 0 || _ioHurt > 0 || _msCK) && attackerSideState.hp[attackerActiveIdx] <= 0;
   const _defKO0 = () => !(subAbsorbed > 0 && hpDamageDone === 0) && s.hp[s.activePokeIdx] <= 0;
   if(_contactKO) faintFirst(_defKO0() ? defSide : action.side);   // Showdown: o alvo entra na fila de nocaute antes (onDamagingHit) => o atacante vence
   if(focusBandHits) hitNote += ` ${defender.name} aguentou com 1 HP (Focus Band)!`;
@@ -11547,9 +11590,10 @@ function _executeAction(action, ordered, actionIdx){
   const _cLines = [];
   if(contactHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, _cRA, contactHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });
   if(_afHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Aftermath', _afHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });   // Beta 152
+  if(_ioHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Innards Out', _ioHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });   // Beta 153
   if(helmetHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Rocky Helmet', helmetHurt, attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: 0 });
   if(abilNotes.length) hitNote += ' ' + abilNotes.join(' ');
-  if((hpDamageDone > 0 || subAbsorbed > 0) && heldItem(defSide, s.activePokeIdx) === 'air balloon'){   // o Pokémon ou o substituto levou dano
+  if((hpDamageDone > 0 || subAbsorbed > 0 || _dsgHit) && heldItem(defSide, s.activePokeIdx) === 'air balloon'){   // o Pokémon ou o substituto levou dano
     useItem(defSide, s.activePokeIdx, true); refreshBattlePrepared(); hitNote += ` O Air Balloon de ${defender.name} estourou!`;
   }
   let _illEnd = '', _illReal = '';
@@ -11559,7 +11603,7 @@ function _executeAction(action, ordered, actionIdx){
   if(moveNameKey === 'jaw lock' && hpDamageDone > 0 && !subbed) jawLockLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx).forEach(t => { hitNote += ' ' + t; });
   if(HAZARD_CLEAR_USER.has(moveNameKey) && dealt > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !sheerForceOn(attacker, moveInfo)){ const _rf = rapidSpinFree(action.side, attackerActiveIdx); if(_rf) hitNote += ' ' + _rf; }   // Rapid Spin / Mortal Spin soltam o usuário
   const _midSnap = snapView();
-  if(contactHurt + helmetHurt + _afHurt > 0 && _midSnap[action.side]) _midSnap[action.side].hp += contactHurt + helmetHurt + _afHurt;   // a linha do dano: o atacante ainda sem o dano de contato
+  if(contactHurt + helmetHurt + _afHurt + _ioHurt > 0 && _midSnap[action.side]) _midSnap[action.side].hp += contactHurt + helmetHurt + _afHurt + _ioHurt;   // a linha do dano: o atacante ainda sem o dano de contato
   // Passos depois do dano no alvo: cada um vira uma linha própria do log, com a sua animação de HP (LF.drain / recoil / selfKO / lifeOrb / faint)
   const _after = [], _aft = t => _after.push({ side: action.side, type: 'note', text: t, _snap: snapView() });
   _cLines.forEach(c => { const sn = snapView(); if(sn[action.side]) sn[action.side].hp += c.back; _after.push({ side: action.side, type: 'note', text: c.t, _snap: sn }); });
@@ -12280,7 +12324,7 @@ function diffStatus(turnLog){
 function snapView(){
   const o = {};
   ['A','B'].forEach(sd => { const S = battle.sides[sd], i = S.activePokeIdx; o[sd] = { i, hp: S.hp[i], sub: S.sub || 0, cur: isCursed(S, i), spe: (S.stages && S.stages.Spe) || 0, mg: !!(battle.megaOv && battle.megaOv[i]), iu: !!(S.itemUsed && S.itemUsed[i]), it: battle.sharedPrepared[i] ? { item: battle.sharedPrepared[i].item, itemReal: battle.sharedPrepared[i].itemReal } : null,
-    st: (S.status || {})[i] || 'Healthy', slc: (S.sleepCounter || {})[i] || 0, frc: (S.frozenCounter || {})[i] || 0, txc: (S.toxicCounter || {})[i] || 0,
+    st: (S.status || {})[i] || 'Healthy', slc: (S.sleepCounter || {})[i] || 0, rs: (S.restSleep || {})[i] || 0, frc: (S.frozenCounter || {})[i] || 0, txc: (S.toxicCounter || {})[i] || 0,
     vol: S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {},
     sm: S.semi && S.semi.idx === i ? Object.assign({}, S.semi) : null, ill: (battle.illusion && battle.illusion[i] != null) ? battle.illusion[i] : null,
     rage: S.rage ? Object.assign({}, S.rage) : null, fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects — o PD muda junto com a linha do log   // Beta 142: Illusion acompanha o log
@@ -13616,6 +13660,7 @@ const LF = {
   screenBreak: (side, list) => `As telas do lado de ${side} foram quebradas (${list.join(', ')})!`,
   screenCleaner: (n, list) => `Screen Cleaner de <b>${n}</b> removeu as telas do campo (${list.join(', ')})!`,
   iceFaceBreak: n => `O Ice Face de <b>${n}</b> absorveu o golpe e quebrou (Noice Face)!`,
+  disguiseBust: (n, d, hp, max) => `O disfarce de <b>${n}</b> serviu de isca! O disfarce de <b>${n}</b> foi desfeito (Disguise)! (−${d} HP, ${hp}/${max})`,   // Beta 153
   iceFaceRestore: n => `<b>${n}</b> voltou à forma Ice Face com a neve!`,
   electrify: n => `<b>${n}</b> foi eletrificado: os golpes dele viram Electric neste turno!`,
   plasma: () => `Uma chuva de íons caiu: golpes Normal viram Electric no resto do turno! (Plasma Fists)`,
@@ -13769,7 +13814,7 @@ const LF = {
   megaRevert: (from, to) => `↩️ <b>${from}</b> voltou à forma normal (<b>${to}</b>).`,
   confused: n => `<b>${n}</b> está confuso!`,
   snapOut: n => `<b>${n}</b> não está mais confuso!`,
-  confusionHit: a => `<b>${a.name}</b> está confuso e se feriu na confusão! <span class="dmg">−${a.damage} HP</span> (${a.hpBefore} → ${a.hpAfter}/${a.hpMax})${a.survived ? ` Aguentou com 1 HP (${a.survived})!` : ''}${a.hpAfter <= 0 ? ` <b>${a.name}</b> foi nocauteado!` : ''}`,
+  confusionHit: a => a.dsg ? `<b>${a.name}</b> está confuso e se feriu na confusão! ${a.dsg}${a.hpAfter <= 0 ? ` <b>${a.name}</b> foi nocauteado!` : ''}` : `<b>${a.name}</b> está confuso e se feriu na confusão! <span class="dmg">−${a.damage} HP</span> (${a.hpBefore} → ${a.hpAfter}/${a.hpMax})${a.survived ? ` Aguentou com 1 HP (${a.survived})!` : ''}${a.hpAfter <= 0 ? ` <b>${a.name}</b> foi nocauteado!` : ''}`,
   contactHurt: (n, ab, dmg, hpA, max) => `<b>${n}</b> se feriu com ${ab}! (−${dmg} HP, ${hpA}/${max})${hpA <= 0 ? ` <b>${n}</b> foi nocauteado!` : ''}`,
   protectFail: (n, mv) => `<b>${n}</b> usou <b>${mv || 'Protect'}</b>, mas falhou!`,
   boost: (n, mv, txt) => `<b>${n}</b> usou <b>${mv}</b>! (${txt})`,
@@ -15573,13 +15618,13 @@ function presStatusLater(token, a, snapOverride){
   ['A','B'].forEach(sd => { if(w[sd] && sn[sd] && sn[sd]._pp) Object.defineProperty(w[sd], '_pp', { value: sn[sd]._pp, enumerable: false }); });   // Beta 114
   // linha de golpe de dano: o status do alvo vem na linha própria ("agora está ..."), então aqui só os voláteis mudam
   if(a && a.type === 'move' && !snapOverride) ['A','B'].forEach(sd => { if(!w[sd]) return; const p = prev && prev[sd] && prev[sd].i === w[sd].i ? prev[sd] : null;
-    if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; });
+    if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].rs = p.rs; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; });
   // Status anunciado por uma linha "agora está ..." que ainda vai aparecer (depois do Life Orb, recuo etc.): espera essa linha
   { const later = pres.log.actions.slice(pres.shown);
     ['A','B'].forEach(sd => { if(!w[sd] || w[sd].st === undefined) return; const p = prev && prev[sd] && prev[sd].i === w[sd].i ? prev[sd] : null;
       const pp = battle.sharedPrepared[w[sd].i]; if(!pp || (p && p.st === w[sd].st)) return;
       if(later.some(x => x.type === 'status-gain' && x.side === sd && x.name === pp.name && x.newStatus === w[sd].st)){
-        if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; } }); }
+        if(p){ w[sd].st = p.st; w[sd].slc = p.slc; w[sd].rs = p.rs; w[sd].frc = p.frc; w[sd].txc = p.txc; } else delete w[sd].st; } }); }
   btTimeout(() => { if(pres && pres.token === token){ pres.stView = w; renderBattle(); } }, STATUS_SHOW_DELAY);
 }   // ms de espera antes de a CPU mandar um Pokémon ao campo (o resto da apresentação não muda)
 // Beta 133: ações que têm cabeçalho próprio durante a animação ("X usou Y!" e depois o resultado); as outras mostram a linha inteira junto com o HP
@@ -15700,7 +15745,8 @@ function renderBattle(){
     if(v && _sv) ['A','B'].forEach(sd => { const w = _sv[sd]; if(!w || !v[sd] || w.i !== v[sd].i || !('ill' in w)) return; presIllApply(_F, { [w.i]: w.ill }); });
     // Status e voláteis: só depois da linha do log que os anuncia (presStatusLater)
     { const sv = pres.stView; if(sv) ['A','B'].forEach(sd => { const S = _F.sides[sd], w = sv[sd]; if(!w || w.i !== S.activePokeIdx) return;
-      if(w.st !== undefined){ S.status = Object.assign({}, S.status, { [w.i]: w.st }); S.sleepCounter = Object.assign({}, S.sleepCounter, { [w.i]: w.slc }); S.frozenCounter = Object.assign({}, S.frozenCounter, { [w.i]: w.frc }); S.toxicCounter = Object.assign({}, S.toxicCounter, { [w.i]: w.txc }); }
+      if(w.st !== undefined){ S.status = Object.assign({}, S.status, { [w.i]: w.st }); S.sleepCounter = Object.assign({}, S.sleepCounter, { [w.i]: w.slc }); S.frozenCounter = Object.assign({}, S.frozenCounter, { [w.i]: w.frc }); S.toxicCounter = Object.assign({}, S.toxicCounter, { [w.i]: w.txc });
+        { const _r = Object.assign({}, S.restSleep || {}); if(w.rs) _r[w.i] = w.rs; else delete _r[w.i]; S.restSleep = _r; } }   // Beta 153: sono do Rest (x/2) já na linha do Rest
       if(w.vol) S.vol = Object.assign({}, S.vol || {}, { [w.i]: w.vol });
       presAltFormSwap(_F, _real, w.i, w.vol); }); }   // Beta 89: Aegislash/Morpeko trocam de forma só depois da linha do log
     battle = _F;
@@ -18391,9 +18437,9 @@ function dViewSnap(){
     const S = battle.sides[sd], hp = {}, st = {}, sub = {}, stg = {}, rech = {}, semi = {}, cur = {}, iu = {}, it = {};
     S.roster.forEach(i => { hp[i] = S.hp[i]; st[i] = S.status[i] || 'Healthy'; });
     S.active.forEach(i => { if(i == null) return; iu[i] = !!(S.itemUsed && S.itemUsed[i]); { const _p = battle.sharedPrepared[i]; it[i] = _p ? { item: _p.item, itemReal: _p.itemReal } : null; } sub[i] = S.subs[i] || 0; cur[i] = isCursed(S, i); stg[i] = Object.assign({}, S.stg[i] || dEmptyStg()); rech[i] = !!S.rech[i]; semi[i] = S.semis[i] ? Object.assign({}, S.semis[i]) : null; });
-    const vol = {}, slc = {}, frc = {}, txc = {};
-    S.active.forEach(i => { if(i == null) return; vol[i] = S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {}; slc[i] = (S.sleepCounter || {})[i] || 0; frc[i] = (S.frozenCounter || {})[i] || 0; txc[i] = (S.toxicCounter || {})[i] || 0; });
-    o[sd] = { hp, st, sub, stg, rech, semi, cur, iu, it, vol, slc, frc, txc, a: S.active.slice(), rn: Object.assign({}, S.rageN || {}), fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects
+    const vol = {}, slc = {}, frc = {}, txc = {}, rs = {};
+    S.active.forEach(i => { if(i == null) return; vol[i] = S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {}; slc[i] = (S.sleepCounter || {})[i] || 0; rs[i] = (S.restSleep || {})[i] || 0; frc[i] = (S.frozenCounter || {})[i] || 0; txc[i] = (S.toxicCounter || {})[i] || 0; });
+    o[sd] = { hp, st, sub, stg, rech, semi, cur, iu, it, vol, slc, frc, txc, rs, a: S.active.slice(), rn: Object.assign({}, S.rageN || {}), fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects
   });
   o.mg = Object.assign({}, battle.megaOv || {});
   o.ill = Object.assign({}, battle.illusion || {});   // Beta 142: Illusion acompanha o log
@@ -18550,6 +18596,7 @@ function dRenderPres(){
       // Status e voláteis: só depois da linha do log que os anuncia (dStatusLater)
       { const sv = dpres.stView; if(sv) ['A','B'].forEach(sd => { const S = _F.sides[sd], w = sv[sd]; if(!w) return;
         if(w.st) S.status = Object.assign({}, S.status, w.st);
+        if(w.rs){ const _r = Object.assign({}, S.restSleep || {}); Object.keys(w.rs).forEach(i => { if(w.rs[i]) _r[i] = w.rs[i]; else delete _r[i]; }); S.restSleep = _r; }   // Beta 153: sono do Rest (x/2)
         ['slc','frc','txc'].forEach(k => { const key = { slc: 'sleepCounter', frc: 'frozenCounter', txc: 'toxicCounter' }[k]; if(w[k]) S[key] = Object.assign({}, S[key] || {}, w[k]); });
         if(w.vol){ S.vol = Object.assign({}, S.vol || {}); Object.keys(w.vol).forEach(i => { S.vol[i] = w.vol[i]; presAltFormSwap(_F, _real, Number(i), w.vol[i]); }); } }); }   // Beta 89: Aegislash/Morpeko trocam de forma depois da linha do log
       if(v && v.mg){ const _sv = dpres.stView; Object.keys(v.mg).forEach(k => { const _sp = _sv && _sv.mg && _sv.mg[k] && _sv._pp && _sv._pp[k];   // Beta 114: habilidade da Mega muda só depois da linha do log (ex.: Mummy)
@@ -19385,7 +19432,7 @@ function _dHit(a, tSd, tIdx, o){
   const hpBefore = T.hp[tIdx], atkStatus = getStatusOf(sd, idx);
   let subAbs = 0, hpDone = 0, totalDmg = 0, lastRes = null, sash = false, endured = false, crit = false, lastRoll = 1, hitsDone = 0, missAt = 0, debrisLayers = 0;
   const debris = dAb === 'toxic debris' && !attackerIgnoresAbility(att) && !!(m.detail && m.detail.isPhysical) && tSd !== sd;
-  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let cHurt = 0, fband = 0, hHurt = 0, helmetKO = false, msCK = false; const abilN = []; let berryTxt = '';   // Beta 135: berry antes do dano
+  const cRA = (info && info.Contact) ? contactRecoilAbility(def) : null; let dsgHit = false, cHurt = 0, fband = 0, hHurt = 0, helmetKO = false, msCK = false; const abilN = []; let berryTxt = '';   // Beta 135: berry antes do dano
   const hitRecs = []; let csPend = null, krFlinch = false;
   const _fickle = fickleRoll(mk); __fickleAllOut = _fickle;
   try {
@@ -19400,6 +19447,8 @@ function _dHit(a, tSd, tIdx, o){
     const _hb = T.hp[tIdx];
     const curSub = T.subs[tIdx] || 0; let hitSub = false, ifb = false;
     if(!(curSub > 0 && !subBypass) && iceFaceBlocks(att, tSd, tIdx, m.moveKey)){ ifb = true; abilN.push(iceFaceBreak(tIdx)); }   // Ice Face: sem dano
+    let dsgB = false;
+    if(!ifb && !(curSub > 0 && !subBypass) && disguiseBlocks(att, tSd, tIdx, r)){ ifb = true; dsgB = true; dsgHit = true; disguiseMark(tIdx); if(h === 0) crit = false; }   // Beta 153: Disguise (sem dano, sem crítico)
     if(ifb){ /* nenhum dano neste hit */ }
     else if(curSub > 0 && !subBypass){ const toSub = Math.min(curSub, r.damage); T.subs[tIdx] = curSub - toSub; subAbs += toSub; hitSub = true; }
     else {
@@ -19428,7 +19477,7 @@ function _dHit(a, tSd, tIdx, o){
       const krc = kingsRockChance(att, sd, idx, info, mk, def);
       if(krc && (battleSecAlways || battleRandom() * 100 < krc)){ krFlinch = true; T.flinch[tIdx] = true; }
     }
-    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: attPre, pre: hPre, bu: buList ? buList[h] : undefined });
+    hitRecs.push({ damage: ifb ? 0 : r.damage, rollIdx: ri, isCrit: dsgB ? false : hc, calc: r.calc, hpBefore: _hb, hpAfter: T.hp[tIdx], subAfter: T.subs[tIdx] || 0, attHp: attPre, pre: hPre, bu: buList ? buList[h] : undefined });
     // Static / Flame Body / Spicy Spray: a cada hit que atinge o Pokémon (multistrike: vale já para o hit seguinte; a linha sai junto do hit)
     if(!hitSub && !ifb && r.typeEff > 0 && S.hp[idx] > 0 && !(tSd === sd && tIdx === idx) && !csPend){   // Beta 89: também quando o ALIADO acerta (Showdown onDamagingHit não olha o lado)
       const cs = contactStatusRoll(def, att, info, sd, idx, tSd, tIdx);
@@ -19447,6 +19496,7 @@ function _dHit(a, tSd, tIdx, o){
       if(cal.length && !ms){ if(!battle._ppHold) battle._ppHold = {}; if(!(idx in battle._ppHold)) battle._ppHold[idx] = _ppA; if(!(tIdx in battle._ppHold)) battle._ppHold[tIdx] = _ppT; }   // Beta 114: card só muda na linha do Mummy
       if(cal.length){ cal.forEach(t => (ms ? hN : abilN).push(t)); att = dP(idx); def = dP(tIdx); mv = (o.spread && att.sprMap && att.sprMap[m.moveKey]) || getBattleMoveByKey(att, m.moveKey) || mv; }
     }
+    if(dsgB) (ms ? hN : abilN).push(disguiseBust(tSd, tIdx));   // Beta 153: Disguise caiu (−1/8 do HP)
     if(ms){ const _bm = berryMidHitLines(tSd, tIdx).concat(berryMidHitLines(sd, idx)); if(_bm.length){ _bm.forEach(t => hN.push(t)); hitRecs[hitRecs.length - 1].berryMid = [[tSd, tIdx], [sd, idx]].filter(([x, y]) => (battle.sides[x].itemUsed || {})[y]); } }   // Beta 152: Sitrus / Oran logo depois do hit
     { const hr = hitRecs[hitRecs.length - 1]; if(hN.length) (hr.notes || (hr.notes = [])).push(...hN); hr.attPost = S.hp[idx]; hr.tPost = T.hp[tIdx]; }
     if(S.hp[idx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
@@ -19509,7 +19559,8 @@ function _dHit(a, tSd, tIdx, o){
       if(berryTxt) (battle._tl.berryAt || (battle._tl.berryAt = {}))[battle._tl.lines.length - 1] = { sd: tSd, idx: tIdx }; }   // Beta 135: berry no cabeçalho, antes do dano
   } o.headDone = true;   // MESMO formatador do Singles
   const afH = (info && info.Contact && hpDone > 0 && !subbed) ? aftermathHurt(sd, idx, tSd, tIdx) : 0;   // Beta 152: Aftermath
-  if(cHurt + hHurt + afH > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt + afH; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
+  const ioH = (hpDone > 0 && !subbed) ? innardsOutHurt(sd, idx, tSd, tIdx, hpDone) : 0;   // Beta 153: Innards Out
+  if(cHurt + hHurt + afH + ioH > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt + afH + ioH; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
   if(hpDone > 0 && !subbed && !_illDone){ const ie = illusionEnd(tIdx); if(ie) dLog(ie); }   // Illusion: dano de golpe de dano quebra a ilusão
   if(T.hp[tIdx] <= 0 && !subbed && tSd !== sd && volPeek(tSd, tIdx).destinyBond && S.hp[idx] > 0){   // Destiny Bond (aliado não ativa)
     S.hp[idx] = 0; dLog(LF.destinyBond(def.name, att.name)); dLog(LF.faint(att.name)); faintFirst(tSd);
@@ -19517,8 +19568,9 @@ function _dHit(a, tSd, tIdx, o){
   if(fband) dLog(`${dn} aguentou com 1 HP (Focus Band)!`);
   if(cHurt > 0){ dLog(LF.contactHurt(att.name, cRA, cHurt, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }
   if(afH > 0){ dLog(LF.contactHurt(att.name, 'Aftermath', afH, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }   // Beta 152
+  if(ioH > 0){ dLog(LF.contactHurt(att.name, 'Innards Out', ioH, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }   // Beta 153
   if(hHurt > 0) dLog(LF.contactHurt(att.name, 'Rocky Helmet', hHurt, S.hp[idx], att.hpMax));
-  if((cHurt > 0 || hHurt > 0 || afH > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
+  if((cHurt > 0 || hHurt > 0 || afH > 0 || ioH > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
   battle._ppHold = null; abilN.forEach(t => dLog(t));
   if(debrisLayers) dLog(`Toxic Debris de <b>${def.name}</b> espalhou Toxic Spikes no campo de <b>${sideTitle(sd)}</b> (camada ${hazardsOf(sd).tspikes}/2).`);
   if(HAZARD_ON_HIT[mk] && S.hp[idx] > 0 && setHazard(tSd, HAZARD_ON_HIT[mk])) dLog(hazardSetText(tSd, HAZARD_ON_HIT[mk]));
@@ -19529,7 +19581,7 @@ function _dHit(a, tSd, tIdx, o){
   if(dealt > 0 && !subbed){ T.rageN[tIdx] = (T.rageN[tIdx] || 0) + Math.max(1, hitsDone);
     if(battle._tl && battle._tl.snaps) for(let k = Math.max(0, _ls0 || 0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[tSd] && sn[tSd].rn) sn[tSd].rn[tIdx] = T.rageN[tIdx]; } }   // Beta 145: o PD do Rage Fist muda já na linha do dano
   // Smack Down / Thousand Arrows: o alvo fica no chão (perde Magnet Rise e Telekinesis)
-  if((hpDone > 0 || subAbs > 0) && heldItem(tSd, tIdx) === 'air balloon'){ useItem(tSd, tIdx, true); refreshBattlePrepared(); dLog(`O Air Balloon de ${dn} estourou!`); }
+  if((hpDone > 0 || subAbs > 0 || dsgHit) && heldItem(tSd, tIdx) === 'air balloon'){ useItem(tSd, tIdx, true); refreshBattlePrepared(); dLog(`O Air Balloon de ${dn} estourou!`); }
   if(GROUNDING_HIT_MOVES.has(mk) && dealt > 0 && !subbed){ const gt = applyGroundingHit(tSd, tIdx, dsemi); if(gt && !semiCut) dLog(gt); }
   if((mk === 'pluck' || mk === 'bug bite') && dealt > 0 && !subbed) pluckLines(sd, idx, tSd, tIdx).forEach(t => dLog(t));
   if(mk === 'clear smog' && dealt > 0 && !subbed){ const cs = clearSmogLine(tSd, tIdx); if(cs) dLog(cs); }   // Beta 111: Clear Smog
@@ -21368,6 +21420,76 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 153
+Mudanças em relação à Beta 152
+########################################################################
+
+========================================================================
+1. ÍCONE DO SONO DO REST (CORREÇÃO)
+========================================================================
+  - Ao usar Rest, o ícone de sono aparecia primeiro como "0/3" (sono
+    comum) e só no fim da apresentação do turno virava "0/2". Agora
+    mostra "0/2" (Early Bird: "0/1") desde a linha do Rest.
+  - Causa: a foto do card usada durante a apresentação do turno não
+    guardava os turnos de sono do Rest. Singles e Doubles.
+
+========================================================================
+2. DISGUISE (MIMIKYU)
+========================================================================
+  - O 1º golpe de dano que atinge o Mimikyu não causa dano: "O disfarce
+    de Mimikyu serviu de isca! O disfarce de Mimikyu foi desfeito
+    (Disguise)!". Em seguida ele perde 1/8 do HP máximo (Gen 8+; pode
+    desmaiar com isso).
+  - Esse golpe não é crítico e não tem efetividade: sem Weakness
+    Policy, Anger Point, Berserk etc. Efeitos secundários continuam.
+    Imunidade de tipo vem antes (golpe que não afeta não quebra).
+  - Multi-hit (Water Shuriken...): só o 1º hit é bloqueado; os outros
+    causam dano normal.
+  - O substituto recebe o golpe antes do Disguise.
+  - Também bloqueia o dano da confusão e do Future Sight / Doom
+    Desire.
+  - Mold Breaker / Teravolt / Turboblaze e Moongeist Beam / Sunsteel
+    Strike / Photon Geyser atravessam o disfarce sem quebrá-lo.
+  - Air Balloon estoura mesmo sem dano.
+  - O disfarce continua quebrado ao trocar. Ícone novo no card:
+    "Disguise quebrado".
+  - O sprite do Mimikyu não muda para a forma Busted (igual ao Eiscue
+    do Ice Face, que também só ganha o ícone).
+  - Singles e Doubles.
+
+========================================================================
+3. INNARDS OUT
+========================================================================
+  - Quando o Pokémon com Innards Out é nocauteado por um golpe, quem
+    atacou perde o HP que ele tinha antes de ser atingido. Log: "X se
+    feriu com Innards Out! (−N HP, ...)".
+  - Multi-hit (Water Shuriken, Parental Bond...): o dano de todos os
+    hits é somado e devolvido de uma vez.
+  - Future Sight / Doom Desire: só ativa se o usuário do golpe ainda
+    estiver em campo.
+  - Magic Guard impede. Se o atacante cair junto, o Pokémon com Innards
+    Out cai primeiro (se os dois times acabarem, quem ativou Innards
+    Out perde).
+  - O Core Enforcer não existe na calculadora; o caso dele não se
+    aplica.
+  - Singles e Doubles. Testado com Victreebel-Mega.
+
+========================================================================
+4. COSTAR
+========================================================================
+  - Ao entrar, copia todos os stages do aliado (Atk, Def, SpA, SpD,
+    Spe, Acc, Eva) e também o aumento de crítico (Focus Energy / Dragon
+    Cheer). Log: "Flamigo copiou as mudanças de status de X (Costar):
+    ...".
+  - Só tem efeito em Doubles (em Singles não há aliado).
+
+========================================================================
+5. LISTA DE HABILIDADES IMPLEMENTADAS
+========================================================================
+  - Innards Out, Costar e Disguise entraram na lista de habilidades com
+    efeito implementado.
 
 ########################################################################
 CALCULADORA PD — BETA 152

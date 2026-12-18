@@ -2,6 +2,76 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 153
+Mudanças em relação à Beta 152
+########################################################################
+
+========================================================================
+1. ÍCONE DO SONO DO REST (CORREÇÃO)
+========================================================================
+  - Ao usar Rest, o ícone de sono aparecia primeiro como "0/3" (sono
+    comum) e só no fim da apresentação do turno virava "0/2". Agora
+    mostra "0/2" (Early Bird: "0/1") desde a linha do Rest.
+  - Causa: a foto do card usada durante a apresentação do turno não
+    guardava os turnos de sono do Rest. Singles e Doubles.
+
+========================================================================
+2. DISGUISE (MIMIKYU)
+========================================================================
+  - O 1º golpe de dano que atinge o Mimikyu não causa dano: "O disfarce
+    de Mimikyu serviu de isca! O disfarce de Mimikyu foi desfeito
+    (Disguise)!". Em seguida ele perde 1/8 do HP máximo (Gen 8+; pode
+    desmaiar com isso).
+  - Esse golpe não é crítico e não tem efetividade: sem Weakness
+    Policy, Anger Point, Berserk etc. Efeitos secundários continuam.
+    Imunidade de tipo vem antes (golpe que não afeta não quebra).
+  - Multi-hit (Water Shuriken...): só o 1º hit é bloqueado; os outros
+    causam dano normal.
+  - O substituto recebe o golpe antes do Disguise.
+  - Também bloqueia o dano da confusão e do Future Sight / Doom
+    Desire.
+  - Mold Breaker / Teravolt / Turboblaze e Moongeist Beam / Sunsteel
+    Strike / Photon Geyser atravessam o disfarce sem quebrá-lo.
+  - Air Balloon estoura mesmo sem dano.
+  - O disfarce continua quebrado ao trocar. Ícone novo no card:
+    "Disguise quebrado".
+  - O sprite do Mimikyu não muda para a forma Busted (igual ao Eiscue
+    do Ice Face, que também só ganha o ícone).
+  - Singles e Doubles.
+
+========================================================================
+3. INNARDS OUT
+========================================================================
+  - Quando o Pokémon com Innards Out é nocauteado por um golpe, quem
+    atacou perde o HP que ele tinha antes de ser atingido. Log: "X se
+    feriu com Innards Out! (−N HP, ...)".
+  - Multi-hit (Water Shuriken, Parental Bond...): o dano de todos os
+    hits é somado e devolvido de uma vez.
+  - Future Sight / Doom Desire: só ativa se o usuário do golpe ainda
+    estiver em campo.
+  - Magic Guard impede. Se o atacante cair junto, o Pokémon com Innards
+    Out cai primeiro (se os dois times acabarem, quem ativou Innards
+    Out perde).
+  - O Core Enforcer não existe na calculadora; o caso dele não se
+    aplica.
+  - Singles e Doubles. Testado com Victreebel-Mega.
+
+========================================================================
+4. COSTAR
+========================================================================
+  - Ao entrar, copia todos os stages do aliado (Atk, Def, SpA, SpD,
+    Spe, Acc, Eva) e também o aumento de crítico (Focus Energy / Dragon
+    Cheer). Log: "Flamigo copiou as mudanças de status de X (Costar):
+    ...".
+  - Só tem efeito em Doubles (em Singles não há aliado).
+
+========================================================================
+5. LISTA DE HABILIDADES IMPLEMENTADAS
+========================================================================
+  - Innards Out, Costar e Disguise entraram na lista de habilidades com
+    efeito implementado.
+
+########################################################################
 CALCULADORA PD — BETA 152
 Mudanças em relação à Beta 151
 ########################################################################
