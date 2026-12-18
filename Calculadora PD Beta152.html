@@ -1240,7 +1240,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 151; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 152; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1876,7 +1876,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -4382,6 +4382,7 @@ function useItem(sd, idx, noRecycle){ const S = battle.sides[sd]; if(!S.itemUsed
   if(!noRecycle && !S.itemUsed[idx] && / berry$/.test(rawHeldItem(sd, idx) || '')) ateBerryMark(idx);   // Beta 142: Belch — o dono comeu a própria Berry
   if(!noRecycle && !S.itemUsed[idx]){ const nm = rawItemName(battle.sharedPrepared[idx]); if(nm){ if(!battle.lastItem) battle.lastItem = {}; battle.lastItem[idx] = nm; } }   // Beta 113: Recycle / Harvest
   if(!noRecycle && !S.itemUsed[idx]) symbiosisQueue(sd, idx);   // Beta 124: Symbiosis do aliado (resolvida depois da ação)
+  if(!noRecycle && !S.itemUsed[idx] && / berry$/.test(rawHeldItem(sd, idx) || '') && abOf(sd, idx) === 'cud chew') volOf(sd, idx).cud = { it: rawHeldItem(sd, idx), nm: rawItemName(battle.sharedPrepared[idx]), t: battle.turn };   // Beta 152: Cud Chew
   S.itemUsed[idx] = true; unburdenMark(idx); itemGoneRefresh(); }
 // ===== Beta 113 — RECYCLE / HARVEST (Showdown pokemon.lastItem) =====
 //  battle.lastItem[idx] = o ÚLTIMO item que o PRÓPRIO dono consumiu (berry comida, Focus Sash, Gem, White Herb, Eject Button,
@@ -4408,10 +4409,10 @@ function unnerveBlocks(sd){ const o = sd === 'A' ? 'B' : 'A'; return fieldMons(o
 function unnerveEntryLine(sd, idx){ const p = battle.sharedPrepared[idx]; return (p && abOf(sd, idx) === 'unnerve') ? `<b>${p.name}</b> deixou a equipe adversária nervosa demais para comer berries! (Unnerve)` : ''; }
 // ===== Beta 113 — Comer a berry À FORÇA (Teatime): o efeito vale mesmo sem precisar (Sitrus com HP cheio não cura nada).
 //  Unnerve e Magic Room não impedem. Conta como consumida pelo dono (Recycle / Harvest recuperam). Devolve o texto.
-function forceEatBerry(sd, idx){
-  const p = battle.sharedPrepared[idx], S = battle.sides[sd], it = rawHeldItem(sd, idx), nm = rawItemName(p);
-  useItem(sd, idx);
-  let tx = `<b>${p.name}</b> comeu a ${nm}`;
+function forceEatBerry(sd, idx, cudIt, cudNm){   // Beta 152: cudIt/cudNm = Cud Chew (come de novo a berry já consumida, sem gastar item)
+  const p = battle.sharedPrepared[idx], S = battle.sides[sd], it = cudIt || rawHeldItem(sd, idx), nm = cudNm || rawItemName(p);
+  if(!cudIt) useItem(sd, idx);
+  let tx = cudIt ? `<b>${p.name}</b> mastigou de novo a ${nm} (Cud Chew)` : `<b>${p.name}</b> comeu a ${nm}`;
   if(it === 'sitrus berry'){ const b = S.hp[idx]; if(S.hp[idx] > 0 && !healBlocked(sd, idx)) S.hp[idx] = Math.min(p.hpMax, b + Math.floor(p.hpMax / (abOf(sd, idx) === 'ripen' ? 2 : 4))); tx += S.hp[idx] > b ? ` e recuperou ${S.hp[idx] - b} HP (${S.hp[idx]}/${p.hpMax})` : ' (HP já estava cheio)'; }
   else if(it === 'lum berry'){ const c = lumCure(sd, idx); tx += c.length ? ` e curou ${c.join(', ')}` : ' (nada para curar)'; }
   else if(it === 'lansat berry'){ const r = pumpApply(sd, idx, 2, 'Lansat Berry'); tx += r.text ? ': ' + r.text : ` (${r.fail})`; }
@@ -4794,6 +4795,13 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
       const b = S.hp[oldIdx]; S.hp[oldIdx] = Math.min(op.hpMax, b + Math.floor(op.hpMax / 3));
       regen = LF.heal({ name: op.name, heal: S.hp[oldIdx] - b, label: 'Regenerator', hpAfter: S.hp[oldIdx], hpMax: op.hpMax });
     }
+    // Beta 152: Natural Cure (mod do Champions, onSwitchOut): quem sai de campo VIVO perde o status não volátil
+    const _st = (S.status || {})[oldIdx] || 'Healthy';
+    if(op && normKey(op.ability || '') === 'natural cure' && _st !== 'Healthy'){
+      S.status[oldIdx] = 'Healthy'; if(S.sleepCounter) S.sleepCounter[oldIdx] = 0; if(S.frozenCounter) S.frozenCounter[oldIdx] = 0; if(S.toxicCounter) S.toxicCounter[oldIdx] = 0; if(S.restSleep) delete S.restSleep[oldIdx];
+      if(battle.format !== 'doubles' && window._stSnap && window._stSnap[side]) window._stSnap[side][oldIdx] = 'Healthy';
+      regen = (regen ? regen + ' ' : '') + `<b>${op.name}</b> curou ${STATUS_PT[_st] || _st} ao sair de campo (Natural Cure).`;
+    }
   }
   const nv = {};
   if(batonPass){
@@ -5142,6 +5150,7 @@ function abilityStartChanges(sd, idx, afterFaint){
   if(normKey(ab || '') === 'screen cleaner'){ const g = clearScreens('A').concat(clearScreens('B')); if(g.length) out.push({ type: 'note', text: LF.screenCleaner(p.name, [...new Set(g)]) }); }
   if(normKey(ab || '') === 'anticipation' && anticipationShudders(sd, idx)) out.push({ type: 'note', text: LF.anticipation(p.name) });
   if(normKey(ab || '') === 'hospitality') hospitalityLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Beta 115
+  if(normKey(ab || '') === 'pressure') out.push({ type: 'note', text: `<b>${p.name}</b> está exercendo a sua Pressure!` });   // Beta 152
   // Beta 151: Special Order (Showdown onStart): SpA +1 a cada entrada
   if(normKey(ab || '') === 'special order') out.push({ type: 'note', text: `<b>${p.name}</b> ${withMon(sd, idx, () => fmtStageChange(changeStage(sd, 'SpA', 1)))} (Special Order)` });
   if(normKey(ab || '') === 'download'){ const t = downloadLine(sd, idx); if(t) out.push({ type: 'note', text: t }); }   // Beta 151
@@ -7095,6 +7104,110 @@ function symbiosisFlush(){
     }
   });
   return out;
+}
+// ===== Beta 152 — Sitrus / Oran Berry NO MEIO do multi-hit (Showdown: o item é checado depois de cada hit) =====
+//  Golpe multi-hit (Water Shuriken, Double Kick, Parental Bond...): logo depois do hit que deixa o HP na metade ou menos, a berry é comida;
+//  os hits seguintes já batem no HP curado. Vale para o alvo e para o atacante (Rough Skin / Rocky Helmet no meio dos hits).
+function berryMidHitLines(sd, i){
+  const out = [], p = battle.sharedPrepared[i], S = battle.sides[sd];
+  if(!p || !(S.hp[i] > 0) || !fieldMons(sd).includes(i) || unnerveBlocks(sd) || healBlocked(sd, i)) return out;
+  const it = heldItem(sd, i); let label = '', add = 0;
+  if(it === 'sitrus berry' && S.hp[i] < p.hpMax / 2){ label = 'Sitrus Berry'; add = Math.floor(p.hpMax / (abOf(sd, i) === 'ripen' ? 2 : 4)); }
+  else if(it === 'oran berry' && S.hp[i] <= p.hpMax / 2){ label = 'Oran Berry'; add = abOf(sd, i) === 'ripen' ? 20 : 10; }
+  if(!label) return out;
+  useItem(sd, i);
+  const b = S.hp[i]; S.hp[i] = Math.min(p.hpMax, b + add);
+  out.push(LF.heal({ name: p.name, heal: S.hp[i] - b, label, hpAfter: S.hp[i], hpMax: p.hpMax }));
+  const cp = cheekPouchLine(sd, i); if(cp) out.push(cp);
+  return out;
+}
+// ===== Beta 152 — Aftermath (Showdown onDamagingHit): nocauteado por golpe de CONTATO => quem bateu perde 1/4 do PRÓPRIO HP máx.
+//  Damp em campo impede (Showdown damp onAnyDamage). Magic Guard do atacante impede. Devolve o dano causado (0 = nada). =====
+function aftermathHurt(aSd, aIdx, tSd, tIdx){
+  const A = battle.sides[aSd], ap = battle.sharedPrepared[aIdx];
+  if(!ap || !(A.hp[aIdx] > 0) || (aSd === tSd && aIdx === tIdx) || abOf(tSd, tIdx) !== 'aftermath' || battle.sides[tSd].hp[tIdx] > 0) return 0;
+  if(normKey(ap.ability || '') === 'magic guard') return 0;
+  if(['A','B'].some(x => fieldMons(x).some(i => abOf(x, i) === 'damp'))) return 0;
+  const b = A.hp[aIdx]; A.hp[aIdx] = Math.max(0, b - Math.max(1, Math.floor(ap.hpMax / 4))); return b - A.hp[aIdx];
+}
+// ===== Beta 152 — Pressure (Showdown onDeductPP, Gen 5+): golpe de um OPONENTE que mira o Pokémon com Pressure gasta 1 PP a mais
+//  (por Pressure atingida; não passa de 0). Conta mesmo se o golpe errar / for bloqueado. Golpes de área (oponentes / todos) e do campo
+//  todo (Rain Dance, Trick Room, Haze...) contam todos os oponentes com Pressure; Spikes / Stealth Rock / Toxic Spikes / Imprison / Snatch /
+//  Tera Blast também (mustpressure). Golpes no próprio usuário, no aliado, no próprio lado e o Sticky Web não contam. =====
+const PRESSURE_ALL_FOES = new Set(['spikes','stealth rock','toxic spikes','imprison','snatch','tera blast','trick room']);
+const PRESSURE_SINGLE_STATUS = new Set(['embargo','doodle','floral healing']);   // status sem Range na planilha que miram um Pokémon
+function pressureCount(sd, idx, m, isStatus, tgt){
+  if(!battle || !m || !battlePPEnabled) return 0;
+  const o = sd === 'A' ? 'B' : 'A', pr = fieldMons(o).filter(j => abOf(o, j) === 'pressure');
+  if(!pr.length) return 0;
+  const k = normKey(isStatus ? (m.Name || '') : baseMoveNameFromKey(m.moveKey || m.Name || ''));
+  if(PRESSURE_ALL_FOES.has(k)) return pr.length;
+  const rg = moveRangeOf(m, isStatus);
+  if(rg === 'field' || rg === 'all' || rg === 'foes' || rg === 'adj') return pr.length;
+  if(k === 'curse' && !typesOfP(battle.sharedPrepared[idx]).includes('Ghost')) return 0;   // Curse de quem não é Ghost: mira o próprio usuário
+  const single = rg === 'normal' || rg === 'long' || rg === 'random' || rg === 'varies' || (rg == null && (!isStatus || PRESSURE_SINGLE_STATUS.has(k)));
+  if(!single) return 0;
+  if(battle.format !== 'doubles') return pr.length;   // Singles: o alvo é o oponente
+  if(!tgt || tgt.sd !== o) return 0;
+  let ti = battle.sides[o].active[tgt.slot];
+  if(ti == null || !(battle.sides[o].hp[ti] > 0)) ti = fieldMons(o)[0];   // alvo caiu: o golpe vai para o outro oponente
+  return pr.includes(ti) ? 1 : 0;
+}
+// ===== Beta 152 — Synchronize (Showdown onAfterSetStatus): quem tem Synchronize foi queimado / paralisado / envenenado por OUTRO
+//  Pokémon => o causador recebe o mesmo status (veneno grave passa como veneno grave). Sono e congelamento não. Toxic Spikes e as
+//  Orbs (o próprio Pokémon) não. Ativa mesmo sem efeito (causador já com status, tipo, habilidade, Safeguard). Vem antes das berries
+//  (Lum). Detectado por ação: status antes x depois; causador = quem agiu (ou, se o Synchronize é de quem agiu, o alvo: Static,
+//  Flame Body, Poison Point, Effect Spore, Baneful Bunker...). Atinge o causador mesmo atrás do substituto. =====
+const SYNC_STATUS = new Set(['Burned','Paralyzed','Poisoned','Badly Poisoned']);
+function synchroSnap(){ const o = {}; ['A','B'].forEach(sd => fieldMons(sd).forEach(i => { o[sd + ':' + i] = getStatusOf(sd, i); })); return o; }
+function synchroLines(aSd, aIdx, snap, tgt){
+  const out = []; if(!battle || !snap || aIdx == null) return out;
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(i => {
+    const k = sd + ':' + i, st = getStatusOf(sd, i);
+    if(!(k in snap) || snap[k] !== 'Healthy' || !SYNC_STATUS.has(st) || abOf(sd, i) !== 'synchronize') return;
+    let src = null;
+    if(!(sd === aSd && i === aIdx)) src = { sd: aSd, idx: aIdx };
+    else {
+      const o = aSd === 'A' ? 'B' : 'A';
+      let ti = null, tsd = o;
+      if(battle.format === 'doubles'){ if(tgt){ tsd = tgt.sd; ti = battle.sides[tgt.sd].active[tgt.slot]; } }
+      else ti = battle.sides[o].activePokeIdx;
+      if(ti == null || (tsd === aSd && ti === aIdx)) return;
+      src = { sd: tsd, idx: ti };
+    }
+    const hp = battle.sharedPrepared[i], sp = battle.sharedPrepared[src.idx], SS = battle.sides[src.sd];
+    if(!hp || !sp || !(SS.hp[src.idx] > 0)) return;
+    const hn = `<b>${hp.name}</b>`;
+    let why = statusBlockReason(src.sd, src.idx, st, hp);
+    if(!why && safeguardBlocks(src.sd, src.idx, sd, i, false)) why = 'Safeguard';
+    if(why){ out.push(`Synchronize de ${hn} ativou, mas não afetou <b>${sp.name}</b> (${why}).`); return; }
+    setStatusNow(src.sd, src.idx, st);
+    const cu = abilityStatusCureLines(src.sd, src.idx);
+    out.push(`Synchronize de ${hn}: ` + LF.statusGain({ name: sp.name, newStatus: st, oldStatus: 'Healthy' }) + (cu.length ? ' ' + cu.join(' ') : ''));
+  }));
+  return out;
+}
+// ===== Beta 152 — Cud Chew (Showdown onEatItem / onResidual 28.2): comeu a PRÓPRIA berry (não a do alvo com Bug Bite / Pluck) =>
+//  no fim do PRÓXIMO turno come de novo (mesmo efeito). Comida no fim do turno: também só no fim do turno seguinte. Sair de campo apaga.
+//  Unnerve não impede. Só a última berry comida conta. =====
+function cudChewLine(sd, idx){
+  if(!battle || idx == null || !(battle.sides[sd].hp[idx] > 0) || abOf(sd, idx) !== 'cud chew') return '';
+  const v = volPeek(sd, idx); if(!v || !v.cud || !(v.cud.t < battle.turn)) return '';
+  const c = v.cud; delete volOf(sd, idx).cud;
+  return forceEatBerry(sd, idx, c.it, c.nm);
+}
+// ===== Beta 152 — Healer (Doubles; mod do Champions: 50%, Showdown 30%): no fim do turno, antes do dano de queimadura / veneno,
+//  cada aliado adjacente com status tem 50% de chance de ser curado. Singles: sem aliado, sem efeito. =====
+function dHealerStep(){
+  ['A','B'].forEach(sd => dActives(sd).forEach(({ idx }) => {
+    const S = dS(sd); if(!(S.hp[idx] > 0) || abOf(sd, idx) !== 'healer') return;
+    dActives(sd).forEach(({ idx: j }) => {
+      if(j === idx || !(S.hp[j] > 0)) return; const st = getStatusOf(sd, j); if(st === 'Healthy') return;
+      if(!(battleRandom() < 0.5)) return;
+      S.status[j] = 'Healthy'; if(S.sleepCounter) S.sleepCounter[j] = 0; if(S.frozenCounter) S.frozenCounter[j] = 0; if(S.toxicCounter) S.toxicCounter[j] = 0; if(S.restSleep) delete S.restSleep[j];
+      dLog(`<b>${dP(idx).name}</b> curou ${STATUS_PT[st] || st} de <b>${dP(j).name}</b> (Healer)!`);
+    });
+  }));
 }
 // ===== Beta 151 — Berserk (Showdown onAfterMoveSecondary; mod do Champions: o Sheer Force NÃO impede) =====
 //  Golpe de dano de OUTRO Pokémon tirou HP e o HP ficou na metade ou menos tendo estado acima da metade antes do dano => SpA +1.
@@ -10280,13 +10393,14 @@ function _cpuChooseAction(side){
   return buildAction(side, 'move', bestMove.moveKey);
 }
 
-function consumePP(side, activeIdx, moveName){
+function consumePP(side, activeIdx, moveName, extra){   // extra (Beta 152): PP a mais da Pressure
   if(battlePPEnabled){
     const ppPool = battle.sides[side].pp[activeIdx] || {};
     const ppKey = moveName;
     if(ppKey in ppPool){
       if(ppPool[ppKey] <= 0) return false;
       ppPool[ppKey]--;
+      if(extra > 0) ppPool[ppKey] = Math.max(0, ppPool[ppKey] - extra);
     }
   }
   markMoveUsed(side, activeIdx, moveName);   // Last Resort: o golpe conta como usado quando o PP é gasto (mesmo que depois falhe ou erre)
@@ -10636,7 +10750,7 @@ function _executeAction(action, ordered, actionIdx){
   if(action.type === 'status-move'){
     if(!action.viaBounce && gravityBlocks(action.move.Name)) return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'bloqueado pela Gravity' };
     if(!action.viaBounce && tauntBlocks(action.side, attackerActiveIdx, action.move.Name)) return { side: action.side, type: 'note', text: LF.tauntBlock(attacker.name, action.move.Name) };   // Taunt (onBeforeMove): falha sem gastar PP
-    if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name)){
+    if(!action.noPP && !consumePP(action.side, attackerActiveIdx, action.move.Name, pressureCount(action.side, attackerActiveIdx, action.move, true, null))){
       return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.Name };
     }
     if(!action.viaDancer && !action.viaBounce){ markRevealed(action.side, attackerActiveIdx, action.move.Name); if(!action.viaSleepTalk || action.lmSet) attackerSideState.lastMoveKey = moveNameKey; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
@@ -11163,7 +11277,7 @@ function _executeAction(action, ordered, actionIdx){
       return { side: action.side, type: 'semi-charge', attackerName: attacker.name, moveName: action.move.moveName, kind: SEMI_MOVES[moveNameKey], boost: _cb ? applyStageList(action.side, _cb) : '' };
     }
   }
-  if(!action.noPP && !consumePP(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey))){
+  if(!action.noPP && !consumePP(action.side, attackerActiveIdx, baseMoveNameFromKey(action.move.moveKey), pressureCount(action.side, attackerActiveIdx, action.move, false, null))){
     return { side: action.side, type: 'move-nop', reason: 'sem PP', attackerName: attacker.name, moveName: action.move.moveName };
   }
 
@@ -11393,6 +11507,7 @@ function _executeAction(action, ordered, actionIdx){
       const _cal = contactAbilityLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx);
       if(_cal.length){ _cal.forEach(t => (_ms ? _hN : abilNotes).push(t)); attacker = getSidePrepared(action.side); defender = getSidePrepared(defSide); hitMove = getBattleMoveByKey(attacker, action.move.moveKey) || hitMove; }
     }
+    if(_ms){ berryMidHitLines(defSide, s.activePokeIdx).forEach(t => _hN.push(t)); berryMidHitLines(action.side, attackerActiveIdx).forEach(t => _hN.push(t)); }   // Beta 152: Sitrus / Oran logo depois do hit
     if(_hN.length){ const _hr = hits[hits.length - 1]; (_hr.notes || (_hr.notes = [])).push(..._hN); _hr.snap2 = snapView(); }   // linhas e animação logo depois do hit
     if(attackerSideState.hp[attackerActiveIdx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
     if(_esSleep) break;   // Effect Spore fez o atacante dormir
@@ -11423,13 +11538,15 @@ function _executeAction(action, ordered, actionIdx){
     if(_da === 'sand spit'){ if(setBattleWeather('sand', defSide, battle.turn)){ hitNote = ` ${defender.name} levantou uma tempestade de areia!`; refreshBattlePrepared(); } }
     else if(_da === 'seed sower'){ if(setBattleTerrain('grassy', defSide, battle.turn)){ hitNote = ` ${defender.name} criou o Grassy Terrain!`; refreshBattlePrepared(); } }
   }
-  const _contactKO = (contactHurt > 0 || helmetHurt > 0 || _msCK) && attackerSideState.hp[attackerActiveIdx] <= 0;
+  const _afHurt = (moveInfo && moveInfo.Contact && hpDamageDone > 0 && !(subAbsorbed > 0 && hpDamageDone === 0)) ? aftermathHurt(action.side, attackerActiveIdx, defSide, s.activePokeIdx) : 0;   // Beta 152: Aftermath
+  const _contactKO = (contactHurt > 0 || helmetHurt > 0 || _afHurt > 0 || _msCK) && attackerSideState.hp[attackerActiveIdx] <= 0;
   const _defKO0 = () => !(subAbsorbed > 0 && hpDamageDone === 0) && s.hp[s.activePokeIdx] <= 0;
   if(_contactKO) faintFirst(_defKO0() ? defSide : action.side);   // Showdown: o alvo entra na fila de nocaute antes (onDamagingHit) => o atacante vence
   if(focusBandHits) hitNote += ` ${defender.name} aguentou com 1 HP (Focus Band)!`;
   // Beta 89: Rough Skin / Iron Barbs / Rocky Helmet em linhas próprias, DEPOIS do dano no alvo (a barra do atacante anima depois)
   const _cLines = [];
   if(contactHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, _cRA, contactHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });
+  if(_afHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Aftermath', _afHurt, helmetHurt > 0 ? attackerSideState.hp[attackerActiveIdx] + helmetHurt : attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: helmetHurt });   // Beta 152
   if(helmetHurt > 0) _cLines.push({ t: LF.contactHurt(attacker.name, 'Rocky Helmet', helmetHurt, attackerSideState.hp[attackerActiveIdx], attacker.hpMax), back: 0 });
   if(abilNotes.length) hitNote += ' ' + abilNotes.join(' ');
   if((hpDamageDone > 0 || subAbsorbed > 0) && heldItem(defSide, s.activePokeIdx) === 'air balloon'){   // o Pokémon ou o substituto levou dano
@@ -11442,7 +11559,7 @@ function _executeAction(action, ordered, actionIdx){
   if(moveNameKey === 'jaw lock' && hpDamageDone > 0 && !subbed) jawLockLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx).forEach(t => { hitNote += ' ' + t; });
   if(HAZARD_CLEAR_USER.has(moveNameKey) && dealt > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && !sheerForceOn(attacker, moveInfo)){ const _rf = rapidSpinFree(action.side, attackerActiveIdx); if(_rf) hitNote += ' ' + _rf; }   // Rapid Spin / Mortal Spin soltam o usuário
   const _midSnap = snapView();
-  if(contactHurt + helmetHurt > 0 && _midSnap[action.side]) _midSnap[action.side].hp += contactHurt + helmetHurt;   // a linha do dano: o atacante ainda sem o dano de contato
+  if(contactHurt + helmetHurt + _afHurt > 0 && _midSnap[action.side]) _midSnap[action.side].hp += contactHurt + helmetHurt + _afHurt;   // a linha do dano: o atacante ainda sem o dano de contato
   // Passos depois do dano no alvo: cada um vira uma linha própria do log, com a sua animação de HP (LF.drain / recoil / selfKO / lifeOrb / faint)
   const _after = [], _aft = t => _after.push({ side: action.side, type: 'note', text: t, _snap: snapView() });
   _cLines.forEach(c => { const sn = snapView(); if(sn[action.side]) sn[action.side].hp += c.back; _after.push({ side: action.side, type: 'note', text: c.t, _snap: sn }); });
@@ -12124,6 +12241,7 @@ function applyEndOfTurnAbilities(turnLog){
       turnLog.actions.push({ side, type: 'ability-boost', name: pr.name, text: 'Speed Boost: ' + fmtStageChange(_sr) });
     }
     { const _md = moodyText(side, idx); if(_md) turnLog.actions.push({ side, type: 'ability-boost', name: pr.name, text: 'Moody: ' + _md }); }   // Beta 151
+    { const _cc = cudChewLine(side, idx); if(_cc) turnLog.actions.push({ side, type: 'note', text: _cc }); }   // Beta 152: Cud Chew
     if(normKey(pr.ability || '') === 'solar power' && sunOnFor(side, idx) && !weatherEndsThisTurn() && normKey(pr.ability || '') !== 'magic guard'){
       const before = s.hp[idx], dmg = Math.min(before, Math.max(1, Math.floor(pr.hpMax / 8)));
       s.hp[idx] = before - dmg;
@@ -12497,6 +12615,7 @@ function runTurn(ctx, startIdx){
     if(_mvTry) metroTry(action.side, _chIdx, action.type === 'status-move' ? action.move.Name : (action.move.moveKey || action.move.moveName));   // Beta 126: Metronome (item)
     const _eeHp0 = eeHpSnap();   // Beta 144: Emergency Exit
     battle._bzkQ = null;   // Beta 151: Berserk (golpes desta ação)
+    const _syn0 = synchroSnap();   // Beta 152: Synchronize
     const res = executeAction(action, ordered, actIdx);
     if((action.type === 'move' || action.type === 'status-move') && battle.sides[action.side].activePokeIdx === _chIdx) mresSet(_chIdx, mresFromRes(res));   // Beta 114: Stomping Tantrum
     if(_mvTry) metroAfter(_chIdx, !!res && (res.type === 'semi-charge' || mresFromRes(res) === true));   // protegido / errou / falhou => zera
@@ -12506,6 +12625,7 @@ function runTurn(ctx, startIdx){
     turnLog.actions.push(res);
     if(res && res._steadfast) turnLog.actions.push({ side: action.side, type: 'note', text: res._steadfast });   // Beta 151: Steadfast
     berserkFlush(false).forEach(x => turnLog.actions.push({ side: x.sd, type: 'note', text: x.text }));   // Beta 151: Berserk (golpe de 1 hit: antes da Sitrus Berry)
+    if(action.type !== 'switch') synchroLines(action.side, _chIdx, _syn0, null).forEach(t => turnLog.actions.push({ side: action.side, type: 'note', text: t }));   // Beta 152: Synchronize (antes das berries)
     if(res && res._after) res._after.forEach(e => turnLog.actions.push(e));   // dreno / recuo / autodestruição / Life Orb / Shell Bell: depois do dano no alvo
     if(battle._spitUp){ const _su = battle._spitUp; battle._spitUp = null; const _S = battle.sides[_su.sd];   // Beta 133: Spit Up remove as cargas
       if(_S.activePokeIdx === _su.idx && _S.hp[_su.idx] > 0 && stockpileOf(_su.sd, _su.idx)){ const _e = stockpileEnd(_su.sd, _su.idx); turnLog.actions.push({ side: _su.sd, type: 'note', text: LF.stockpileEnd(battle.sharedPrepared[_su.idx].name) + (_e ? ' ' + _e : '') }); } }
@@ -18777,6 +18897,7 @@ function dContinue(start){
     }
     const _eeHp0 = eeHpSnap(); battle._confHitIdx = null;   // Beta 144: Emergency Exit
     battle._bzkQ = null;   // Beta 151: Berserk (golpes desta ação)
+    const _syn0 = synchroSnap();   // Beta 152: Synchronize
     const r = dExec(a, order);
     a.done = true;
     ['A','B'].forEach(commanderCheck);   // Beta 144: Dondozo caiu => o Tatsugiri sai da boca
@@ -18793,6 +18914,7 @@ function dContinue(start){
       }
     }
     berserkFlush(false).forEach(x => dLog(x.text));   // Beta 151: Berserk (golpe de 1 hit: antes da Sitrus Berry)
+    if(a.type !== 'switch') synchroLines(a.side, a.idx, _syn0, a.tgt).forEach(t => dLog(t));   // Beta 152: Synchronize (antes das berries)
     dTrackFaints();
     postStepEffects();   // Sitrus Berry / formas / Protosynthesis
     berserkFlush(true).forEach(x => dLog(x.text));   // Beta 151: Berserk (multi-hit: depois da Sitrus Berry)
@@ -18953,7 +19075,7 @@ function _dMoveAct(a, order){
       dLog(LF.semiCharge(att.name, mn, SEMI_MOVES[mk], _cb ? _boost() : '')); return null;
     }
   }
-  if(!a.noPP && !consumePP(sd, idx, baseMoveNameFromKey(m.moveKey))){ dLog(LF.nop(att.name, mn, 'sem PP')); return null; }
+  if(!a.noPP && !consumePP(sd, idx, baseMoveNameFromKey(m.moveKey), pressureCount(sd, idx, m, false, a.tgt))){ dLog(LF.nop(att.name, mn, 'sem PP')); return null; }
   if(!m.isStruggle && !a.viaDancer) markRevealed(sd, idx, baseMoveNameFromKey(m.moveKey));
   if(mk === 'gigaton hammer' && S.lastMove[idx] === 'gigaton hammer'){ dLog(LF.moveFail(att.name, mn, 'não pode ser usado em turnos seguidos')); return null; }
   if(TYPE_LOSE_MOVES[mk]){ const bf = burnUpFail(sd, idx, mk); if(bf){ dLog(LF.moveFail(att.name, mn, bf)); return null; } }   // Burn Up: só Fire
@@ -19325,14 +19447,15 @@ function _dHit(a, tSd, tIdx, o){
       if(cal.length && !ms){ if(!battle._ppHold) battle._ppHold = {}; if(!(idx in battle._ppHold)) battle._ppHold[idx] = _ppA; if(!(tIdx in battle._ppHold)) battle._ppHold[tIdx] = _ppT; }   // Beta 114: card só muda na linha do Mummy
       if(cal.length){ cal.forEach(t => (ms ? hN : abilN).push(t)); att = dP(idx); def = dP(tIdx); mv = (o.spread && att.sprMap && att.sprMap[m.moveKey]) || getBattleMoveByKey(att, m.moveKey) || mv; }
     }
-    { const hr = hitRecs[hitRecs.length - 1]; if(hN.length) (hr.notes || (hr.notes = [])).push(...hN); hr.attPost = S.hp[idx]; }
+    if(ms){ const _bm = berryMidHitLines(tSd, tIdx).concat(berryMidHitLines(sd, idx)); if(_bm.length){ _bm.forEach(t => hN.push(t)); hitRecs[hitRecs.length - 1].berryMid = [[tSd, tIdx], [sd, idx]].filter(([x, y]) => (battle.sides[x].itemUsed || {})[y]); } }   // Beta 152: Sitrus / Oran logo depois do hit
+    { const hr = hitRecs[hitRecs.length - 1]; if(hN.length) (hr.notes || (hr.notes = [])).push(...hN); hr.attPost = S.hp[idx]; hr.tPost = T.hp[tIdx]; }
     if(S.hp[idx] <= 0) break;   // o atacante caiu (Rough Skin): ele cai primeiro
     if(esSleep) break;   // Effect Spore fez o atacante dormir
     if(T.hp[tIdx] <= 0) break;
   }
   } finally { __fickleAllOut = false; }
   const subbed = subAbs > 0 && hpDone === 0;
-  const dealt = subbed ? subAbs : Math.max(0, hpBefore - T.hp[tIdx]);
+  const dealt = subbed ? subAbs : Math.max(0, hpDone);   // Beta 152: soma dos hits (a Sitrus no meio do multi-hit não desconta)
   if(hpDone > 0 && tIdx !== idx) battleHitRecord(sd, idx, tSd, tIdx);
   if(hpDone > 0 && tIdx !== idx) berserkNote(tSd, tIdx, hpDone, nHits > 1 || !!tripleBP || o.dartsHits != null);   // Beta 151: Berserk   // Avalanche / Revenge do alvo: "o atacante me causou dano neste turno"
   res.dealt = hpDone; res.dealtAll = dealt; res.hit = true; res.eff = lastRes ? lastRes.typeEff : 0; res.hitMon = dealt > 0 && !subbed; res.sd = tSd; res.idx = tIdx;
@@ -19358,8 +19481,8 @@ function _dHit(a, tSd, tIdx, o){
     if(_rec.multiStrike && hitRecs.length > 1){
       // Beta 77: multistrike — uma linha do log por hit, cada uma com a sua animação de HP (como no Singles); o "Total" vem por último
       const part = (k, nn, pr) => fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: k, _hitNotes: nn, _hitPre: pr }), _fo), full = fmtDamageHtml(_rec, _fo);
-      const fix = (hr, aHp) => { const sn = battle._tl.snaps[battle._tl.snaps.length - 1];
-        if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = hr.hpAfter; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
+      const fix = (hr, aHp, tHp) => { const sn = battle._tl.snaps[battle._tl.snaps.length - 1];
+        if(sn && sn[tSd]){ if(sn[tSd].hp) sn[tSd].hp[tIdx] = tHp !== undefined ? tHp : hr.hpAfter; if(sn[tSd].sub && tIdx in sn[tSd].sub) sn[tSd].sub[tIdx] = hr.subAfter; }
         if(sn && sn[sd] && sn[sd].hp && aHp !== undefined) sn[sd].hp[idx] = aHp; };
       let prev = part(0, 0);
       for(let k = 1; k <= hitRecs.length; k++){
@@ -19377,21 +19500,25 @@ function _dHit(a, tSd, tIdx, o){
         dLog(_first ? cur : cur.slice(prev.length), _first ? prev : null);
         fix(hr, hr.attHp); prev = cur;
         if(hr.notes && hr.notes.length){   // Beta 101: Rough Skin / Rocky Helmet / Cute Charm... do hit numa linha própria, logo depois dele
-          const cur2 = part(k, k); dLog(cur2.slice(prev.length)); fix(hr, hr.attPost); prev = cur2; }
+          const cur2 = part(k, k); dLog(cur2.slice(prev.length)); fix(hr, hr.attPost, hr.tPost); prev = cur2;
+          if(hr.berryMid && hr.berryMid.length){ const L = battle._tl.lines.length - 1; for(let j = _ls0; j < L; j++){ const s0 = battle._tl.snaps[j]; hr.berryMid.forEach(([x, y]) => { if(s0 && s0[x] && s0[x].iu && y in s0[x].iu) s0[x].iu[y] = false; }); } }   // Beta 152: a berry some do card só na linha dela
+        }
       }
       dLog(full.startsWith(prev) ? full.slice(prev.length) : full);
     } else { dLog(fmtDamageHtml(_rec, _fo), fmtDamageHtml(Object.assign({}, _rec, { _headOnly: true, _hitsShown: 0 }), _fo));
       if(berryTxt) (battle._tl.berryAt || (battle._tl.berryAt = {}))[battle._tl.lines.length - 1] = { sd: tSd, idx: tIdx }; }   // Beta 135: berry no cabeçalho, antes do dano
   } o.headDone = true;   // MESMO formatador do Singles
-  if(cHurt + hHurt > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
+  const afH = (info && info.Contact && hpDone > 0 && !subbed) ? aftermathHurt(sd, idx, tSd, tIdx) : 0;   // Beta 152: Aftermath
+  if(cHurt + hHurt + afH > 0 && battle._tl){ const _h0 = S.hp[idx] + cHurt + hHurt + afH; for(let k = (battle._tl.snaps === undefined ? 0 : _ls0); k < battle._tl.snaps.length; k++){ const sn = battle._tl.snaps[k]; if(sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = _h0; } }
   if(hpDone > 0 && !subbed && !_illDone){ const ie = illusionEnd(tIdx); if(ie) dLog(ie); }   // Illusion: dano de golpe de dano quebra a ilusão
   if(T.hp[tIdx] <= 0 && !subbed && tSd !== sd && volPeek(tSd, tIdx).destinyBond && S.hp[idx] > 0){   // Destiny Bond (aliado não ativa)
     S.hp[idx] = 0; dLog(LF.destinyBond(def.name, att.name)); dLog(LF.faint(att.name)); faintFirst(tSd);
   }
   if(fband) dLog(`${dn} aguentou com 1 HP (Focus Band)!`);
   if(cHurt > 0){ dLog(LF.contactHurt(att.name, cRA, cHurt, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }
+  if(afH > 0){ dLog(LF.contactHurt(att.name, 'Aftermath', afH, hHurt > 0 ? S.hp[idx] + hHurt : S.hp[idx], att.hpMax)); const sn = battle._tl.snaps[battle._tl.snaps.length - 1]; if(hHurt > 0 && sn && sn[sd] && sn[sd].hp) sn[sd].hp[idx] = S.hp[idx] + hHurt; }   // Beta 152
   if(hHurt > 0) dLog(LF.contactHurt(att.name, 'Rocky Helmet', hHurt, S.hp[idx], att.hpMax));
-  if((cHurt > 0 || hHurt > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
+  if((cHurt > 0 || hHurt > 0 || afH > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
   battle._ppHold = null; abilN.forEach(t => dLog(t));
   if(debrisLayers) dLog(`Toxic Debris de <b>${def.name}</b> espalhou Toxic Spikes no campo de <b>${sideTitle(sd)}</b> (camada ${hazardsOf(sd).tspikes}/2).`);
   if(HAZARD_ON_HIT[mk] && S.hp[idx] > 0 && setHazard(tSd, HAZARD_ON_HIT[mk])) dLog(hazardSetText(tSd, HAZARD_ON_HIT[mk]));
@@ -19474,7 +19601,7 @@ function _dStatusAct(a){
   if(a.viaSleepTalk && healBlockMoveBlocks(sd, idx, m.Name)){ dLog(LF.healBlockCant(att.name, m.Name)); return null; }   // Beta 114: Heal Block — golpe chamado também falha
   if(!a.viaBounce && gravityBlocks(m.Name)){ dLog(LF.moveFail(att.name, m.Name, 'bloqueado pela Gravity')); return null; }
   if(!a.viaBounce && tauntBlocks(sd, idx, m.Name)){ dLog(LF.tauntBlock(att.name, m.Name)); return null; }   // Taunt (onBeforeMove): falha sem gastar PP
-  if(!a.noPP && !consumePP(sd, idx, m.Name)){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
+  if(!a.noPP && !consumePP(sd, idx, m.Name, pressureCount(sd, idx, m, true, a.tgt))){ dLog(LF.nop(att.name, m.Name, 'sem PP')); return null; }
   if(!a.viaDancer && !a.viaBounce){ markRevealed(sd, idx, m.Name); if(!a.viaSleepTalk || a.lmSet) S.lastMove[idx] = mk; }   /* Beta 120: Dancer / Magic Bounce não viram o último golpe */
   copycatMark(a, m.Name);   // Beta 138: Copycat
   if(!a.viaBounce) choiceLockSet(sd, idx, m.Name);
@@ -20164,6 +20291,7 @@ function dEndTurn(){
   battle._eotEndure = { A: Object.assign({}, dS('A').endure || {}), B: Object.assign({}, dS('B').endure || {}) };   // Beta 132: Endure ainda segura o Future Sight
   ['A','B'].forEach(sd => { const S = dS(sd); S.wide = false; S.quick = false; S.crafty = false; S.mat = false; S.active.forEach(i => { if(i != null){ S.prot[i] = false; if(S.endure) S.endure[i] = false; S.flinch[i] = false; S.hh[i] = false; } }); });
   battle.redir = { A: null, B: null }; battle.redirPowder = { A: false, B: false };
+  dHealerStep();   // Beta 152: Healer (antes do dano de queimadura / veneno)
   // dano de status e habilidades
   ['A','B'].forEach(sd => dActives(sd).forEach(({ idx }) => {
     { const sdm = sandDamage(sd, idx); if(sdm){ const q = dP(idx), Q = dS(sd); dLog(LF.weatherDamage(q.name, sdm, Q.hp[idx], q.hpMax)); } }   // tempestade de areia
@@ -20200,6 +20328,7 @@ function dEndTurn(){
     { const hv = harvestLine(sd, idx); if(hv) dLog(hv); }   // Harvest
     if(ab === 'speed boost') dWith(sd, idx, () => { if(canChangeStage(sd, 'Spe', 1)) dLog(`${dNm(sd, idx)} Speed Boost: ${fmtStageChange(changeStage(sd, 'Spe', 1))}.`); });
     { const md = moodyText(sd, idx); if(md) dLog(`${dNm(sd, idx)} Moody: ${md}.`); }   // Beta 151
+    { const cc = cudChewLine(sd, idx); if(cc) dLog(cc); }   // Beta 152: Cud Chew
     if(ab === 'solar power' && sunOnFor(sd, idx) && !weatherEndsThisTurn()){ const b = S.hp[idx], d = Math.min(b, Math.max(1, Math.floor(max / 8))); S.hp[idx] = b - d; dLog(`${dNm(sd, idx)} Solar Power: −${d} HP.${S.hp[idx] <= 0 ? ' Nocauteado!' : ''}`); }
     if(ab === 'dry skin' && !umbrellaOf(sd, idx)){
       const w = fieldWeather();
@@ -21239,6 +21368,118 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 152
+Mudanças em relação à Beta 151
+########################################################################
+
+========================================================================
+1. SITRUS / ORAN BERRY NO MEIO DO MULTI-HIT
+========================================================================
+  - Em golpes de vários hits (Water Shuriken, Double Kick, Bullet Seed,
+    Population Bomb, Parental Bond...), a Sitrus Berry (HP abaixo da
+    metade) e a Oran Berry (HP na metade ou menos) agora são comidas
+    LOGO DEPOIS do hit que deixou o HP baixo, e os hits seguintes já
+    batem no HP curado (como no Showdown). Antes a berry só era comida
+    depois do golpe inteiro.
+  - Vale para o alvo e também para o atacante (Rough Skin / Iron Barbs /
+    Rocky Helmet no meio dos hits). Ripen, Unnerve, Heal Block e Cheek
+    Pouch são respeitados.
+  - A linha da berry aparece no log entre os hits, com a barra de HP
+    subindo nessa linha. O "Total" do golpe soma o dano de todos os hits.
+  - Singles e Doubles.
+
+========================================================================
+2. BERSERK E SHEER FORCE (CONFERIDO, SEM MUDANÇA)
+========================================================================
+  - No Champions, o Sheer Force NÃO impede o Berserk (o mod do Champions
+    diz que o Sheer Force não suprime Berserk, Pickpocket, Emergency
+    Exit e Eject Button). A calculadora já funcionava assim desde a
+    Beta 151: um golpe com Sheer Force que deixa o Pokémon com Berserk
+    na metade do HP ou menos ativa o Berserk normalmente.
+
+========================================================================
+3. PRESSURE
+========================================================================
+  - Ao entrar: "<Pokémon> está exercendo a sua Pressure!".
+  - Golpe de um OPONENTE que mira o Pokémon com Pressure gasta 1 PP a
+    mais (o PP não passa de 0). Conta mesmo se o golpe errar ou for
+    bloqueado (Protect).
+  - Golpes que atingem os dois oponentes / todos (Surf, Earthquake,
+    Rock Slide, Hyper Voice...) e golpes do campo todo (Rain Dance,
+    Trick Room, Haze, terrenos...) gastam 1 PP a mais POR oponente com
+    Pressure em campo.
+  - Spikes, Stealth Rock, Toxic Spikes, Imprison, Snatch e Tera Blast
+    também contam (mesmo sem mirar o Pokémon). Sticky Web não conta.
+  - Golpes no próprio usuário, no aliado e no próprio lado não contam;
+    Curse de quem não é Ghost também não. Golpe do aliado não conta.
+  - Só vale com o contador de PP ligado. Singles e Doubles.
+
+========================================================================
+4. SYNCHRONIZE
+========================================================================
+  - Quando o Pokémon com Synchronize é queimado, paralisado ou
+    envenenado por OUTRO Pokémon, quem causou recebe o mesmo status
+    (veneno grave passa como veneno grave). Sono e congelamento não.
+  - Vale para golpes (Will-O-Wisp, Toxic, Thunder Wave, efeito
+    secundário de golpe de dano) e para habilidades do alvo (Static,
+    Flame Body, Poison Point...). Toxic Spikes, Flame Orb e Toxic Orb
+    não ativam.
+  - Ativa mesmo sem efeito: se o causador for imune (tipo, habilidade,
+    Misty Terrain, Safeguard) ou já tiver status, o log mostra
+    "Synchronize de X ativou, mas não afetou Y (motivo)".
+  - Atinge o causador mesmo atrás do substituto. Acontece antes das
+    berries (Lum Berry do Pokémon com Synchronize vem depois).
+  - Singles e Doubles.
+
+========================================================================
+5. NATURAL CURE
+========================================================================
+  - Ao sair de campo (troca, U-turn, Volt Switch, Eject Button,
+    arrastado...), o Pokémon com Natural Cure perde o status não volátil
+    (queimadura, paralisia, veneno, sono, congelamento). Log: "X curou
+    <status> ao sair de campo (Natural Cure)."
+  - Sem cura no fim da batalha (Gen 8+). Singles e Doubles.
+
+========================================================================
+6. HEALER (VERSÃO DO CHAMPIONS)
+========================================================================
+  - No fim do turno, ANTES do dano de queimadura / veneno, cada aliado
+    com status tem 50% de chance de ser curado (no Champions são 50%;
+    no Showdown padrão, 30%). Cada aliado é sorteado separadamente.
+  - Só tem efeito em Doubles (em Singles não há aliado).
+
+========================================================================
+7. CUD CHEW
+========================================================================
+  - Quando o Pokémon come a PRÓPRIA berry, ele come de novo a mesma
+    berry no fim do PRÓXIMO turno, com o mesmo efeito. Log: "X mastigou
+    de novo a <berry> (Cud Chew)...".
+  - Berry comida no fim do turno: o Cud Chew só ativa no fim do turno
+    seguinte. Só a última berry comida conta. Sair de campo apaga.
+  - Berry do alvo comida com Bug Bite / Pluck não conta.
+  - Limitação: o Fling ainda não tem o efeito do item arremessado na
+    calculadora (só o poder), então a berry recebida pelo Fling não
+    ativa o Cud Chew.
+  - Singles e Doubles.
+
+========================================================================
+8. AFTERMATH
+========================================================================
+  - Quando o Pokémon com Aftermath é nocauteado por um golpe de
+    CONTATO, quem bateu perde 1/4 do próprio HP máximo. Log: "X se
+    feriu com Aftermath!".
+  - Vem antes do recuo (Flare Blitz, Brave Bird...) e do Rocky Helmet.
+  - Não ativa se houver Pokémon com Damp em campo, nem contra Magic
+    Guard. Substituto atingido não conta.
+  - Singles e Doubles.
+
+========================================================================
+9. LISTA DE HABILIDADES IMPLEMENTADAS
+========================================================================
+  - Pressure, Synchronize, Natural Cure, Healer, Cud Chew e Aftermath
+    entraram na lista de habilidades com efeito implementado.
 
 ########################################################################
 CALCULADORA PD — BETA 151

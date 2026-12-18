@@ -2,6 +2,118 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 152
+Mudanças em relação à Beta 151
+########################################################################
+
+========================================================================
+1. SITRUS / ORAN BERRY NO MEIO DO MULTI-HIT
+========================================================================
+  - Em golpes de vários hits (Water Shuriken, Double Kick, Bullet Seed,
+    Population Bomb, Parental Bond...), a Sitrus Berry (HP abaixo da
+    metade) e a Oran Berry (HP na metade ou menos) agora são comidas
+    LOGO DEPOIS do hit que deixou o HP baixo, e os hits seguintes já
+    batem no HP curado (como no Showdown). Antes a berry só era comida
+    depois do golpe inteiro.
+  - Vale para o alvo e também para o atacante (Rough Skin / Iron Barbs /
+    Rocky Helmet no meio dos hits). Ripen, Unnerve, Heal Block e Cheek
+    Pouch são respeitados.
+  - A linha da berry aparece no log entre os hits, com a barra de HP
+    subindo nessa linha. O "Total" do golpe soma o dano de todos os hits.
+  - Singles e Doubles.
+
+========================================================================
+2. BERSERK E SHEER FORCE (CONFERIDO, SEM MUDANÇA)
+========================================================================
+  - No Champions, o Sheer Force NÃO impede o Berserk (o mod do Champions
+    diz que o Sheer Force não suprime Berserk, Pickpocket, Emergency
+    Exit e Eject Button). A calculadora já funcionava assim desde a
+    Beta 151: um golpe com Sheer Force que deixa o Pokémon com Berserk
+    na metade do HP ou menos ativa o Berserk normalmente.
+
+========================================================================
+3. PRESSURE
+========================================================================
+  - Ao entrar: "<Pokémon> está exercendo a sua Pressure!".
+  - Golpe de um OPONENTE que mira o Pokémon com Pressure gasta 1 PP a
+    mais (o PP não passa de 0). Conta mesmo se o golpe errar ou for
+    bloqueado (Protect).
+  - Golpes que atingem os dois oponentes / todos (Surf, Earthquake,
+    Rock Slide, Hyper Voice...) e golpes do campo todo (Rain Dance,
+    Trick Room, Haze, terrenos...) gastam 1 PP a mais POR oponente com
+    Pressure em campo.
+  - Spikes, Stealth Rock, Toxic Spikes, Imprison, Snatch e Tera Blast
+    também contam (mesmo sem mirar o Pokémon). Sticky Web não conta.
+  - Golpes no próprio usuário, no aliado e no próprio lado não contam;
+    Curse de quem não é Ghost também não. Golpe do aliado não conta.
+  - Só vale com o contador de PP ligado. Singles e Doubles.
+
+========================================================================
+4. SYNCHRONIZE
+========================================================================
+  - Quando o Pokémon com Synchronize é queimado, paralisado ou
+    envenenado por OUTRO Pokémon, quem causou recebe o mesmo status
+    (veneno grave passa como veneno grave). Sono e congelamento não.
+  - Vale para golpes (Will-O-Wisp, Toxic, Thunder Wave, efeito
+    secundário de golpe de dano) e para habilidades do alvo (Static,
+    Flame Body, Poison Point...). Toxic Spikes, Flame Orb e Toxic Orb
+    não ativam.
+  - Ativa mesmo sem efeito: se o causador for imune (tipo, habilidade,
+    Misty Terrain, Safeguard) ou já tiver status, o log mostra
+    "Synchronize de X ativou, mas não afetou Y (motivo)".
+  - Atinge o causador mesmo atrás do substituto. Acontece antes das
+    berries (Lum Berry do Pokémon com Synchronize vem depois).
+  - Singles e Doubles.
+
+========================================================================
+5. NATURAL CURE
+========================================================================
+  - Ao sair de campo (troca, U-turn, Volt Switch, Eject Button,
+    arrastado...), o Pokémon com Natural Cure perde o status não volátil
+    (queimadura, paralisia, veneno, sono, congelamento). Log: "X curou
+    <status> ao sair de campo (Natural Cure)."
+  - Sem cura no fim da batalha (Gen 8+). Singles e Doubles.
+
+========================================================================
+6. HEALER (VERSÃO DO CHAMPIONS)
+========================================================================
+  - No fim do turno, ANTES do dano de queimadura / veneno, cada aliado
+    com status tem 50% de chance de ser curado (no Champions são 50%;
+    no Showdown padrão, 30%). Cada aliado é sorteado separadamente.
+  - Só tem efeito em Doubles (em Singles não há aliado).
+
+========================================================================
+7. CUD CHEW
+========================================================================
+  - Quando o Pokémon come a PRÓPRIA berry, ele come de novo a mesma
+    berry no fim do PRÓXIMO turno, com o mesmo efeito. Log: "X mastigou
+    de novo a <berry> (Cud Chew)...".
+  - Berry comida no fim do turno: o Cud Chew só ativa no fim do turno
+    seguinte. Só a última berry comida conta. Sair de campo apaga.
+  - Berry do alvo comida com Bug Bite / Pluck não conta.
+  - Limitação: o Fling ainda não tem o efeito do item arremessado na
+    calculadora (só o poder), então a berry recebida pelo Fling não
+    ativa o Cud Chew.
+  - Singles e Doubles.
+
+========================================================================
+8. AFTERMATH
+========================================================================
+  - Quando o Pokémon com Aftermath é nocauteado por um golpe de
+    CONTATO, quem bateu perde 1/4 do próprio HP máximo. Log: "X se
+    feriu com Aftermath!".
+  - Vem antes do recuo (Flare Blitz, Brave Bird...) e do Rocky Helmet.
+  - Não ativa se houver Pokémon com Damp em campo, nem contra Magic
+    Guard. Substituto atingido não conta.
+  - Singles e Doubles.
+
+========================================================================
+9. LISTA DE HABILIDADES IMPLEMENTADAS
+========================================================================
+  - Pressure, Synchronize, Natural Cure, Healer, Cud Chew e Aftermath
+    entraram na lista de habilidades com efeito implementado.
+
+########################################################################
 CALCULADORA PD — BETA 151
 Mudanças em relação à Beta 150
 ########################################################################
