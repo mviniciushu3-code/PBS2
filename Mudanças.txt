@@ -2,6 +2,123 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 156
+Mudanças em relação à Beta 155
+########################################################################
+
+========================================================================
+1. BLOCO "POKÉMON" DURANTE A ANIMAÇÃO (MODO INFINITO)
+========================================================================
+  - Causa: no Modo Infinito, quando um Pokémon cai e é substituído por
+    um novo no meio do turno (ex.: "1 por vez" da CPU), a tela
+    congelada da animação usava a equipe de ANTES do turno e só
+    acrescentava o Pokémon novo no fim. Resultado: 7 cards, o novo
+    marcado como atual e o que caiu ainda no banco com o HP antigo
+    (era o que aparecia na imagem: Spiritomb atual + Mimikyu 23%).
+  - Correção: cada linha do log guarda também a equipe daquele momento
+    (Singles e Doubles). Durante a animação o bloco "Pokémon" segue a
+    equipe da linha do log já mostrada: quem caiu aparece como
+    "Nocauteado" até a linha da substituição; depois sai e o novo
+    entra no lugar. O HP dos outros Pokémon do banco continua
+    congelado (regra da animação); só um Pokémon que não existia antes
+    do turno pega o HP da linha do log.
+  - Reproduzido na Beta 155 e conferido na Beta 156 em Singles
+    ("1 por vez" e "6 por vez") e Doubles ("4 por vez").
+
+========================================================================
+2. ORDER UP (IGUAL AO SHOWDOWN)
+========================================================================
+  - Showdown: o Order Up não tem efeito secundário, mas recebe o bônus
+    da Sheer Force mesmo assim (hasSheerForceBoost). A Sheer Force NÃO
+    apaga nada do golpe.
+  - Agora, com Sheer Force: o golpe continua com ×1,3; o bônus do
+    Tatsugiri (Atk / Def / Spe +1) continua acontecendo; o recuo do
+    Life Orb continua acontecendo (a Sheer Force só tira o recuo de
+    golpes cujo efeito ela apagou). Shell Bell e Color Change também
+    deixam de ser suprimidos nesse golpe.
+  - Aviso: o Order Up NÃO está na planilha (aba Moves1). A regra está
+    pronta no código, mas o golpe só aparece na batalha depois de ser
+    adicionado na planilha. Testado com o golpe inserido no teste
+    (BP 80, Dragon, Físico): ×1,3 aplicado, Life Orb tirou 22 HP e o
+    Atk subiu +1.
+
+========================================================================
+3. CEASELESS EDGE (IGUAL AO SHOWDOWN)
+========================================================================
+  - Showdown: os Spikes vão para o lado ADVERSÁRIO de quem usou o
+    golpe (source.side.foeSidesWithConditions), não para o lado do
+    alvo. No Doubles, Ceaseless Edge no aliado agora coloca Spikes no
+    campo do oponente (antes colocava no próprio campo).
+  - Sheer Force: o golpe recebe ×1,3 e NÃO coloca Spikes.
+  - Acerto no substituto: só coloca Spikes se quem usou continuar de pé.
+  - Singles: mesmo resultado de antes (o lado do alvo já era o
+    adversário). Testado em Singles e Doubles, com e sem Sheer Force.
+
+========================================================================
+4. SLOT DOS GOLPES
+========================================================================
+  - Todo golpe tem agora um slot interno: 1, 2, 3, 4... na ordem da
+    grade de golpes, de cima para baixo e da esquerda para a direita
+    (o 1º botão é o slot 1, o da direita é o slot 2, o de baixo à
+    esquerda é o slot 3, e assim por diante). Golpes de dano primeiro
+    e depois os de status, como os botões aparecem. Struggle não tem
+    slot.
+  - O slot fica no botão (data-slot), nas ações do turno (moveSlot) em
+    Singles e Doubles, no card de cima (CPU / Player 2) e na função
+    moveSlotOf. Nada muda na tela.
+
+========================================================================
+5. SPRITE DO MIMIKYU-BUSTED
+========================================================================
+  - Um pouco menor: o desenho passou de 27 para 26 px de largura,
+    centralizado e com a base na mesma altura do Mimikyu normal. A
+    imagem continua a original, sem nenhum pixel alterado.
+
+========================================================================
+6. PICKUP (SHOWDOWN GEN 9)
+========================================================================
+  - No fim do turno (mesmo momento do Harvest), se o portador estiver
+    SEM item, pega o item que OUTRO Pokémon em campo consumiu NESTE
+    turno (berry comida, Focus Sash, Gem, White Herb...). Se houver
+    mais de um, um aleatório. Quem consumiu o item não consegue mais
+    recuperá-lo com Recycle / Harvest.
+  - Mensagem (igual ao Showdown "found one ..."): "X encontrou
+    Sitrus Berry! (Pickup)".
+  - Diferenças em relação ao texto da Bulbapedia (Gen V–VIII), seguindo
+    o Showdown Gen 9: o alvo é aleatório entre os que usaram item no
+    turno (não "o mais recente" nem por Speed); o próprio item do
+    portador não conta; só Pokémon adjacentes (no Doubles todos são).
+    Não contam: Air Balloon estourado e item derrubado, roubado,
+    queimado ou comido por outro (Knock Off, Thief, Covet, Incinerate,
+    Bug Bite, Pluck, Corrosive Gas). O Fling contaria no Showdown, mas
+    o Fling não existe na batalha da calculadora.
+  - Testado em Singles e Doubles (Diggersby pegou a Sitrus Berry
+    comida pelo Lucario).
+
+========================================================================
+7. FRISK (SHOWDOWN GEN 9)
+========================================================================
+  - Ao entrar, revela o item de CADA oponente em campo, da esquerda
+    para a direita. Oponente sem item: nada. Nenhum item: nenhuma
+    mensagem.
+  - Mensagem (igual ao Showdown "frisked ... and found its ..."):
+    "X revistou Y e encontrou Choice Scarf! (Frisk)".
+
+========================================================================
+8. FOREWARN (SHOWDOWN GEN 9)
+========================================================================
+  - Ao entrar, revela o golpe mais forte entre os oponentes em campo.
+    Poder: o Base Power da planilha; OHKO = 150; Counter, Metal Burst
+    e Mirror Coat = 120; golpe de dano sem poder fixo (Low Kick, Gyro
+    Ball, Beat Up...) = 80; golpe de status não conta. Empate: um
+    aleatório. Sem golpe de dano: nenhuma mensagem.
+  - Mensagem (igual ao Showdown "...'s MOVE was revealed!"):
+    "X: o golpe Earthquake de Y foi revelado! (Forewarn)". O golpe
+    fica marcado como revelado no oponente.
+  - Pickup, Frisk e Forewarn entraram na lista de habilidades com
+    efeito implementado.
+
+########################################################################
 CALCULADORA PD — BETA 155
 Mudanças em relação à Beta 154
 ########################################################################
