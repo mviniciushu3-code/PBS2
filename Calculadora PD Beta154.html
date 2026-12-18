@@ -428,6 +428,10 @@ const MOVEPOOLS = {"Venusaur":["Acid Spray","Amnesia","Body Slam","Bulldoze","Bu
   .add-move-wrap .add-move-warn{ grid-column: 1 / -1; margin-top:0; }
   .add-move-btn{ width: 30px; height: 30px; border-radius: 999px; border: 1px dashed var(--line); background: var(--panel-2); color: var(--mint); font-size: 16px; font-weight: 700; cursor: pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .add-move-form{ display:flex; gap:8px; flex:1; min-width:220px; }
+  /* Beta 154: lista de sugestões própria (no lugar do datalist do navegador, que não aparece em todo navegador) */
+  .mv-sug{ position:absolute; z-index:9999; background:var(--panel); border:1px solid var(--line); border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.35); max-height:240px; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 0; }
+  .mv-sug div{ padding:7px 12px; font-family:var(--font-mono); font-size:12px; color:var(--text); cursor:pointer; white-space:nowrap; }
+  .mv-sug div.on, .mv-sug div:hover{ background:var(--panel-2); color:var(--mint); }
   .add-move-form input{ flex:1; background: var(--panel-2); border:1px solid var(--line); border-radius: 8px; color: var(--text); padding: 8px 12px; font-size: 13px; }
   .refresh-order-btn, .trash-mode-btn{ width: 30px; height: 30px; flex-shrink:0; border-radius: 999px; border: 1px dashed var(--line); background: var(--panel-2); color: var(--text-dim); font-size: 15px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .refresh-order-btn svg, .trash-mode-btn svg, .lock-btn svg{ width: 14px; height: 14px; }
@@ -1240,7 +1244,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 153; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 154; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1877,7 +1881,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath","Innards Out","Costar","Disguise"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Zero to Hero","Color Change","Mimicry","Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath","Innards Out","Costar","Disguise"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -3040,6 +3044,11 @@ function iconNameOf(p){
     const f = (base.match(/Tatsugiri-(Curly|Droopy|Stretchy)/i) || [])[1] || 'Curly';
     return 'Tatsugiri-' + f + '-Mega';
   }
+  // Beta 154: Disguise quebrado => sprite da forma Busted (só o sprite; o nome continua Mimikyu). Fica no banco e até o fim da batalha.
+  if(/^Mimikyu\b/i.test(nm) && !/busted/i.test(nm) && p.pokeIdx != null && battle && battle.sides && !__battleInitPrep){
+    const _fs = fieldSideOf(p.pokeIdx);
+    if((battle.iceFace && battle.iceFace[p.pokeIdx] === 'busted') || (_fs && volPeek(_fs, p.pokeIdx).dsgB)) return 'Mimikyu-Busted';
+  }
   return nm;
 }
 // Beta 101: ícone Shiny depois do nome (batalha e Teambuilder). x = Pokémon preparado (com pokeIdx), Pokémon do time ou índice.
@@ -3070,7 +3079,15 @@ function shinyIco(x){
   const c = typeof x === 'number' ? currentPokemons[x] : (x && x.pokeIdx != null && typeof currentPokemons !== 'undefined' && currentPokemons[x.pokeIdx]) ? currentPokemons[x.pokeIdx] : x;
   return c && c.shiny ? `<span class="shiny-ic" title="Shiny">${monoIcon('shiny')}</span>` : '';
 }
+// Beta 154: ícones que não estão na folha do Showdown — sprite ORIGINAL (gen5 do Showdown, 96×96, sem nenhum pixel alterado), só
+//  reduzido pelo navegador dentro da caixa de 40×30 do ícone. k = escala; l/t = posição (px do ícone). Mimikyu-Busted: o desenho
+//  (recorte 45×28 a partir de x 28, y 44) fica com 27 px de largura, centralizado, com a base na mesma altura do Mimikyu normal.
+const PK_IMG_ICONS = {
+  mimikyubusted: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAHlBMVEX///8QEBBAQEBNNh9mXz2lXBizfUezp2vyiyTy4pHEEtK6AAAAAXRSTlMAQObYZgAAAS1JREFUeNrt1ctuw0AMQ9GQ5YSj///hWhl7kLarwuqigA6yM8ALIa9Ha6211lprrbXW2j9GEoe/258x5rD/qsGIOWM6IdVmAEaEIiTSS2Hi4+OpCGeDpmzLCWWB5xEQ4yDKu1AYUG47IkzS1SeIVJwFX+ADSwrK2TjfA8eXAFESWBRfAmUnyO/7Gx6oCShO5vcAE1Cy73WCRWp/gADwcKugFbBlOomm1n7KBCoOMPM1TEnegXSvoHgLmGOSprwDCSgIhGXPMT2syu+wIpjr5wljDG+oC6wI6YsqA74CPgMAnFCzv73/j+1CaWBP7kDh/i4AdQWuP+HNmQBxBm7/DOV87kVcHUA2VgBM9xI4kK+CCAdybg/iauBxB16UOy8/H+7C3c7vH7XWWmutte0TKGAQHlmTSU8AAAAASUVORK5CYII=', k: 27 / 45, l: 6.5 - 28 * 27 / 45, t: 27 - 72 * 27 / 45 }
+};
 function pkIcon(name, extraClass){
+  { const _ik = limparNomeParaBusca(name || '').toLowerCase().replace(/[^a-z0-9]/g, ''), I = PK_IMG_ICONS[_ik];
+    if(I) return `<span class="pk-ico${extraClass ? ' ' + extraClass : ''}" style="background:none;position:relative;overflow:hidden;" aria-hidden="true"><img src="${I.src}" alt="" style="position:absolute;left:${I.l}px;top:${I.t}px;width:${96 * I.k}px;height:${96 * I.k}px;max-width:none;image-rendering:pixelated;"></span>`; }
   const n = pkIconIdx(name);
   if(n == null) return '';
   const dx = (extraClass === 'xl') ? pkIconDx(n) : 0;   // Pokémon em campo: centraliza o desenho (não a caixa de 40 px) sob o nome
@@ -4796,6 +4813,11 @@ function volOnEnter(side, oldIdx, newIdx, batonPass){
       const b = S.hp[oldIdx]; S.hp[oldIdx] = Math.min(op.hpMax, b + Math.floor(op.hpMax / 3));
       regen = LF.heal({ name: op.name, heal: S.hp[oldIdx] - b, label: 'Regenerator', hpAfter: S.hp[oldIdx], hpMax: op.hpMax });
     }
+    // Beta 154: Zero to Hero (Showdown onSwitchOut): Palafin que sai de campo VIVO (troca normal, Baton Pass, U-turn, Flip Turn, Eject Button,
+    //  Roar / Whirlwind / Dragon Tail...) vira Palafin-Hero até o fim da batalha (continua Hero se cair e for revivido). Só o Palafin de verdade.
+    { const _pn = normKey(limparNomeParaBusca((currentPokemons[oldIdx] || {}).name || ''));
+      if(op && normKey(op.ability || '') === 'zero to hero' && /^palafin/.test(_pn) && !/hero/.test(_pn) && !(battle.hero && battle.hero[oldIdx])){
+        if(!battle.hero) battle.hero = {}; battle.hero[oldIdx] = 1; refreshBattlePrepared(); } }
     // Beta 152: Natural Cure (mod do Champions, onSwitchOut): quem sai de campo VIVO perde o status não volátil
     const _st = (S.status || {})[oldIdx] || 'Healthy';
     if(op && normKey(op.ability || '') === 'natural cure' && _st !== 'Healthy'){
@@ -4912,6 +4934,49 @@ function typeAddApply(aSd, aIdx, tSd, tIdx, type, mvName, attIgnores){
   if(hasTypeP(p, type)) return { fail: p.name + ' já é do tipo ' + type };
   volOf(sd, i).addType = type; refreshBattlePrepared();
   return { text: pre + LF.typeAdd(p.name, type, mvName) };
+}
+// ===== Beta 154 — COLOR CHANGE (Showdown onAfterMoveSecondary; Singles e Doubles) =====
+//  Atingido por golpe de DANO (vivo, não o substituto): vira só do tipo do golpe (setType: apaga o tipo adicionado). Não ativa se já tem
+//  esse tipo (inclui o tipo adicionado: Forest's Curse + golpe Grass / Trick-or-Treat + golpe Ghost não ativam), golpe sem tipo ('???':
+//  Revelation Dance de usuário sem tipo), Struggle, Stellar. Status do golpe vem antes da troca de tipo (chamado depois dos efeitos
+//  secundários). Multi-hit: depois do ÚLTIMO hit. Future Sight / Doom Desire: quando acertam. Golpe com Sheer Force ativo não ativa
+//  (afterMoveSecondaryEvent do Showdown). Arceus / Silvally: setType falha. [não se aplica] golpes Shadow.
+function colorChangeTry(sd, idx, type, mvName){
+  if(!battle || !battle.sides || abOf(sd, idx) !== 'color change' || fieldSideOf(idx) !== sd) return '';   // ainda em campo (Dragon Tail / Eject Button tiram antes)
+  const p = battle.sharedPrepared[idx]; if(!p || !(battle.sides[sd].hp[idx] > 0)) return '';
+  const mk = normKey(baseMoveNameFromKey(mvName || ''));
+  if(!type || type === '???' || type === 'Typeless' || type === 'Stellar' || mk === 'struggle') return '';
+  if(hasTypeP(p, type)) return '';
+  if(/^(arceus|silvally)/.test(baseNameOf(spName(p)))) return '';
+  setBattleTypes(sd, idx, [type], 'Color Change');
+  return LF.pureType(p.name, type, 'Color Change');
+}
+// ===== Beta 154 — MIMICRY (Showdown onStart / onTerrainChange; Singles e Doubles) =====
+//  Electric Terrain => só Electric · Grassy => só Grass · Misty => só Fairy · Psychic => só Psychic. Sem terreno => volta aos tipos
+//  originais (transformado: aos tipos de antes do Transform). Ativa ao entrar em campo com terreno ativo e a cada troca de terreno
+//  (independe de estar no chão). Outra troca de tipo depois (Soak...) vale por cima até o terreno mudar de novo. O tipo adicionado
+//  (Forest's Curse / Trick-or-Treat) continua — mas some se for o mesmo do novo tipo (Grassy Terrain com o Grass do Forest's Curse).
+//  vol.mimT = terreno já aplicado nesta estadia em campo. Devolve as linhas do log.
+const MIMICRY_TYPES = { electric: 'Electric', grassy: 'Grass', misty: 'Fairy', psychic: 'Psychic' };
+function mimicrySync(){
+  const out = []; if(!battle || !battle.sides || !battle.sharedPrepared) return out;
+  const ter = (battle.terrain && battle.terrain !== 'none') ? battle.terrain : 'none';
+  ['A','B'].forEach(sd => fieldMons(sd).forEach(idx => {
+    const S = battle.sides[sd], p = battle.sharedPrepared[idx];
+    if(!p || !(S.hp[idx] > 0) || abOf(sd, idx) !== 'mimicry') return;
+    const v = volOf(sd, idx), was = v.mimT || 'none';
+    if(was === ter) return;
+    v.mimT = ter;
+    const before = typesOfP(p).join('/'), T = MIMICRY_TYPES[ter];
+    if(T){ v.types = [T]; if(v.addType === T) delete v.addType; v.typeSrc = 'Mimicry'; }
+    else if(v.transform){ const e = findDexEntry(limparNomeParaBusca((currentPokemons[idx] || {}).name || '')); v.types = e ? [e.Type1, e.Type2].filter(Boolean) : (v.types || []); v.typeSrc = 'Mimicry'; }
+    else { delete v.types; delete v.typeSrc; }
+    refreshBattlePrepared();
+    const np = battle.sharedPrepared[idx], after = typesOfP(np).join('/');
+    if(after === before) return;
+    out.push(T ? LF.pureType(np.name, T, 'Mimicry') : `<b>${np.name}</b> voltou ao tipo <b>${typeLabel(typesOfP(np))}</b> (Mimicry)!`);
+  }));
+  return out;
 }
 // Beta 116: Soak (Water) / Magic Powder (Psychic): o alvo vira tipo PURO (Showdown setType: apaga o tipo adicionado). Dura enquanto
 //  estiver em campo; troca de forma / Transform / Mega apagam (clearTypeChange / transformApply). Não passa no Baton Pass.
@@ -5159,11 +5224,14 @@ function abilityStartChanges(sd, idx, afterFaint){
       out.push({ type: 'note', text: `<b>${p.name}</b> copiou as mudanças de status de <b>${battle.sharedPrepared[al.idx].name}</b> (Costar)${ch.length ? ': ' + ch.join(', ') : ': nenhuma mudança'}.` }); }
   }
   if(normKey(ab || '') === 'pressure') out.push({ type: 'note', text: `<b>${p.name}</b> está exercendo a sua Pressure!` });   // Beta 152
+  if(normKey(ab || '') === 'zero to hero' && battle.hero && battle.hero[idx] && !(battle.heroMsg && battle.heroMsg[idx])){   // Beta 154: 1ª entrada como Hero
+    if(!battle.heroMsg) battle.heroMsg = {}; battle.heroMsg[idx] = 1; out.push({ type: 'note', text: `<b>${p.name}</b> passou por uma transformação heroica! (Zero to Hero)` }); }
   // Beta 151: Special Order (Showdown onStart): SpA +1 a cada entrada
   if(normKey(ab || '') === 'special order') out.push({ type: 'note', text: `<b>${p.name}</b> ${withMon(sd, idx, () => fmtStageChange(changeStage(sd, 'SpA', 1)))} (Special Order)` });
   if(normKey(ab || '') === 'download'){ const t = downloadLine(sd, idx); if(t) out.push({ type: 'note', text: t }); }   // Beta 151
   if(normKey(ab || '') === 'supersweet syrup') supersweetSyrupLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Beta 151
   iceFaceRestoreLines(sd, idx).forEach(t => out.push({ type: 'note', text: t }));   // Ice Face: entrou na neve em Noice Face
+  mimicrySync().forEach(t => out.push({ type: 'note', text: t }));   // Beta 154: Mimicry (entrou com terreno ativo / Surge na entrada)
   return out;
 }
 // ===== Beta 151 — Download (Showdown onStart): soma a Def e a SpD de TODOS os oponentes em campo (substituto não impede), com os
@@ -5580,6 +5648,7 @@ function disguiseBlocks(attacker, tSd, tIdx, r){
 function disguiseMark(tIdx){ if(!battle.iceFace) battle.iceFace = {}; battle.iceFace[tIdx] = 'busted'; }
 function disguiseBust(sd, idx){
   const p = battle.sharedPrepared[idx], S = battle.sides[sd]; if(clearTypeChange(sd, idx)) refreshBattlePrepared();
+  volOf(sd, idx).dsgB = 1;   // Beta 154: sprite Mimikyu-Busted na apresentação a partir desta linha do log (o estado fixo fica em battle.iceFace)
   const b = S.hp[idx]; S.hp[idx] = Math.max(0, b - Math.floor(p.hpMax / 8));
   return LF.disguiseBust(p.name, b - S.hp[idx], S.hp[idx], p.hpMax);
 }
@@ -6415,7 +6484,8 @@ function futureTick(sd, slot){
   S.hp[tIdx] = after;
   const _rb = resistBerryEat(sd, tIdx, r.calc, before);   // berry de resistência: o cálculo já reduziu o dano; aqui ela é comida
   if(_rb) battle._futBerry = { sd, idx: tIdx };
-  return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">${LF.dmgAmt(before - after, tp.hpMax)}</span>${lgHp(` (${before} → ${after}/${tp.hpMax})`)}${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${(() => { if(!onF || after > 0) return ''; const io = innardsOutHurt(f.sd, f.idx, sd, tIdx, before - after); return io > 0 ? ' ' + LF.contactHurt(att.name, 'Innards Out', io, A.hp[f.idx], att.hpMax) : ''; })()}${_lo()}`;   // Beta 153: Innards Out (só com o usuário em campo)
+  const _ccF = after > 0 ? colorChangeTry(sd, tIdx, d.moveType || '', f.mv) : '';   // Beta 154: Color Change quando o Future Sight / Doom Desire acerta
+  return `${head}${effT}${_rb ? ' ' + _rb : ''} <span class="dmg">${LF.dmgAmt(before - after, tp.hpMax)}</span>${lgHp(` (${before} → ${after}/${tp.hpMax})`)}${sv ? ` Aguentou com 1 HP (${sv})!` : ''}${after <= 0 ? ` <b>${tp.name}</b> foi nocauteado!` : ''}${(() => { if(!onF || after > 0) return ''; const io = innardsOutHurt(f.sd, f.idx, sd, tIdx, before - after); return io > 0 ? ' ' + LF.contactHurt(att.name, 'Innards Out', io, A.hp[f.idx], att.hpMax) : ''; })()}${_ccF ? ' ' + _ccF : ''}${_lo()}`;   // Beta 153: Innards Out (só com o usuário em campo)
 }
 // Endure do turno (o fim de turno zera o Endure antes dos residuais: a foto fica em battle._eotEndure)
 function futureEndureOn(sd, idx){ const E = battle._eotEndure; if(!E) return false; return battle.format === 'doubles' ? !!(E[sd] && E[sd][idx]) : !!E[sd]; }
@@ -7500,6 +7570,7 @@ function battleAltFormName(pokeIdx){
   const n = normKey(limparNomeParaBusca(poke.name || '')), fs = (battle && battle.sides && !__battleInitPrep) ? fieldSideOf(pokeIdx) : null;
   if(/^aegislash/.test(n)) return (fs && volPeek(fs, pokeIdx).blade) ? 'Aegislash-Blade' : 'Aegislash';
   if(/^morpeko/.test(n)) return (fs && volPeek(fs, pokeIdx).hangry) ? 'Morpeko-Hangry' : 'Morpeko';
+  if(/^palafin/.test(n) && !/hero/.test(n) && battle && battle.hero && battle.hero[pokeIdx]) return 'Palafin-Hero';   // Beta 154: Zero to Hero (até o fim da batalha)
   return null;
 }
 function stanceChangeLine(sd, idx, mk, damaging){
@@ -8451,7 +8522,7 @@ function markMoveUsed(sd, idx, name){ const v = volOf(sd, idx); (v.lrUsed || (v.
 function steelRollerClear(){
   const t = battle.terrain; if(!t || t === 'none') return '';
   battle.terrain = 'none'; battle.terrainInfo = null; refreshBattlePrepared();
-  return LF.terrainRemoved(t);
+  return [LF.terrainRemoved(t)].concat(mimicrySync()).join(' ');   // Beta 154: Mimicry
 }
 // Poison Touch (Showdown onSourceDamagingHit): cada hit de golpe de CONTATO que atinge o Pokémon (não o substituto) tem 30% de
 //  envenenar o alvo, independente do efeito do golpe. Shield Dust e Covert Cloak impedem; Immunity, Leaf Guard, tipos Poison/Steel,
@@ -9313,6 +9384,7 @@ function tickEnvironment(turnLog){
   if(battle.terrain !== 'none' && ti && ti.dur !== null && (battle.turn - ti.start + 1 >= ti.dur)){
     turnLog.actions.push({ type: 'terrain-end', terrain: battle.terrain });
     battle.terrain = 'none'; battle.terrainInfo = null; changed = true;
+    refreshBattlePrepared(); mimicrySync().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Beta 154: Mimicry volta aos tipos originais
   }
   { const g = tickGroundEffects(); g.lines.forEach(t => turnLog.actions.push({ type: 'note', text: t })); if(g.changed) changed = true; }
   tickScreens().forEach(t => turnLog.actions.push({ type: 'note', text: t }));   // Reflect / Light Screen / Aurora Veil
@@ -11263,7 +11335,7 @@ function _executeAction(action, ordered, actionIdx){
     }
     if(TERRAIN_MOVE_MAP[moveNameKey]){
       const t = TERRAIN_MOVE_MAP[moveNameKey];
-      if(setBattleTerrain(t, action.side, battle.turn)){ refreshBattlePrepared(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: t }; }
+      if(setBattleTerrain(t, action.side, battle.turn)){ refreshBattlePrepared(); const _mm = mimicrySync(); return { side: action.side, type: 'terrain-change', name: attacker.name, terrain: t, extra: _mm.length ? _mm : undefined }; }   // Beta 154: Mimicry
       return { side: action.side, type: 'move-fail', attackerName: attacker.name, moveName: action.move.Name, reason: 'o terreno já está ativo' };
     }
     if(moveNameKey === 'thunder wave'){
@@ -11578,7 +11650,7 @@ function _executeAction(action, ordered, actionIdx){
     // Sand Spit / Seed Sower: só ativam quando o usuário é atingido por golpe de dano.
     // Smooth Rock / Terrain Extender do usuário (defSide) são considerados em setBattleWeather/setBattleTerrain.
     if(_da === 'sand spit'){ if(setBattleWeather('sand', defSide, battle.turn)){ hitNote = ` ${defender.name} levantou uma tempestade de areia!`; refreshBattlePrepared(); } }
-    else if(_da === 'seed sower'){ if(setBattleTerrain('grassy', defSide, battle.turn)){ hitNote = ` ${defender.name} criou o Grassy Terrain!`; refreshBattlePrepared(); } }
+    else if(_da === 'seed sower'){ if(setBattleTerrain('grassy', defSide, battle.turn)){ hitNote = ` ${defender.name} criou o Grassy Terrain!`; refreshBattlePrepared(); mimicrySync().forEach(t => { hitNote += ' ' + t; }); } }   // Beta 154: Mimicry
   }
   const _afHurt = (moveInfo && moveInfo.Contact && hpDamageDone > 0 && !(subAbsorbed > 0 && hpDamageDone === 0)) ? aftermathHurt(action.side, attackerActiveIdx, defSide, s.activePokeIdx) : 0;   // Beta 152: Aftermath
   const _ioHurt = (hpDamageDone > 0 && !(subAbsorbed > 0 && hpDamageDone === 0)) ? innardsOutHurt(action.side, attackerActiveIdx, defSide, s.activePokeIdx, hpDamageDone) : 0;   // Beta 153: Innards Out
@@ -11697,6 +11769,7 @@ function _executeAction(action, ordered, actionIdx){
   if(dealt > 0 && !subbed && normKey(defender.ability || '') === 'stamina' && s.hp[s.activePokeIdx] > 0 && canChangeStage(defSide, 'Def', 1)){
     secEffects.push(`${defender.name} ${fmtStageChange(changeStage(defSide, 'Def', 1))} (Stamina)`);
   }
+  if(dealt > 0 && !subbed && !action.move.isStruggle && !sheerForceOn(attacker, moveInfo)) battle._ccPost = { sd: defSide, idx: s.activePokeIdx, type: (action.move.detail && action.move.detail.moveType) || (moveInfo && moveInfo.Type) || '', mv: action.move.moveKey };   // Beta 154: Color Change — aplicado depois da linha do status do golpe (resolveBattleTurn)
   // Smack Down / Thousand Arrows: o alvo fica no chão (perde Magnet Rise e Telekinesis)
   if(GROUNDING_HIT_MOVES.has(moveNameKey) && dealt > 0 && !subbed){ const _gt = applyGroundingHit(defSide, s.activePokeIdx, dSemi); if(_gt && !_semiCut) hitNote += ' ' + _gt; }
   if((moveNameKey === 'pluck' || moveNameKey === 'bug bite') && dealt > 0 && !subbed) pluckLines(action.side, attackerActiveIdx, defSide, s.activePokeIdx).forEach(t => _aft(t));   // linha própria: primeiro o dano no alvo, depois a cura da berry
@@ -11879,7 +11952,7 @@ function snapshotBattle(){
     gravity: battle.gravity || 0,
     future: JSON.parse(JSON.stringify(battle.future || {})),   // Beta 132: Future Sight pendente
     wish: JSON.parse(JSON.stringify(battle.wish || {})), hwish: JSON.parse(JSON.stringify(battle.hwish || {})),   // Beta 111: Wish / Healing Wish pendentes
-    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), syrup: JSON.parse(JSON.stringify(battle.syrup || {})), magicRoom: battle.magicRoom || 0, lastMv: battle.lastMv || null, party: JSON.parse(JSON.stringify(battle.party || {})), wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
+    iceFace: JSON.parse(JSON.stringify(battle.iceFace || {})), hero: Object.assign({}, battle.hero || {}), heroMsg: Object.assign({}, battle.heroMsg || {}), syrup: JSON.parse(JSON.stringify(battle.syrup || {})), magicRoom: battle.magicRoom || 0, lastMv: battle.lastMv || null, party: JSON.parse(JSON.stringify(battle.party || {})), wonderRoom: battle.wonderRoom || 0, trickRoom: battle.trickRoom || 0, tailwind: Object.assign({ A: 0, B: 0 }, battle.tailwind || {}), illusion: JSON.parse(JSON.stringify(battle.illusion || {})),
     itemOv: JSON.parse(JSON.stringify(battle.itemOv || {})),
     lastItem: JSON.parse(JSON.stringify(battle.lastItem || {})),
     ateBerry: Object.assign({}, battle.ateBerry || {}),   // Beta 142: Belch
@@ -11913,7 +11986,7 @@ function restoreSnapshot(snap){
   battle.gravity = snap.gravity || 0;
   battle.future = JSON.parse(JSON.stringify(snap.future || {}));   // Beta 132
   battle.wish = JSON.parse(JSON.stringify(snap.wish || {})); battle.hwish = JSON.parse(JSON.stringify(snap.hwish || {}));
-  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.syrup = JSON.parse(JSON.stringify(snap.syrup || {})); battle.magicRoom = snap.magicRoom || 0; battle.lastMv = snap.lastMv || null; battle.party = JSON.parse(JSON.stringify(snap.party || {})); battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
+  battle.iceFace = JSON.parse(JSON.stringify(snap.iceFace || {})); battle.hero = Object.assign({}, snap.hero || {}); battle.heroMsg = Object.assign({}, snap.heroMsg || {}); battle.syrup = JSON.parse(JSON.stringify(snap.syrup || {})); battle.magicRoom = snap.magicRoom || 0; battle.lastMv = snap.lastMv || null; battle.party = JSON.parse(JSON.stringify(snap.party || {})); battle.wonderRoom = snap.wonderRoom || 0; battle.trickRoom = snap.trickRoom || 0; battle.tailwind = Object.assign({ A: 0, B: 0 }, snap.tailwind || {});
   battle.illusion = JSON.parse(JSON.stringify(snap.illusion || {})); /* Illusion: o disfarce volta junto com o Undo */ battle.plasmaTurn = null; battle.electrify = {};
   battle.itemOv = JSON.parse(JSON.stringify(snap.itemOv || {}));
   battle.lastItem = JSON.parse(JSON.stringify(snap.lastItem || {})); battle.ateBerry = Object.assign({}, snap.ateBerry || {});   // Beta 142: Belch
@@ -12328,7 +12401,8 @@ function snapView(){
     vol: S.vol && S.vol[i] ? JSON.parse(JSON.stringify(S.vol[i])) : {},
     sm: S.semi && S.semi.idx === i ? Object.assign({}, S.semi) : null, ill: (battle.illusion && battle.illusion[i] != null) ? battle.illusion[i] : null,
     rage: S.rage ? Object.assign({}, S.rage) : null, fc: faintCountNow(S) };   // Beta 145: Rage Fist / Last Respects — o PD muda junto com a linha do log   // Beta 142: Illusion acompanha o log
-    Object.defineProperty(o[sd], '_pp', { value: battle.sharedPrepared[i], enumerable: false }); });   // Beta 95: semi-invulnerável acompanha o log (o sprite volta assim que o golpe termina) · status / voláteis: aparecem logo depois da linha do log (pres.stView)
+    Object.defineProperty(o[sd], '_pp', { value: battle.sharedPrepared[i], enumerable: false });
+    Object.defineProperty(o[sd], 'stg', { value: Object.assign({}, S.stages || {}), enumerable: false }); });   // Beta 154: stages de quem está em campo (quem acabou de entrar não herda os de quem saiu)   // Beta 95: semi-invulnerável acompanha o log (o sprite volta assim que o golpe termina) · status / voláteis: aparecem logo depois da linha do log (pres.stView)
   return o;
 }
 function newTurnLog(turn){
@@ -12685,6 +12759,7 @@ function runTurn(ctx, startIdx){
     }
     trackFaints();
     diffStatus(turnLog);
+    if(battle._ccPost){ const _c = battle._ccPost; battle._ccPost = null; const _ct = colorChangeTry(_c.sd, _c.idx, _c.type, _c.mv); if(_ct) turnLog.actions.push({ side: _c.sd, type: 'note', text: _ct }); }   // Beta 154: Color Change (o status do golpe vem antes)
     applySeedActivations().forEach(c => turnLog.actions.push(c));
     if(res.weatherChanges && res.weatherChanges.length){
       res.weatherChanges.forEach(ch => turnLog.actions.push({ side: action.side, ...ch }));
@@ -13536,6 +13611,42 @@ function lockBattleBlocks(){
   });
 }
 { const _rbi0 = renderBattleInner; renderBattleInner = function(){ const r = _rbi0.apply(this, arguments); try { lockBattleBlocks(); } catch(e){} return r; }; }
+// Beta 154: sugestões de nomes de golpe no modo edição — lista própria do site (o <datalist> do navegador não aparece em todo navegador/celular).
+//  Lê os nomes do <datalist> (data-sug-list); ao digitar, mostra até 60 golpes (primeiro os que começam com o texto, depois os que o contêm).
+//  Toque/clique escolhe o golpe; ↑/↓ escolhem; Enter com um golpe marcado preenche e adiciona.
+function moveSugAttach(inp){
+  document.querySelectorAll('.mv-sug').forEach(el => { if(!el._inp || !el._inp.isConnected) el.remove(); });
+  const src = document.getElementById(inp.dataset.sugList || ''); if(!src) return;
+  const names = [...src.options].map(o => o.value);
+  let box = null, sel = -1, items = [];
+  const close = () => { if(box){ box.remove(); box = null; } sel = -1; items = []; };
+  const mark = () => { if(!box) return; [...box.children].forEach((d, k) => d.classList.toggle('on', k === sel)); const on = box.children[sel]; if(on) on.scrollIntoView({ block: 'nearest' }); };
+  const pick = n => { inp.value = n; close(); inp.focus(); };
+  const open = () => {
+    const q = normKey(inp.value || '');
+    const pre = [], mid = [];
+    names.forEach(n => { const k = normKey(n); if(!q || k.startsWith(q)) pre.push(n); else if(k.includes(q)) mid.push(n); });
+    items = pre.concat(mid).slice(0, 60);
+    if(!items.length || (items.length === 1 && normKey(items[0]) === q)){ close(); return; }
+    if(!box){ box = document.createElement('div'); box.className = 'mv-sug'; box._inp = inp; document.body.appendChild(box);
+      box.addEventListener('mousedown', e => e.preventDefault());   // não tira o foco do campo
+      box.addEventListener('click', e => { const d = e.target.closest('div[data-n]'); if(d) pick(d.dataset.n); }); }
+    box.innerHTML = items.map(n => `<div data-n="${n.replace(/"/g, '&quot;')}">${n}</div>`).join('');
+    const r = inp.getBoundingClientRect();
+    box.style.left = (r.left + window.scrollX) + 'px'; box.style.top = (r.bottom + window.scrollY + 2) + 'px'; box.style.minWidth = r.width + 'px';
+    sel = -1; mark();
+  };
+  inp.addEventListener('input', open);
+  inp.addEventListener('focus', () => { if(inp.value) open(); });
+  inp.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== inp) close(); }, 150));
+  inp.addEventListener('keydown', e => {
+    if(!box) return;
+    if(e.key === 'ArrowDown'){ e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); mark(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+    else if(e.key === 'Escape'){ close(); }
+    else if(e.key === 'Enter'){ if(sel >= 0) inp.value = items[sel]; close(); }   // segue para o Enter que adiciona o golpe
+  });
+}
 function battleMoveEditAreaHtml(side, hide){
   if(!battleEditMoves) return '';
   if(hide) return `<div class="move-add-area" style="margin:6px 0;visibility:hidden;pointer-events:none;" aria-hidden="true"><button type="button" class="battle-toolbar-btn" tabindex="-1" style="font-size:16px;line-height:1;padding:4px 12px;">+</button></div>`;   // Beta 93: some, mas guarda o lugar (nada se mexe)
@@ -13544,7 +13655,7 @@ function battleMoveEditAreaHtml(side, hide){
   const _names = battleAllMoveNames().filter(n => !movepoolLockBattle || battleManual.mpFree || !_act || moveInMovepool(_act.name, n));
   return `<div class="move-add-area" style="margin:6px 0;">
     <button type="button" class="battle-toolbar-btn" data-move-add-toggle="${skey(side)}" title="Adicionar golpe" style="font-size:16px;line-height:1;padding:4px 12px;">+</button>
-    ${open ? `<span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;vertical-align:middle;"><input type="text" list="${_lst}" data-move-add-input="${skey(side)}" placeholder="Nome do golpe" autocomplete="off" style="font-family:var(--font-mono);font-size:12px;"><button type="button" class="battle-toolbar-btn" data-move-add-ok="${skey(side)}">Adicionar</button></span>` : ''}
+    ${open ? `<span style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;vertical-align:middle;"><input type="text" data-sug-list="${_lst}" data-move-add-input="${skey(side)}" placeholder="Nome do golpe" autocomplete="off" style="font-family:var(--font-mono);font-size:12px;"><button type="button" class="battle-toolbar-btn" data-move-add-ok="${skey(side)}">Adicionar</button></span>` : ''}
   </div>${open ? `<datalist id="${_lst}">${_names.map(n => `<option value="${n}">`).join('')}</datalist>` : ''}`;
 }
 function moveDelX(side, kind, value){
@@ -13958,7 +14069,7 @@ function battleLogHtml(){
       if(a.type === 'weather-change') return `<div class="action-line">${LF.weatherChange(a.name, a.weather)}</div>`;
       if(a.type === 'hazard') return `<div class="action-line">${a.text}</div>`;
       if(a.type === 'hazard-set') return `<div class="action-line">${LF.hazardSet(a.attackerName, a.moveName, a.text)}</div>`;
-      if(a.type === 'terrain-change') return `<div class="action-line">${LF.terrainChange(a.name, a.terrain)}</div>`;
+      if(a.type === 'terrain-change') return `<div class="action-line">${LF.terrainChange(a.name, a.terrain)}${a.extra ? ' ' + a.extra.join(' ') : ''}</div>`;
       if(a.type === 'seed-activate') return `<div class="action-line">${LF.seed(a)}</div>`;
       if(a.type === 'weather-end') return `<div class="action-line">${LF.weatherEnd(a.weather)}</div>`;
       if(a.type === 'terrain-end') return `<div class="action-line">${LF.terrainEnd(a.terrain)}</div>`;
@@ -15002,6 +15113,7 @@ function manualSetEnv(kind, v){
   const last = battle.log[battle.log.length - 1];
   if(last && last.turn === battle.turn) last.actions.push(act); else battle.log.push({ turn: battle.turn, actions: [act] });
   refreshBattlePrepared();
+  if(!isW) mimicrySync().forEach(t => { const l = battle.log[battle.log.length - 1]; if(l) l.actions.push({ type: 'note', text: t }); });   // Beta 154: Mimicry
   applySeedActivations().forEach(c => { const l = battle.log[battle.log.length - 1]; if(l) l.actions.push(c); });
   weatherReactionLines().forEach(t => { const l = battle.log[battle.log.length - 1]; if(l) l.actions.push({ type: 'note', text: t }); });
   rebuildPendingActions();
@@ -15500,6 +15612,7 @@ function presAltFormSwap(F, real, i, vol){
   const n = normKey(limparNomeParaBusca(poke.name || '')); let want = null;
   if(/^aegislash/.test(n)) want = (vol && vol.blade) ? 'Aegislash-Blade' : 'Aegislash';
   else if(/^morpeko/.test(n)) want = (vol && vol.hangry) ? 'Morpeko-Hangry' : 'Morpeko';
+  else if(/^palafin/.test(n) && !/hero/.test(n) && !vol && real.hero && real.hero[i]) want = 'Palafin-Hero';   // Beta 154: Zero to Hero — vira Hero ao ir para o banco
   if(!want) return;
   const cur = F.sharedPrepared[i], rp = real.sharedPrepared[i];
   if(cur && cur.name === want) return;
@@ -15723,7 +15836,8 @@ function renderBattle(){
       if(v) ['A','B'].forEach(sd => { const w = v[sd], w0 = _sv && _sv[sd]; if(w && w.hp <= 0 && w0 && w0.i === w.i && w0.hp > 0) _F._koPending.add(sd + ':' + w.i); }); }
     _F.log = _real.log.map(t => t === pres.log ? Object.assign({}, t, { actions: t.actions.slice(0, pres.shown).concat(pres.cur ? [Object.assign({}, pres.cur, { _headOnly: true, _hitsShown: pres.hitsShown || 0, _hitNotes: pres.hitNotes, _hitPre: pres.hitPre })] : []) }) : t);
     _F.awaitingReplacement = null; _F.finished = false; _F.winner = null;
-    if(v){ ['A','B'].forEach(sd => { const S = _F.sides[sd]; if(!v[sd]) return; S.activePokeIdx = v[sd].i; S.hp = Object.assign({}, S.hp, { [v[sd].i]: v[sd].hp }); S.sub = v[sd].sub; if(!S.roster.includes(v[sd].i)) S.roster = S.roster.concat([v[sd].i]);
+    if(v){ ['A','B'].forEach(sd => { const S = _F.sides[sd]; if(!v[sd]) return; const _i0 = S.activePokeIdx; S.activePokeIdx = v[sd].i;
+      if(_i0 !== v[sd].i && v[sd].stg) S.stages = Object.assign({}, v[sd].stg);   // Beta 154: Pokémon que entrou neste turno — PD com os stages dele, não os de quem saiu S.hp = Object.assign({}, S.hp, { [v[sd].i]: v[sd].hp }); S.sub = v[sd].sub; if(!S.roster.includes(v[sd].i)) S.roster = S.roster.concat([v[sd].i]);
       // Velocidade (stage de Spe) e Mega acompanham o log na hora; o resto continua congelado (regra 13)
       if(v[sd].spe !== undefined) S.stages = Object.assign({}, S.stages, { Spe: v[sd].spe });
       if(v[sd].rage !== undefined) S.rage = v[sd].rage;   // Beta 145: Rage Fist — PD muda assim que o usuário toma o dano
@@ -15971,7 +16085,7 @@ function renderBattleInner(){
   document.querySelectorAll('[data-move-add-toggle]').forEach(b => b.addEventListener('click', () => { const sd = b.dataset.moveAddToggle; battleMoveAddOpen[sd] = !battleMoveAddOpen[sd]; renderBattle(); setTimeout(() => document.querySelector(`[data-move-add-input="${sd}"]`)?.focus(), 0); }));
   const _doAdd = key => { if(presGateBlock()) return; const inp = document.querySelector(`[data-move-add-input="${key}"]`); if(inp && dWithSlot(key[0], key.length > 1 ? key.slice(1) : undefined, () => battleAddMove(key[0], inp.value))){ battleMoveAddOpen[key] = false; renderBattle(); } };
   document.querySelectorAll('[data-move-add-ok]').forEach(b => b.addEventListener('click', () => _doAdd(b.dataset.moveAddOk)));
-  document.querySelectorAll('[data-move-add-input]').forEach(inp => inp.addEventListener('keydown', e => { if(e.key === 'Enter') _doAdd(inp.dataset.moveAddInput); }));
+  document.querySelectorAll('[data-move-add-input]').forEach(inp => { moveSugAttach(inp); inp.addEventListener('keydown', e => { if(e.key === 'Enter') _doAdd(inp.dataset.moveAddInput); }); });
   document.getElementById('battleSwapPDBtn')?.addEventListener('click', () => { battleSwapPD = !battleSwapPD; renderBattle(); });
   document.getElementById('battleCpuKnowsBtn')?.addEventListener('click', () => { battleSetup.hideMyLead = !battleSetup.hideMyLead; if(!battleSetup.hideMyLead) battleSetup.hideCpuLead = true; renderBattle(); });
   document.getElementById('battleIKnowBtn')?.addEventListener('click', () => { battleSetup.hideCpuLead = !battleSetup.hideCpuLead; if(!battleSetup.hideCpuLead) battleSetup.hideMyLead = true; renderBattle(); });
@@ -19606,7 +19720,7 @@ function _dHit(a, tSd, tIdx, o){
     dWith(sd, idx, () => { if(canChangeStage(sd, 'Atk', 1)) dLog(LF.moxie(dP(idx).name, fmtStageChange(changeStage(sd, 'Atk', 1)))); });
   if(dealt > 0 && !subbed){
     if(dAb === 'sand spit'){ if(dWith(tSd, tIdx, () => setBattleWeather('sand', tSd, battle.turn))){ refreshBattlePrepared(); dLog(`${dn} levantou uma tempestade de areia!`); } }
-    else if(dAb === 'seed sower'){ if(dWith(tSd, tIdx, () => setBattleTerrain('grassy', tSd, battle.turn))){ refreshBattlePrepared(); dLog(`${dn} criou o Grassy Terrain!`); } }
+    else if(dAb === 'seed sower'){ if(dWith(tSd, tIdx, () => setBattleTerrain('grassy', tSd, battle.turn))){ refreshBattlePrepared(); dLog(`${dn} criou o Grassy Terrain!`); mimicrySync().forEach(t => dLog(t)); } }   // Beta 154: Mimicry
   }
   if(dealt > 0 && (DRAIN_MOVES_50.has(mk) || DRAIN_MOVES_75.has(mk)) && S.hp[idx] > 0){
     const pct = DRAIN_MOVES_75.has(mk) ? 0.75 : 0.5, heal = drainAmount(sd, idx, dealt, pct);   // Big Root
@@ -19624,6 +19738,7 @@ function _dHit(a, tSd, tIdx, o){
   if(dealt > 0 && !subbed && T.hp[tIdx] > 0){
     if(dAb === 'electromorphosis'){ volOf(tSd, tIdx).charge = true; dLog(LF.electricBoost(dn, 'Electromorphosis')); }
     if(dAb === 'stamina') dWith(tSd, tIdx, () => { if(canChangeStage(tSd, 'Def', 1)) dLog(`${dn} ${fmtStageChange(changeStage(tSd, 'Def', 1))} (Stamina).`); });
+    if(!m.isStruggle && !sheerForceOn(att, info)){ const cc = colorChangeTry(tSd, tIdx, mtype || '', m.moveKey); if(cc) dLog(cc); }   // Beta 154: Color Change (depois do status do golpe)
     const it = normKey(def.item || '');
     if(!T.itemUsed[tIdx]){
       if(mtype === 'Water' && (it === 'absorb bulb' || it === 'luminous moss')){ useItem(tSd, tIdx); const stt = it === 'absorb bulb' ? 'SpA' : 'SpD'; dWith(tSd, tIdx, () => dLog(`${dn} consumiu ${def.item}: ${fmtStageChange(changeStage(tSd, stt, 1))}.`)); }
@@ -20249,7 +20364,7 @@ function _dStatusAct(a){
     return dBench(sd).length ? { pivot: { pass: false, via: 'Chilly Reception' } } : null;
   }
   if(WEATHER_MOVE_MAP[mk]){ const w = WEATHER_MOVE_MAP[mk]; if(dWith(sd, idx, () => setBattleWeather(w, sd, battle.turn))){ refreshBattlePrepared(); dLog(LF.weatherChange(att.name, w)); return null; } return fail(weatherMoveFailReason()); }
-  if(TERRAIN_MOVE_MAP[mk]){ const t = TERRAIN_MOVE_MAP[mk]; if(dWith(sd, idx, () => setBattleTerrain(t, sd, battle.turn))){ refreshBattlePrepared(); dLog(LF.terrainChange(att.name, t)); return null; } return fail('o terreno já está ativo'); }
+  if(TERRAIN_MOVE_MAP[mk]){ const t = TERRAIN_MOVE_MAP[mk]; if(dWith(sd, idx, () => setBattleTerrain(t, sd, battle.turn))){ refreshBattlePrepared(); dLog(LF.terrainChange(att.name, t)); mimicrySync().forEach(x => dLog(x)); return null; } return fail('o terreno já está ativo'); }
   if(mk === 'helping hand'){
     const al = a.tgt && a.tgt.sd === sd ? S.active[a.tgt.slot] : dActives(sd).find(x => x.idx !== idx)?.idx;
     if(al == null || al === idx || !dAlive(sd, al)) return fail('sem aliado');
@@ -21420,6 +21535,122 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 154
+Mudanças em relação à Beta 153
+########################################################################
+
+========================================================================
+1. PD AO TROCAR DE POKÉMON (CORREÇÃO)
+========================================================================
+  - Com o Modo rápido OFF, durante a animação do turno o Pokémon que
+    acabou de entrar mostrava o PD calculado com os stages de quem
+    saiu. Ex.: Garchomp com Swords Dance (+2) troca para Incineroar:
+    o Flare Blitz aparecia "109 · 93" em vez de "55 · 47" até o fim
+    da animação.
+  - Causa: a foto do card usada durante a animação guardava só o stage
+    de Speed. Agora guarda todos os stages de quem está em campo; quem
+    entra usa os próprios stages (Baton Pass continua passando os
+    stages; Intimidate na entrada aparece na linha dele).
+  - Doubles não tinha o problema (o PD não aparece durante a animação
+    e os stages são de cada Pokémon).
+
+========================================================================
+2. SUGESTÃO DE GOLPES NO MODO EDIÇÃO (CORREÇÃO)
+========================================================================
+  - O campo "Nome do golpe" (botão "+" do modo edição / Modo Arceus)
+    usava a lista de sugestões do próprio navegador (datalist), que
+    não aparece em todo navegador/celular. Agora a lista é do site:
+    aparece logo abaixo do campo ao digitar, em qualquer navegador.
+  - Primeiro os golpes que começam com o texto digitado, depois os que
+    o contêm (ex.: "pulse" → Dark Pulse, Dragon Pulse, Heal Pulse...).
+    Até 60 golpes, com rolagem.
+  - Toque/clique escolhe o golpe; ↑/↓ escolhem pelo teclado; Enter com
+    um golpe marcado preenche e já adiciona; Esc fecha a lista.
+  - Continua respeitando a trava de movepool (só golpes da espécie).
+  - Singles e Doubles, 390 px e 1280 px.
+
+========================================================================
+3. SPRITE DO MIMIKYU-BUSTED
+========================================================================
+  - Com o Disguise quebrado, o sprite do Mimikyu passa a ser o da
+    forma Busted: o sprite ORIGINAL do Showdown (gen5, 96×96), sem
+    nenhum pixel alterado, só reduzido pelo navegador para o tamanho
+    dos ícones, com a mesma altura do Mimikyu normal.
+  - Muda junto com a linha do log do Disguise (durante a animação do
+    turno) e continua no banco e ao voltar para o campo, até o fim da
+    batalha. O nome continua "Mimikyu".
+  - O sprite está embutido no arquivo (não depende de internet).
+  - Singles e Doubles.
+
+========================================================================
+4. ZERO TO HERO (PALAFIN)
+========================================================================
+  - Na primeira vez que o Palafin sai de campo SEM estar nocauteado,
+    vira Palafin-Hero (stats da forma Hero) até o fim da batalha.
+    Vale para qualquer saída: troca normal, Baton Pass, U-turn, Flip
+    Turn, Eject Button, Red Card, Roar / Whirlwind / Dragon Tail etc.
+  - Nocauteado na forma Zero não vira Hero. Se o Hero cair e for
+    revivido, continua Hero.
+  - Ao entrar em campo pela primeira vez como Hero: "Palafin-Hero
+    passou por uma transformação heroica! (Zero to Hero)".
+  - O sprite do banco vira o do Hero logo depois da linha da troca.
+  - Undo / Redo voltam a forma certa.
+  - Já estavam no código e continuam: Gastro Acid, Worry Seed e Simple
+    Beam falham nele; Role Play, Skill Swap e Entrainment falham se
+    qualquer um dos dois tiver a habilidade; Trace, Power of Alchemy,
+    Receiver e Doodle não copiam; Mummy não substitui; Neutralizing
+    Gas não anula; Wandering Spirit não troca.
+  - Só o Palafin de verdade (um Ditto transformado em Palafin não vira
+    Hero). Singles e Doubles.
+
+========================================================================
+5. COLOR CHANGE (KECLEON)
+========================================================================
+  - Atingido por golpe de dano, o Kecleon vira só do tipo do golpe:
+    "Kecleon virou do tipo Electric (Color Change)!".
+  - Não muda: se já tem esse tipo (inclusive o tipo adicionado — com o
+    Grass do Forest's Curse um golpe Grass não ativa; com o Ghost do
+    Trick-or-Treat um golpe Ghost não ativa), se o substituto recebeu
+    o golpe, se o Kecleon foi nocauteado, com Struggle, golpe sem tipo
+    (Revelation Dance de usuário sem tipo) ou Stellar. Golpes de
+    status (Pain Split...) não ativam.
+  - O status do golpe vem antes da troca de tipo (Nuzzle: primeiro
+    "agora está Paralyzed", depois o Color Change).
+  - Multi-hit: só depois do ÚLTIMO hit.
+  - Future Sight / Doom Desire ativam quando acertam.
+  - Golpe com o Sheer Force ativo não ativa (igual ao Showdown: o
+    Sheer Force cancela o efeito depois do golpe, como no Eject
+    Button).
+  - A troca de tipo apaga o tipo adicionado (como o Soak) e some ao
+    sair de campo.
+  - Singles e Doubles.
+
+========================================================================
+6. MIMICRY (STUNFISK-GALAR)
+========================================================================
+  - Electric Terrain → só Electric · Grassy → só Grass · Misty → só
+    Fairy · Psychic → só Psychic. Log: "Stunfisk-Galar virou do tipo
+    Electric (Mimicry)!".
+  - Ativa ao entrar em campo com terreno ativo e a cada troca de
+    terreno (golpe de terreno, Electric Surge & cia., Seed Sower,
+    terreno manual). Independe de estar no chão.
+  - Quando o terreno acaba (fim da contagem, Steel Roller, Ice
+    Spinner, Defog), volta aos tipos originais: "Stunfisk-Galar voltou
+    ao tipo Ground/Steel (Mimicry)!". Transformado volta aos tipos de
+    antes do Transform.
+  - Outra troca de tipo depois (Soak...) vale por cima até o terreno
+    mudar de novo.
+  - O tipo adicionado (Forest's Curse / Trick-or-Treat) continua; se
+    virar Grass com o Grass do Forest's Curse, o Forest's Curse some.
+  - Singles e Doubles.
+
+========================================================================
+7. LISTA DE HABILIDADES
+========================================================================
+  - Zero to Hero, Color Change e Mimicry entraram na lista de
+    habilidades com efeito implementado.
 
 ########################################################################
 CALCULADORA PD — BETA 153

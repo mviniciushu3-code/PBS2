@@ -2,6 +2,122 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 154
+Mudanças em relação à Beta 153
+########################################################################
+
+========================================================================
+1. PD AO TROCAR DE POKÉMON (CORREÇÃO)
+========================================================================
+  - Com o Modo rápido OFF, durante a animação do turno o Pokémon que
+    acabou de entrar mostrava o PD calculado com os stages de quem
+    saiu. Ex.: Garchomp com Swords Dance (+2) troca para Incineroar:
+    o Flare Blitz aparecia "109 · 93" em vez de "55 · 47" até o fim
+    da animação.
+  - Causa: a foto do card usada durante a animação guardava só o stage
+    de Speed. Agora guarda todos os stages de quem está em campo; quem
+    entra usa os próprios stages (Baton Pass continua passando os
+    stages; Intimidate na entrada aparece na linha dele).
+  - Doubles não tinha o problema (o PD não aparece durante a animação
+    e os stages são de cada Pokémon).
+
+========================================================================
+2. SUGESTÃO DE GOLPES NO MODO EDIÇÃO (CORREÇÃO)
+========================================================================
+  - O campo "Nome do golpe" (botão "+" do modo edição / Modo Arceus)
+    usava a lista de sugestões do próprio navegador (datalist), que
+    não aparece em todo navegador/celular. Agora a lista é do site:
+    aparece logo abaixo do campo ao digitar, em qualquer navegador.
+  - Primeiro os golpes que começam com o texto digitado, depois os que
+    o contêm (ex.: "pulse" → Dark Pulse, Dragon Pulse, Heal Pulse...).
+    Até 60 golpes, com rolagem.
+  - Toque/clique escolhe o golpe; ↑/↓ escolhem pelo teclado; Enter com
+    um golpe marcado preenche e já adiciona; Esc fecha a lista.
+  - Continua respeitando a trava de movepool (só golpes da espécie).
+  - Singles e Doubles, 390 px e 1280 px.
+
+========================================================================
+3. SPRITE DO MIMIKYU-BUSTED
+========================================================================
+  - Com o Disguise quebrado, o sprite do Mimikyu passa a ser o da
+    forma Busted: o sprite ORIGINAL do Showdown (gen5, 96×96), sem
+    nenhum pixel alterado, só reduzido pelo navegador para o tamanho
+    dos ícones, com a mesma altura do Mimikyu normal.
+  - Muda junto com a linha do log do Disguise (durante a animação do
+    turno) e continua no banco e ao voltar para o campo, até o fim da
+    batalha. O nome continua "Mimikyu".
+  - O sprite está embutido no arquivo (não depende de internet).
+  - Singles e Doubles.
+
+========================================================================
+4. ZERO TO HERO (PALAFIN)
+========================================================================
+  - Na primeira vez que o Palafin sai de campo SEM estar nocauteado,
+    vira Palafin-Hero (stats da forma Hero) até o fim da batalha.
+    Vale para qualquer saída: troca normal, Baton Pass, U-turn, Flip
+    Turn, Eject Button, Red Card, Roar / Whirlwind / Dragon Tail etc.
+  - Nocauteado na forma Zero não vira Hero. Se o Hero cair e for
+    revivido, continua Hero.
+  - Ao entrar em campo pela primeira vez como Hero: "Palafin-Hero
+    passou por uma transformação heroica! (Zero to Hero)".
+  - O sprite do banco vira o do Hero logo depois da linha da troca.
+  - Undo / Redo voltam a forma certa.
+  - Já estavam no código e continuam: Gastro Acid, Worry Seed e Simple
+    Beam falham nele; Role Play, Skill Swap e Entrainment falham se
+    qualquer um dos dois tiver a habilidade; Trace, Power of Alchemy,
+    Receiver e Doodle não copiam; Mummy não substitui; Neutralizing
+    Gas não anula; Wandering Spirit não troca.
+  - Só o Palafin de verdade (um Ditto transformado em Palafin não vira
+    Hero). Singles e Doubles.
+
+========================================================================
+5. COLOR CHANGE (KECLEON)
+========================================================================
+  - Atingido por golpe de dano, o Kecleon vira só do tipo do golpe:
+    "Kecleon virou do tipo Electric (Color Change)!".
+  - Não muda: se já tem esse tipo (inclusive o tipo adicionado — com o
+    Grass do Forest's Curse um golpe Grass não ativa; com o Ghost do
+    Trick-or-Treat um golpe Ghost não ativa), se o substituto recebeu
+    o golpe, se o Kecleon foi nocauteado, com Struggle, golpe sem tipo
+    (Revelation Dance de usuário sem tipo) ou Stellar. Golpes de
+    status (Pain Split...) não ativam.
+  - O status do golpe vem antes da troca de tipo (Nuzzle: primeiro
+    "agora está Paralyzed", depois o Color Change).
+  - Multi-hit: só depois do ÚLTIMO hit.
+  - Future Sight / Doom Desire ativam quando acertam.
+  - Golpe com o Sheer Force ativo não ativa (igual ao Showdown: o
+    Sheer Force cancela o efeito depois do golpe, como no Eject
+    Button).
+  - A troca de tipo apaga o tipo adicionado (como o Soak) e some ao
+    sair de campo.
+  - Singles e Doubles.
+
+========================================================================
+6. MIMICRY (STUNFISK-GALAR)
+========================================================================
+  - Electric Terrain → só Electric · Grassy → só Grass · Misty → só
+    Fairy · Psychic → só Psychic. Log: "Stunfisk-Galar virou do tipo
+    Electric (Mimicry)!".
+  - Ativa ao entrar em campo com terreno ativo e a cada troca de
+    terreno (golpe de terreno, Electric Surge & cia., Seed Sower,
+    terreno manual). Independe de estar no chão.
+  - Quando o terreno acaba (fim da contagem, Steel Roller, Ice
+    Spinner, Defog), volta aos tipos originais: "Stunfisk-Galar voltou
+    ao tipo Ground/Steel (Mimicry)!". Transformado volta aos tipos de
+    antes do Transform.
+  - Outra troca de tipo depois (Soak...) vale por cima até o terreno
+    mudar de novo.
+  - O tipo adicionado (Forest's Curse / Trick-or-Treat) continua; se
+    virar Grass com o Grass do Forest's Curse, o Forest's Curse some.
+  - Singles e Doubles.
+
+========================================================================
+7. LISTA DE HABILIDADES
+========================================================================
+  - Zero to Hero, Color Change e Mimicry entraram na lista de
+    habilidades com efeito implementado.
+
+########################################################################
 CALCULADORA PD — BETA 153
 Mudanças em relação à Beta 152
 ########################################################################
