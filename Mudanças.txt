@@ -1,5 +1,49 @@
-MUDANÇAS DA CALCULADORA PD
+MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+POKÉMON BATTLE STUDIO — v1.0.0
+Mudanças em relação à Calculadora PD Beta 160
+########################################################################
+
+========================================================================
+1. NOME NOVO: POKÉMON BATTLE STUDIO
+========================================================================
+  - O projeto deixou de se chamar "Calculadora PD" (Calculadora de
+    Potencial de Dano) e agora é "Pokémon Battle Studio".
+  - Título da aba: "Pokémon Battle Studio — Champions VGC (v1.0.0)".
+  - Cabeçalho: a logo nova do Pokémon Battle Studio no lugar do título
+    "Calculadora de Potencial de Dano".
+  - O texto copiado pelo "exportar menu" da batalha agora diz
+    "MENU DA BATALHA (Pokémon Battle Studio)".
+  - Arquivo: "Pokemon Battle Studio v1.0.0.html" — SEM acento no nome do
+    arquivo (o "é" quebra os links do GitHub Pages). Dentro do site o
+    nome continua com acento.
+  - PD, PD+, PD-, PDS e PDR continuam com os mesmos nomes: são o cálculo
+    (Potencial de Dano), não o nome do projeto.
+
+========================================================================
+2. VERSÃO SEMÂNTICA (Major.Minor.Patch)
+========================================================================
+  - O selo ao lado de "Champions VGC" mostra "v1.0.0" no lugar de
+    "BETA N". A versão no código (APP_VERSION) agora é "1.0.0".
+  - Daqui em diante:
+      • Patch (1.0.0 → 1.0.1): correções e ajustes pequenos — a maioria
+        das entregas.
+      • Minor (1.0.x → 1.1.0): lote de mecânicas ou recursos novos; o
+        patch volta a 0.
+      • Major (1.x → 2.0.0): mudança grande (layout novo, formato de
+        batalha novo, planilha que muda tudo).
+      • Toda entrega sobe pelo menos o patch.
+  - As regras do topo do arquivo foram atualizadas para o esquema novo
+    (nome do arquivo, versão e quando subir cada número).
+  - Nenhuma mecânica mudou em relação à Beta 160.
+
+========================================================================
+3. HISTÓRICO
+========================================================================
+  - As Betas 1 a 160 abaixo são o histórico da Calculadora PD (o nome
+    antigo do projeto). Elas não foram reescritas.
 
 ########################################################################
 CALCULADORA PD — BETA 160
