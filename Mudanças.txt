@@ -2,6 +2,41 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 160
+Mudanças em relação à Beta 159
+########################################################################
+
+========================================================================
+1. TÍTULOS DA ABA CALCULADORA
+========================================================================
+  - "01 Paste do Showdown" agora é só "Paste".
+  - "01+ Times prontos" agora é só "Times prontos".
+
+========================================================================
+2. INSTRUCT — AJUSTES PELO TEXTO DA REGRA
+========================================================================
+  - O golpe repetido mantém a PRÓPRIA prioridade (não a do Instruct):
+    Quick Attack repetido continua falhando no Psychic Terrain, golpe
+    sem prioridade funciona mesmo que quem usou Instruct tenha
+    Prankster, e Armor Tail / Queenly Majesty não bloqueiam golpe sem
+    prioridade.
+  - Flinch vale para todas as ações do Pokémon no turno: se ele já
+    deu flinch, o golpe repetido também não sai.
+  - Fake Out, First Impression e Mat Block repetidos pelo Instruct
+    gastam PP e falham ("não funciona pelo Instruct").
+  - Golpe impedido por Disable, Heal Block, Gravity, Throat Chop,
+    Taunt ou Imprison: tenta, falha e NÃO gasta PP.
+  - Torment e Assault Vest não impedem o golpe repetido (só valem na
+    hora de escolher).
+  - Outrage, Petal Dance, Thrash e Uproar só fazem o Instruct falhar
+    quando o alvo está NO MEIO da sequência. Raging Fury nunca faz
+    falhar.
+  - Continua: golpes chamados pelo Dancer ou devolvidos pelo Magic
+    Bounce não contam como último golpe; o golpe repetido vai no mesmo
+    lugar (slot) do último alvo; o dano conta para Counter, Mirror
+    Coat e Metal Burst.
+
+########################################################################
 CALCULADORA PD — BETA 159
 Mudanças em relação à Beta 158
 ########################################################################
