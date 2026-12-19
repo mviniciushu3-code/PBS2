@@ -2,6 +2,93 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 158
+Mudanças em relação à Beta 157
+########################################################################
+
+========================================================================
+1. BLAZE / TORRENT / OVERGROW / SWARM NO TEAMBUILDER
+========================================================================
+  - Nova caixa com o NOME da habilidade (Blaze, Torrent, Overgrow ou
+    Swarm) como PRIMEIRA opção do golpe, antes de Helping Hand e
+    Critical. Aparece só nos golpes do tipo da habilidade (Blaze: Fire,
+    Torrent: Water, Overgrow: Grass, Swarm: Bug), já com a troca de tipo
+    feita (Weather Ball no sol conta como Fire, por exemplo).
+  - Vem MARCADA por padrão quando o HP Percentage do Pokémon está em
+    1/3 ou menos (HP atual <= HP máximo / 3, como no Showdown).
+    Desmarcar/marcar à mão fica valendo para aquele golpe.
+  - Marcada: Atk ou SpA ×1,5 (aparece em "Atk Final" / "SpA Final" como
+    "×Blaze (1.5)").
+  - Só no Teambuilder (regra 22): na batalha continua valendo o HP real.
+
+========================================================================
+2. BLAZE & CIA. NA BARRA DE STATS DA BATALHA
+========================================================================
+  - Com HP em 1/3 ou menos, a barra de stats agora mostra Atk e SpA
+    ×1,5 (em verde) com a etiqueta "Blaze (Fire)", "Torrent (Water)",
+    "Overgrow (Grass)" ou "Swarm (Bug)" — o tipo lembra que o bônus só
+    vale nos golpes daquele tipo. Antes a barra não mostrava nada.
+  - Vale também para a prévia do banco. Singles e Doubles.
+  - O dano e o PD já usavam o ×1,5 (não mudaram).
+
+========================================================================
+3. GOLPES NOVOS
+========================================================================
+  Entraram na planilha embutida (Moves1 / Moves2), com os dados do
+  Serebii (Pokémon Champions):
+
+  - Crush Grip (Normal, físico, contato, 100% de precisão, 8 PP):
+    poder = 120 × HP atual do ALVO ÷ HP máximo do alvo, mínimo 1
+    (conta do Showdown, igual à do Hard Press com 120 no lugar de 100).
+    Teambuilder: barra "HP do alvo", como o Hard Press. Batalha: o log
+    mostra a conta (ex.: "72/160 = 0,45x120 = 53").
+  - Dragon Energy (Dragon, especial, acerta os dois oponentes, 100%,
+    8 PP): igual ao Eruption / Water Spout — 150 × HP atual do USUÁRIO
+    ÷ HP máximo. (A conta já existia desde a Beta 142; faltava o golpe
+    na planilha.)
+  - Conversion (Normal, status, sempre acerta, 20 PP) — regra da Gen 9
+    (Showdown): o usuário vira SÓ do tipo do golpe do 1º slot (o 1º
+    botão da grade de golpes). Vale o tipo original do golpe (sem
+    Pixilate etc.). Falha se o usuário já tem esse tipo e em Arceus /
+    Silvally. Pode ser usado de novo. Some ao sair de campo, na troca
+    de forma ou no fim da batalha.
+  - Conversion 2 (Normal, status, sempre acerta, 20 PP) — regra da
+    Gen 9 (Showdown): olha o tipo do ÚLTIMO golpe que o alvo usou e o
+    usuário vira SÓ de um tipo sorteado entre os que resistem ou são
+    imunes a esse tipo (sem os tipos que ele já tem). Ex.: último golpe
+    Electric → Ground, Electric, Grass ou Dragon.
+      • Falha se o alvo ainda não usou golpe (ou trocou depois), se o
+        golpe foi Struggle, sem tipo ou Stellar, ou se não sobra tipo.
+      • Passa pelo substituto e por Protect / Detect / Spiky Shield /
+        Baneful Bunker etc.; Crafty Shield bloqueia. Só erra em alvo
+        semi-invulnerável (Fly, Dig...). Arceus / Silvally: falha.
+      • Golpe com o tipo trocado pela habilidade (Pixilate, Liquid
+        Voice...) conta com o tipo novo.
+  - Tudo vale para Singles e Doubles (no Doubles o Conversion 2 pode
+    mirar o aliado).
+
+========================================================================
+4. TIPO STELLAR
+========================================================================
+  - "Stellar" entrou na lista de tipos (junto do Typeless). Como no
+    Showdown: golpe Stellar é neutro contra tudo e tudo é neutro contra
+    ele. Nenhum tipo resiste a Stellar (o Conversion 2 falha contra um
+    golpe Stellar).
+
+========================================================================
+5. CÓDIGO MORTO APAGADO
+========================================================================
+  - Saíram funções e constantes que não eram usadas em lugar nenhum:
+    mergeMovesFromBuild, heightOf (o atributo Height continua),
+    auraBarVisible, hazardBadgesHtml, volBadgesHtml, itemNegated,
+    isMegaStoneName, sleepMoveApply, oppDamageLineHtml,
+    leadSelectHtml, rosterIsSdt, spawnInfiniteCpuPokemon, btSettle,
+    SUB_SPRITE_URL, CHOICE_SCARF_URL, ELECTRIC_ABSORB, HP_ANIM_MS,
+    DBL_STATUS_PT, DBL_STATUS_LIST, DBL_INTIMIDATE_BLOCK e variáveis
+    locais sem uso (subBefore, effL, isRc, statusColors, _itOff).
+  - Nada muda no funcionamento.
+
+########################################################################
 CALCULADORA PD — BETA 157
 Mudanças em relação à Beta 156
 ########################################################################
