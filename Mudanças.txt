@@ -2,6 +2,97 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 157
+Mudanças em relação à Beta 156
+########################################################################
+
+========================================================================
+1. ADIÇÃO DE POKÉMON NA EQUIPE (REGRAS NOVAS)
+========================================================================
+  - A lista mostra TODAS as espécies disponíveis na Tier da batalha
+    (Livre: todas; VGC Reg M: sem as que estão fora do Champions),
+    para qualquer equipe, inclusive a gerada pelo Showdown Teams.
+  - Pode repetir espécie e pode ter mais de uma Mega: não há mais
+    nenhuma restrição.
+  - A build sorteada segue a regra de geração do momento (opção
+    "Showdown Teams" do modo aleatório):
+      • ligada e a espécie com set do Showdown no formato da batalha:
+        vem com o set do Showdown (golpes, habilidade, item, nível,
+        SP 11), levando em conta o que a equipe já tem (Stealth Rock,
+        Defog...);
+      • desligada, ou a espécie sem set do Showdown: build aleatória
+        da planilha (como antes).
+  - A opção de colar build voltou a aparecer sempre (o modo Arceus pode
+    quebrar qualquer regra).
+
+========================================================================
+2. STONE AXE (IGUAL AO SHOWDOWN)
+========================================================================
+  - Igual ao Ceaseless Edge da Beta 156: a Stealth Rock vai para o lado
+    ADVERSÁRIO de quem usou o golpe (no Doubles, Stone Axe no aliado
+    coloca Stealth Rock no campo do oponente).
+  - Sheer Force: o golpe recebe ×1,3 e NÃO coloca Stealth Rock.
+  - Acerto no substituto: só coloca se quem usou continuar de pé.
+
+========================================================================
+3. ÍCONE DA FORMA HERO (PALAFIN)
+========================================================================
+  - Novo ícone (capa de herói com emblema), igual ao do Noice Face e do
+    Disguise quebrado: aparece no Palafin na Forma Hero, com a
+    explicação "Forma Hero (Zero to Hero)".
+
+========================================================================
+4. RATTLED (SHOWDOWN GEN 9)
+========================================================================
+  - Golpe Bug, Dark ou Ghost que acerta o Pokémon (não o substituto):
+    Spe +1. Golpe multi-hit: ativa a cada hit. Não dá imunidade.
+  - Intimidate (já existia): agora só ativa se o Atk realmente mudou
+    (Showdown onAfterBoost). Com Atk já em −6, não ganha Spe.
+
+========================================================================
+5. EARLY BIRD
+========================================================================
+  - O Rest já durava 1 turno com Early Bird.
+  - Sono comum agora também é metade: no Champions o sono dura 1 ou 2
+    turnos (1/3 de chance de acordar no 2º); com Early Bird dura 0 ou 1
+    (1/3 de chance de acordar já na 1ª tentativa; acorda sempre na 2ª).
+    É a regra do Showdown (cada tentativa conta 2).
+  - O contador do sono mostra "/2" para quem tem Early Bird.
+
+========================================================================
+6. PURIFYING SALT
+========================================================================
+  - Novo: golpe Ghost contra o portador usa metade do Atk/SpA de quem
+    ataca (Mold Breaker ignora). Ex.: Shadow Ball do Gengar no
+    Garganacl: 63–75 sem a habilidade, 33–39 com ela.
+  - Corrigido: status de efeito secundário (ex.: paralisia do
+    Thunderbolt) e do Effect Spore passavam pela Purifying Salt. Agora
+    é imune a todo status não volátil, como já era com golpes de
+    status. O Rest falha (já era assim).
+  - Status que o Pokémon já tinha antes de ganhar a habilidade continua.
+
+========================================================================
+7. PLUS / MINUS E GEAR UP
+========================================================================
+  - Plus / Minus (Gen 5+): SpA ×1,5 se um ALIADO em campo tiver Plus ou
+    Minus (só no Doubles; sozinho não ativa).
+  - Gear Up (novo): Atk +1 e SpA +1 em cada Pokémon em campo do lado
+    do usuário (ele incluído) com Plus ou Minus; ninguém: falha. O
+    Magnetic Flux já existia (Def +1 e SpD +1).
+  - Aviso: o Gear Up NÃO está na planilha (aba Moves2). A regra está
+    pronta, mas o golpe só aparece depois de ser adicionado.
+
+========================================================================
+8. STEELY SPIRIT
+========================================================================
+  - Na batalha, agora vale também para os ALIADOS em campo: golpes
+    Steel do portador e do aliado ×1,5. Dois Steely Spirit em campo:
+    ×2,25 (acumula).
+  - Golpe que acerta depois (Doom Desire) com quem usou fora de campo:
+    contam os aliados em campo. Obs.: o Doom Desire não está na
+    planilha.
+
+########################################################################
 CALCULADORA PD — BETA 156
 Mudanças em relação à Beta 155
 ########################################################################

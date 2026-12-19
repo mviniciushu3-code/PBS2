@@ -1244,7 +1244,7 @@ Adamant Nature
 </datalist>
 
 <script>
-const APP_VERSION = 156; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
+const APP_VERSION = 157; // <<< SUBIR A CADA MODIFICAÇÃO (ver regras no topo do arquivo)
 const GAME_GEN = 9;      // Pokémon Champions = 9ª geração (regra 17): mecânicas que mudaram entre gerações seguem a Gen 9
 (function(){ document.title = 'Calculadora de Potencial de Dano — Champions VGC (beta ' + APP_VERSION + ')'; const b = document.querySelector('.beta-badge'); if(b) b.textContent = 'BETA ' + APP_VERSION; })();
 // Beta 111: notas da versão = o MESMO texto do "Mudanças.txt" do GitHub (bloco <script id="releaseNotes"> no fim do arquivo; regra 1)
@@ -1698,6 +1698,7 @@ const MONO_ICONS = {
   elecBoost: '<path d="M10 3 3.5 12.5H9L8 21l7-10.5H9.5z"/><path d="M18.5 14V4M15.5 7l3-3 3 3"/>',
   disguiseBusted: '<path d="M5 20.5c.4-4.4 1-7.4 2.6-9.9C9 8.4 11 7.2 13.2 7.2c2.2 0 3.7 1.1 4.6 3 .9 1.9 1.3 5 1.4 10.3l-1.9-1.4-1.8 1.4-1.8-1.4-1.8 1.4-1.8-1.4-1.8 1.4-1.6-1.4z"/><path d="M13.2 7.2c.3-2.2 1.6-3.7 3.8-4.2-.8 1-1.2 2.2-1.1 3.6"/><path d="M7.6 10.6l1.3 1.5-1 1.3 1.3 1.5"/><circle cx="12.4" cy="13" r=".9" fill="currentColor"/><circle cx="15.6" cy="13" r=".9" fill="currentColor"/>',   // Beta 153: Disguise quebrado (pano do Mimikyu rasgado, orelha caída)
   pressure: '<path d="M3.5 3.5h17"/><path d="M8 6.5v6M5.6 10.3 8 12.7l2.4-2.4"/><path d="M16 6.5v6M13.6 10.3 16 12.7l2.4-2.4"/><path d="M3.5 17.2c3-1.4 14-1.4 17 0v2.6c-3 1-14 1-17 0z"/>',   // Beta 155: Pressionado (Pressure) — placa empurrando para baixo
+  heroForm: '<path d="M7 4.5h10"/><path d="M7 4.5c-.6 5-2 10-3.8 15.5l3.6-1.6 2.6 1.8 2.6-1.6 2.6 1.6 2.6-1.8 3.6 1.6C18.9 14.5 17.6 9.5 17 4.5"/><circle cx="12" cy="5.2" r="1.3"/><path d="M12 9.2l1.7 2.3-1.7 2.3-1.7-2.3z" fill="currentColor"/>',   // Beta 157: Forma Hero (Zero to Hero) — capa de herói com emblema
   noiceFace: '<path d="M12 5c-5.1 0-8.6 3.7-8.6 8.3 0 4.6 3.7 7.7 8.6 7.7s8.6-3.1 8.6-7.7C20.6 8.7 17.1 5 12 5z"/><path d="M12 5c-.3-1.6.6-2.9 2-3"/><path d="M6.6 13.2c0-2.6 2.4-4.3 5.4-4.3s5.4 1.7 5.4 4.3c0 2.7-2.4 5-5.4 5s-5.4-2.3-5.4-5z"/><circle cx="9.8" cy="12.4" r=".9" fill="currentColor"/><circle cx="14.2" cy="12.4" r=".9" fill="currentColor"/><path d="M11 14.6h2l-1 1.4z" fill="currentColor"/>',
   yawn: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5q1.5 1.3 3 0M13.5 9.5q1.5 1.3 3 0"/><ellipse cx="12" cy="15.5" rx="2" ry="2.5"/>',
   imprison: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M4 12h16"/>',   // Beta 118: Imprison (cela)
@@ -1882,7 +1883,7 @@ const ADAPTABILITY = "Adaptability", TECHNICIAN = "Technician", TOUGH_CLAWS = "T
 // Golpes sonoros (lista do usuário) — ÚNICA lista: Teambuilder (Liquid Voice) e batalha (SOUND_MOVES).
 const SOUND_BASED_MOVES = new Set(["Growl","Roar","Sing","Supersonic","Screech","Snore","Perish Song","Heal Bell","Uproar","Hyper Voice","Metal Sound","Grass Whistle","Howl","Bug Buzz","Chatter","Round","Echoed Voice","Relic Song","Snarl","Noble Roar","Disarming Voice","Parting Shot","Boomburst","Confide","Sparkling Aria","Clanging Scales","Clangorous Soulblaze","Clangorous Soul","Overdrive","Eerie Spell","Torch Song","Dragon Cheer","Alluring Voice","Psychic Noise"].map(normKey));
 const HABILIDADES_QUE_AFETAM_DANO = new Set(["Toxic Boost","Steelworker","Transistor","Adaptability","Fairy Aura","Dark Aura","Aura Break","Tough Claws","Pixilate","Refrigerate","Dragonize","Aerilate","Galvanize","Sand Force","Mega Launcher","Iron Fist","Strong Jaw","Sharpness","Water Bubble","Sniper","Technician","Flash Fire","Reckless","Protean","Libero","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Electromorphosis","Huge Power","Pure Power","Skill Link","Torrent","Overgrow","Blaze","Swarm","Liquid Voice","Sheer Force","Guts","Fire Mane","Dragon's Maw","Parental Bond","Hustle","Steely Spirit","Fur Coat","Marvel Scale","Grass Pelt","Well-Baked Body","Ice Scales","Multiscale","Shadow Shield","Filter","Solid Rock","Prism Armor","Fluffy","Heatproof","Thick Fat","Levitate","Earth Eater","Lightning Rod","Volt Absorb","Motor Drive","Water Absorb","Storm Drain","Dry Skin","Sap Sipper","Bulletproof","Soundproof","Wind Rider","Wonder Guard","Unaware","Friend Guard","Neuroforce","Tinted Lens","Infiltrator","Punk Rock","Aura Guard","No Guard","Compound Eyes","Victory Star","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Water Veil","Comatose","Thermal Exchange","Purifying Salt"]);
-const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Pickup","Frisk","Forewarn","Curious Medicine","Flower Veil","Receiver","Quick Draw","Zero to Hero","Color Change","Mimicry","Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath","Innards Out","Costar","Disguise"]);
+const ABILITIES_COM_EFEITO_IMPLEMENTADO = new Set(["Rattled","Early Bird","Plus","Minus","Pickup","Frisk","Forewarn","Curious Medicine","Flower Veil","Receiver","Quick Draw","Zero to Hero","Color Change","Mimicry","Special Order","Download","Anger Point","Berserk","Steadfast","Water Compaction","Moody","Opportunist","Supersweet Syrup","Illuminate","Heatproof","Marvel Scale","Grass Pelt","Piercing Drill","Unseen Fist","Surge Surfer","Quick Feet","Long Reach","Merciless","Toxic Boost","Stench","Justified","Steelworker","Transistor","Motor Drive","Stall","Tangled Feet","Victory Star","Compound Eyes","Lightning Rod","Volt Absorb","Mega Sol","Armor Tail","Queenly Majesty","Storm Drain","Levitate","Water Absorb","Dry Skin","Static","Flame Body","Spicy Spray","Adaptability","Huge Power","Pure Power","Technician","Tough Claws","Pixilate","Refrigerate","Aerilate","Galvanize","Dragonize","Parental Bond","Sniper","Neuroforce","Tinted Lens","Infiltrator","Fairy Aura","Water Bubble","Strong Jaw","Sharpness","Mega Launcher","Sand Force","Reckless","Iron Fist","Flash Fire","Dark Aura","Aura Break","Fire Mane","Dragon's Maw","Sheer Force","Skill Link","Drought","Drizzle","Sand Stream","Snow Warning","Electric Surge","Grassy Surge","Misty Surge","Psychic Surge","Orichalcum Pulse","Desolate Land","Primordial Sea","Delta Stream","Sand Spit","Hadron Engine","Seed Sower","Mega Sol","Supreme Overlord","Flare Boost","Guts","Water Veil","Comatose","Thermal Exchange","Purifying Salt","Fluffy","Aura Guard","No Guard","Compound Eyes","Victory Star","Hustle","Liquid Voice","Steely Spirit","Punk Rock","Protean","Libero","Thick Fat","Pressure","Synchronize","Natural Cure","Healer","Cud Chew","Aftermath","Innards Out","Costar","Disguise"]);
 const BURN_IMMUNE_ABILITIES = new Set(["Water Veil","Water Bubble","Comatose","Thermal Exchange","Purifying Salt"]);
 const TYPE_BOOST_ITEMS = {"Normal":"Silk Scarf","Fire":"Charcoal","Water":"Mystic Water","Electric":"Magnet","Grass":"Miracle Seed","Ice":"Never-Melt Ice","Fighting":"Black Belt","Poison":"Poison Barb","Ground":"Soft Sand","Flying":"Sharp Beak","Psychic":"Twisted Spoon","Bug":"Silver Powder","Rock":"Hard Stone","Ghost":"Spell Tag","Dragon":"Dragon Fang","Dark":"Black Glasses","Steel":"Metal Coat","Fairy":"Fairy Feather"};
 // ===== Beta 102: alcance dos golpes (planilha: Moves Q/R, Moves2 H/I — Range Name / Range Value; maiúsculas não importam) =====
@@ -3739,7 +3740,16 @@ function calcularTime(pokemons, opts){
       if(abilityDano==='Punk Rock' && SOUND_BASED_MOVES.has(moveNameKey)){ bpModifiers.push(5325 / 4096); bpModifierLabels.push('Punk Rock (×1,3)'); }   // Beta 148: Showdown punkrock onBasePower chainModify([5325, 4096]) nos golpes sonoros (a defesa ×0,5 fica no Other da Batalha)
       const steelyDef = (abilityDano===STEELY_SPIRIT_ABILITY);
       const steelyActive = (steelySpiritState[wsKey] !== undefined) ? steelySpiritState[wsKey] : steelyDef;
-      if(moveType==='Steel' && steelyActive){ bpModifiers.push(1.5); bpModifierLabels.push('Steely Spirit (×1.5)'); }
+      // Beta 157 — Steely Spirit na BATALHA (Showdown onAllyBasePower chainModify(1.5)): vale para o portador e os aliados em campo;
+      //  cada Steely Spirit em campo do lado de quem ataca multiplica (2 => ×2,25). Golpe que bate depois (Doom Desire) com quem usou
+      //  fora de campo: contam só os aliados em campo.
+      const _bsi = (typeof __battlePrepIdx !== 'undefined' && battle && battle.sides) ? __battlePrepIdx : null;
+      if(_bsi != null && moveType==='Steel'){
+        const _fs = fieldSideOf(_bsi), _sd = _fs || ['A','B'].find(x => (battle.sides[x].roster || []).includes(_bsi));
+        let _n = (_fs && abilityDano===STEELY_SPIRIT_ABILITY) ? 1 : 0;
+        if(_sd) fieldMons(_sd).forEach(j => { if(j !== _bsi && abOf(_sd, j) === 'steely spirit') _n++; });
+        if(_n > 0){ const _m = Math.pow(1.5, _n); bpModifiers.push(_m); bpModifierLabels.push(`Steely Spirit (×${String(_m).replace('.', ',')})`); }
+      } else if(moveType==='Steel' && steelyActive){ bpModifiers.push(1.5); bpModifierLabels.push('Steely Spirit (×1.5)'); }
       if(moveType==='Fire' && flashFireDisponivel && flashFireAtivadoState[wsKey] && !__battleDynBoost){ bpModifiers.push(1.5); bpModifierLabels.push('Flash Fire (×1.5)'); }
       const chargeDef = (abilityDano==='Electromorphosis' && moveType==='Electric');
       const chargeActive = __battleDynBoost ? false : ((chargeAtivadoState[wsKey] !== undefined) ? chargeAtivadoState[wsKey] : chargeDef);   // batalha: Electric Boost ao vivo
@@ -5187,7 +5197,7 @@ function intimidateLines(sd, idx){
       let _ar;
       if(ab === 'guard dog'){ _ar = changeStage(o, 'Atk', 1); out.push(`Intimidate de ${un}: ${tn} ${fmtStageChange(_ar)} (Guard Dog).`); }
       else { _ar = changeStage(o, 'Atk', -1, { byFoe: true }); out.push(`Intimidate de ${un}: ${tn} ${fmtStageChange(_ar)}.`); }
-      if(ab === 'rattled') out.push(`${tn} Rattled: ${fmtStageChange(changeStage(o, 'Spe', 1))}.`);
+      if(ab === 'rattled' && _ar && _ar.changed) out.push(`${tn} Rattled: ${fmtStageChange(changeStage(o, 'Spe', 1))}.`);
       { const _ao = adrenalineOrbLine(o, j, _ar, tn); if(_ao) out.push(_ao); }   // Beta 127
       if(heldItem(o, j) === 'white herb'){
         const st = battle.sides[o].stages, neg = Object.keys(st).filter(k => st[k] < 0);
@@ -6350,6 +6360,8 @@ function powderImmune(p, sd, idx, ign){
 }
 // Effect Spore: golpe de contato que atinge o portador => sorteio 0-99: <11 sono, <21 paralisia, <30 veneno (cada hit sorteia).
 // Só se o atacante está sem status e não é imune a pó. Imunidades de cada status continuam valendo. Devolve o status aplicado ou null.
+// Beta 157: Purifying Salt (Showdown onSetStatus): imune a TODO status não volátil (quebrável pelo Mold Breaker)
+function abOfP_ps(ab){ return ab === 'purifying salt'; }
 function effectSporeRoll(aSd, aIdx){
   const p = battle.sharedPrepared[aIdx], S = battle.sides[aSd];
   if(!p || !(S.hp[aIdx] > 0) || getStatusOf(aSd, aIdx) !== 'Healthy' || powderImmune(p, aSd, aIdx) || safeguardOn(aSd) || flowerVeilOn(aSd, aIdx)) return null;   // Beta 115: Safeguard · Beta 155: Flower Veil
@@ -6357,6 +6369,7 @@ function effectSporeRoll(aSd, aIdx){
   const st = r < 11 ? 'Asleep' : r < 21 ? 'Paralyzed' : r < 30 ? 'Poisoned' : null;
   if(!st || leafGuardBlocks(aSd, aIdx)) return null;
   const T = typesOfP(p), ab = normKey(p.ability || '');
+  if(ab === 'purifying salt') return null;   // Beta 157: Purifying Salt — imune a todo status não volátil
   if(st === 'Asleep' && (['insomnia','vital spirit','sweet veil','comatose'].includes(ab) || uproarActive() || sweetVeilOn(aSd))) return null;   // Uproar / Sweet Veil: ninguém dorme
   if(st === 'Paralyzed' && (T.includes('Electric') || ['limber','comatose'].includes(ab))) return null;
   if(st === 'Poisoned' && (T.includes('Poison') || T.includes('Steel') || ['immunity','pastel veil','comatose'].includes(ab))) return null;
@@ -6834,6 +6847,7 @@ function condList(side, idx){
   add(v.charge, icoE('elecBoost'), 'Electric Boost', 'o próximo golpe Electric tem poder ×2; some quando ele usar (ou tentar usar) um golpe Electric, ou sair de campo');
   add(battle.electrify && battle.electrify[idx] === battle.turn, '🔌', 'Electrify', 'os golpes dele viram Electric neste turno');
   add(battle.iceFace && battle.iceFace[idx] === 'noice', icoE('noiceFace'), 'Noice Face (Ice Face quebrado)', 'volta ao Ice Face quando a neve começa ou ao entrar na neve');
+  add(!!(battle.hero && battle.hero[idx]), icoE('heroForm'), 'Forma Hero (Zero to Hero)', 'Palafin na Forma Hero: continua assim até o fim da batalha, mesmo trocando');   // Beta 157
   add(battle.iceFace && battle.iceFace[idx] === 'busted', icoE('disguiseBusted'), 'Disguise quebrado', 'o disfarce já foi desfeito: os próximos golpes causam dano normal (continua ao trocar)');   // Beta 153
   { const _o = side === 'A' ? 'B' : 'A', _pr = fieldMons(side).includes(idx) ? fieldMons(_o).filter(j => abOf(_o, j) === 'pressure') : [];   // Beta 155: Pressure
     add(_pr.length > 0, icoE('pressure'), 'Pressionado (Pressure)', _pr.length ? `golpes dele que miram ${_pr.map(j => battle.sharedPrepared[j].name).join(' / ')} gastam 1 PP a mais (por Pressure; golpes de área contam cada uma)` : 'golpes contra um Pokémon com Pressure gastam 1 PP a mais'); }
@@ -6874,6 +6888,7 @@ function _statusTurnBadgeHtml(side, idx){
   if(st === 'Poisoned') return badge(nvIcon('Poisoned'), '', 'Envenenado: perde 1/8 do HP no fim do turno.');
   if(st === 'Asleep'){ const n = (S.sleepCounter || {})[idx] || 0, rs = S.restSleep && S.restSleep[idx];
     if(rs) return badge(nvIcon('Asleep'), n + '/' + rs, `Dormindo pelo Rest: ${n} de ${rs} turno(s). Acorda no turno seguinte ao último.`);
+    if(sleepEarlyBird(S, idx)) return badge(nvIcon('Asleep'), n + '/2', `Dormindo (Early Bird): ${n} turno(s) tentando agir. 1/3 de chance de acordar já no 1º; acorda sempre no 2º.`);   // Beta 157
     return badge(nvIcon('Asleep'), n + '/3', `Dormindo: ${n} turno(s) tentando agir. Não acorda no 1º; 1/3 de chance no 2º; acorda sempre no 3º.`); }
   if(st === 'Frozen'){ const n = (S.frozenCounter || {})[idx] || 0; return badge(nvIcon('Frozen'), n + '/3', `Congelado: ${n} turno(s) tentando agir. 25% de chance de descongelar por turno; no máximo no 3º (golpe de Fire descongela).`); }
   if(st === 'Badly Poisoned'){
@@ -7054,9 +7069,12 @@ function restApply(sd, idx){
 }
 // Acordou? (sono do Rest: tempo fixo; sono comum — regra do Champions: não acorda no 1º turno tentando agir, 1/3 de chance
 //  no 2º, acorda sempre no 3º)
+//  Beta 157: Early Bird (Showdown slp onBeforeMove: time-- a mais) — cada tentativa conta 2: sono comum acorda com 1/3 de chance
+//  já na 1ª tentativa e sempre na 2ª (Champions: tempo 2 ou 3 => 0 ou 1 turno dormindo). Rest: o tempo já é 1 (restSleep).
+function sleepEarlyBird(S, idx){ const sd = battle.sides.A === S ? 'A' : 'B'; return abOf(sd, idx) === 'early bird'; }
 function sleepWakes(S, idx){
-  const cnt = S.sleepCounter[idx] || 0, rs = S.restSleep && S.restSleep[idx];
-  const awake = rs ? cnt > rs : (cnt >= 3 || (cnt === 2 && battleRandom() < 1 / 3));
+  const cnt = S.sleepCounter[idx] || 0, rs = S.restSleep && S.restSleep[idx], eb = !rs && sleepEarlyBird(S, idx);
+  const awake = rs ? cnt > rs : eb ? (cnt >= 2 || (cnt === 1 && battleRandom() < 1 / 3)) : (cnt >= 3 || (cnt === 2 && battleRandom() < 1 / 3));
   if(awake && S.restSleep) delete S.restSleep[idx];
   return awake;
 }
@@ -7431,6 +7449,9 @@ function hitReactAbilities(aSd, aIdx, tSd, tIdx, isPhys, contact, hit){
   // Beta 151: Water Compaction (Showdown onDamagingHit): golpe Water que acerta => Def +2 (a cada hit de golpe multi-hit; não dá imunidade)
   if(ab === 'water compaction' && hit && hit.type === 'Water' && battle.sides[tSd].hp[tIdx] > 0)
     out.push(`<b>${tp.name}</b> ${withMon(tSd, tIdx, () => fmtStageChange(changeStage(tSd, 'Def', 2)))} (Water Compaction)`);
+  // Beta 157: Rattled (Showdown onDamagingHit): golpe Bug, Dark ou Ghost que acerta o Pokémon (não o substituto) => Spe +1, a cada hit; sem imunidade
+  if(ab === 'rattled' && hit && ['Bug','Dark','Ghost'].includes(hit.type) && battle.sides[tSd].hp[tIdx] > 0 && withMon(tSd, tIdx, () => canChangeStage(tSd, 'Spe', 1)))
+    out.push(`<b>${tp.name}</b> ${withMon(tSd, tIdx, () => fmtStageChange(changeStage(tSd, 'Spe', 1)))} (Rattled)`);
   if(ab === 'weak armor' && isPhys && battle.sides[tSd].hp[tIdx] > 0)
     out.push(`<b>${tp.name}</b> ${withMon(tSd, tIdx, () => [changeStage(tSd, 'Def', -1), changeStage(tSd, 'Spe', 2)].map(fmtStageChange).join(', '))} (Weak Armor)`);
   if((ab === 'gooey' || ab === 'tangling hair') && contact && battle.sides[aSd].hp[aIdx] > 0)
@@ -8816,6 +8837,13 @@ function magneticFluxApply(sd){
   if(!mons.length) return { fail: 'ninguém do lado tem Plus ou Minus' };
   return { text: mons.map(i => (battle.sharedPrepared[i] || {}).name + ': ' + withMon(sd, i, () => applyStageList(sd, [['Def', 1], ['SpD', 1]]))).join('; ') };
 }
+// ===== Beta 157: GEAR UP (Showdown gearup onHitSide) — igual ao Magnetic Flux, mas Atk +1 e SpA +1 =====
+//  Cada Pokémon EM CAMPO do lado do usuário (ele incluído) com Plus ou Minus. Nenhum: o golpe falha. Passa pelo substituto.
+function gearUpApply(sd){
+  const mons = fieldMons(sd).filter(i => ['plus', 'minus'].includes(abOf(sd, i)));
+  if(!mons.length) return { fail: 'ninguém do lado tem Plus ou Minus' };
+  return { text: mons.map(i => (battle.sharedPrepared[i] || {}).name + ': ' + withMon(sd, i, () => applyStageList(sd, [['Atk', 1], ['SpA', 1]]))).join('; ') };
+}
 // ===== Beta 118: SPICY EXTRACT (Showdown spicyextract: boosts { atk: 2, def: -2 } no alvo) =====
 //  Sempre acerta (menos semi-invulnerável). Protect e substituto bloqueiam; Magic Bounce reflete; Sap Sipper absorve (quem chama).
 //  Atk +2 primeiro, depois Def −2 (ordem do Showdown). Contrary inverte; Simple dobra; Clear Body & cia. só barram a queda de Def;
@@ -9089,6 +9117,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
       const ap = aL && volPeek(aL.side, aL.idx).proto;
       if(ap && ap.stat === (isPhysical ? 'Atk' : 'SpA')) mulA(5325/4096, 'Protosynthesis');
       // Blaze / Torrent / Overgrow / Swarm (Gen 5+; Showdown onModifyAtk/onModifySpA chainModify(1.5)): HP <= 1/3 do máximo e golpe do tipo
+      // Beta 157 — Plus / Minus (Gen 5+; Showdown onModifySpA chainModify(1.5)): SpA ×1,5 se um ALIADO em campo tem Plus ou Minus (só no Doubles)
+      if(!isPhysical && (aAb === 'plus' || aAb === 'minus') && aL && battle.format === 'doubles' && fieldMons(aL.side).some(j => j !== aL.idx && ['plus', 'minus'].includes(abOf(aL.side, j)))) mulA(1.5, aAb === 'plus' ? 'Plus' : 'Minus');
       { const _pn = PINCH_ABILITIES[aAb]; if(_pn && aL && d.moveType === _pn.type && battle.sides[aL.side].hp[aL.idx] <= attacker.hpMax / 3) mulA(1.5, _pn.name); }
     }
     // Beta 108 — Water Bubble (Showdown onSourceModifyAtk/SpA ×0,5 nos golpes Fire contra o portador — quebrável por Mold Breaker).
@@ -9098,6 +9128,8 @@ function _computeBattleDamage(attacker, defender, moveResult, roll, isCrit, atkS
     if((d.moveType === 'Fire' || d.moveType === 'Ice') && normKey(defender.ability || '') === 'thick fat' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Thick Fat');
     // Beta 150 — Heatproof (Gen 9; Showdown onSourceModifyAtk/SpA chainModify(0.5), breakable): golpes Fire contra o portador usam metade do Atk/SpA.
     if(d.moveType === 'Fire' && normKey(defender.ability || '') === 'heatproof' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Heatproof');
+    // Beta 157 — Purifying Salt (Showdown onSourceModifyAtk/SpA chainModify(0.5), breakable): golpes Ghost contra o portador usam metade do Atk/SpA.
+    if(d.moveType === 'Ghost' && normKey(defender.ability || '') === 'purifying salt' && !attackerIgnoresAbility(attacker)) mulA(0.5, 'Purifying Salt');
     if(!hitsDef && dL && flowerGiftOn(dL.side) && !attackerIgnoresAbility(attacker)) mulD(1.5, 'Flower Gift');
     // Fur Coat (Showdown onModifyDef chainModify(2)): Def ×2 do Pokémon com a habilidade contra golpe físico. Mold Breaker ignora.
     //  Não vale no dano da confusão (cálculo próprio) nem aumenta o Body Press do próprio usuário (regra do usuário).
@@ -10841,7 +10873,7 @@ function applySecondaryEffects(action, attacker, defender, moveInfo){
     if((key === 'confusion' || key === 'dire claw' || SEC_STATUS_KEYS.has(key)) && safeguardBlocks(dSide, dIdx, aSide, aS.activePokeIdx, true)) return;   // Beta 115: Safeguard (em silêncio)
     if(key === 'confusion'){ const _c = applyConfusion(dSide, dIdx, true, _ig); if(_c.ok) out.push(_c.cured ? _c.text : `${defender.name} ficou confuso`); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
-    if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || (!_ig && leafGuardBlocks(dSide, dIdx)) || (!_ig && flowerVeilOn(dSide, dIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !_ig)))) return;
+    if(!st || getStatusOf(dSide, dIdx) !== 'Healthy' || IMM[st]() || (!_ig && abOfP_ps(bAb)) || (!_ig && leafGuardBlocks(dSide, dIdx)) || (!_ig && flowerVeilOn(dSide, dIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(dSide) && !_ig)))) return;
     dS.status[dIdx] = st; if(st === 'Badly Poisoned') dS.toxicCounter[dIdx] = 0; if(st === 'Asleep'){ dS.sleepCounter[dIdx] = 0; if(dS.restSleep) delete dS.restSleep[dIdx]; }
     { const cu = abilityStatusCureLines(dSide, dIdx); if(cu.length){ out.push(LF.statusGain({ name: defender.name, newStatus: st, oldStatus: 'Healthy' })); cu.forEach(t => out.push(t)); } }   // Beta 109: passou pelo Mold Breaker => a habilidade cura na hora
   });
@@ -11067,6 +11099,7 @@ function _executeAction(action, ordered, actionIdx){
     if(moveNameKey === 'haze') return _txtS(hazeApply());   /* Beta 118 */
     if(moveNameKey === 'imprison'){ const _im = imprisonApply(action.side, attackerActiveIdx); return _im.fail ? _failS(_im.fail) : _txtS(_im.text); }   /* Beta 120 */
     if(moveNameKey === 'magnetic flux'){ const _mf = magneticFluxApply(action.side); return _mf.fail ? _failS(_mf.fail) : _txtS(_mf.text); }   /* Beta 120 */
+    if(moveNameKey === 'gear up'){ const _gu = gearUpApply(action.side); return _gu.fail ? _failS(_gu.fail) : _txtS(_gu.text); }   /* Beta 157 */
     if(moveNameKey === 'gravity'){
       if(gravityOn()) return _failS('a Gravity já está ativa');
       return _txtS(activateGravity().join(' '));
@@ -11887,9 +11920,10 @@ function _executeAction(action, ordered, actionIdx){
     }
   }
   if(debrisLayers) hitNote += ` Toxic Debris de ${defender.name} espalhou Toxic Spikes no campo de ${sideTitle(action.side)} (camada ${hazardsOf(action.side).tspikes}/2).`;
-  if(moveNameKey === 'ceaseless edge'){   // Beta 156: Showdown onAfterHit / onAfterSubDamage — Spikes no lado adversário de QUEM USOU; Sheer Force impede; no substituto só se o usuário estiver vivo
-    if(!sheerForceOn(attacker, moveInfo) && (!subbed || attackerSideState.hp[attackerActiveIdx] > 0)){ const _hz = action.side === 'A' ? 'B' : 'A'; if(setHazard(_hz, 'spikes')) hitNote += ' ' + hazardSetText(_hz, 'spikes'); }
-  } else if(HAZARD_ON_HIT[moveNameKey] && attackerSideState.hp[attackerActiveIdx] > 0 && setHazard(defSide, HAZARD_ON_HIT[moveNameKey])) hitNote += ' ' + hazardSetText(defSide, HAZARD_ON_HIT[moveNameKey]);
+  if(HAZARD_ON_HIT[moveNameKey]){   // Beta 156 (Ceaseless Edge) / Beta 157 (Stone Axe): Showdown onAfterHit / onAfterSubDamage — Spikes / Stealth Rock no lado adversário de QUEM USOU; Sheer Force impede; no substituto só se o usuário estiver vivo
+    const _hk = HAZARD_ON_HIT[moveNameKey];
+    if(!sheerForceOn(attacker, moveInfo) && (!subbed || attackerSideState.hp[attackerActiveIdx] > 0)){ const _hz = action.side === 'A' ? 'B' : 'A'; if(setHazard(_hz, _hk)) hitNote += ' ' + hazardSetText(_hz, _hk); }
+  }
   if(HAZARD_CLEAR_USER.has(moveNameKey) && dealt > 0 && clearHazards(action.side)) hitNote += ` As armadilhas do campo de ${sideTitle(action.side)} foram removidas!`;
   let pivot = null;
   if(PIVOT_DAMAGE_MOVES.has(moveNameKey) && lastRes && lastRes.typeEff > 0 && attackerSideState.hp[attackerActiveIdx] > 0 && getAvailableSwitchTargets(action.side).length > 0) pivot =   // Beta 149: alvo imune => não troca (o golpe não conectou)
@@ -15350,11 +15384,10 @@ function rosterAddSpecies(side, species){
   }
   return 'Não foi possível montar uma build para essa espécie.';
 }
-// ===== Beta 155: Adição de Pokémon numa equipe gerada pelo Showdown Teams — segue as regras do gerador =====
-//  Equipe do Showdown Teams = algum Pokémon da equipe veio do gerador (sdSet). A lista só tem as espécies com set do Showdown no
-//  formato (Singles: sets.json · Doubles: doubles-sets.json), sem repetir espécie da equipe (Species Clause) e sem 2ª Mega.
-//  O Pokémon vem com o set do Showdown (randomSet: golpes, habilidade, item, nível do set, SP 11) — como os gerados.
-//  A build colada não aparece nesse caso (ela não seguiria as regras).
+// ===== Beta 157: Adição de Pokémon — a lista mostra todas as espécies disponíveis na Tier da batalha (pode repetir espécie e ter
+//  quantas Megas quiser). A build sorteada segue a regra de geração do momento (opção "Showdown Teams" do aleatório): ligada e a
+//  espécie com set do Showdown no formato => set do Showdown (golpes, habilidade, item, nível, SP 11, levando em conta o que a equipe
+//  já tem); senão => build aleatória da planilha. A build colada sempre aparece (o modo Arceus pode quebrar qualquer regra).
 function rosterIsSdt(side){ const S = battle.sides[side]; return (S.roster || []).some(i => currentPokemons[i] && currentPokemons[i].sdSet); }
 function rosterSdtTeamDetails(side){
   const td = {};
@@ -15373,14 +15406,17 @@ function rosterSdtTeamDetails(side){
     if(mv.includes('auroraveil')) td.screens = 1; });
   return td;
 }
-// Lista: [{ id, name }] (name = forma do set, ex.: Charizard-Mega-X)
-function rosterSdtList(side){
-  const dbl = battle.format === 'doubles', G = sdtGen(), S = battle.sides[side];
-  const bases = new Set(S.roster.filter(i => currentPokemons[i]).map(i => baseNameOf(currentPokemons[i].name)));
-  const hasMega = S.roster.some(i => currentPokemons[i] && (isMegaPoke(currentPokemons[i]) || (currentPokemons[i].sdSet && currentPokemons[i].sdSet.isMega)));
-  return Object.keys(dbl ? SDT_DATA.dsets : SDT_DATA.sets).filter(id => G.validSets(id, dbl).length && sdtSpeciesOk(G.SP(id), dbl)).map(id => G.SP(id))
-    .filter(sp => !(hasMega && sp.isMega) && !bases.has(baseNameOf(sdtNameFix(sp.baseSpecies))))
-    .map(sp => ({ id: sp.id, name: sdtNameFix(sp.name) })).sort((a, b) => a.name.localeCompare(b.name));
+// Beta 157: id do set do Showdown (formato da batalha) para o nome da espécie; null se não houver set
+function rosterSdtIdFor(name){
+  const dbl = battle.format === 'doubles', G = sdtGen(), k = normKey(name || '');
+  for(const id of Object.keys(dbl ? SDT_DATA.dsets : SDT_DATA.sets)){ if(!G.validSets(id, dbl).length) continue; const sp = G.SP(id);
+    if(sdtSpeciesOk(sp, dbl) && normKey(sdtNameFix(sp.name)) === k) return sp.id; }
+  return null;
+}
+// Beta 157: espécies disponíveis na Tier da batalha (Livre: todas; VGC Reg M: sem as que estão fora do Champions)
+function rosterTierNames(){
+  const vgc = battle.format === 'doubles' && isVgcTier(battleSetup.tier);
+  return [...new Set(Object.values(DEX).map(d => d.Name).filter(n => n && normKey(n) !== 'ex.' && !ADD_LIST_HIDDEN.has(normKey(n)) && !(vgc && notInChampions(n))))].sort((a, b) => a.localeCompare(b));
 }
 function rosterAddSdt(side, sid){
   const S = battle.sides[side]; if(S.roster.length >= ROSTER_MAX) return 'A equipe já tem 12 Pokémon.';
@@ -15462,21 +15498,20 @@ function rosterAskAdd(side){
   if(!rosterCanEdit()) return;
   const S = battle.sides[side];
   if(S.roster.length >= ROSTER_MAX){ rosterModal(`<div class="ros-modal-title">A equipe já tem 12 Pokémon.</div><div class="ros-modal-row"><button type="button" class="secondary" data-ros-cancel="1">Fechar</button></div>`, (b, c) => b.querySelector('[data-ros-cancel]').addEventListener('click', c)); return; }
-  const _sdt = rosterIsSdt(side), _sdtL = _sdt ? rosterSdtList(side) : null;   // Beta 155: equipe do Showdown Teams
-  const names = _sdt ? _sdtL.map(x => x.name) : [...new Set(Object.values(DEX).map(d => d.Name).filter(n => n && normKey(n) !== 'ex.' && !ADD_LIST_HIDDEN.has(normKey(n))))].sort((a, b) => a.localeCompare(b));
+  const names = rosterTierNames();   // Beta 157: todas as espécies da Tier (pode repetir espécie / ter várias Megas)
   rosterModal(`<div class="ros-modal-title">Adicionar Pokémon — ${rosterWho(side)} <span class="ros-modal-count">${S.roster.length}/${ROSTER_MAX}</span></div>
-    <input type="search" class="ros-search" placeholder="${_sdt ? 'Buscar espécie (set do Showdown Teams)' : 'Buscar espécie (build aleatória)'}" autocomplete="off">
+    <input type="search" class="ros-search" placeholder="Buscar espécie (build aleatória)" autocomplete="off">
     <div class="ros-list"></div>
-    ${_sdt ? '' : `<div class="ros-modal-sub" style="margin-top:10px;">Ou cole uma build (Showdown):</div>
-    <textarea class="ros-paste" rows="6" placeholder="Garchomp @ Choice Band&#10;Ability: Rough Skin&#10;..."></textarea>`}
+    <div class="ros-modal-sub" style="margin-top:10px;">Ou cole uma build (Showdown):</div>
+    <textarea class="ros-paste" rows="6" placeholder="Garchomp @ Choice Band&#10;Ability: Rough Skin&#10;..."></textarea>
     <div class="ros-modal-err" hidden></div>
-    <div class="ros-modal-row">${_sdt ? '' : '<button type="button" class="primary" data-ros-paste="1">Adicionar build</button>'}<button type="button" class="secondary" data-ros-cancel="1">Cancelar</button></div>`,
+    <div class="ros-modal-row"><button type="button" class="primary" data-ros-paste="1">Adicionar build</button><button type="button" class="secondary" data-ros-cancel="1">Cancelar</button></div>`,
     (box, close) => {
       const inp = box.querySelector('.ros-search'), list = box.querySelector('.ros-list'), errEl = box.querySelector('.ros-modal-err');
       const showErr = m => { errEl.hidden = !m; errEl.textContent = m || ''; };
       const draw = () => { const q = normKey(inp.value || ''); const hits = names.map((n, k) => [n, k]).filter(([n]) => !q || normKey(n).includes(q)).slice(0, 60);
-        list.innerHTML = hits.map(([n, k]) => `<button type="button" class="ros-sp" data-ros-sp="${n.replace(/"/g, '&quot;')}"${_sdt ? ` data-ros-sid="${_sdtL[k].id}"` : ''}>${pkIcon(n)}${n}</button>`).join('') || '<div class="ros-modal-sub">Nenhuma espécie encontrada.</div>';
-        list.querySelectorAll('[data-ros-sp]').forEach(b => b.addEventListener('click', () => { const e = _sdt ? rosterAddSdt(side, b.dataset.rosSid) : rosterAddSpecies(side, b.dataset.rosSp); if(e) showErr(e); else close(); })); };
+        list.innerHTML = hits.map(([n, k]) => `<button type="button" class="ros-sp" data-ros-sp="${n.replace(/"/g, '&quot;')}">${pkIcon(n)}${n}</button>`).join('') || '<div class="ros-modal-sub">Nenhuma espécie encontrada.</div>';
+        list.querySelectorAll('[data-ros-sp]').forEach(b => b.addEventListener('click', () => { const _sid = rndOpts().showdownTeams ? rosterSdtIdFor(b.dataset.rosSp) : null, e = _sid ? rosterAddSdt(side, _sid) : rosterAddSpecies(side, b.dataset.rosSp); if(e) showErr(e); else close(); })); };   // Beta 157: regra de geração do momento
       inp.addEventListener('input', draw); draw(); setTimeout(() => { try { inp.focus(); } catch(_){} }, 30);
       box.querySelector('[data-ros-cancel]').addEventListener('click', close);
       box.querySelector('[data-ros-paste]')?.addEventListener('click', () => { const e = rosterAddPaste(side, box.querySelector('.ros-paste').value); if(e && !/^Só o primeiro/.test(e)) showErr(e); else close(); });
@@ -19575,7 +19610,7 @@ function dSec(sd, idx, tSd, tIdx, info, mk){
     if((key === 'confusion' || key === 'dire claw' || SEC_STATUS_KEYS.has(key)) && safeguardBlocks(tSd, tIdx, sd, idx, true)) return;   // Beta 115: Safeguard (em silêncio)
     if(key === 'confusion'){ const c = applyConfusion(tSd, tIdx, true, _ig); if(c.ok) dLog(c.text); return; }
     const st = { burn:'Burned', poison:'Poisoned', 'badly poison':'Badly Poisoned', 'badly posion':'Badly Poisoned', 'badly poisoned':'Badly Poisoned', toxic:'Badly Poisoned', paralyze:'Paralyzed', freeze:'Frozen', sleep:'Asleep' }[key === 'dire claw' ? direClawPick() : key];
-    if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || (!_ig && leafGuardBlocks(tSd, tIdx)) || (!_ig && flowerVeilOn(tSd, tIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !_ig)))) return;
+    if(!st || getStatusOf(tSd, tIdx) !== 'Healthy' || IMM[st]() || (!_ig && abOfP_ps(bAb)) || (!_ig && leafGuardBlocks(tSd, tIdx)) || (!_ig && flowerVeilOn(tSd, tIdx)) || (st === 'Asleep' && (uproarActive() || (sweetVeilOn(tSd) && !_ig)))) return;
     dSetStatus(tSd, tIdx, st);
     abilityStatusCureLines(tSd, tIdx).forEach(t => dLog(t));   // Beta 109: passou pelo Mold Breaker => a habilidade cura na hora
   });
@@ -19832,9 +19867,10 @@ function _dHit(a, tSd, tIdx, o){
   if((cHurt > 0 || hHurt > 0 || afH > 0 || ioH > 0 || msCK) && S.hp[idx] <= 0) faintFirst(tSd !== sd && T.hp[tIdx] <= 0 && !subbed ? tSd : sd);   // Showdown: alvo cai antes => o atacante vence
   battle._ppHold = null; abilN.forEach(t => dLog(t));
   if(debrisLayers) dLog(`Toxic Debris de <b>${def.name}</b> espalhou Toxic Spikes no campo de <b>${sideTitle(sd)}</b> (camada ${hazardsOf(sd).tspikes}/2).`);
-  if(mk === 'ceaseless edge'){   // Beta 156: Showdown — Spikes no lado adversário de QUEM USOU (mesmo acertando o aliado); Sheer Force impede; no substituto só com o usuário vivo
-    if(!sheerForceOn(att, info) && (!subbed || S.hp[idx] > 0)){ const hz = sd === 'A' ? 'B' : 'A'; if(setHazard(hz, 'spikes')) dLog(hazardSetText(hz, 'spikes')); }
-  } else if(HAZARD_ON_HIT[mk] && S.hp[idx] > 0 && setHazard(tSd, HAZARD_ON_HIT[mk])) dLog(hazardSetText(tSd, HAZARD_ON_HIT[mk]));
+  if(HAZARD_ON_HIT[mk]){   // Beta 156 (Ceaseless Edge) / Beta 157 (Stone Axe): Showdown — Spikes / Stealth Rock no lado adversário de QUEM USOU (mesmo acertando o aliado); Sheer Force impede; no substituto só com o usuário vivo
+    const hk = HAZARD_ON_HIT[mk];
+    if(!sheerForceOn(att, info) && (!subbed || S.hp[idx] > 0)){ const hz = sd === 'A' ? 'B' : 'A'; if(setHazard(hz, hk)) dLog(hazardSetText(hz, hk)); }
+  }
   if(HAZARD_CLEAR_USER.has(mk) && dealt > 0 && clearHazards(sd)) dLog(`As armadilhas do campo de <b>${sideTitle(sd)}</b> foram removidas!`);
   if(HAZARD_CLEAR_USER.has(mk) && dealt > 0 && S.hp[idx] > 0 && !sheerForceOn(att, info)){ const rf = rapidSpinFree(sd, idx); if(rf) dLog(rf); }   // Rapid Spin / Mortal Spin soltam o usuário
   if(BINDING_MOVES.has(mk) && hpDone > 0 && !subbed && T.hp[tIdx] > 0){ const bd = bindApply(sd, idx, tSd, tIdx, baseMoveNameFromKey(m.moveKey)); if(bd) dLog(bd); }   // golpes de amarrar
@@ -20094,6 +20130,7 @@ function _dStatusAct(a){
   if(mk === 'haze'){ dLog(LF.moveText(att.name, m.Name, hazeApply())); return null; }   /* Beta 118 */
   if(mk === 'imprison'){ const im = imprisonApply(sd, idx); if(im.fail) return fail(im.fail); dLog(LF.moveText(att.name, m.Name, im.text)); return null; }   /* Beta 120 */
   if(mk === 'magnetic flux'){ const mf = magneticFluxApply(sd); if(mf.fail) return fail(mf.fail); dLog(LF.moveText(att.name, m.Name, mf.text)); return null; }   /* Beta 120 */
+  if(mk === 'gear up'){ const gu = gearUpApply(sd); if(gu.fail) return fail(gu.fail); dLog(LF.moveText(att.name, m.Name, gu.text)); return null; }   /* Beta 157 */
   if(mk === 'gravity'){
     if(gravityOn()) return fail('a Gravity já está ativa');
     const gl = activateGravity(); dLog(LF.moveText(att.name, m.Name, gl[0])); gl.slice(1).forEach(t => dLog(t)); return null;
@@ -21683,6 +21720,97 @@ AAAAAAB3BgAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQAFAAICAgAXWONXa2o602zAAAAKgEA
 <script type="text/plain" id="releaseNotes">
 MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
+
+########################################################################
+CALCULADORA PD — BETA 157
+Mudanças em relação à Beta 156
+########################################################################
+
+========================================================================
+1. ADIÇÃO DE POKÉMON NA EQUIPE (REGRAS NOVAS)
+========================================================================
+  - A lista mostra TODAS as espécies disponíveis na Tier da batalha
+    (Livre: todas; VGC Reg M: sem as que estão fora do Champions),
+    para qualquer equipe, inclusive a gerada pelo Showdown Teams.
+  - Pode repetir espécie e pode ter mais de uma Mega: não há mais
+    nenhuma restrição.
+  - A build sorteada segue a regra de geração do momento (opção
+    "Showdown Teams" do modo aleatório):
+      • ligada e a espécie com set do Showdown no formato da batalha:
+        vem com o set do Showdown (golpes, habilidade, item, nível,
+        SP 11), levando em conta o que a equipe já tem (Stealth Rock,
+        Defog...);
+      • desligada, ou a espécie sem set do Showdown: build aleatória
+        da planilha (como antes).
+  - A opção de colar build voltou a aparecer sempre (o modo Arceus pode
+    quebrar qualquer regra).
+
+========================================================================
+2. STONE AXE (IGUAL AO SHOWDOWN)
+========================================================================
+  - Igual ao Ceaseless Edge da Beta 156: a Stealth Rock vai para o lado
+    ADVERSÁRIO de quem usou o golpe (no Doubles, Stone Axe no aliado
+    coloca Stealth Rock no campo do oponente).
+  - Sheer Force: o golpe recebe ×1,3 e NÃO coloca Stealth Rock.
+  - Acerto no substituto: só coloca se quem usou continuar de pé.
+
+========================================================================
+3. ÍCONE DA FORMA HERO (PALAFIN)
+========================================================================
+  - Novo ícone (capa de herói com emblema), igual ao do Noice Face e do
+    Disguise quebrado: aparece no Palafin na Forma Hero, com a
+    explicação "Forma Hero (Zero to Hero)".
+
+========================================================================
+4. RATTLED (SHOWDOWN GEN 9)
+========================================================================
+  - Golpe Bug, Dark ou Ghost que acerta o Pokémon (não o substituto):
+    Spe +1. Golpe multi-hit: ativa a cada hit. Não dá imunidade.
+  - Intimidate (já existia): agora só ativa se o Atk realmente mudou
+    (Showdown onAfterBoost). Com Atk já em −6, não ganha Spe.
+
+========================================================================
+5. EARLY BIRD
+========================================================================
+  - O Rest já durava 1 turno com Early Bird.
+  - Sono comum agora também é metade: no Champions o sono dura 1 ou 2
+    turnos (1/3 de chance de acordar no 2º); com Early Bird dura 0 ou 1
+    (1/3 de chance de acordar já na 1ª tentativa; acorda sempre na 2ª).
+    É a regra do Showdown (cada tentativa conta 2).
+  - O contador do sono mostra "/2" para quem tem Early Bird.
+
+========================================================================
+6. PURIFYING SALT
+========================================================================
+  - Novo: golpe Ghost contra o portador usa metade do Atk/SpA de quem
+    ataca (Mold Breaker ignora). Ex.: Shadow Ball do Gengar no
+    Garganacl: 63–75 sem a habilidade, 33–39 com ela.
+  - Corrigido: status de efeito secundário (ex.: paralisia do
+    Thunderbolt) e do Effect Spore passavam pela Purifying Salt. Agora
+    é imune a todo status não volátil, como já era com golpes de
+    status. O Rest falha (já era assim).
+  - Status que o Pokémon já tinha antes de ganhar a habilidade continua.
+
+========================================================================
+7. PLUS / MINUS E GEAR UP
+========================================================================
+  - Plus / Minus (Gen 5+): SpA ×1,5 se um ALIADO em campo tiver Plus ou
+    Minus (só no Doubles; sozinho não ativa).
+  - Gear Up (novo): Atk +1 e SpA +1 em cada Pokémon em campo do lado
+    do usuário (ele incluído) com Plus ou Minus; ninguém: falha. O
+    Magnetic Flux já existia (Def +1 e SpD +1).
+  - Aviso: o Gear Up NÃO está na planilha (aba Moves2). A regra está
+    pronta, mas o golpe só aparece depois de ser adicionado.
+
+========================================================================
+8. STEELY SPIRIT
+========================================================================
+  - Na batalha, agora vale também para os ALIADOS em campo: golpes
+    Steel do portador e do aliado ×1,5. Dois Steely Spirit em campo:
+    ×2,25 (acumula).
+  - Golpe que acerta depois (Doom Desire) com quem usou fora de campo:
+    contam os aliados em campo. Obs.: o Doom Desire não está na
+    planilha.
 
 ########################################################################
 CALCULADORA PD — BETA 156
