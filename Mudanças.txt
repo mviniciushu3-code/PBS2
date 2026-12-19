@@ -2,6 +2,213 @@ MUDANÇAS DA CALCULADORA PD
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+CALCULADORA PD — BETA 160
+Mudanças em relação à Beta 159
+########################################################################
+
+========================================================================
+1. TÍTULOS DA ABA CALCULADORA
+========================================================================
+  - "01 Paste do Showdown" agora é só "Paste".
+  - "01+ Times prontos" agora é só "Times prontos".
+
+========================================================================
+2. INSTRUCT — AJUSTES PELO TEXTO DA REGRA
+========================================================================
+  - O golpe repetido mantém a PRÓPRIA prioridade (não a do Instruct):
+    Quick Attack repetido continua falhando no Psychic Terrain, golpe
+    sem prioridade funciona mesmo que quem usou Instruct tenha
+    Prankster, e Armor Tail / Queenly Majesty não bloqueiam golpe sem
+    prioridade.
+  - Flinch vale para todas as ações do Pokémon no turno: se ele já
+    deu flinch, o golpe repetido também não sai.
+  - Fake Out, First Impression e Mat Block repetidos pelo Instruct
+    gastam PP e falham ("não funciona pelo Instruct").
+  - Golpe impedido por Disable, Heal Block, Gravity, Throat Chop,
+    Taunt ou Imprison: tenta, falha e NÃO gasta PP.
+  - Torment e Assault Vest não impedem o golpe repetido (só valem na
+    hora de escolher).
+  - Outrage, Petal Dance, Thrash e Uproar só fazem o Instruct falhar
+    quando o alvo está NO MEIO da sequência. Raging Fury nunca faz
+    falhar.
+  - Continua: golpes chamados pelo Dancer ou devolvidos pelo Magic
+    Bounce não contam como último golpe; o golpe repetido vai no mesmo
+    lugar (slot) do último alvo; o dano conta para Counter, Mirror
+    Coat e Metal Burst.
+
+########################################################################
+CALCULADORA PD — BETA 159
+Mudanças em relação à Beta 158
+########################################################################
+
+========================================================================
+1. PLANILHA NOVA EMBUTIDA
+========================================================================
+  - Entrou a planilha "Pokémon Battle Studio Data 2". Golpes novos:
+    Luster Purge, Mist Ball, Magma Storm, Thunder Cage, Order Up e
+    Doodle (aba Moves2). O Dragon Energy agora é uma linha só (com
+    Spread), como na planilha; continua igual ao Eruption.
+  - A planilha chama o golpe de "Conversion2". O site usa o nome
+    oficial "Conversion 2" (é o nome dos movepools e do Showdown), sem
+    precisar mexer na planilha.
+  - Luster Purge (50% de SpD −1 no alvo) e Mist Ball (50% de SpA −1)
+    usam os efeitos secundários da planilha. Magma Storm e Thunder Cage
+    prendem e tiram 1/8 do HP por turno (Binding Band: 1/6), como Fire
+    Spin. Order Up e Doodle já existiam no código e agora aparecem.
+
+========================================================================
+2. ORDER UP
+========================================================================
+  - Com um Tatsugiri na boca (Commander, só Doubles), o Dondozo ganha
+    +1 depois do dano conforme a forma: Curly = Atk, Droopy = Def,
+    Stretchy = Spe.
+  - A Sheer Force fortalece o golpe (×1,3) mesmo sem o Commander, e o
+    bônus de stat continua valendo normalmente.
+
+========================================================================
+3. BELLY DRUM
+========================================================================
+  - Agora perde METADE do HP máximo (arredonda para baixo) e o Atk vai
+    ao máximo (+6). Com Contrary vai a −6.
+  - Falha com HP em metade ou menos, com Atk já em +6 ou com HP
+    máximo 1 (nesses casos não perde HP).
+  - É custo de HP, não dano: Magic Guard não impede.
+  - Voltou para os times do Showdown Teams (o Azumarill pode vir com
+    ele).
+
+========================================================================
+4. STUFF CHEEKS
+========================================================================
+  - Precisa de uma Berry na mão: sem Berry, falha (no Champions o
+    golpe pode ser escolhido mesmo assim).
+  - Def +2 e depois come a Berry na hora, como no Teatime: o efeito
+    vale mesmo sem precisar (Sitrus com HP cheio não cura nada).
+    Unnerve não impede. Conta para Belch, Cheek Pouch, Cud Chew e
+    Recycle.
+  - Com a Def já em +6, falha e a Berry fica.
+
+========================================================================
+5. INSTRUCT
+========================================================================
+  - Antes não fazia nada ("sem efeito"). Agora o alvo usa de novo,
+    LOGO EM SEGUIDA, o último golpe que usou, no mesmo alvo da última
+    vez. Gasta PP e passa por tudo que uma ação normal passa (sono,
+    paralisia, confusão, flinch...). Se o alvo ainda não agiu no
+    turno, a ação dele continua valendo depois.
+  - No Doubles pode mirar o aliado (o uso comum) ou um oponente. No
+    Singles mira o oponente.
+  - Protect bloqueia; passa pelo substituto; sempre acerta (menos em
+    alvo semi-invulnerável).
+  - Falha se: o alvo ainda não usou golpe (ou trocou depois); o golpe
+    está sem PP; é golpe de carga (Solar Beam, Fly, Dig, Meteor Beam,
+    Electro Shot...), de recarga (Hyper Beam, Giga Impact...) ou da
+    lista do Showdown (Outrage, Petal Dance, Uproar, Belch, Focus
+    Punch, Beak Blast, Sleep Talk, Copycat, Metronome, Transform,
+    Struggle, o próprio Instruct...); o alvo está se concentrando
+    para Focus Punch / Beak Blast.
+  - Voltou para os times do Showdown Teams.
+
+========================================================================
+6. BAD DREAMS (Darkrai)
+========================================================================
+  - No fim de cada turno, cada oponente em campo que está dormindo
+    (ou tem Comatose) perde 1/8 do HP máximo. Magic Guard impede.
+    Singles e Doubles.
+
+========================================================================
+7. SOUL-HEART (Magearna)
+========================================================================
+  - Cada Pokémon nocauteado (aliado ou oponente) dá SpA +1 ao
+    Magearna, se ele estiver em campo e de pé. Singles e Doubles.
+
+########################################################################
+CALCULADORA PD — BETA 158
+Mudanças em relação à Beta 157
+########################################################################
+
+========================================================================
+1. BLAZE / TORRENT / OVERGROW / SWARM NO TEAMBUILDER
+========================================================================
+  - Nova caixa com o NOME da habilidade (Blaze, Torrent, Overgrow ou
+    Swarm) como PRIMEIRA opção do golpe, antes de Helping Hand e
+    Critical. Aparece só nos golpes do tipo da habilidade (Blaze: Fire,
+    Torrent: Water, Overgrow: Grass, Swarm: Bug), já com a troca de tipo
+    feita (Weather Ball no sol conta como Fire, por exemplo).
+  - Vem MARCADA por padrão quando o HP Percentage do Pokémon está em
+    1/3 ou menos (HP atual <= HP máximo / 3, como no Showdown).
+    Desmarcar/marcar à mão fica valendo para aquele golpe.
+  - Marcada: Atk ou SpA ×1,5 (aparece em "Atk Final" / "SpA Final" como
+    "×Blaze (1.5)").
+  - Só no Teambuilder (regra 22): na batalha continua valendo o HP real.
+
+========================================================================
+2. BLAZE & CIA. NA BARRA DE STATS DA BATALHA
+========================================================================
+  - Com HP em 1/3 ou menos, a barra de stats agora mostra Atk e SpA
+    ×1,5 (em verde) com a etiqueta "Blaze (Fire)", "Torrent (Water)",
+    "Overgrow (Grass)" ou "Swarm (Bug)" — o tipo lembra que o bônus só
+    vale nos golpes daquele tipo. Antes a barra não mostrava nada.
+  - Vale também para a prévia do banco. Singles e Doubles.
+  - O dano e o PD já usavam o ×1,5 (não mudaram).
+
+========================================================================
+3. GOLPES NOVOS
+========================================================================
+  Entraram na planilha embutida (Moves1 / Moves2), com os dados do
+  Serebii (Pokémon Champions):
+
+  - Crush Grip (Normal, físico, contato, 100% de precisão, 8 PP):
+    poder = 120 × HP atual do ALVO ÷ HP máximo do alvo, mínimo 1
+    (conta do Showdown, igual à do Hard Press com 120 no lugar de 100).
+    Teambuilder: barra "HP do alvo", como o Hard Press. Batalha: o log
+    mostra a conta (ex.: "72/160 = 0,45x120 = 53").
+  - Dragon Energy (Dragon, especial, acerta os dois oponentes, 100%,
+    8 PP): igual ao Eruption / Water Spout — 150 × HP atual do USUÁRIO
+    ÷ HP máximo. (A conta já existia desde a Beta 142; faltava o golpe
+    na planilha.)
+  - Conversion (Normal, status, sempre acerta, 20 PP) — regra da Gen 9
+    (Showdown): o usuário vira SÓ do tipo do golpe do 1º slot (o 1º
+    botão da grade de golpes). Vale o tipo original do golpe (sem
+    Pixilate etc.). Falha se o usuário já tem esse tipo e em Arceus /
+    Silvally. Pode ser usado de novo. Some ao sair de campo, na troca
+    de forma ou no fim da batalha.
+  - Conversion 2 (Normal, status, sempre acerta, 20 PP) — regra da
+    Gen 9 (Showdown): olha o tipo do ÚLTIMO golpe que o alvo usou e o
+    usuário vira SÓ de um tipo sorteado entre os que resistem ou são
+    imunes a esse tipo (sem os tipos que ele já tem). Ex.: último golpe
+    Electric → Ground, Electric, Grass ou Dragon.
+      • Falha se o alvo ainda não usou golpe (ou trocou depois), se o
+        golpe foi Struggle, sem tipo ou Stellar, ou se não sobra tipo.
+      • Passa pelo substituto e por Protect / Detect / Spiky Shield /
+        Baneful Bunker etc.; Crafty Shield bloqueia. Só erra em alvo
+        semi-invulnerável (Fly, Dig...). Arceus / Silvally: falha.
+      • Golpe com o tipo trocado pela habilidade (Pixilate, Liquid
+        Voice...) conta com o tipo novo.
+  - Tudo vale para Singles e Doubles (no Doubles o Conversion 2 pode
+    mirar o aliado).
+
+========================================================================
+4. TIPO STELLAR
+========================================================================
+  - "Stellar" entrou na lista de tipos (junto do Typeless). Como no
+    Showdown: golpe Stellar é neutro contra tudo e tudo é neutro contra
+    ele. Nenhum tipo resiste a Stellar (o Conversion 2 falha contra um
+    golpe Stellar).
+
+========================================================================
+5. CÓDIGO MORTO APAGADO
+========================================================================
+  - Saíram funções e constantes que não eram usadas em lugar nenhum:
+    mergeMovesFromBuild, heightOf (o atributo Height continua),
+    auraBarVisible, hazardBadgesHtml, volBadgesHtml, itemNegated,
+    isMegaStoneName, sleepMoveApply, oppDamageLineHtml,
+    leadSelectHtml, rosterIsSdt, spawnInfiniteCpuPokemon, btSettle,
+    SUB_SPRITE_URL, CHOICE_SCARF_URL, ELECTRIC_ABSORB, HP_ANIM_MS,
+    DBL_STATUS_PT, DBL_STATUS_LIST, DBL_INTIMIDATE_BLOCK e variáveis
+    locais sem uso (subBefore, effL, isRc, statusColors, _itOff).
+  - Nada muda no funcionamento.
+
+########################################################################
 CALCULADORA PD — BETA 157
 Mudanças em relação à Beta 156
 ########################################################################
