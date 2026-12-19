@@ -2,6 +2,25 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.0.1
+Mudanças em relação à v1.0.0
+########################################################################
+
+========================================================================
+1. AROMATIC MIST SEGUE O RANGE VALUE DA PLANILHA
+========================================================================
+  - O golpe tem Range "Adjacent Ally" (ally) na planilha, mas o SpD +1
+    caía no PRÓPRIO usuário. Agora vai no ALIADO, como no Showdown.
+  - Doubles: o aliado em campo ganha SpD +1. Sem aliado em campo, falha
+    ("não há aliado em campo"). Continua passando pelo Protect do
+    aliado.
+  - Singles: continua falhando (não há aliado), como já era.
+  - A regra vale para qualquer golpe de status da planilha com Range
+    "ally" ou "allies" cujo efeito de stat esteja marcado para o
+    usuário (hoje só o Aromatic Mist; o Coaching já tinha regra
+    própria e não mudou).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.0.0
 Mudanças em relação à Calculadora PD Beta 160
 ########################################################################
