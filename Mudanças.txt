@@ -2,6 +2,80 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.12
+Mudanças em relação à v1.1.11
+########################################################################
+
+========================================================================
+1. CARDS DE GOLPES UM POUCO MAIS ESTREITOS
+========================================================================
+  - Cada card de golpe ficou 6 px mais estreito (celular: 158 -> 152 px;
+    PC Singles: 170 -> 164 px; PC Doubles: 164 -> 158 px). A altura não
+    muda. Vale para o player e para a CPU.
+
+========================================================================
+2. CPU: HP EM CIMA DO NOME, NOME EM CIMA DO SPRITE
+========================================================================
+  - No campo, o Pokémon da CPU (e do Player 2) agora mostra, de cima
+    para baixo: barra de HP, nome, sprite. O Player 1 continua: sprite,
+    nome, barra de HP. O campo continua com a mesma altura.
+  - O ícone de status da CPU fica embaixo da barra (no canto esquerdo),
+    já que em cima da barra agora é a borda do campo.
+
+========================================================================
+3. LOG DURANTE A ANIMAÇÃO NO LUGAR DOS GOLPES
+========================================================================
+  - Com o log flutuante, durante a animação do turno o log do turno
+    aparece no lugar dos golpes do player (antes ficava no bloco do
+    Dano estimado): texto centralizado, letra maior (13 px) e as mesmas
+    cores do log normal (ex.: dano em amarelo).
+  - As linhas ficam no meio do espaço; se não couberem, as mais novas
+    ficam embaixo.
+  - O espaço é o mesmo dos golpes: o card não muda de tamanho.
+  - No fim do turno o log continua lá até você tocar fora dele.
+  - O bloco do Dano estimado fica vazio durante a animação.
+
+========================================================================
+4. DOUBLES: ORDEM DE SPEED NO LADO DIREITO
+========================================================================
+  - Os sprites da ordem de ação agora ficam no lado direito do campo.
+
+========================================================================
+5. DOUBLES: RAIO AO LADO DO NOME
+========================================================================
+  - O raio (mais rápido) / sinal de empate fica logo depois do nome do
+    Pokémon (o nome continua centralizado).
+
+========================================================================
+6. DOUBLES: SPRITE E NOME CENTRALIZADOS
+========================================================================
+  - O sprite e o nome ficam centralizados em cima da barra de HP (antes
+    ficavam mais à direita).
+  - Para o nome caber, o ícone de status não volátil (e o de
+    Nocauteado) no Doubles fica à direita da barra de HP.
+
+========================================================================
+7. DOUBLES: TOQUE NO SPRITE LEVA AO CARD NA HORA
+========================================================================
+  - Tocar no sprite de um Pokémon em campo mostra o card dele na hora,
+    sem a animação de deslizar (celular; no PC os cards já aparecem
+    todos). Tocar no sprite não abre mais o menu Tela cheia / Modo
+    Arceus (o resto do campo vazio continua abrindo).
+
+========================================================================
+8. BUFFS DO PLAYER 1 MAIS PARA BAIXO
+========================================================================
+  - Os buffs/debuffs do Player 1 no campo desceram (5 px no Singles,
+    3 px no Doubles, onde o espaço é menor). O campo não muda de
+    tamanho.
+
+========================================================================
+9. CARDS DO BANCO
+========================================================================
+  - Sprite 4 px mais à direita e só o nome 3 px mais para baixo (o
+    sprite fica na mesma altura). O card não muda de tamanho.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.11
 Mudanças em relação à v1.1.10
 ########################################################################
