@@ -2,6 +2,75 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.3
+Mudanças em relação à v1.1.2
+########################################################################
+
+========================================================================
+1. CARD DO BANCO SEM SPOILER DE HP
+========================================================================
+  - O card do Pokémon em campo, no banco, mostrava o HP do fim do turno
+    logo no começo da animação. Agora a barra e a % dele descem junto
+    com a barra de HP do card, no mesmo ritmo.
+  - "Nocauteado" só aparece quando a linha do nocaute sai no log.
+  - Vale para o Jogador 1 e a CPU, em Singles e Doubles.
+
+========================================================================
+2. BANCO DA CPU: DANO ESTIMADO CONTRA O POKÉMON SELECIONADO
+========================================================================
+  - Com um Pokémon do banco da CPU selecionado (toque), o dano estimado
+    do seu golpe é calculado contra ele ("Dano estimado contra X").
+    Tocar de novo volta ao Pokémon em campo. Singles e Doubles.
+
+========================================================================
+3. GOLPES BLOQUEADOS CONTINUAM OPACOS
+========================================================================
+  - Na CPU, golpe sem PP ou Gigaton Hammer usado no turno anterior
+    agora fica opaco também fora da escolha e durante a animação do
+    turno, como no Jogador 1.
+
+========================================================================
+4. MODO INFINITO: TELAS DO VENCEDOR SOMEM
+========================================================================
+  - Quando uma nova equipe é gerada, o Aurora Veil, o Reflect e o Light
+    Screen do lado que ganhou somem, com a linha no log.
+
+========================================================================
+5. TELA DE ESCOLHA DO PRÓXIMO POKÉMON COM BARRA DE HP
+========================================================================
+  - A escolha do próximo Pokémon (depois de um nocaute) e a do Revival
+    Blessing mostram a barra de HP com a %, no lugar dos números.
+
+========================================================================
+6. CURA: INDICAÇÃO DA CPU PEQUENA NO CANTO
+========================================================================
+  - Na escolha do alvo da cura, "CPU" (ou "Player 2") fica em letras
+    pequenas no canto superior direito do card, e não mais antes do
+    nome.
+
+========================================================================
+7. BARRA DE HP DO BANCO MAIS PARA BAIXO
+========================================================================
+  - No minicard do banco a barra de HP e a % desceram, perto da borda
+    de baixo. O card continua do mesmo tamanho.
+
+========================================================================
+8. BOTÕES DE BASE STATS E BUILD
+========================================================================
+  - O ícone e o texto ficam encostados à esquerda do botão: o ícone de
+    Exibir/Ocultar build foi para a esquerda. A largura continua a
+    mesma nos dois botões.
+
+========================================================================
+9. CELULAR: LOG FLUTUANTE
+========================================================================
+  - O botão agora se chama "Log flutuante".
+  - O pop-up ficou mais estreito e mais alto.
+  - A bolinha começa sempre à direita: no canto inferior direito e,
+    com a tela cheia ativa, logo acima do botão de tela cheia. O pop-up
+    abre alinhado com ela.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.2
 Mudanças em relação à v1.1.1
 ########################################################################
