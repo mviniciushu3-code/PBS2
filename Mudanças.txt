@@ -2,6 +2,70 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.0
+Mudanças em relação à v1.0.4
+########################################################################
+
+========================================================================
+1. ÍCONES DE TIPO (ESTILO BW DO POKÉMON SHOWDOWN)
+========================================================================
+  - Onde o tipo aparecia escrito, agora aparece o ícone de tipo do
+    Pokémon Showdown (estilo BW), no tamanho original 32×14, sem
+    esticar e com pixels nítidos. Passar o mouse mostra o nome do tipo.
+  - Lugares: linha de cada golpe no Teambuilder, janela de detalhes do
+    golpe (segurar o golpe), janela dos golpes de status, detalhes do
+    Pokémon no banco (Tipo:), mensagens do log que dizem o tipo (Roost,
+    Burn Up / Double Shock, Soak / Magic Powder, Protean / Libero,
+    Color Change, Conversion / Conversion 2, Reflect Type, Mimicry) e
+    avisos de falha "já é do tipo" / "não é do tipo".
+  - Se a imagem não carregar (sem internet, por exemplo), fica o nome
+    do tipo escrito, como antes.
+  - Os textos que aparecem só ao passar o mouse ou tocar (dicas de
+    ícones e rótulos de modificador, como "Weather Ball (clima → Fire)")
+    continuam em texto, porque lá não cabe imagem.
+
+========================================================================
+2. HP DO SUBSTITUTO ANIMADO
+========================================================================
+  - O número de HP no ícone do Substituto agora desce animado, na mesma
+    velocidade da barra de HP. Quando o Substituto quebra, a contagem
+    vai até 0 e o ícone some. No Modo Rápido vai direto ao valor final.
+    Vale para Singles e Doubles.
+
+========================================================================
+3. CARDS DE GOLPES DA CPU
+========================================================================
+  - O nome do golpe não é mais cortado. Golpe, PD e % ficam alinhados,
+    com o mesmo espaço entre eles e centralizados no card.
+
+========================================================================
+4. LOG
+========================================================================
+  - O título "LOG" e o botão de expandir ficam colados na caixa do log.
+  - Os botões Desfazer, Cálculo/Log e Refazer sobem e ficam colados
+    embaixo da caixa do log.
+
+========================================================================
+5. CELULAR: CONTORNO NA LARGURA TODA
+========================================================================
+  - No modo celular, o contorno onde ficam os cards do Jogador 1 e do
+    Jogador 2 ocupa toda a largura da tela, sem a linha da borda.
+
+========================================================================
+6. BARRA DE STATS, BOTÃO DE BUILD E ÍCONE DA RES
+========================================================================
+  - Stage sem modificação aparece como 0 (não mais +0), inclusive o
+    Crit. Valores positivos continuam com + (ex.: +2).
+  - Os botões "Exibir build" e "Ocultar build" têm a mesma largura.
+  - O ícone da RES vem branco por padrão. Quem já tinha escolhido o
+    ícone colorido continua com o colorido.
+
+========================================================================
+7. README
+========================================================================
+  - O README do repositório agora tem o nome Pokémon Battle Studio.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.0.4
 Mudanças em relação à v1.0.3
 ########################################################################
