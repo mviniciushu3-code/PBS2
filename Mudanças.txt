@@ -2,6 +2,27 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.11
+Mudanças em relação à v1.1.10
+########################################################################
+
+========================================================================
+1. GOLPES DA CPU CORTADOS PELO CAMPO (TELA CHEIA)
+========================================================================
+  - Ao entrar na tela cheia (ou quando a altura da tela muda por outro
+    motivo), o card da CPU ficava parcialmente atrás do campo, com os
+    golpes de baixo cortados, e não dava para rolar mais para baixo.
+  - Causa: na v1.1.10, para o campo não tremer, mudanças só de ALTURA da
+    tela passaram a ser ignoradas. Assim o espaço no fim da página não
+    era recalculado quando a tela ficava mais alta.
+  - Agora, quando só a altura muda, tudo é realinhado UMA vez, quando a
+    altura para de mudar (200 ms depois): o card da CPU volta a ficar
+    colado no campo e dá para rolar até o fim dele. O campo continua
+    fixo no meio da tela e não volta a tremer.
+  - Testado: Singles e Doubles, 390 e 1280 px, aumentando e diminuindo
+    a altura da tela, com a página no fim ou rolada para cima.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.10
 Mudanças em relação à v1.1.9
 ########################################################################
