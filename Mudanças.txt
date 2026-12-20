@@ -2,6 +2,83 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.13
+Mudanças em relação à v1.1.12
+########################################################################
+
+========================================================================
+1. ESCOLHA DO PRÓXIMO POKÉMON
+========================================================================
+  - A lista agora mostra também os Pokémon que estão em campo
+    (primeiro) e os nocauteados (no fim).
+  - Esses dois aparecem só para consulta: ficam esmaecidos e não podem
+    ser escolhidos.
+  - A escolha do Revival Blessing continua como antes.
+
+========================================================================
+2. OPÇÕES DE EXIBIÇÃO
+========================================================================
+  - Novas opções na Exibição: Botão Stats, Item e Habilidade (ligadas
+    por padrão).
+  - Desligar o Botão Stats esconde só o botão; o espaço dele é mantido,
+    então o card não muda de tamanho.
+  - Desligar Item ou Habilidade tira só aquela parte da linha.
+  - As escolhas ficam salvas.
+
+========================================================================
+3. DOUBLES: CARD UNIFICADO
+========================================================================
+  - Só um card é exibido por vez, sem deslize e sem a barra de
+    navegação.
+  - O card troca sozinho para o outro Pokémon depois que uma ação é
+    escolhida e volta para o primeiro no começo do turno seguinte.
+  - Tocar no sprite de um Pokémon em campo também troca o card (no PC
+    também).
+  - Quando um Pokémon é nocauteado, o card mostrado é o dele, para a
+    escolha do substituto.
+  - No PC, Doubles passa a ter a mesma largura de Singles, com os cards
+    de golpe do mesmo tamanho.
+
+========================================================================
+4. NOVO PADRÃO: PD DESATIVADO
+========================================================================
+  - O PD começa desativado ao abrir o app.
+
+========================================================================
+5. CPU: ESPAÇO ENTRE OS GOLPES E A BARRA DE STATS
+========================================================================
+  - O espaço entre os golpes da CPU e a barra de stats agora é igual ao
+    do player 1, em Singles e Doubles.
+
+========================================================================
+6. CPU: POKÉMON NO LUGAR DOS GOLPES
+========================================================================
+  - Contra a CPU, o bloco dos Pokémon dela agora ocupa o mesmo espaço
+    do bloco dos golpes, em 3 colunas, e é o que aparece por padrão.
+  - Tocar no sprite da CPU mostra os golpes daquele Pokémon; tocar de
+    novo volta para os Pokémon.
+  - O Pokémon selecionado ganha um contorno no sprite e no nome (coral
+    na CPU).
+  - Em Doubles, o Pokémon do player 1 mostrado no card também ganha o
+    contorno (azul).
+  - No modo player contra player, o card do player 2 continua como
+    antes.
+
+========================================================================
+7. LOG DURANTE A LOG FLUTUANTE
+========================================================================
+  - Texto maior (15px), alinhado à esquerda, com o bloco de texto
+    centralizado no espaço.
+
+========================================================================
+8. DOUBLES: NÚMERO DE SPEED NA ORDEM DE AÇÃO
+========================================================================
+  - Cada mini sprite da ordem de ação mostra a Speed efetiva no canto
+    superior direito.
+  - O raio ao lado do nome foi removido em Doubles.
+  - Nova opção na Exibição para desligar o número (ligado por padrão).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.12
 Mudanças em relação à v1.1.11
 ########################################################################
