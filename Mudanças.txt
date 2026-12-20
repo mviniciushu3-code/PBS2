@@ -2,6 +2,92 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.2
+Mudanças em relação à v1.1.1
+########################################################################
+
+========================================================================
+1. POLAR FLARE REMOVIDO
+========================================================================
+  - Polar Flare não é golpe oficial e saiu da lista de golpes que
+    descongelam (de quem usa e do alvo). A nota da v1.1.1 que o cita
+    fica como registro do que foi feito naquela versão.
+
+========================================================================
+2. MEGA EVOLUÇÃO MUDA O DANO ESTIMADO DO ADVERSÁRIO
+========================================================================
+  - Ao apertar o botão de Mega Evoluir (ou de voltar à forma normal) do
+    seu Pokémon, o dano estimado dos golpes do ADVERSÁRIO contra ele
+    passa a usar a forma Mega: tipos, stats e habilidade da Mega.
+  - Vale no card de cima (CPU/Jogador 2), nos botões de alvo do Doubles
+    e na prévia de dano; Singles e Doubles.
+
+========================================================================
+3. ÍCONES SÓ SOMEM COM O NOCAUTE NO LOG
+========================================================================
+  - Os ícones de status e de condição (ex.: Pressure) agora ficam no
+    card até a linha do nocaute aparecer no log. Antes sumiam quando a
+    barra chegava a 0, um pouco antes do nocaute ser mostrado.
+
+========================================================================
+4. NÚMEROS DA RES E DO HP FIXOS NA TELA
+========================================================================
+  - Cada algarismo da RES, do HP e da % ocupa uma casa de largura fixa:
+    durante a animação os números descem no lugar, sem pipocar nem
+    empurrar os vizinhos.
+
+========================================================================
+5. CURA COM BARRA DE HP
+========================================================================
+  - Ao escolher o alvo de uma cura, os Pokémon mostram a barra de HP
+    (com a %) no lugar dos números, como nos cards do banco.
+
+========================================================================
+6. BOTÕES "BASE STATS" E "BUILD" DO MESMO TAMANHO
+========================================================================
+  - Mostrar/Ocultar Base Stats e Exibir/Ocultar build têm a mesma
+    largura, a do maior texto, e não mudam de tamanho ao alternar.
+
+========================================================================
+7. BOTÃO DE REMOVER (X) NO CARD DO BANCO
+========================================================================
+  - O X para remover o Pokémon atual fica no card dele, no banco, e não
+    mais ao lado do sprite em campo.
+
+========================================================================
+8. CELULAR: CARDS DOS GOLPES DO TAMANHO DE ANTES
+========================================================================
+  - Os cards dos golpes não acompanham mais a largura nova dos cards da
+    CPU e do Jogador 1: voltaram à largura anterior.
+
+========================================================================
+9. BANCO: BARRA DE HP MAIS PARA BAIXO
+========================================================================
+  - No minicard do banco a barra de HP desceu um pouco.
+
+========================================================================
+10. BANCO DA CPU
+========================================================================
+  - Um toque num Pokémon do banco da CPU mostra as informações dele na
+    área do dano estimado, como no Jogador 1. Outro toque fecha.
+  - Segurar mostra o card de informações que antes abria com um toque.
+
+========================================================================
+11. CELULAR: LOG FLUTUANTE
+========================================================================
+  - No celular aparece o botão "Log à direita", à esquerda do ícone de
+    expandir do log. Ele transforma o log numa bolinha flutuante, como
+    o chat do Showdown.
+  - Posição padrão da bolinha: canto inferior esquerdo. Com a tela
+    cheia ativa, ela fica logo acima do botão de tela cheia.
+  - A bolinha pode ser arrastada para qualquer lugar; um toque abre ou
+    fecha o pop-up do log.
+  - Ao ligar, o pop-up do log já abre. Ele não cobre a tela toda e pode
+    ser arrastado pelo cabeçalho. O botão de minimizar fecha o pop-up.
+  - Para voltar ao log normal, use "Log no meio" no pop-up. A escolha
+    fica guardada no navegador.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.1
 Mudanças em relação à v1.1.0
 ########################################################################
