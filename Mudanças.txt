@@ -2,6 +2,83 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.6
+Mudanças em relação à v1.1.5
+########################################################################
+
+========================================================================
+1. RES SEM NENHUM DESLOCAMENTO
+========================================================================
+  - Causa: durante a animação do HP, a largura da coluna da RES era
+    travada com arredondamento para cima (ex.: 44,13 → 45 px); no fim
+    da animação a trava saía e a RES andava cerca de 1 px.
+  - Agora a trava usa a largura exata: medido quadro a quadro durante
+    toda a animação (390 e 1280 px), a RES não se move nada.
+
+========================================================================
+2. BOTÃO DE MEGA SEM SPOILER NO NOCAUTE
+========================================================================
+  - Causa: o botão olhava o HP do fim do turno; com nocaute, ele sumia
+    logo no início da animação.
+  - Agora, durante a animação, vale o HP mostrado na tela: o botão só
+    some depois que o nocaute aparece. Singles e Doubles.
+
+========================================================================
+3. CAMPO DE BATALHA
+========================================================================
+  - Bordas mais arredondadas (10 → 16 px).
+  - No celular o bloco ficou 6 px mais estreito de cada lado, então o
+    contorno aparece inteiro.
+  - Um pouco mais alto (+6 px).
+
+========================================================================
+4. BOTÃO VOLTAR: SEMPRE PEDE CONFIRMAÇÃO
+========================================================================
+  - Causa das vezes em que não aparecia: depois de Cancelar, a
+    proteção era recriada sem toque na tela, e o navegador pulava essa
+    entrada no Voltar seguinte.
+  - Agora o Cancelar volta para a mesma proteção, e a mensagem aparece
+    sempre, em qualquer tela (testado com vários Voltar/Cancelar
+    seguidos).
+  - Limite do navegador: a proteção só pode ser criada depois do
+    primeiro toque ou tecla na página.
+
+========================================================================
+5. CARD DO BANCO MAIS BAIXO
+========================================================================
+  - 6 px mais baixo (celular 59 → 53 px; PC 54 → 48 px). Os cards de
+    cura e de troca continuam exatamente do mesmo tamanho.
+
+========================================================================
+6. NOME DO POKÉMON ATIVO
+========================================================================
+  - Letras como g, j, p, q e y não são mais cortadas pela barra de HP:
+    a barra começa 1 px abaixo da parte mais baixa das letras.
+
+========================================================================
+7. SELEÇÃO DE NOVO POKÉMON / CURA
+========================================================================
+  - O quadro com contorno ficou 5 px mais estreito de cada lado (não
+    ocupa mais todo o espaço). Os cards não mudam de tamanho.
+
+========================================================================
+8. LOG FLUTUANTE: UNDO E REDO
+========================================================================
+  - Undo e redo têm exatamente a mesma altura (e o mesmo topo) do
+    botão Confirmar.
+
+========================================================================
+9. INFORMAÇÕES DO POKÉMON DO BANCO (FORMATO DO SHOWDOWN)
+========================================================================
+  - Nome, gênero e tipos; HP em % com uma casa e (atual/máximo), status
+    e RES; Ability / Item; Atk / Def / SpA / SpD / Spe; golpes com "•"
+    em duas colunas. Linhas separando as partes, como no Showdown.
+  - Level existe, mas fica oculto por padrão: tocar no nome mostra ou
+    oculta.
+  - Cabe no espaço do bloco (84 px) com 4 golpes, em Singles e Doubles.
+  - Natureza e SP (EVs) saíram desse bloco para seguir o formato.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.5
 Mudanças em relação à v1.1.4
 ########################################################################
