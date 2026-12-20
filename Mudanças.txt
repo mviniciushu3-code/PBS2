@@ -2,6 +2,82 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.9
+Mudanças em relação à v1.1.8
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA: CENTRALIZAÇÃO ABSOLUTA
+========================================================================
+  - O campo agora é fixo no meio da TELA: ele nunca sai do meio, role o
+    que rolar (Singles e Doubles, celular e PC, log flutuante ou não).
+  - Em cima do campo fica a própria página (cabeçalho, engrenagem e o card
+    da CPU). O card não tem mais limite de altura: ele rola junto com a
+    página e para colado no campo. Ao abrir a batalha, o card da CPU já
+    começa colado no campo.
+  - Embaixo do campo: log + Player 1, numa área própria que vai até o fim
+    da tela e rola sozinha. "Nova Batalha" fica no fim dessa área.
+  - O que está em cima passa por trás da faixa do campo, nunca por cima
+    dele nem pela área de baixo (e vice-versa).
+  - PC com o log à direita: o log fica fixo ao lado, do topo do campo até
+    o fim da tela.
+  - Vão entre o campo e os cards: 12px -> 6px.
+  - Barra de HP um pouco menor: 300 x 11 -> 270 x 10 (Doubles: no máximo
+    270 de largura).
+  - Player 1: a barra de HP fica colada no chão do campo. As modificações
+    de stats (1.5x Atk etc.) do Player 1 ficam em cima do Pokémon, no
+    mesmo alinhamento do começo da barra.
+
+========================================================================
+2. TUDO DENTRO DA ENGRENAGEM
+========================================================================
+  - Na barra da batalha sobra só a engrenagem (e as pastas que você mesmo
+    criar no "Editar menu").
+  - Geral: Modo rápido, Crítico, Acc, PP, RES Atual/Máx, Efeitos 2º, Undo
+    novo RNG, Efeito 2º sempre e as opções da CPU.
+  - Arceus: o botão "Modo Arceus" (saiu do lado do título "Batalha") e as
+    opções manuais.
+  - Exibição: PD crescente/decrescente + as opções de exibição de antes.
+  - Cores: igual.
+  - Menu (aba nova): Editar menu, Menu padrão e Copiar menu.
+  - Menu já personalizado: esses botões são levados para dentro da
+    engrenagem uma vez, sozinhos.
+
+========================================================================
+3. CARD DO POKÉMON NÃO MUDA MAIS DE TAMANHO NO NOCAUTE
+========================================================================
+  - Seleção de Pokémon (nocaute, Singles e Doubles): a lista de Pokémon
+    ocupa exatamente o espaço dos golpes (se não couber, ela rola dentro
+    desse espaço). Dano estimado, Confirmar, o bloco "Pokémon" do banco e
+    a Cura ficam exatamente no mesmo lugar (antes a lista era mais alta e
+    o bloco do banco sumia: tudo andava).
+  - Doubles: o card que espera a troca do outro mostra "Aguardando a
+    troca..." no lugar dos golpes; o resto do card continua igual.
+  - Na seleção, o bloco do banco continua no lugar; tocar num Pokémon
+    dele mostra as informações (a troca é feita pela lista).
+  - Corrigido: no 1º desenho da batalha o painel ainda está abrindo
+    (fica estreito por um instante) e a linha do Confirmar guardava uma
+    altura maior (Doubles, PC: 58 em vez de 52). Depois do 1º clique o
+    card crescia 6px e não voltava. As alturas guardadas agora levam em
+    conta a largura do card.
+
+========================================================================
+4. CURA NA SELEÇÃO DE POKÉMON
+========================================================================
+  - A Cura funciona também durante a seleção de Pokémon (Singles e
+    Doubles): Potion, Max Potion, Revive e Max Revive.
+  - Dá para reviver o Pokémon que acabou de ser nocauteado: ele volta
+    para o campo na hora (a seleção termina e o próximo turno começa).
+    Curar outro Pokémon mantém a seleção aberta.
+
+========================================================================
+5. INFORMAÇÕES DO BANCO
+========================================================================
+  - O bloco das informações fica centralizado no Dano estimado, com o
+    texto alinhado à esquerda entre si (vai bem mais para a direita no PC).
+  - Um espaço a mais entre o nome do golpe e o PD.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.8
 Mudanças em relação à v1.1.7
 ########################################################################
