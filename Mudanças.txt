@@ -2,6 +2,112 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.7
+Mudanças em relação à v1.1.6
+########################################################################
+
+========================================================================
+1. NATUREZA DE VOLTA NAS INFORMAÇÕES DO BANCO
+========================================================================
+  - A linha "Ability / Item" agora é "Ability / Item / Nature" de novo.
+
+========================================================================
+2. INFORMAÇÕES DO BANCO: SEM LINHAS, CENTRALIZADAS, FONTE MAIOR
+========================================================================
+  - Tiradas as linhas entre os blocos de informação; tudo centralizado.
+  - Fonte maior (11px, antes 10px), cabendo nos 76px do bloco em 390px
+    e 1280px, Singles e Doubles (medido: conteúdo 75px).
+  - HP mostrado só como "HP: atual/máximo" (sem o "100.0%"), sem
+    informação repetida.
+  - Com o PD ligado, cada golpe mostra o PD ao lado do nome
+    (ex.: "Gunk Shot 62 · 52"), calculado como se o Pokémon do banco
+    estivesse em campo (sem modificações de stats).
+  - O Level continua oculto por padrão (toque no nome mostra).
+
+========================================================================
+3. POKÉMON ATIVO NO BANCO DO PLAYER 1: TOQUE MOSTRA AS INFORMAÇÕES
+========================================================================
+  - Um toque no card do Pokémon em campo faz o mesmo que nos outros:
+    as informações aparecem no lugar do Dano estimado. Escolher outro
+    golpe ou alvo volta para o Dano estimado. Segurar abre os detalhes.
+  - Em Doubles vale para o slot selecionado.
+
+========================================================================
+4. BARRA DE STATS COLADA NA BORDA
+========================================================================
+  - Player 1: barra de stats e item colada no topo do card (espaço de
+    cima 14px -> 4px).
+  - CPU: colada embaixo (espaço de baixo 14px -> 4px).
+
+========================================================================
+5. CAMPO DE BATALHA FIXO NO CENTRO DA TELA
+========================================================================
+  - Ao rolar a página para cima ou para baixo, o campo fica parado no
+    centro da tela; só o resto rola. No topo da página ele começa na
+    posição normal e para no centro quando chega lá.
+  - Celular: campo menor na horizontal, com a mesma largura do log
+    (20px de cada lado, antes 6px), para as bordas ficarem visíveis sem
+    ampliar.
+  - Maior na vertical (espaço interno 5/14px -> 9/18px, distância entre
+    a CPU e o player 1 10px -> 18px): o HP do player 1 ficou mais para
+    baixo.
+
+========================================================================
+6. MODIFICAÇÕES DE STATS NO FORMATO DO SHOWDOWN
+========================================================================
+  - Embaixo da barra de HP de cada Pokémon em campo, alinhadas ao começo
+    da barra, como no Showdown: "2× Atk", "1.5× Def", "0.67× Spe",
+    "1.33× Evasion"...
+  - Valores do Showdown: +1 a +6 = 1.5/2/2.5/3/3.5/4×; -1 a -6 =
+    0.67/0.5/0.4/0.33/0.29/0.25×. Precisão/Evasão: +1 a +6 =
+    1.33/1.67/2/2.33/2.67/3×; -1 a -6 = 0.75/0.6/0.5/0.43/0.38/0.33×.
+  - Aumento em verde, redução em vermelho.
+
+========================================================================
+7. LOG FLUTUANTE: ROLAR O CHAT NÃO ROLA O SITE
+========================================================================
+  - Rolar o log flutuante (dedo ou roda do mouse) rola só o log, mesmo
+    quando ele chega no começo ou no fim. Testado: a página não se move.
+
+========================================================================
+8. TELA DE SELEÇÃO DE POKÉMON COM O MESMO CARD
+========================================================================
+  - Nocaute ou qualquer seleção de Pokémon: o card continua igual. Só os
+    golpes viram a seleção de Pokémon. Dano estimado, Confirmar e Cura
+    ficam no mesmo lugar (a Cura aparece apagada enquanto não pode ser
+    usada); só o bloco de Pokémon do banco some.
+
+========================================================================
+9. BOTÃO DE VOLTAR: CLICAR VÁRIAS VEZES NÃO SAI MAIS
+========================================================================
+  - Causa: havia só uma "camada" de proteção no histórico; cliques
+    rápidos passavam dela antes da confirmação.
+  - Agora são 12 camadas, recolocadas depois de cada cancelamento.
+    Testado: 6 cliques rápidos mostram uma confirmação e não saem;
+    só sai ao confirmar.
+
+========================================================================
+10. NOTAS DA VERSÃO: BOTÃO FECHAR FIXO
+========================================================================
+  - O botão Fechar fica sempre no topo da janela, mesmo rolando o texto.
+
+========================================================================
+11. BOTÃO CONFIRMAR E DANO ESTIMADO MENORES
+========================================================================
+  - Confirmar um pouco mais baixo: 49px -> 45px no celular, 41px -> 37px
+    no computador (undo e redo acompanham).
+  - Bloco de Dano estimado: 84px -> 76px de altura.
+
+========================================================================
+12. BARRA DE HP DO CARD DO BANCO FLUIDA
+========================================================================
+  - Causa: a barra só andava quando o % inteiro mudava (degraus), e o
+    número do % ("100%" -> "99%") mudava de largura e empurrava a barra,
+    que chegava a voltar para trás.
+  - Agora a barra anda a cada quadro, como a barra do campo, e o % tem
+    largura fixa. Medido: a barra só diminui, no máximo 1.4px por quadro.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.6
 Mudanças em relação à v1.1.5
 ########################################################################
