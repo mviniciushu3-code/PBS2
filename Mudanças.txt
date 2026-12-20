@@ -2,6 +2,89 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.5
+Mudanças em relação à v1.1.4
+########################################################################
+
+========================================================================
+1. BUG: HP DA CPU SUBINDO SEM PARAR (KNOCK OFF)
+========================================================================
+  - Causa: com a RES pelo HP atual ligada, quando o HP de um Pokémon
+    com Blaze, Torrent, Overgrow ou Swarm passava de 1/3 durante a
+    animação, a tela era redesenhada sem parar e a animação do HP
+    recomeçava em loop (o número subia além do HP máximo, ex.:
+    234/161, 145%).
+  - Corrigido: o redesenho ao passar de 1/3 acontece uma vez só, no
+    momento em que a barra cruza 1/3. O HP desce normalmente até o
+    valor final.
+
+========================================================================
+2. BOTÃO VOLTAR
+========================================================================
+  - O botão Voltar (do navegador ou do celular) pede confirmação
+    antes de sair da página quando há time carregado ou batalha em
+    andamento. Cancelar mantém a página; OK sai.
+
+========================================================================
+3. TELA DE SELEÇÃO DE POKÉMON: DANO ESTIMADO DA CPU
+========================================================================
+  - Em qualquer tela de seleção (substituição depois de nocaute,
+    U-turn/Volt Switch, Revival Blessing, Singles e Doubles, e a
+    escolha da nova equipe no Modo Infinito), clicar no Pokémon uma
+    vez já atualiza o dano estimado da CPU contra ele.
+
+========================================================================
+4. HP NO LOG
+========================================================================
+  - O botão "HP no log" começa desligado (o log mostra só o %).
+
+========================================================================
+5. CAMPO DE BATALHA
+========================================================================
+  - Bordas arredondadas também no celular.
+  - Sem a linha no meio separando os Pokémon da CPU e do player.
+  - O Pokémon da CPU fica mais perto do topo do bloco.
+
+========================================================================
+6. LOG FLUTUANTE: UNDO E REDO
+========================================================================
+  - Os botões de undo e redo ao lado do Confirmar ficaram mais largos
+    (46 → 72 px): o undo cresce para a esquerda e o redo para a
+    direita.
+
+========================================================================
+7. CARDS DE CURA E DE TROCA IGUAIS AOS DO BANCO
+========================================================================
+  - Causa: o quadro "Escolha o alvo" / "Escolha o próximo Pokémon"
+    deixava a grade 22 px mais estreita que a do banco; em telas de
+    celular mais estreitas só cabia 1 card por linha e ele ocupava a
+    largura toda.
+  - Agora a grade de dentro do quadro tem exatamente a largura da
+    grade do banco: os cards de cura e de troca têm sempre a mesma
+    largura, altura e formato dos cards do banco (testado em 343,
+    360, 390, 412 e 1280 px, Singles e Doubles).
+  - A troca pelo menu da equipe (excluir um Pokémon que está em
+    campo) também usa o mesmo card do banco (nome, ícone e barra de
+    HP), do mesmo tamanho.
+
+========================================================================
+8. RES
+========================================================================
+  - A parte inteira tem sempre 3 dígitos reservados: valores acima e
+    abaixo de 100 (e abaixo de 10) ficam exatamente no mesmo lugar.
+
+========================================================================
+9. MODO ARCEUS: ÍCONE DE STATUS
+========================================================================
+  - O ícone do status não volátil fica à direita da setinha que abre
+    a escolha do status.
+
+========================================================================
+10. NOME DO POKÉMON ATIVO
+========================================================================
+  - O nome ficou mais colado na barra de HP (4 px mais perto).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.4
 Mudanças em relação à v1.1.3
 ########################################################################
