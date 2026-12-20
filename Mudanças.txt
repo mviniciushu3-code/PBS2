@@ -2,6 +2,97 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.8
+Mudanças em relação à v1.1.7
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA FIXO NO MEIO, CIMA E BAIXO SEPARADOS
+========================================================================
+  - A batalha ocupa a altura da tela: em cima a área da CPU, no meio o
+    campo, embaixo o log e o Player 1.
+  - Cada área rola sozinha. O conteúdo de cima nunca passa pelo campo
+    nem vai para baixo, e o de baixo nunca vai para cima.
+  - O campo fica exatamente no meio da tela (medido em 390 e 1280).
+  - Rolar uma área não rola a página; tocar em golpes ou Pokémon não
+    perde a posição de cada área.
+  - A área da CPU começa colada no campo.
+  - Ao começar uma batalha, a página para com a batalha ocupando a tela.
+  - O log no meio (celular ou "Log no meio") fica na área de baixo, em
+    cima do Player 1. O log à direita continua à direita.
+
+========================================================================
+2. INFORMAÇÕES DO BANCO: FORMATO DA v1.1.6 DE VOLTA
+========================================================================
+  - Mesma formatação da v1.1.6: alinhado à esquerda, mesma fonte e
+    espaçamento.
+  - Da v1.1.7 ficou só o conteúdo: Natureza, PD ao lado de cada golpe
+    (com o PD ligado), HP sem o "%" e sem as linhas.
+  - Espaço entre os blocos 1px menor para os 4 golpes caberem no bloco
+    de 76px.
+
+========================================================================
+3. NOTAS DA VERSÃO: BOTÃO FECHAR DO TAMANHO DE ANTES
+========================================================================
+  - Mesmo tamanho e lugar da v1.1.6 (canto superior direito, 72x30), e
+    fixo: não sai do lugar quando o texto rola.
+
+========================================================================
+4. DOUBLES: SEM O "VOLTAR" AO LADO DO CONFIRMAR
+========================================================================
+  - Com o log flutuante, aparecia um "Voltar" apagado (sem função) à
+    esquerda do Confirmar. Ele não existe mais: o Confirmar tem a mesma
+    largura e posição do Singles.
+
+========================================================================
+5. DOUBLES: BOTÃO DE MEGA SOME DEPOIS DE CONFIRMAR A AÇÃO
+========================================================================
+  - A Mega se escolhe antes de confirmar. Depois de confirmar, o botão
+    some; Cancelar traz ele de volta.
+
+========================================================================
+6. DOUBLES: GOLPES NA MESMA ALTURA DO SINGLES
+========================================================================
+  - Causa 1: no Doubles a margem entre a barra de stats e os golpes não
+    se juntava (6 + 12 = 18px, no Singles 12px).
+  - Causa 2: no primeiro desenho do Doubles o card fica estreito por um
+    instante; a barra de stats quebrava em duas linhas (45px) e essa
+    altura ficava guardada, empurrando tudo 13px para baixo.
+  - Agora golpes, Dano estimado e Confirmar ficam na mesma posição no
+    Singles e no Doubles (medido em 390 e 1280).
+
+========================================================================
+7. NOCAUTEADO VIRA STATUS NÃO VOLÁTIL (ÍCONE)
+========================================================================
+  - O texto "Nocauteado" não aparece mais (nem no banco, nem no lugar
+    dos golpes do Doubles enquanto o turno não acaba).
+  - Nocauteado é um status não volátil: com HP 0 o card do banco mostra
+    o ícone de Nocauteado (Pokémon Champions) no canto superior
+    esquerdo e a barra de HP vazia. O ícone aparece junto com a linha
+    do nocaute no log.
+  - No mesmo canto aparecem os outros status não voláteis (Queimado,
+    Envenenado, Paralisado, Dormindo, Congelado).
+  - Nocauteado não aparece nos seletores de status do modo edição nem
+    do Teambuilder.
+
+========================================================================
+8. ENGRENAGEM: NOVA ABA "EXIBIÇÃO"
+========================================================================
+  - As opções de exibição on/off que ficavam na barra foram para
+    ⚙️ Exibição: HP no log, Rolls, Dano, RES, PD, Gênero e Acc nos
+    golpes. Num menu já personalizado elas também vão para lá (uma vez).
+  - Nova opção "HP na barra": dentro da barra de HP, porcentagem
+    (padrão) ou HP real. Tocar no número da barra também alterna.
+  - A porcentagem fora da barra não existe mais.
+
+========================================================================
+9. CARDS DO BANCO: NOME NÃO FICA MAIS ENCOLHIDO
+========================================================================
+  - O painel da batalha abre com animação de largura; o ajuste do
+    tamanho do texto rodava antes do fim e o nome podia ficar com 7px.
+    Agora ele mede de novo quando a largura muda.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.7
 Mudanças em relação à v1.1.6
 ########################################################################
