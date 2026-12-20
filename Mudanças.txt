@@ -2,6 +2,146 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.10
+Mudanças em relação à v1.1.9
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA REALMENTE FIXO (SEM TREMER)
+========================================================================
+  - Causa do tremor: na batalha quem rolava era a página inteira. No
+    celular, ao deslizar para cima/baixo a barra de endereço do navegador
+    some e volta; isso muda a altura da tela, o meio da tela muda e o
+    campo (preso no meio) era reposicionado a cada vez: a tela balançava.
+  - Agora, com a batalha aberta, a página (raiz) não rola: quem rola é o
+    corpo da página. A barra do navegador não some/volta mais e a altura
+    da tela não muda. O campo continua no meio exato da tela.
+  - Mudança só de altura da tela não reposiciona mais nada (só mudança de
+    largura, ex.: girar o celular).
+  - A pinça (zoom) da tela cheia foi ajustada para esse novo rolamento.
+  - Testado: meio do campo = meio da tela em todos os estados (início,
+    rolar para cima, rolar o card de baixo, novo desenho, fim da página),
+    Singles e Doubles, 390 e 1280 px, log flutuante ou não.
+
+========================================================================
+2. RES ACOMPANHA DEF, SPD E HP NA HORA
+========================================================================
+  - Teambuilder: o RES (físico e especial), as setas de % entre eles e a
+    linha 'HP · Def · SpD' mudam ENQUANTO você arrasta/digita o SP de
+    HP, Def ou SpD e enquanto arrasta o HP atual (antes só mudavam ao
+    soltar o controle).
+  - Batalha: conferido que o RES muda junto com o estágio de Def/SpD e
+    com o HP (RES com HP atual), em Singles e Doubles.
+
+========================================================================
+3. STATUS VOLÁTEIS LOGO DEPOIS DA LINHA DO LOG
+========================================================================
+  - Doubles: os voláteis (Leech Seed, confusão, Taunt...) apareciam cerca
+    de 600 ms depois da linha do log; agora aparecem 300 ms depois, o
+    mesmo intervalo dos não voláteis (igual ao Singles).
+  - Substitute (Singles e Doubles): o ícone do substituto aparecia já no
+    'usou Substitute!', antes da linha 'Criou um substituto'. Agora ele
+    aparece 300 ms depois dessa linha, como os outros voláteis.
+
+========================================================================
+4. BOTÃO DO LOG FLUTUANTE NO MESMO LUGAR
+========================================================================
+  - Fora da tela cheia o botão do log flutuante fica exatamente onde fica
+    na tela cheia (à direita, um pouco acima do canto). Se você arrastou
+    o botão, ele continua onde você deixou.
+
+========================================================================
+5. TOQUE NO CAMPO VAZIO: TELA CHEIA E MODO ARCEUS
+========================================================================
+  - Tocar numa parte do campo de batalha sem nada clicável (fora de
+    ícones de status/condição, item etc.) abre um menu com:
+    'Tela cheia' (ou 'Sair da tela cheia') e 'Ativar Modo Arceus' (ou
+    'Desativar Modo Arceus'). Tocar fora do menu fecha.
+
+========================================================================
+6. DOUBLES: ORDEM DE AÇÃO NO CAMPO
+========================================================================
+  - O texto 'Spe' saiu do campo no Doubles; fica só o ícone do mais
+    rápido (raio).
+  - Na parte esquerda do campo há a ordem de ação do turno: os sprites
+    pequenos dos 4 Pokémon em campo, de cima (age primeiro) para baixo,
+    pela Speed efetiva (Trick Room inverte). Borda azul = seu, borda
+    vermelha = adversário, borda tracejada = empate de Speed. Segurar /
+    passar o mouse mostra a posição e o nome. A prioridade dos golpes
+    ainda não escolhidos não entra (não dá para saber antes).
+
+========================================================================
+7. DOUBLES: OS CARDS NÃO DESLIZAM SOZINHOS
+========================================================================
+  - Com todos os HPs à vista no campo, o card de baixo/de cima não
+    desliza mais sozinho entre os Pokémon (nem durante a animação do
+    turno, nem quando aparece uma troca). Ele só desliza quando você
+    escolhe uma ação (vai para o outro Pokémon que ainda precisa
+    escolher).
+
+========================================================================
+8. NOCAUTEADO AINDA EM CAMPO
+========================================================================
+  - Depois da linha do nocaute, enquanto o Pokémon ainda está em campo,
+    o ícone de Nocauteado aparece no lugar dos ícones de status (em cima
+    da barra de HP) e o sprite fica em cinza. Singles e Doubles.
+
+========================================================================
+9. BADLY POISONED ENTRA COM O CONTADOR ZERADO
+========================================================================
+  - Um Pokémon envenenado gravemente que voltava para o campo aparecia,
+    durante a animação, com o contador antigo (ex.: 4) e só depois
+    mudava para 0. Agora ele já entra com 0 (Singles e Doubles).
+
+========================================================================
+10. DANO ESTIMADO DO AEGISLASH
+========================================================================
+  - Stance Change: o Aegislash na Shield Forme muda para a Blade Forme
+    antes de usar um golpe de dano. O Dano estimado, o PD e a % dos
+    golpes (e a escolha da CPU) agora são calculados com os stats da
+    Blade Forme (ex.: 5%-7% -> 10%-13% no teste). Defendendo, continua a
+    forma atual.
+
+========================================================================
+11. BLOCO DO DANO ESTIMADO DURANTE A ANIMAÇÃO DO TURNO
+========================================================================
+  - Log no meio (ou à direita no PC): o bloco fica vazio durante a
+    animação; no fim do turno volta ao normal.
+  - Log flutuante: o bloco mostra o próprio log do turno, linha a linha
+    (as mais novas embaixo). No fim do turno o texto continua no bloco
+    até você tocar em qualquer lugar fora dele; aí volta ao normal.
+    Vale também para a escolha do próximo Pokémon depois de um nocaute.
+
+========================================================================
+12. INFORMAÇÕES DO POKÉMON DO BANCO
+========================================================================
+  - Usam toda a altura do bloco (ele pegou 6 px da margem de cima; o card
+    não muda de tamanho e nada muda de lugar); as linhas se distribuem
+    na altura toda.
+  - Fonte maior (11 px) e linhas de 12 px.
+  - Sprite do Pokémon antes do nome.
+  - HP no formato pedido: '42% (61/143)'.
+
+========================================================================
+13. CORREÇÃO: CARD ENCOLHIA NO NOCAUTE (PC, SINGLES)
+========================================================================
+  - No 1º desenho da batalha o card media a própria altura antes de o
+    campo fixo definir a largura dos painéis (media com 1280 px em vez
+    de 520) e guardava a altura na largura errada. No nocaute, a lista de
+    Pokémon ficava menor que os golpes e o card encolhia (652 -> 574 px).
+    Agora as alturas são medidas de novo com a largura real: o card fica
+    igual antes e depois do nocaute (Singles e Doubles, 390 e 1280 px).
+
+========================================================================
+14. PASTA VAZIA 'EXIBIÇÃO'
+========================================================================
+  - Era uma pasta criada no 'Editar menu' com o nome Exibição. Na v1.1.8
+    as opções de exibição foram levadas para a engrenagem (aba
+    Exibição) e essa pasta ficou vazia.
+  - Agora uma pasta sua chamada Exibição que esteja VAZIA é removida
+    uma vez, sozinha. Pastas com conteúdo não mudam.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.9
 Mudanças em relação à v1.1.8
 ########################################################################
