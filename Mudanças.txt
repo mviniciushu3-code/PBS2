@@ -2,6 +2,86 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.4
+Mudanças em relação à v1.1.3
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA
+========================================================================
+  - O bloco do Pokémon em campo (condições, sprite, Spe, nome e barra
+    de HP) saiu dos cards. Os dois lados ficam juntos num bloco só, o
+    campo de batalha, entre o card da CPU e o card do player.
+  - Doubles: os dois Pokémon de cada lado ficam lado a lado no campo
+    (CPU em cima, player embaixo).
+  - Com o log no meio, ele fica logo abaixo do campo de batalha.
+  - No PC, com o log à direita, a coluna do log acompanha os três
+    blocos.
+
+========================================================================
+2. GOLPES OPACOS DURANTE O TURNO
+========================================================================
+  - Enquanto o turno é executado (animação), nenhum golpe pode ser
+    escolhido: todos os golpes do player e da CPU ficam opacos.
+
+========================================================================
+3. BLAZE, TORRENT, OVERGROW E SWARM
+========================================================================
+  - O PD (e os stats) só mudam quando a barra de HP passa de 1/3
+    durante a animação. Antes mudavam logo no começo da animação,
+    com a barra ainda acima de 1/3.
+
+========================================================================
+4. CARDS IGUAIS: BANCO, ESCOLHA DE POKÉMON E CURA
+========================================================================
+  - A escolha do próximo Pokémon e a escolha do alvo da cura usam o
+    mesmo card do banco: nome numa linha só (diminui se não couber) e
+    a barra de HP embaixo, no mesmo lugar em todos.
+  - No card do banco, o sprite e o nome ficaram mais à esquerda e um
+    pouco mais para baixo (o card não muda de tamanho).
+
+========================================================================
+5. NOME COLADO NA BARRA DE HP
+========================================================================
+  - O nome do Pokémon em campo fica colado na barra de HP.
+
+========================================================================
+6. EXIBIR / OCULTAR BUILD
+========================================================================
+  - O texto volta a ficar centralizado; só o ícone do olho foi para o
+    lado esquerdo do botão. O botão de Base Stats voltou a ser como
+    era antes.
+
+========================================================================
+7. RES COM CADA CASA FIXA
+========================================================================
+  - Os números da RES não quebram mais a linha.
+  - Cada algarismo fica sempre na mesma casa: o espaço das 2 casas
+    decimais fica reservado mesmo quando elas não aparecem.
+
+========================================================================
+8. SUBSTITUTO
+========================================================================
+  - O sprite do Substituto ficou menor (do tamanho de um Pokémon em
+    campo).
+  - O HP do Substituto aparece em % (do HP cheio do substituto). Tocar
+    no ícone alterna entre % e HP e mostra a descrição.
+
+========================================================================
+9. MIMIKYU-BUSTED
+========================================================================
+  - O sprite ficou um pouco menor.
+
+========================================================================
+10. CELULAR: LOG FLUTUANTE
+========================================================================
+  - Saiu o botão de minimizar ao lado do expandir.
+  - Com o pop-up do log aberto, tocar em qualquer lugar fora dele (ou
+    na bolinha) fecha o pop-up.
+  - Com o log flutuante ligado, o Confirmar ganha um Undo à esquerda e
+    um Redo à direita.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.3
 Mudanças em relação à v1.1.2
 ########################################################################
