@@ -2,6 +2,79 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.1
+Mudanças em relação à v1.1.0
+########################################################################
+
+========================================================================
+1. CONGELAMENTO (DEFROST) PELO MOD DO CHAMPIONS
+========================================================================
+  - Só os golpes com a marca "defrost" do Showdown descongelam QUEM os
+    usa: Flame Wheel, Flare Blitz, Fusion Flare, Sacred Fire, Pyro Ball,
+    Burn Up, Scald, Scorching Sands, Steam Eruption, Hydro Steam,
+    Sizzly Slide, Matcha Gotcha e Polar Flare. Antes QUALQUER golpe Fire
+    (ex.: Flamethrower) descongelava o usuário, o que estava errado.
+  - Com um desses golpes o Pokémon descongela e age na hora, sem sorteio
+    e sem gastar a contagem ("descongelou pelo calor do move!").
+  - Fora isso continua a regra do Champions: no máximo 3 tentativas
+    congelado (25% de descongelar em cada; na 3ª descongela sempre).
+  - O ALVO congelado descongela ao levar golpe de dano Fire (menos Polar
+    Flare) ou Scald, Scorching Sands, Steam Eruption, Hydro Steam e
+    Matcha Gotcha.
+  - Vale para Singles e Doubles.
+
+========================================================================
+2. ANIMAÇÃO DA RES SEM TREMER
+========================================================================
+  - Enquanto a RES muda, os números ficam com 2 casas e cada valor
+    ocupa uma largura fixa: não tremem nem empurram o vizinho.
+
+========================================================================
+3. DETALHES DO GOLPE
+========================================================================
+  - A linha do ataque mostra primeiro o valor modificado, com as setas
+    ao contrário. Ex.: "SpA Final: 302 ← estágio +2 ← 151".
+  - Saiu o "STAB" que ficava antes do Acc.
+
+========================================================================
+4. SPRITE DO SUBSTITUTO
+========================================================================
+  - O boneco do Substituto agora usa a mesma escala e o mesmo espaço do
+    Pokémon em campo: o card não muda de tamanho e a barra de HP não é
+    empurrada para baixo.
+
+========================================================================
+5. CELULAR: CARDS NA LARGURA TODA
+========================================================================
+  - Os cards da CPU e do Jogador 1 ocupam toda a largura da tela.
+
+========================================================================
+6. BANCO COM BARRA DE HP
+========================================================================
+  - Os cards do banco mostram uma barra de HP horizontal (verde,
+    amarela ou vermelha, como a do card) no lugar dos números de HP.
+    A % continua ao lado.
+
+========================================================================
+7. ÍCONES SÓ SOMEM DEPOIS DO NOCAUTE
+========================================================================
+  - Enquanto a barra de HP ainda desce até 0, os ícones de status e de
+    condição continuam no card. Eles somem quando o Pokémon é
+    nocauteado (barra em 0).
+
+========================================================================
+8. CRÍTICO NO LOG
+========================================================================
+  - O crítico agora aparece como "Um acerto crítico!", em amarelo
+    (antes era "CRIT!").
+
+========================================================================
+9. BLOCO DE STATS, ITEM E HABILIDADE
+========================================================================
+  - No Jogador 1 o bloco fica colado na linha tracejada de cima; na CPU,
+    colado na linha tracejada de baixo.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.0
 Mudanças em relação à v1.0.4
 ########################################################################
