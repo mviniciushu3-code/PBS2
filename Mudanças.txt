@@ -2,6 +2,59 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.15
+Mudanças em relação à v1.1.14
+########################################################################
+
+========================================================================
+1. BANCO
+========================================================================
+  - O Pokémon em campo pode ser selecionado no banco como qualquer
+    outro; isso desmarca o golpe ou a troca escolhidos.
+  - Tocar de novo (sem ser um toque duplo rápido) no Pokémon
+    selecionado no banco desmarca ele.
+  - Pokémon com 100% ou 0% de HP não mostram a porcentagem no banco.
+  - Informações do Pokémon: HP % e HP atual/máximo vêm logo depois do
+    tipo, na mesma linha.
+  - O título do bloco virou uma Poké Ball por Pokémon do jogador; a dos
+    nocauteados fica opaca.
+
+========================================================================
+2. ORDEM DOS BLOCOS DO PLAYER
+========================================================================
+  - O Dano estimado e o bloco dos Pokémon trocaram de lugar: golpes,
+    Pokémon, Confirmar e Dano estimado.
+  - Sem golpe selecionado, o Dano estimado fica vazio (sem texto), com
+    o mesmo tamanho.
+
+========================================================================
+3. DOUBLES
+========================================================================
+  - O contorno dos Pokémon some durante a animação do turno.
+  - A log temporária no bloco dos golpes some cerca de 1,5 s depois da
+    última linha do turno.
+  - Vários ícones de status se acumulam na vertical, 2 por linha.
+  - Pokémon nocauteado continua na ordem de Speed, em cinza, até ser
+    substituído; aí a ordem é refeita.
+  - Escolha do substituto unificada: quando dois precisam ser
+    escolhidos, escolha o Pokémon e depois Slot 1 (esquerda) ou Slot 2
+    (direita).
+  - Tela de alvos: barra de HP e % como no banco no lugar do % atual;
+    sprites e nomes mais à esquerda; o bloco de Pokémon fica oculto (o
+    card não muda de tamanho).
+  - Undo com uma ação já confirmada cancela a última confirmada e volta
+    para ela.
+
+========================================================================
+4. ANIMAÇÃO E CAMPO
+========================================================================
+  - Durante a animação do turno, o Undo pula a animação.
+  - O ícone de stat change atualiza logo depois da linha do log e ficou
+    um pouco menor.
+  - Campo de batalha um pouco mais alto (214 → 221 px) e sprites
+    maiores.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.14
 Mudanças em relação à v1.1.13
 ########################################################################
