@@ -2,6 +2,54 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.23
+Mudanças em relação à v1.1.22
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Pokébolas do banco: só mudam depois que a animação do turno
+    termina. Antes apagavam no começo do turno e entregavam o nocaute.
+  - Pokémon nocauteado no banco: o detalhe mostra sempre a RES máxima.
+    Em campo nada mudou.
+  - Mega: marcar a Mega Evolução não põe mais o ícone ao lado do nome.
+    Ele só aparece quando a Mega acontece de fato.
+  - Doubles: na escolha de um Pokémon, inclusive depois de U-turn, Volt
+    Switch e Revival Blessing, tocar no outro Pokémon não troca mais a
+    tela.
+
+========================================================================
+2. PAUSA E MODO AUTOMÁTICO
+========================================================================
+  - Durante a animação do turno, o lugar do Confirmar vira um botão de
+    pausar e continuar, do mesmo tamanho. O log e as barras de HP param
+    e continuam de onde estavam.
+  - Modo automático: dois ícones no campo, pausar (o mesmo ícone faz
+    continuar) e parar. Pausar no meio da animação também para a
+    animação. Parar desliga o modo e os ícones somem.
+  - Modo automático: a primeira ação espera 1,5 s a mais depois de
+    ligar.
+  - Tempo de decisão (Opções): 1, 2, 3 ou 5 segundos antes de cada
+    decisão do modo automático. Começa em 2 s (antes era cerca de 0,8
+    s). A escolha fica salva.
+  - Modo automático, Tempo de decisão e um atalho para as Mudanças
+    ficam na raiz das Opções.
+
+========================================================================
+3. TELA
+========================================================================
+  - Campo de batalha com visual novo: gramado com linhas, Poké Ball no
+    centro e borda colorida. O tamanho é o mesmo.
+  - Log flutuante: largura sempre igual, com título do turno fixo e uma
+    linha lateral em cada ação. O log normal ganhou a mesma linha
+    lateral, para os dois continuarem iguais.
+  - A área de baixo vai sempre até o fim da tela e só rola quando há
+    informação que não coube.
+  - Nova Batalha virou uma bandeira no canto inferior esquerdo da área
+    de baixo. Ela não é fixa e continua pedindo confirmação.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.22
 Mudanças em relação à v1.1.21
 ########################################################################
