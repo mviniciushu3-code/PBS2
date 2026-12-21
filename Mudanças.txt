@@ -2,6 +2,54 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.16
+Mudanças em relação à v1.1.15
+########################################################################
+
+========================================================================
+1. CARDS DO BANCO
+========================================================================
+  - Correção: os cards do banco voltaram a ter sempre o mesmo tamanho
+    (o da v1.1.14). Sem o % (100% ou 0%), a linha da barra encolhia;
+    agora o espaço do % fica reservado.
+  - Isso também devolve o tamanho da tela de seleção de alvos (o card
+    todo tinha encolhido).
+  - Pokébolas do título mais juntas.
+
+========================================================================
+2. ORDEM DOS BLOCOS DO PLAYER
+========================================================================
+  - Golpes, Confirmar, Pokémon e Dano estimado.
+  - Tela de escolha do Pokémon: o bloco dos Pokémon não aparece mais (o
+    card não muda de tamanho).
+  - Nas telas em que o bloco dos Pokémon fica oculto, o Dano estimado
+    vem logo depois do Confirmar.
+
+========================================================================
+3. TELA DE SELEÇÃO DE ALVOS
+========================================================================
+  - Barra de HP curta, centralizada, com o % ao lado; as células têm o
+    mesmo tamanho da v1.1.14.
+
+========================================================================
+4. DOUBLES: INFORMAÇÕES DO POKÉMON DA CPU
+========================================================================
+  - Tocar no Pokémon da CPU sem golpe escolhido mostra as informações
+    dele no Dano estimado, como no banco.
+
+========================================================================
+5. FILTRO DE STATUS NO SPRITE
+========================================================================
+  - Paralisado amarelado, envenenado roxo, Badly Poisoned roxo escuro,
+    queimado vermelho alaranjado e congelado azul-gelo.
+
+========================================================================
+6. TAMANHOS
+========================================================================
+  - Cards de golpe 4px mais baixos (72 → 68 px) e Confirmar 4px mais
+    baixo.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.15
 Mudanças em relação à v1.1.14
 ########################################################################
