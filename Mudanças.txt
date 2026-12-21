@@ -2,6 +2,53 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.20
+Mudanças em relação à v1.1.19
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Morpeko (Hunger Switch): no Singles, o nome e o sprite voltavam
+    para a forma de antes no começo da animação do turno e trocavam de
+    novo depois. Agora a forma do começo do turno fica até o fim e muda
+    uma vez só, junto com a linha do Hunger Switch no fim do turno.
+
+========================================================================
+2. GOLPES
+========================================================================
+  - Super Fang: tira 50% do HP ATUAL do alvo (arredondado para baixo,
+    mínimo 1). Não acerta Ghost (Scrappy / Mind's Eye acertam). Strong
+    Jaw não aumenta mais o golpe. Dano estimado, % dos golpes e batalha
+    (Singles e Doubles) usam a mesma regra.
+
+========================================================================
+3. DOUBLES — CAMPO
+========================================================================
+  - Sprites um pouco mais para a direita.
+  - Barra de HP um pouco mais curta.
+  - A ordem de Speed não some mais (antes sumia durante as trocas): só
+    se atualiza.
+  - Ao tocar num Pokémon do banco (troca marcada do Player 1 ou banco
+    da CPU), a ordem de Speed mostra a ordem como se a troca já tivesse
+    acontecido, com a cor um pouco diferente (igual à escolha do
+    substituto).
+
+========================================================================
+4. DOUBLES — CARDS
+========================================================================
+  - Dano estimado só aparece na tela de seleção de alvos. Fora dela,
+    esse bloco fica só para as informações dos Pokémon do banco.
+  - Recolher ou expandir o bloco Pokémon (banco) em um slot faz o mesmo
+    no outro.
+  - Escolha do substituto: card único. O outro slot não aparece mais
+    com "Aguardando a troca…" (o texto foi removido) e o toque no
+    sprite do outro Pokémon não troca de card até a troca terminar.
+  - Depois da animação do turno, o card de golpes volta junto com
+    Confirmar e Mega Evoluir (os golpes não aparecem mais com um fade
+    depois dos botões).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.19
 Mudanças em relação à v1.1.18
 ########################################################################
