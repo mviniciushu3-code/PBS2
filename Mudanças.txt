@@ -2,6 +2,36 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.18
+Mudanças em relação à v1.1.17
+########################################################################
+
+========================================================================
+1. RES NA BATALHA
+========================================================================
+  - A RES da batalha agora é só HP × Def (ou SpD) ÷ 100, com o HP
+    máximo ou o atual, conforme a opção.
+  - Antes ela somava o bônus de Sitrus do Teambuilder (+25% de HP) e
+    dobrava com Multiscale / Shadow Shield (ex.: Incineroar com Sitrus
+    mostrava 579,70 em vez de 464,20; Dragonite 381,80 em vez de
+    190,90).
+  - Vale para o card, para as informações do banco e para a animação da
+    RES, em Singles e Doubles. A RES do Teambuilder não mudou.
+
+========================================================================
+2. FILTROS DE STATUS
+========================================================================
+  - O sprite não muda mais de cor: só recebe uma leve camada da cor do
+    status por cima (paralisado amarelo, envenenado roxo, badly
+    poisoned roxo escuro, queimado laranja, congelado azul-gelo).
+
+========================================================================
+3. NOCAUTEADO
+========================================================================
+  - O Pokémon nocauteado não perde mais o cinza na tela de escolha do
+    substituto (o contorno de selecionado apagava o filtro).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.17
 Mudanças em relação à v1.1.16
 ########################################################################
