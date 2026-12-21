@@ -2,6 +2,72 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.17
+Mudanças em relação à v1.1.16
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Mega Evolução: o sprite não pisca mais entre a forma Mega e a
+    normal durante o turno (acontecia muito em Doubles).
+  - Log flutuante: em Singles a log do turno agora também some sozinha
+    cerca de 1,5 s depois da última linha.
+  - Modo Fácil realmente aleatório: em Doubles a CPU sorteia qualquer
+    golpe utilizável (e o alvo); em Singles entram também os golpes de
+    status.
+  - O botão Confirmar (e os que ocupam o lugar dele) nunca muda de
+    tamanho.
+
+========================================================================
+2. UNDO E REDO
+========================================================================
+  - Durante a animação do turno, quem pula a animação é o Redo (o Undo
+    volta a desfazer o turno, como antes).
+  - Tela de seleção de alvos: sem o botão Voltar; o Undo faz essa
+    função.
+  - Redo na tela de escolha das leads: volta à batalha como estava.
+
+========================================================================
+3. CAMPO DE BATALHA
+========================================================================
+  - O campo tem sempre o mesmo tamanho (236 px, um pouco mais alto), em
+    Singles e Doubles; stat changes em mais de uma linha passam por
+    cima do campo.
+  - Nomes um pouco menores, sprites um pouco maiores, barra de HP do
+    Pokémon ativo mais fina.
+  - Texto das stat changes menor.
+  - Doubles: contorno branco do Pokémon selecionado mais fino; no
+    começo de cada turno o selecionado é o do 1º slot.
+  - Doubles: números de Speed da ordem menores e mais apagados.
+  - Filtro do Badly Poisoned mais leve (mantém as cores).
+
+========================================================================
+4. DOUBLES
+========================================================================
+  - Tela de seleção de alvos: os alvos ocupam o espaço inteiro dos
+    golpes, com o mesmo vão.
+  - Tocar no Pokémon da CPU sem golpe escolhido mostra as informações
+    dele no Dano estimado da CPU.
+  - Escolha do substituto: um toque já atualiza a ordem de Speed como
+    se ele estivesse em campo, com a cor da borda um pouco diferente.
+
+========================================================================
+5. BANCO
+========================================================================
+  - Pokébolas mais juntas; primeiro as dos Pokémon disponíveis, depois
+    as dos nocauteados.
+  - Bloco reduzido: só uma pokébola.
+  - Pokémon nocauteado pode ser selecionado para ver as informações
+    (sem Dano estimado e sem ir a campo).
+
+========================================================================
+6. CPU
+========================================================================
+  - O espaço entre os Pokémon/golpes da CPU e o campo é o mesmo do
+    Player 1.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.16
 Mudanças em relação à v1.1.15
 ########################################################################
