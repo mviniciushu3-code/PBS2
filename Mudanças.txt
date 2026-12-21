@@ -2,6 +2,46 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.19
+Mudanças em relação à v1.1.18
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Modo claro: depois de ligar e desligar o modo claro, o fundo atrás
+    do campo de batalha ficava com a cor do outro tema. Agora acompanha
+    o tema na hora.
+  - Ao voltar para o site (depois de sair para outro app ou outra aba),
+    a batalha é redesenhada e o campo e as áreas de cima e de baixo são
+    recalculados.
+  - Sucker Punch / Thunderclap / Upper Hand (Doubles): quando falham, o
+    log diz o motivo e quem era o alvo (ex.: "mas falhou! (Basculegion
+    já agiu)"). A regra continua igual à do Showdown: falha se o alvo
+    já agiu ou não vai usar golpe de dano.
+
+========================================================================
+2. EXIBIÇÃO
+========================================================================
+  - Nova opção ⚙️ Exibição → Level (desligada por padrão): mostra o
+    Level nas informações do Pokémon (banco e escolha do substituto). O
+    toque no nome que mostrava o Level foi removido.
+
+========================================================================
+3. CAMPO DE BATALHA
+========================================================================
+  - Nome do Pokémon ativo um pouco menor e sprite um pouco maior.
+  - Celular: campo um pouco mais largo (vão de 12 px dos lados, era 20
+    px).
+
+========================================================================
+4. BANCO
+========================================================================
+  - Os cards do banco não têm mais animação: durante o turno ficam como
+    estavam no começo (HP, status e quem está em campo) e mudam só no
+    fim do turno.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.18
 Mudanças em relação à v1.1.17
 ########################################################################
