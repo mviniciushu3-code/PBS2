@@ -2,6 +2,57 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.14
+Mudanças em relação à v1.1.13
+########################################################################
+
+========================================================================
+1. BARRA DE STATS: SPs SÓ NO MODO EDIÇÃO
+========================================================================
+  - Os SPs não aparecem mais na barra de Stats fora do modo edição. A
+    Nature continua.
+
+========================================================================
+2. DOUBLES: NOME DO POKÉMON
+========================================================================
+  - Nome menor (11px).
+  - CPU: o nome fica colado logo abaixo da barra de HP. Sprite, barras
+    e altura do campo continuam iguais.
+
+========================================================================
+3. CONTORNO DO POKÉMON SELECIONADO
+========================================================================
+  - Agora é um contorno branco suave em volta da silhueta do sprite e
+    um brilho branco leve no nome, como nos RPGs de turno (no lugar das
+    caixas coloridas).
+
+========================================================================
+4. LINHA DE STATS / ITEM / HABILIDADE / RES
+========================================================================
+  - Com Botão Stats, Item, Habilidade e RES desligados, a linha inteira
+    deixa de existir e o bloco seguinte sobe/desce.
+
+========================================================================
+5. CORREÇÃO: CPU PISCANDO
+========================================================================
+  - Em telas mais altas, a área da CPU pulava para cima e para baixo a
+    cada atualização (a cada passo da animação do turno). A posição
+    agora é corrigida no mesmo quadro e não pisca mais.
+
+========================================================================
+6. CAMPO DE BATALHA MAIS PARA CIMA
+========================================================================
+  - O campo sobe até onde o card da CPU precisa: o card da CPU fica
+    colado no topo da tela e o espaço que sobrava vai para a área do
+    player 1.
+  - Em telas baixas, onde o card da CPU não cabe inteiro acima do meio,
+    o campo continua no meio da tela, como antes.
+  - A posição do campo só muda no começo da batalha, quando a tela muda
+    de tamanho ou quando uma opção de exibição / o modo Arceus muda:
+    abrir os Stats da CPU ou trocar entre Pokémon e golpes não move o
+    campo.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.13
 Mudanças em relação à v1.1.12
 ########################################################################
