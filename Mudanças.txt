@@ -2,6 +2,72 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.21
+Mudanças em relação à v1.1.20
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Doubles: o Dano estimado não levava em conta o Helping Hand
+    escolhido pelo aliado (o ×1,5 só entrava na hora do turno). Agora,
+    com Helping Hand marcado (rascunho ou confirmado) no Pokémon, a
+    seleção de alvos e o bloco do Dano estimado já mostram o dano com o
+    BP ×1,5.
+  - Bloco Pokémon (banco) da CPU: ao ocultar, o espaço continua
+    reservado — as pokébolas não descem mais pela página.
+  - Ocultar o bloco Pokémon (banco) agora mostra o total de pokébolas
+    (vivos e nocauteados), como quando está aberto, em vez de uma
+    pokébola só.
+
+========================================================================
+2. CAMPO
+========================================================================
+  - Doubles: sprite, nome e barra de HP de cada Pokémon foram juntos
+    mais para a direita (na v1.1.20 só o sprite tinha ido).
+  - Campo de batalha mais largo na horizontal (Singles e Doubles): 8 px
+    de cada lado no PC, 15 px no celular.
+  - Singles: barra de HP menor na horizontal (270 → 236 px no PC; no
+    celular, proporcionalmente).
+  - Símbolo da Mega Evolução menor e depois do nome do Pokémon (saiu da
+    fileira de condições).
+
+========================================================================
+3. ORDEM DE SPEED (DOUBLES)
+========================================================================
+  - Mega Evoluir / Reverter Mega marcado: o sprite e a Speed na ordem
+    já mostram a forma nova.
+  - Golpe escolhido que vai subir a Speed do usuário — setup (Agility,
+    Rock Polish, Autotomize, Shift Gear, Shell Smash, Dragon Dance,
+    Quiver Dance, Victory Dance, Tidy Up, Clangorous Soul, No Retreat),
+    golpe de dano com 100% de +Speed (Trailblaze, Flame Charge, Rapid
+    Spin, Aqua Step, Esper Wing, Scale Shot) ou Tailwind: a ordem já
+    mostra a Speed nova. Golpe de dano só conta se acertar o alvo
+    escolhido (imunidade de tipo ou habilidade, ex.: Sap Sipper, não
+    conta); Sheer Force anula o efeito secundário; Simple dobra,
+    Contrary inverte; Speed já em +6 não muda.
+  - Nesses casos (Mega e Speed do golpe) o contorno é o azul diferente
+    que indica só uma possibilidade.
+
+========================================================================
+4. CARDS
+========================================================================
+  - Seleção de alvos: barra de HP maior; sprite + nome e a barra
+    centralizados na célula.
+  - Banco: sprite + nome centralizados; o Pokémon sem % de HP (100% ou
+    0%) fica com a barra centralizada.
+  - Singles: o Dano estimado só aparece depois que todas as animações
+    terminam (turno e barras de HP do campo, do banco e da RES).
+
+========================================================================
+5. OPÇÕES
+========================================================================
+  - Log flutuante: engrenagem logo acima da bolinha do log (acompanha
+    quando ela é arrastada). Toque abre um pop-up com as mesmas opções
+    da ⚙️ (Geral, Arceus, Exibição, Cores, Menu) em grade, com rolagem
+    própria; fecha no X, tocando fora ou com Esc.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.20
 Mudanças em relação à v1.1.19
 ########################################################################
