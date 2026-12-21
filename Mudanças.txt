@@ -2,6 +2,64 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.22
+Mudanças em relação à v1.1.21
+########################################################################
+
+========================================================================
+1. CORREÇÕES
+========================================================================
+  - Habilidades de entrada depois de nocautes no mesmo turno: antes
+    cada substituto ativava ao entrar, então Intimidate (e as outras)
+    não pegava em quem entrava depois. Agora todos os substitutos
+    entram e só depois as habilidades e as armadilhas agem, do mais
+    rápido ao mais lento (Trick Room inverte). Vale em Doubles e em
+    Singles, contra a CPU e com 2 players.
+  - Modo Arceus em Doubles, adicionar e remover Pokémon: o banco do
+    slot escondido aparecia por cima do slot atual e recebia os toques.
+    Corrigido. Uma troca já escolhida para um Pokémon removido também
+    deixa de valer.
+  - Log flutuante: o log que aparece no lugar dos golpes agora é o
+    mesmo do log normal. Ele ignorava a opção 'HP no log' e não tinha o
+    título do turno; em Doubles era desenhado duas vezes, uma por cima
+    da outra.
+  - Doubles: PD, Dano estimado e a % dos golpes da CPU agora são contra
+    o Pokémon adversário selecionado, em campo ou no banco. Vale para
+    os players e para a CPU. Um alvo já escolhido continua valendo.
+  - RES de volta logo depois do HP no detalhe dos Pokémon.
+
+========================================================================
+2. OPÇÕES NOVAS
+========================================================================
+  - Modo automático (Opções, Geral): uma CPU joga no lugar do player
+    (golpes, alvos, trocas, Mega e substitutos). Com 2 players há uma
+    opção para cada um. Usa o nível de CPU escolhido no menu e espera
+    as animações. Depois de um Undo ele para até a próxima ação feita à
+    mão ou um Redo.
+  - Cura (Opções, Exibição): mostra ou oculta o bloco de Cura. Oculto
+    por padrão. Em Doubles o bloco é um só, o mesmo para os dois slots.
+  - RES no detalhe e PD no detalhe (Opções, Exibição): separadas das
+    opções RES e PD do card.
+
+========================================================================
+3. TELA E ANIMAÇÕES
+========================================================================
+  - Banco oculto: o espaço das informações de quem está no banco também
+    some. Em Singles o bloco do player continua, porque é o mesmo do
+    Dano estimado.
+  - Nome dos golpes exatamente no centro do card quando não há PD nem
+    dano estimado. O tamanho dos cards não mudou.
+  - Detalhe dos golpes: 'PDR: Max 54 · Min 45' e o mesmo para PDS. O
+    texto 'toque para fechar' saiu de todos os cards.
+  - O contorno do Pokémon selecionado só volta depois de todas as
+    animações: turno, barras de HP e o log no lugar dos golpes.
+  - Doubles: quando o turno começa, a área da CPU sai dos golpes, volta
+    para os Pokémon e fica assim.
+  - Pokémon revivido: o HP aparece na hora, sem animação.
+  - O log do turno espera a barra de HP terminar de encher depois de
+    uma Potion.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.21
 Mudanças em relação à v1.1.20
 ########################################################################
