@@ -2,6 +2,53 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.31
+Mudanças em relação à v1.1.30
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES NOVAS (FULL HD)
+========================================================================
+  - Golpes com animação própria: Brave Bird, Flare Blitz, Rock Slide,
+    Dazzling Gleam, Thunderbolt, Blizzard, Shadow Ball, Sucker Punch e
+    Iron Head.
+  - Blizzard: a nevasca é vertical, começa do lado de quem ataca e
+    sopra na direção do alvo.
+  - Golpe de contato sem animação própria: o Pokémon vai até o alvo,
+    bate e volta.
+  - Stat change: luz laranja quando sobe e azul quando cai. O próximo
+    acontecimento do turno espera ela terminar.
+  - Protect: a barreira fica no centro do desenho do Pokémon.
+  - Golpe clicado, alvo escolhido e clique duplo têm animação. O
+    tamanho dos cards não muda.
+  - Demonstrativos das animações novas aqui na tela de Mudanças: toque
+    num botão acima para ver.
+
+========================================================================
+2. HP E MULTISTRIKE
+========================================================================
+  - A porcentagem de HP perdido ou recuperado fica 1,6 segundo na tela
+    (antes, 2,1).
+  - Multistrike: cada hit espera a animação de HP do hit anterior
+    terminar, em Singles e Doubles.
+
+========================================================================
+3. NOCAUTEADO
+========================================================================
+  - Card do Pokémon nocauteado: sprite e nome no centro exato do card.
+    O tamanho do card não muda.
+  - O ícone de nocauteado não tem mais o contorno claro em volta do
+    círculo.
+
+========================================================================
+4. MENUS
+========================================================================
+  - As opções Tela cheia, Modo Arceus e Campo continuam abertas
+    enquanto a animação do turno roda.
+  - Sem setas de expandir na lista de condições, no status do Modo
+    Arceus, em Other do log de cálculo, no Dmod Select e nos rankings.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.30
 Mudanças em relação à v1.1.29
 ########################################################################
