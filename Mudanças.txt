@@ -2,6 +2,61 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.4.0
+Mudanças em relação à v1.3.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - Coil: a cabeça da cobra foi trocada por outra, de víbora, com
+    olhos e língua bifurcada.
+  - Recuo e dano por contato têm animação: o Pokémon que se fere leva
+    um tranco. Recuo dos golpes, Rocky Helmet, Rough Skin, Iron Barbs,
+    Spiky Shield e Life Orb.
+  - Golpes físicos: o alvo também se mexe quando é atingido. Golpes
+    físicos sem contato que não tinham animação agora têm o movimento
+    dos dois.
+  - Stat changes e golpes de status não mudam mais a cor do sprite: só
+    um tom leve, como nos status.
+  - Stat changes seguem a ordem do log. Intimidate em Milotic com
+    Competitive: primeiro o Atk cai, depois o SpA sobe.
+  - Começo da batalha: a entrada é mais lenta e um lado de cada vez.
+    Primeiro a CPU (ou Player 2), depois você.
+  - HP perdido e recuperado: cores mais fracas.
+  - Escolher golpe e alvo: animação mais rápida. A seta não volta mais
+    para o alvo anterior.
+  - Swords Dance: a espada inteira tem uma cor só, o azul-aço dos
+    jogos.
+  - Dragon Dance: duas energias, uma azul e uma roxa, giram em volta
+    do Pokémon e terminam em cabeças de dragão.
+  - Bulk Up: sem fogo. O Pokémon incha duas vezes e solta vapor.
+  - Nasty Plot: um ponto de exclamação sombrio salta em cima da
+    cabeça.
+  - Shell Smash: uma concha fecha, racha e se quebra em pedaços.
+
+========================================================================
+2. VISUAL
+========================================================================
+  - Borda do campo Neve refeita: correntes de luz de aurora e neve
+    correm sem parar em volta do campo.
+  - Placar "Você x CPU": os números seguem as cores do tema.
+  - RES segue o tema do campo. O ícone continua igual.
+  - Tela de alvos: sprite e nome no centro do card.
+
+========================================================================
+3. OPÇÕES
+========================================================================
+  - Novo botão "Ícone na posição original", na raiz das opções: o
+    ícone das opções e o do log flutuante voltam para o lugar deles.
+
+========================================================================
+4. CRÉDITOS
+========================================================================
+  - Silhuetas do dragão e da cobra: Lorc, do site game-icons.net,
+    licença CC BY 3.0, recortadas e recoloridas.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.3.0
 Mudanças em relação à v1.2.1
 ########################################################################
