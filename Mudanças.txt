@@ -2,6 +2,66 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.25
+Mudanças em relação à v1.1.24
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA
+========================================================================
+  - Gramado e Praia redesenhados em pixel art. Vulcão e Neve usam
+    cenários do Pokémon Showdown, e Noite é um cenário de campo do
+    Showdown com as cores da noite.
+  - Doubles: os Pokémon ficam mais para a direita.
+  - Pokémon nocauteado: o cinza ficou leve, como os filtros de status
+    (campo, banco e ordem de ação).
+  - Novo: ao ser nocauteado, o sprite afunda no chão e desaparece, logo
+    depois da linha do log. O lugar fica vazio até o próximo entrar.
+
+========================================================================
+2. LOG
+========================================================================
+  - Novo botão de três pontos no canto superior do log, com: Log
+    flutuante / no meio (à direita / no meio na tela larga), Expandir /
+    Reduzir e Cálculo.
+  - O ícone e o texto "Log" saíram. O log ganhou uma moldura própria,
+    em pixel art, igual no meio, à direita e no pop-up.
+  - Undo e Redo ficam sempre ao lado do Confirmar, também com o log no
+    meio ou à direita. Com o log no meio, no celular, o Confirmar passa
+    a ter a mesma largura que já tinha com o log flutuante.
+  - O pop-up do log flutuante voltou ao tamanho da v1.1.23. O log do
+    turno, no lugar dos golpes, continua ocupando o espaço todo.
+
+========================================================================
+3. POKÉMON DO BANCO E ESCOLHAS
+========================================================================
+  - O bloco de Pokémon só abre e fecha tocando numa pokébola.
+  - Cards do banco: sprite + nome agora ficam no centro do card (a
+    sobra transparente de cada sprite deixou de contar).
+  - A tela de nova equipe (Modo Infinito) e a de escolher o próximo
+    Pokémon têm a largura do bloco de Pokémon do banco.
+  - O bloco de Pokémon some no mesmo instante em que a escolha do
+    próximo Pokémon aparece.
+  - Modo Infinito: quando uma equipe inteira caía, o bloco sumia,
+    voltava misturado com a equipe nova e só depois se acertava. Agora
+    a equipe antiga fica até o fim da animação e a nova entra de uma
+    vez.
+
+========================================================================
+4. OPÇÕES E MODO AUTOMÁTICO
+========================================================================
+  - O botão de Opções agora é flutuante, como o do log, e pode ser
+    arrastado para outro lugar.
+  - Nova pasta Animações nas Opções: "Desabilitar animações" (era o
+    Modo rápido) e "Nocaute", que liga e desliga a animação do sprite.
+  - Modo automático: o botão de desligar saiu e o do robô fica na tela
+    enquanto o modo estiver ligado, também no fim da batalha. Desligar
+    é só nas Opções.
+  - Pausar o modo automático não pausa mais as animações: só a próxima
+    decisão espera.
+  - Doubles é o formato padrão ao abrir o site.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.24
 Mudanças em relação à v1.1.23
 ########################################################################
