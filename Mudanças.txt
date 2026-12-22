@@ -2,6 +2,53 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.30
+Mudanças em relação à v1.1.29
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - Os 8 golpes animados foram redesenhados em Full HD (1920 pixels de
+    largura). Se o aparelho não acompanhar, o desenho passa sozinho
+    para a resolução exata da tela.
+  - A pokébola também é desenhada em Full HD. Os movimentos são os
+    mesmos.
+  - Pokébola da CPU: desce do bloco de Pokémon dela, em cima do campo,
+    e não mais da direita.
+  - HP perdido e recuperado (−20%, +25%): a porcentagem só aparece
+    depois de a barra parar, e sobe mais devagar e mais suave.
+  - Borda do Estádio mais lenta.
+  - Demonstrativos das animações aqui na tela de Mudanças: toque num
+    botão acima para ver.
+
+========================================================================
+2. BARRA DE HP
+========================================================================
+  - Banco: voltou a ser a barra da v1.1.28.
+  - Campo de batalha: barra nova, lisa, com contorno branco fino e
+    cores mais vivas (verde, amarelo e vermelho).
+  - Ao levar dano, um rastro discreto mostra o HP de antes e some
+    quando a barra para. Na cura, mostra até onde o HP vai subir.
+  - Pokémon nocauteado não tem barra de HP no bloco de Pokémon. O card
+    continua do mesmo tamanho.
+
+========================================================================
+3. BLOCO DE POKÉMON DA CPU
+========================================================================
+  - A primeira posição é a da esquerda na linha de baixo; as seguintes
+    vão para a direita e depois para a linha de cima.
+
+========================================================================
+4. MENU E CAMPO
+========================================================================
+  - As opções do menu não têm mais setas.
+  - Segurar num lugar livre do campo de batalha abre a opção Campo, com
+    os cenários.
+  - Modo Arceus ligado: ícone e texto dourados no menu do campo.
+  - O cenário Gramado agora se chama Estádio.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.29
 Mudanças em relação à v1.1.28
 ########################################################################
