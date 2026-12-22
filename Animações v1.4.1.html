@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animações — v1.4.0</title>
+<title>Animações — v1.4.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--font-body:Poppins,system-ui,sans-serif}
@@ -67,7 +67,7 @@ button:focus-visible{outline:2px solid #6fe3b4;outline-offset:2px}
 .pf{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:3; } .pf i{ position:absolute; display:block; } .pf-w{ border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.4) 55%, rgba(255,255,255,0) 72%); } .pf-s{ top:-10%; left:0; width:26%; height:120%; background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); transform:translateX(-160%); } .pf-r{ position:absolute; pointer-events:none; z-index:4; }
 .fx-amb{ position:absolute; left:-2px; top:-2px; width:calc(100% + 4px); height:calc(100% + 4px); z-index:-2; pointer-events:none; border-radius:18px; }
 </style></head><body><main>
-<h1>Animações — v1.4.0</h1>
+<h1>Animações — v1.4.1</h1>
 <div id="battleContent"><div class="dbl-field"><div class="bt-field" id="F"><div class="bt-field-side bt-field-cpu"></div><div class="bt-field-side bt-field-me"></div></div></div></div>
 <h2>Golpes de status (v1.3.0; refeitos na v1.4.0)</h2><div class="row" id="st"></div>
 <h2>Cenários da página de batalha (novos na v1.2.0)</h2><canvas id="arx" style="display:block;width:100%;height:min(70vh,620px);border-radius:16px;margin:0 0 10px"></canvas><div class="row" id="arb"></div>
@@ -695,7 +695,6 @@ const CURSE_G = { hit: 1720, dur: 1950,
     const k = io(t, 1060, 1300, 1620, 1900); if(k > 0){ const R = 46 - 6 * fxOut(fxSeg(t, 1060, 1400)), g = t * .0022; hdAdd(c, () => fxGlow(c, T.x, T.y, 66, '140,40,240', .75 * k)); [[R, 2.4, '#d9b0ff'], [R * .8, 1.3, '#9a56f0']].forEach(([q, w, col]) => fxRing(c, T.x, T.y, q, w, col, .95 * k)); c.save(); c.translate(T.x, T.y); c.rotate(g); c.globalAlpha = .9 * k; c.strokeStyle = '#c792ff'; c.lineWidth = 1.5; c.lineJoin = 'round'; [0, 1].forEach(m => { c.beginPath(); for(let i = 0; i < 3; i++){ const h = m * PI / 3 + i * TAU / 3 - PI / 2; c.lineTo(Math.cos(h) * R * .8, Math.sin(h) * R * .8); } c.closePath(); c.stroke(); }); for(let i = 0; i < 12; i++) hdStreak(c, 0, 0, i * PI / 6, R * .84, R * .96, 2.2, '#ead2ff', .9 * k); c.restore();
       for(let i = 0; i < 14; i++){ const p = (fxRnd(r, i) + t * .0014) % 1; hdPuff(c, T.x + (fxRnd(r, i + 30) - .5) * 66, T.y + 30 - 66 * p, 8 + 7 * p, i % 2 ? '60,10,100' : '140,50,210', .55 * k * Math.sin(PI * p)); } } } };
 // sprite: nada de mudar a cor dele nos golpes de status e nos stat changes — só um tom leve, como nos status
-const fxTint = f => !f || f === 'none' ? f : f.replace(/(brightness|saturate|contrast)\(([\d.]+)\)/g, (m, n, v) => `${n}(${fxClamp(1 + (v - 1) * .3, .86, 1.14).toFixed(3)})`).replace(/sepia\(([\d.]+)\)/g, (m, v) => `sepia(${Math.min(.14, v * .3).toFixed(3)})`).replace(/hue-rotate\((-?[\d.]+)deg\)/g, (m, v) => `hue-rotate(${fxClamp(v * .2, -6, 6).toFixed(1)}deg)`);
 const soSuave = m => { ['att', 'tgt'].forEach(n => { const f = m[n]; if(f) m[n] = (...q) => f(...q).map(z => z.filter ? Object.assign({}, z, { filter: fxTint(z.filter) }) : z); }); };
 Object.keys(ST).forEach(k => { ST[k].self = ST[k].boost = true; }); Object.assign(M, ST); Object.keys(ST).forEach(k => ST[k].by ? 0 : soSuave(ST[k])); [CURSE_G, CURSE_N].forEach(soSuave);
 Object.assign(FX_MOVES, M);
@@ -732,7 +731,7 @@ function fxMove(name, at, tg, kind){   // kind (v1.1.32): tipo da Weather Ball �
   let M = fxDef(name); if(M && M.by) M = M.by(kind); if(!M || !animMove || !fxOk()) return 0;
   const A = FX.geo[at.sd + at.slot], T = tg.map(x => FX.geo[x.sd + x.slot]).filter(Boolean); if(!A || !T.length) return 0;
   const pA = { x: A.x, y: A.y, sd: A.sd, k: at.sd + at.slot }, pT = T.map(g => ({ x: g.x, y: g.y, sd: g.sd })), spr = {};
-  spr[at.sd + at.slot] = g => M.att(g, pT); tg.forEach(x => { if(FX.geo[x.sd + x.slot] && !(x.sd === at.sd && x.slot === at.slot)) spr[x.sd + x.slot] = g => M.tgt(g, pA); }); if(M.fld) spr['@'] = () => FX_QUAKE;
+  spr[at.sd + at.slot] = g => fxSoft(M, M.att(g, pT)); tg.forEach(x => { if(FX.geo[x.sd + x.slot] && !(x.sd === at.sd && x.slot === at.slot)) spr[x.sd + x.slot] = g => fxSoft(M, M.tgt(g, pA)); }); if(M.fld) spr['@'] = () => FX_QUAKE;
   fxAdd({ dur: M.dur, A: pA, T: pT, spr, draw: M.draw }); fxSprites(); fxRun(); return M.hit;
 }
 function dFxMark(sd, idx, mk, tSd, tIdx, hdr){   // Doubles: a linha do log em que a animação do golpe toca (golpe em área: a do cabeçalho, com todos os alvos)
@@ -838,8 +837,8 @@ function fxSwitchWatch(){
 }
 /* ===== v1.1.29 / v1.3.0: BORDA DO CAMPO =====
    Moldura sempre em movimento, uma por cenário, desenhada em Full HD (ou mais) pela placa de vídeo — nada é calculado ponto a ponto pelo processador:
-   gramado (Estádio) = painel de LED · praia = o mar indo e vindo na areia · vulcão = lava correndo nas rachaduras da rocha · neve = vento
-   gelado: correntes de aurora e neve correndo em volta do campo · noite = céu estrelado com cometas. Só a faixa da moldura é pintada (não mexe em estilo nem em layout).
+   gramado (Estádio) = painel de LED · praia = o mar indo e vindo na areia · vulcão = lava correndo nas rachaduras da rocha · neve = neve
+   acumulada na beirada, cortinas de aurora boreal e flocos caindo devagar · noite = céu estrelado com cometas. Só a faixa da moldura é pintada (não mexe em estilo nem em layout).
    Medidas: 1 ponto = 2 px da tela; k = ângulo em volta do campo, s = posição na volta, d = distância da borda, y = altura 0..1, t = segundos. */
 const RING = { cv: null, W: 0, H: 0, raf: 0, last: 0, gl: null, P: {}, buf: null };
 const RING_GL = {
@@ -861,15 +860,16 @@ const RING_GL = {
     vec3 o=vec3(r+6.+(235.-r)*m+20.*z,r-4.+66.*m+165.*z*z,r-2.+8.*m+112.*z*z*z)/255.; o+=.05*(r2-.5)*(1.-m); o*=1.-.35*S(-1.4,0.,d-edge)*(1.-m); float a=1.-S(-px,px,d-edge); vec4 hot=vec4(1.,.35,.08,.24*(1.-S(0.,1.6,d-edge))*(.6+.4*sin(k*6.-t*.9)));
     return a>.999?vec4(o,1.):mix(hot,vec4(o,1.),a); }`,
   neve: `float fl(float s,float v,float a,float d,float t,float z){ float q=s-v*t, w=S(L-14.,L,s); return mix(vn(vec2(q*a,d+z)),vn(vec2((q-L)*a,d+z)),w); }
-  vec4 ring(float k,float s,float d,float y,float t){   // vento gelado: correntes de luz de aurora e neve correndo sem parar em volta do campo
-    float w1=fl(s,7.,.11,d*.32,t,t*.35)-.5, w2=fl(s,-4.,.2,d*.5,t,9.+t*.5)-.5, E=5.7+1.5*sin(k*6.-t*1.5+w1*5.)+1.1*w2*2., e=d-E; if(e>1.9) return vec4(0.);
-    float u=clamp(d/E,0.,1.), h=.5+.5*sin(k*2.-t*.55+w1*3.), v=.5+.5*sin(k*3.+t*.8+w2*4.);
-    vec3 deep=mix(vec3(.02,.20,.62),vec3(.20,.10,.66),h), lit=mix(vec3(.05,.78,1.),mix(vec3(.18,1.,.80),vec3(.62,.42,1.),h),v); float body=.5+.5*sin(d*1.25+k*5.-t*2.1+w1*9.+w2*5.);
-    vec3 o=mix(deep,lit,.22+.78*body*body);
-    for(int j=0;j<3;j++){ float f=float(j), c=1.2+f*1.5+1.05*sin(k*(4.+f)-t*(1.7+.5*f)+f*2.1+w1*4.), x=abs(d-c), g=.35+.65*pow(.5+.5*sin(k*(3.+f)-t*(2.2+f*.6)+f*1.7),2.); o+=lit*.55*g*exp(-x*x*3.5); o=mix(o,vec3(.95,1.,1.),g*(1.-S(.05,.34,x))); }
-    float a=1.-S(-.5,.5,e); o=mix(o,vec3(.82,1.,1.),.8*(1.-S(0.,.55,abs(e+.35)))); a=max(a,.5*(1.-S(0.,1.9,e))*(1.-S(1.4,1.9,e)));
-    float N=floor(L/3.4+.5), z0=L/N; for(int j=0;j<2;j++){ float f=float(j), sp=N*z0/(26.-9.*f), q=s-sp*t, r=floor(d/2.6+f*.5), i=floor(q/z0), id=mod(i,N)*3.17+r*57.3+f*19.; if(h1(id)>.5){ vec2 p=vec2(q-(i+.3+.4*h1(id+2.))*z0,d-(r+.5-f*.5+.5*(h1(id+5.)-.5))*2.6-.3*sin(t*3.+id)); float R=.16+.2*h1(id+7.), l=length(p); float m=(1.-S(R-px,R+px,l))+.35*exp(-l*l*6.); o=mix(o,vec3(1.),min(1.,m)); a=max(a,min(1.,m)*(1.-S(1.,1.9,e))); } }
-    o+=vec3(.30,.36,.40)*(1.-S(.25,.8,d)); return vec4(o,a); }`,
+  vec4 ring(float k,float s,float d,float y,float t){   // neve acumulada na beirada e, por dentro dela, cortinas de aurora boreal (raios em pé, não ondas) com flocos caindo devagar
+    float n1=fl(s,0.,.34,3.,t,0.), n2=fl(s,0.,1.3,8.,t,0.), B=1.75+1.5*n1+.55*n2, e=d-B;   // B = contorno da neve (parado)
+    float w=fl(s,.5,.09,1.,t,t*.07)-.5, h=.5+.5*sin(k*2.+t*.13+w*4.), g=.5+.5*sin(k*3.-t*.17+w*5.);
+    vec3 c1=mix(vec3(.12,1.,.46),vec3(.42,1.,.52),g), c2=mix(vec3(.74,.34,1.),vec3(1.,.36,.72),g), sky=mix(vec3(.03,.05,.17),vec3(.09,.04,.21),h);
+    float r1=fl(s,2.,.95,d*.05,t,5.+t*.3), r2=fl(s,-1.3,2.3,d*.07,t,17.+t*.4), ray=pow(clamp(.62*r1+.5*r2,0.,1.),1.7), H=3.9+3.*fl(s,.8,.16,2.,t,t*.1), u=clamp(e/H,0.,1.);
+    float lum=(1.-u)*(.75+1.7*ray)*(.72+.28*sin(k*4.+t*.3+w*6.)); vec3 au=mix(c1,mix(c1,c2,.85),S(.2,.62,u+.5*(h-.5)));
+    vec3 o=sky+au*lum*1.15; o+=vec3(.7,1.,.78)*.4*(1.-S(0.,.75,e))*(.4+ray); float a=(1.-S(.5,1.,u))*S(8.,6.6,d); a*=min(1.,.5+.55*lum);
+    float N=floor(L/5.5+.5), z0=L/N; for(int j=0;j<2;j++){ float f=float(j), sp=N*z0/(150.-50.*f), q=s-sp*t, i=floor(q/z0), id=mod(i,N)*3.17+f*19.; if(h1(id)>.35){ vec2 p=vec2(q-(i+.25+.5*h1(id+2.))*z0-.35*sin(t*.8+id),d-B-.5-3.6*h1(id+5.)-.25*sin(t*.6+id*2.)); float R=.15+.17*h1(id+7.), l=length(p), m=(1.-S(R-px,R+px,l))+.3*exp(-l*l*7.); o=mix(o,vec3(1.),min(1.,m)); a=max(a,min(1.,m)*S(8.,6.8,d)); } }
+    float gr=vn(vec2(s*2.6,d*2.6)), sh=S(-1.7,0.,e); vec3 sn=mix(vec3(.97,.985,1.),mix(vec3(.66,.76,.93),au,.34),sh*.75)-.07*gr; float tw=h2(floor(vec2(s*2.2,d*2.2))); sn+=.5*S(.965,1.,tw)*pow(.5+.5*sin(t*1.3+tw*900.),4.);
+    float m=1.-S(-px,px,e); return vec4(mix(o,sn,m),max(a,m)); }`,
   noite: `vec4 ring(float k,float s,float d,float y,float t){   // céu da noite: nebulosa lenta, estrelas que piscam e cometas dando a volta no campo
     float E=5.6+.7*sin(k*7.+t*.3), a=1.-S(-1.6,.6,d-E); if(a<=0.) return vec4(0.); float g=vn(vec2(s*.16,d*.5+t*.05)), n=.5+.5*sin(k*4.+t*.22+1.4*sin(k*3.-t*.15)+d*.35+1.5*(g-.5)), v=.5+.5*sin(k*6.-t*.27+d*.5);
     vec3 o=vec3(13.+74.*n*n+10.*v,15.+22.*n+46.*v*v,46.+92.*n+62.*v*v); float w=0.; float N=floor(L/2.3+.5), z0=L/N; vec2 gp=vec2(s/z0,d/z0), c=floor(gp); float id=c.x*7.13+c.y*91.7, h=h1(id);
@@ -1101,28 +1101,28 @@ function note(kind, k){ const b = body(k), { sprF, ...R } = (kind === 'crit' ? f
 const foe = () => who === 'A' ? 'B' : 'A';
 async function missed(){ full(); await wait(note('miss', foe() + '1') + 60); }
 async function critical(){ full(); const w = note('crit', foe() + '1'); await Promise.all([hp(foe(), 1, -52), wait(w)]); }
-/* --- v1.4.0: dano no próprio atacante. recuo = tranco para trás, faísca do choque e poeira · contato = espinhos que saltam de onde ele encostou
+/* --- v1.4.0: dano no próprio atacante. recuo = tranco para trás, faísca do choque e poeira · contato = só o tranco
    (Rocky Helmet, Rough Skin, Iron Barbs, Spiky Shield) · orb = pulso do Life Orb. b = { x, y, h } do desenho · sd = lado dele · kind --- */
 const fxHurtRec = (() => {
-const PI = Math.PI, sm = p => p * p * (3 - 2 * p), COL = { helmet: ['#5f5750', '#a79b8c', '#efe6d6', '255,196,110'], skin: ['#3f4c78', '#8792bd', '#eef2ff', '150,180,255'], barbs: ['#4d6a52', '#93b48f', '#effbe6', '170,240,150'], shield: ['#2f7a35', '#79d15f', '#f0ffd2', '150,255,120'] };
+const PI = Math.PI, sm = p => p * p * (3 - 2 * p), COL = { helmet: 1, skin: 1, barbs: 1, shield: 1 };
 const keysOf = (g, D, f) => { const n = Math.round(D / 16), o = []; for(let i = 0; i <= n; i++){ const q = f(i / n * D); o.push({ offset: i / n, translate: fxT(g, q.x || 0, q.y || 0), rotate: ((q.r || 0) * g.sx).toFixed(2) + 'deg', scale: q.s || '1' }); } return o; };
-function spike(c, x, y, a, L, w, C, al){ c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = al; const g = c.createLinearGradient(0, -w, 0, w); g.addColorStop(0, C[2]); g.addColorStop(.48, C[1]); g.addColorStop(.52, C[0]); g.addColorStop(1, C[0]); c.beginPath(); c.moveTo(L, 0); c.lineTo(L * .3, -w); c.lineTo(0, 0); c.lineTo(L * .3, w); c.closePath(); c.lineWidth = 1.3; c.lineJoin = 'round'; c.strokeStyle = 'rgba(10,12,22,.85)'; c.stroke(); c.fillStyle = g; c.fill(); c.restore(); }
 return (b, sd, kind) => {
   const up = sd === 'A' ? 1 : -1, sx = b.x > FX.w / 2 ? 1 : -1, orb = kind === 'orb', rec = kind === 'recuo', C = COL[kind], D = orb ? 820 : 900, hx = b.x - sx * b.h * .16, hy = b.y - up * b.h * .3;   // de onde vem o golpe: o lado do adversário
   const back = t => fxOut(fxSeg(t, 30, 170)) * (1 - sm(fxSeg(t, 380, 720)));
   return { dur: D, sprF: g => keysOf(g, D, t => { const k = back(t), z = t > 30 && t < 400 ? Math.sin(t * .085) * 2.6 * (1 - fxSeg(t, 30, 400)) : 0, p = orb ? 5 : rec ? 17 : 13; return { x: sx * p * .55 * k + z, y: up * p * k, r: sx * (orb ? 2 : 7) * k, s: `${(1 + .05 * k).toFixed(3)} ${(1 - .07 * k).toFixed(3)}` }; }),
-    draw(c, t, r){ const gy = b.y + b.h / 2;
+    draw(c, t, r){ if(C) return; const gy = b.y + b.h / 2;   // v1.4.1: Rocky Helmet, Rough Skin, Iron Barbs e Spiky Shield = só o tranco
       if(orb){ hdAdd(c, () => { [0, 150].forEach(d => { const p = fxSeg(t, d, d + 460); if(p > 0 && p < 1) hdWave(c, b.x, b.y, 14 + 46 * fxOut(p), 7 * (1 - p) + 1, '235,70,150', .9 * (1 - p)); }); fxGlow(c, b.x, b.y, 46, '220,50,140', .16 * Math.sin(PI * fxSeg(t, 0, 620))); });
         for(let i = 0; i < 18; i++){ const s = 260 * fxRnd(r, i), p = fxSeg(t, s, s + 460); if(p <= 0 || p >= 1) continue; const a = i * 2.4, R = 10 + 40 * fxOut(p); hdSpark(c, b.x + Math.cos(a) * R, b.y + Math.sin(a) * R * .85 - 10 * p, 7 * (1 - p) + 1, i % 3 ? '255,90,170' : '255,200,235', 1 - p); } return; }
       const f = fxSeg(t, 20, 260), q = fxSeg(t, 20, 420);
-      if(C) for(let j = 0; j < 12; j++){ const i = j < 6 ? j * 2 + 1 : (j - 6) * 2, a = Math.atan2(up, sx * .55) + i * PI / 6 + .13, far = Math.min(i, 12 - i), p = fxSeg(t, 10 + 8 * far, 130 + 8 * far), o = 1 - fxSeg(t, 340, 560), L = (i % 2 ? 21 : 34) * fxOut(p) * (1 - .45 * fxSeg(t, 240, 560)), fly = 1 + 40 * fxIn(fxSeg(t, 240, 560)); if(p > 0 && o > 0) spike(c, hx + Math.cos(a) * fly, hy + Math.sin(a) * fly, a, L, i % 2 ? 3 : 4.3, C, o); }
-      if(f > 0 && f < 1) hdAdd(c, () => { const K = C ? C[3] : '255,214,130'; fxGlow(c, hx, hy, 40 * (.5 + f), K, 1 - f); fxGlow(c, hx, hy, 18, '255,255,255', 1 - f); for(let i = 0; i < 8; i++) hdStreak(c, hx, hy, i * PI / 4 + .3, 5 + 10 * f, (i % 2 ? 22 : 36) * fxOut(f), 3.6 * (1 - f), '#fff', 1 - f); });
-      if(q > 0 && q < 1) hdWave(c, hx, hy, 8 + 38 * fxOut(q), 6 * (1 - q) + .8, C ? C[3] : '255,226,170', .85 * (1 - q));
-      for(let i = 0; i < 12; i++){ const p = fxSeg(t, 30 + 60 * fxRnd(r, i + 40), 420 + 160 * fxRnd(r, i + 50)); if(p <= 0 || p >= 1) continue; const a = i * 2.4 + fxRnd(r, i), R = (18 + 34 * fxRnd(r, i + 60)) * fxOut(p); hdSpark(c, hx + Math.cos(a) * R, hy + Math.sin(a) * R + 22 * p * p, 6 * (1 - p) + 1, C ? C[3] : i % 2 ? '255,214,110' : '255,240,200', 1 - p); }
+      if(f > 0 && f < 1) hdAdd(c, () => { const K = '255,214,130'; fxGlow(c, hx, hy, 40 * (.5 + f), K, 1 - f); fxGlow(c, hx, hy, 18, '255,255,255', 1 - f); for(let i = 0; i < 8; i++) hdStreak(c, hx, hy, i * PI / 4 + .3, 5 + 10 * f, (i % 2 ? 22 : 36) * fxOut(f), 3.6 * (1 - f), '#fff', 1 - f); });
+      if(q > 0 && q < 1) hdWave(c, hx, hy, 8 + 38 * fxOut(q), 6 * (1 - q) + .8, '255,226,170', .85 * (1 - q));
+      for(let i = 0; i < 12; i++){ const p = fxSeg(t, 30 + 60 * fxRnd(r, i + 40), 420 + 160 * fxRnd(r, i + 50)); if(p <= 0 || p >= 1) continue; const a = i * 2.4 + fxRnd(r, i), R = (18 + 34 * fxRnd(r, i + 60)) * fxOut(p); hdSpark(c, hx + Math.cos(a) * R, hy + Math.sin(a) * R + 22 * p * p, 6 * (1 - p) + 1, i % 2 ? '255,214,110' : '255,240,200', 1 - p); }
       const d = fxSeg(t, 90, 640); if(rec && d > 0 && d < 1) for(let i = 0; i < 10; i++) hdPuff(c, b.x + (fxRnd(r, i + 90) - .5) * 60 - sx * 16 * fxOut(d), gy - 2 - 11 * d * fxRnd(r, i + 100), 5 + 10 * fxOut(d) * (.5 + fxRnd(r, i + 110)), '232,226,214', .6 * (1 - d));
     } }; };
 })();
 
+const fxTint = f => !f || f === 'none' ? f : f.replace(/(brightness|saturate|contrast)\(([\d.]+)\)/g, (m, n, v) => `${n}(${fxClamp(1 + (v - 1) * .3, .86, 1.14).toFixed(3)})`).replace(/sepia\(([\d.]+)\)/g, (m, v) => `sepia(${Math.min(.14, v * .3).toFixed(3)})`).replace(/hue-rotate\((-?[\d.]+)deg\)/g, (m, v) => `hue-rotate(${fxClamp(v * .2, -6, 6).toFixed(1)}deg)`);
+function fxSoft(M, fr){ return M.boost ? fr : fr.map(z => z.filter ? Object.assign({}, z, { filter: fxTint(z.filter) }) : z); }   // v1.4.1: golpes de ataque também
 /* ===== v1.1.35: ARENA — a página da batalha é o cenário do campo =====
    O campo fica na linha do horizonte: em cima dele, o fundo distante; embaixo, o chão em perspectiva. Desenho vetorial em Full HD (ou mais).
    ARENA_ART[tema].base = parte parada, desenhada uma vez por tamanho de tela · .soft = luz desfocada (feixes, aurora, brilho da lava),

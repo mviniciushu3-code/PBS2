@@ -2,6 +2,49 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.4.1
+Mudanças em relação à v1.4.0
+########################################################################
+
+========================================================================
+1. BATALHA
+========================================================================
+  - Golpes em área seguem a ordem do Showdown. Earthquake e afins:
+    primeiro o aliado, depois os oponentes, na ordem das posições. A
+    Speed não conta.
+  - Golpes em área: primeiro todos perdem HP; depois os nocautes
+    aparecem, um por um. Destiny Bond, Moxie e Eelevate também seguem
+    essa ordem.
+
+========================================================================
+2. CPU
+========================================================================
+  - Helping Hand (Médio e Difícil, e o modo automático): só é usado se
+    o aliado escolheu um golpe de dano, pode agir e não deve ser
+    nocauteado antes da vez dele.
+
+========================================================================
+3. ANIMAÇÕES
+========================================================================
+  - Golpes de ataque não mudam mais a cor do sprite: só um tom leve,
+    como nos stat changes.
+  - Rocky Helmet, Rough Skin, Iron Barbs e Spiky Shield: apenas o
+    recuo do Pokémon, sem espinhos nem brilhos.
+
+========================================================================
+4. VISUAL
+========================================================================
+  - Borda do campo Neve refeita: neve acumulada na beirada, aurora
+    boreal por dentro e flocos caindo devagar.
+
+========================================================================
+5. MENU
+========================================================================
+  - Dá para ir ao menu sem fechar a batalha: o botão de encerrar e o
+    "Nova Batalha" da escolha dos Pokémon têm a opção "Menu sem
+    encerrar". A batalha continua na aba "Batalha 1", "Batalha 2"...
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.4.0
 Mudanças em relação à v1.3.0
 ########################################################################
