@@ -2,6 +2,38 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.5.0
+Mudanças em relação à v1.4.1
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - Mais 20 golpes de status têm animação, em Full HD: Quiver Dance,
+    Shift Gear, Agility, Rock Polish, Iron Defense, Acid Armor,
+    Shelter, Cotton Guard, Amnesia, Cosmic Power, Stockpile, Stuff
+    Cheeks, Charge, Focus Energy, Clangorous Soul, No Retreat, Tidy
+    Up, Double Team, Minimize e Acupressure.
+  - No Retreat: o mar sobe em volta de quem usa, por trás de todos os
+    Pokémon. O campo, os nomes e o HP continuam à vista.
+
+========================================================================
+2. INTERFACE
+========================================================================
+  - Confirmar o golpe e confirmar o alvo levam exatamente o mesmo
+    tempo, agora mais curto: 200 ms (antes, 340 ms).
+  - Os alvos já aceitam o toque assim que aparecem (antes, o primeiro
+    0,45 s era ignorado).
+
+========================================================================
+3. VISUAL
+========================================================================
+  - O contorno de todos os logs, as divisórias e o "Turno" acompanham
+    a cor do tema do campo.
+  - Borda do campo Neve: agora é inteira de aurora boreal, fluída, em
+    volta do campo todo.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.4.1
 Mudanças em relação à v1.4.0
 ########################################################################
