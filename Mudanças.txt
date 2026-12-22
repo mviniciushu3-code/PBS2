@@ -2,6 +2,70 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.26
+Mudanças em relação à v1.1.25
+########################################################################
+
+========================================================================
+1. CARDS DE POKÉMON
+========================================================================
+  - O card de Pokémon tem sempre o tamanho e o formato do card do
+    banco: próximo Pokémon, U-turn, Cura, leads, nova equipe do Modo
+    Infinito. Virou regra absoluta do projeto (regra 27).
+  - A escolha do próximo Pokémon mostra todos os cards, sem cortar e
+    sem rolagem dentro dela. Se precisar de mais linhas, o espaço
+    cresce.
+  - Mimikyu-Busted: sprite centralizado com o nome nos cards do banco.
+
+========================================================================
+2. TELA DE LEADS
+========================================================================
+  - Tela refeita (leads e nova equipe do Modo Infinito): cards iguais
+    aos do banco, número da ordem de escolha e, embaixo, a lista com
+    item, habilidade e golpes de cada um.
+  - Undo e Redo agora ficam ao lado do Confirmar também nesta tela.
+  - Modo Infinito: o Undo na escolha da nova equipe não voltava o
+    turno, e a tela podia ficar presa por cima do turno anterior. Undo
+    e Redo agora entram e saem dela corretamente.
+  - A bandeira (Desistir) não fica mais por cima do Confirmar.
+
+========================================================================
+3. CAMPO DE BATALHA
+========================================================================
+  - Campo mais alto (236 para 276 px).
+  - Singles, como no Showdown: o seu Pokémon fica à esquerda, virado
+    para o adversário, e o da CPU à direita. Nome e barra de HP
+    acompanham, e a barra ficou mais curta.
+  - Singles: o lugar do raio ao lado da Spe é sempre reservado, então
+    as duas Spe ficam alinhadas.
+  - Novo: animação do Protect. Uma barreira de hexágonos se forma na
+    frente do Pokémon e acende quando segura um golpe. Vale também para
+    Detect, King's Shield, Wide Guard etc. Liga e desliga em Opções,
+    Animações.
+
+========================================================================
+4. CÁLCULO
+========================================================================
+  - Removida a etapa "Multi ×N" do cálculo da batalha, herdada do
+    Teambuilder. Cada hit é um cálculo próprio.
+  - Doubles: Dragon Darts acertando os dois alvos (1 hit em cada)
+    causava o dobro do dano por causa dessa etapa. Corrigido.
+
+========================================================================
+5. OPÇÕES, LOG E MODO AUTOMÁTICO
+========================================================================
+  - Celular: o botão de Opções fica na borda esquerda do campo e não
+    cobre nenhum card.
+  - Arrastar o botão de Opções, o do log e o log flutuante ficou leve.
+  - O robô do modo automático aparece desde o começo da batalha,
+    dormindo (pausado). Um toque acorda. Dá para tirar nas Opções.
+  - Os status e condições (botão ao lado do Pokémon em campo) abrem num
+    menu pop-up.
+  - Log do turno no lugar dos golpes: letra menor, cabe mais texto.
+  - Computador: o texto do Confirmar não aparece mais cortado no
+    Singles.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.25
 Mudanças em relação à v1.1.24
 ########################################################################
