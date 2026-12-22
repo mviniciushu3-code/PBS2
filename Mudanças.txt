@@ -2,6 +2,57 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.29
+Mudanças em relação à v1.1.28
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - HP perdido ou recuperado como no Showdown: a porcentagem (−20%,
+    +25%) sobe e some.
+  - Golpes com animação própria: Close Combat, Earthquake, Ice Beam,
+    Hyper Voice, Moonblast, Heat Wave, Fake Out e Psychic. O HP cai
+    quando o golpe acerta. Golpes em área pegam todos os alvos.
+  - Pokébola: quem sai do campo volta para ela; quem entra sai dela.
+    Vale para as leads, para as trocas e para quem entra depois de um
+    nocaute.
+  - ⚙️ Animações: Golpes e Pokébola podem ser desligados.
+
+========================================================================
+2. CAMPO DE BATALHA
+========================================================================
+  - Borda animada, uma por cenário: painel de LED no Gramado, ondas na
+    Praia, lava no Vulcão, gelo com aurora na Neve e céu estrelado com
+    cometas na Noite.
+
+========================================================================
+3. MODO AUTOMÁTICO
+========================================================================
+  - Tocar no robô para ativar liga o tempo de decisão; ele joga quando
+    o tempo acaba.
+  - Com o robô ligado e nenhum turno à frente, a seta → o faz jogar
+    logo, sem esperar o tempo de decisão.
+
+========================================================================
+4. BANCO E ESCOLHAS
+========================================================================
+  - Banco: barra de HP nova, em quatro partes inclinadas. A do campo
+    continua como na v1.1.28.
+  - A escolha do próximo Pokémon acontece no próprio bloco de Pokémon,
+    à mesma distância do campo que os golpes.
+  - Nova equipe: os cards das leads têm contorno. Segurar um card abre
+    os detalhes do Pokémon, como no banco.
+  - Os detalhes abertos ao segurar não fecham mais quando o dedo solta.
+
+========================================================================
+5. TELA CHEIA
+========================================================================
+  - Zoom corrigido: a pinça amplia a tela inteira, sem tirar nada do
+    lugar. Um dedo arrasta a tela ampliada.
+  - Celular no layout PC: a tela cheia usa a altura toda.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.28
 Mudanças em relação à v1.1.27
 ########################################################################
