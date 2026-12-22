@@ -2,6 +2,50 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.7.0
+Mudanças em relação à v1.6.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - Todos os climas têm animação no campo, em Full HD, enquanto estão
+    ativos: Sol, Sol Extremo, Chuva, Chuva Pesada, Areia, Neve e
+    Ventos Fortes.
+  - Todos os terrenos também: Electric Terrain, Grassy Terrain,
+    Psychic Terrain e Misty Terrain. Clima e terreno aparecem juntos.
+    Eles começam e acabam com a linha do log e seguem a opção Animação
+    de golpes.
+  - White Herb tem animação própria, com a erva do item.
+  - Flinched: quem hesita mostra a etiqueta Flinched, igual à de HP
+    perdido.
+  - Critical Hit: a animação toca só depois de o HP descer, junto com
+    a linha do log.
+  - Nocaute: a barra de HP e o nome vão embora junto com o Pokémon, e
+    tudo some aos poucos, sem corte.
+  - HP perdido e recuperado: cores mais vivas.
+
+========================================================================
+2. VISUAL
+========================================================================
+  - O cenário do Vulcão foi refeito do zero: vulcão em erupção, coluna
+    de cinza e rio de lava. O chão não tem mais rachaduras.
+  - A lua do cenário Noite foi refeita, com mares e crateras.
+  - Os outros ícones e menus da batalha também acompanham o tema:
+    opções, log flutuante, modo automático, Nova Batalha, janelas e
+    avisos.
+  - O botão Confirmar não tem mais ícone. O tamanho dele é o mesmo.
+
+========================================================================
+3. CPU
+========================================================================
+  - O aviso "(automático)" de golpes como Outrage não aparece mais na
+    CPU.
+  - O espaço do bloco de Pokémon da CPU agora é sempre reservado.
+    Ocultar os Pokémon dela fazia o campo subir; e, com os dois lados
+    nocauteados no mesmo turno, o bloco mudava de formato.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.6.0
 Mudanças em relação à v1.5.0
 ########################################################################
