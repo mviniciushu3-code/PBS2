@@ -2,6 +2,34 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.32
+Mudanças em relação à v1.1.31
+########################################################################
+
+========================================================================
+1. GOLPES COM ANIMAÇÃO PRÓPRIA (FULL HD)
+========================================================================
+  - Solar Beam (inclusive o turno de carga), Dark Pulse, Dragon Claw,
+    Draco Meteor, Dragon Pulse, Hyper Beam, Giga Impact, Wave Crash e
+    Dire Claw.
+  - Weather Ball: uma animação para cada tipo que o golpe pode ter:
+    Normal, Fire, Water, Rock, Ice, Electric (Electrify e Plasma Fists)
+    e Dragon (Dragonize).
+  - Helping Hand: em Doubles, a ajuda vai até o aliado.
+
+========================================================================
+2. TRICK ROOM E TAILWIND
+========================================================================
+  - Trick Room: animação de uso, inclusive quando é desfeito. Enquanto
+    dura, o campo fica dentro da sala distorcida.
+  - Tailwind: animação de uso. Enquanto dura, o vento sopra no lado do
+    campo que tem o efeito.
+  - O efeito aparece e some do campo junto com a linha do log. Com
+    Golpes desligado em Animações, ele não aparece.
+  - Demonstrativos das animações novas aqui na tela de Mudanças: toque
+    num botão acima para ver.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.31
 Mudanças em relação à v1.1.30
 ########################################################################
