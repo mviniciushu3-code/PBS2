@@ -2,6 +2,64 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.24
+Mudanças em relação à v1.1.23
+########################################################################
+
+========================================================================
+1. BATALHA
+========================================================================
+  - Glaive Rush: com o mesmo Pokémon nos dois times, o dano dobrado não
+    valia para o Player 2 / CPU, nem no golpe (Singles) nem no Dano
+    estimado (Singles e Doubles). Corrigido. O cálculo agora sabe de
+    que lado está cada um, o que também vale para telas, itens e HP
+    nessa situação.
+  - CPU (Normal e Difícil): um tipo de golpe que deu 0 de dano num
+    Pokémon deixa de ser usado contra ele, e um golpe que deu menos do
+    que ela esperava passa a valer só o que deu. Vale enquanto o alvo
+    não sair de campo. O Fácil continua aleatório.
+  - CPU no Difícil contra Illusion: se o alvo é imune a um golpe que
+    deveria acertar e o time tem um Zoroark com essa imunidade, ela
+    descobre na hora qual é (Psychic: Zoroark; Normal, Fighting ou
+    Ghost: Zoroark de Hisui) e passa a jogar contra ele de verdade.
+
+========================================================================
+2. MODO AUTOMÁTICO
+========================================================================
+  - Os botões saíram do campo. Agora ficam abaixo do Confirmar, à
+    direita das pokébolas, com ícones próprios: um robô (verde =
+    jogando, laranja = pausado) e um de desligar.
+  - O tempo de decisão agora conta a partir do momento em que a escolha
+    fica visível, também na tela de escolha do Pokémon. Antes ele
+    corria enquanto o log do turno ainda estava por cima.
+  - Nova opção em Geral, "Jogar de novo após Undo": depois de voltar um
+    turno e continuar, a CPU age de novo e cria um turno novo no lugar
+    do antigo. Começa desligada.
+  - O menu de Opções não pisca mais durante a animação do turno.
+
+========================================================================
+3. TELA
+========================================================================
+  - Campo de batalha: nova pasta Campo nas Opções, com Gramado, Praia,
+    Vulcão, Neve e Noite. A escolha fica salva.
+  - Durante a animação do turno dá para tocar nos Pokémon do banco (dos
+    dois lados) e ver as informações deles. O HP e o status mostrados
+    são os do começo do turno.
+  - Mega Evoluir só aparece junto com os golpes, depois do turno, das
+    barras de HP e do log.
+  - Log flutuante: o pop-up usa toda a altura livre (expandido: a tela
+    inteira), e o log do turno ocupa todo o espaço entre a linha de
+    stats e o botão.
+  - Sem Stats, item, habilidade e RES, o vão entre os golpes da CPU e o
+    campo é igual ao do Player 1.
+  - Não abre mais um vão entre o campo e os Pokémon da CPU quando um
+    deles é nocauteado ou quando falta alguém no Doubles.
+  - Doubles: o lugar vazio não mostra mais "sem Pokémon disponível".
+  - A bandeira de Nova Batalha fica na altura do botão da tela cheia.
+  - Modo Infinito: a escolha da lead no meio da batalha ficou mais
+    estreita, com 2 Pokémon por linha.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.23
 Mudanças em relação à v1.1.22
 ########################################################################
