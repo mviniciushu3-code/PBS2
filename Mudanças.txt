@@ -2,6 +2,58 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.28
+Mudanças em relação à v1.1.27
+########################################################################
+
+========================================================================
+1. MODO AUTOMÁTICO
+========================================================================
+  - Tocar no robô o faz jogar na hora, sem esperar o tempo de decisão.
+  - O robô também joga depois de voltar o turno. Se o Undo for usado
+    com ele ligado, ele pausa; um toque o faz continuar dali.
+  - O toque no robô vale mesmo se a tela for redesenhada com o dedo em
+    cima dele.
+
+========================================================================
+2. ANIMAÇÕES
+========================================================================
+  - Nocaute no estilo de Black/White: o Pokémon cai reto e some. Sem
+    pulo e sem sombra embaixo.
+  - Antes de cair, quem está transformado ou disfarçado volta à própria
+    forma: Transform, Illusion, Aegislash-Blade, Morpeko-Hangry e as
+    formas de clima de Castform e Cherrim.
+  - A animação do turno espera a queda terminar.
+  - Sitrus Berry e Cheek Pouch têm animações de HP separadas.
+  - Singles: o Dano estimado só volta depois de todas as animações.
+  - Corrigido: em Singles, um Pokémon transformado aparecia com o nome
+    do alvo durante a animação.
+
+========================================================================
+3. LOG
+========================================================================
+  - Novo visual: painel liso, o turno como título e uma linha por
+    acontecimento. Igual no log flutuante.
+  - Log no meio: o texto desce sozinho.
+  - Log no meio, log à direita e log flutuante têm ícones diferentes.
+
+========================================================================
+4. CORES E BANCO
+========================================================================
+  - Barra de HP com cores mais fortes, luz e sombra, em campo e no
+    banco.
+  - Golpes com a cor do tipo mais forte, luz e sombra.
+  - Banco: a barra de HP fica sempre centralizada, como em 100%, e a
+    porcentagem fica no canto direito. O card não muda de tamanho.
+
+========================================================================
+5. LEADS
+========================================================================
+  - A tela de leads antes da batalha voltou a ser a da v1.1.25.
+  - Nova equipe do Modo Infinito, durante a batalha: os mesmos cards da
+    tela de leads, em duas colunas iguais.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.27
 Mudanças em relação à v1.1.26
 ########################################################################
