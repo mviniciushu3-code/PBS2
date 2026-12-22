@@ -2,6 +2,44 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.6.0
+Mudanças em relação à v1.5.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES
+========================================================================
+  - Mais 40 golpes especiais têm animação própria, em Full HD:
+    Alluring Voice, Ancient Power, Armor Cannon, Bitter Malice, Clear
+    Smog, Dragon Energy, Electroweb, Extrasensory, Fickle Beam, Fiery
+    Dance, Fire Spin, Freeze-Dry, Frenzy Plant, Frost Breath, Giga
+    Drain, Hurricane, Hydro Cannon, Infernal Parade, Inferno, Luster
+    Purge, Magma Storm, Mist Ball, Misty Explosion, Mud Shot, Mystical
+    Fire, Night Shade, Scald, Scorching Sands, Sheer Cold, Sludge
+    Bomb, Snarl, Snipe Shot, Sparkling Aria, Stored Power, Struggle
+    Bug, Syrup Bomb, Terrain Pulse, Thunder, Vacuum Wave e Venoshock.
+  - Terrain Pulse muda de cor com o terreno em que foi usado.
+  - Wave Crash e Weather Ball (Water): a água foi refeita.
+
+========================================================================
+2. MINI SPRITES
+========================================================================
+  - Nova opção em Opções, Mini sprites: escolhe o estilo dos sprites
+    dos Pokémon em todo o site. Clássico (os de sempre, padrão),
+    PokéSprite, Champions e HOME, cada um com um exemplo ao lado.
+  - A troca vale na hora, até no meio da animação do turno, e fica
+    salva neste navegador.
+  - As imagens são baixadas da internet só quando são usadas. Enquanto
+    carregam, se falharem ou se o Pokémon não existir naquele estilo,
+    aparece o Clássico dele.
+
+========================================================================
+3. VISUAL
+========================================================================
+  - O fundo de todos os logs também acompanha o tema do campo, em uma
+    cor diferente da do contorno.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.5.0
 Mudanças em relação à v1.4.1
 ########################################################################
