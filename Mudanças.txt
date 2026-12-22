@@ -2,6 +2,49 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.3.0
+Mudanças em relação à v1.2.1
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES DE GOLPES DE STATUS
+========================================================================
+  - Novas animações: Swords Dance, Nasty Plot, Bulk Up, Calm Mind,
+    Curse, Dragon Dance, Growth, Howl, Belly Drum, Coil e Shell Smash.
+  - Curse tem duas: a de quem é Ghost e a de quem não é.
+  - No Howl em Doubles, o aliado também aparece recebendo o efeito.
+  - Se nenhum stat muda (já está no limite), a animação não toca.
+  - Demonstrativos aqui na tela de Mudanças: toque num botão acima
+    para ver.
+
+========================================================================
+2. FULL HD
+========================================================================
+  - Os cinco campos de batalha (Estádio, Praia, Vulcão, Neve e Noite)
+    estão em Full HD, com o mesmo desenho de antes.
+  - A borda animada do campo também está em Full HD.
+  - A borda da Neve não tem mais os pontos vivos: gelo liso, com a
+    aurora suave.
+
+========================================================================
+3. ANIMAÇÕES
+========================================================================
+  - Nocaute: quando dois Pokémon caem juntos, um cai depois do outro.
+  - HP perdido e recuperado: a etiqueta aparece à direita do Pokémon.
+  - Correção: no computador, as animações do campo ficam no lugar
+    certo também quando o campo muda de tamanho.
+  - HP recuperado: a barra não mostra mais antes da hora até onde vai
+    encher.
+  - Correção: ao tocar em Confirmar, não aparece mais um contorno
+    solto na parte de baixo da tela.
+
+========================================================================
+4. IDENTIDADE VISUAL DA BATALHA
+========================================================================
+  - Correção: em Fullscreen, o cenário volta a aparecer atrás dos
+    Pokémon da CPU.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.2.1
 Mudanças em relação à v1.2.0
 ########################################################################
