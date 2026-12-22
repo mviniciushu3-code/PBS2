@@ -2,6 +2,44 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.1.34
+Mudanças em relação à v1.1.33
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES (FULL HD)
+========================================================================
+  - Animações novas: Missed (golpe que erra) e Critical Hit (acerto
+    crítico), em Singles e Doubles. No multistrike, cada hit crítico
+    tem a sua.
+  - Barra de HP: o rastro do dano é vermelho escuro (antes, cinza) e
+    segue a barra sem saltos.
+  - Pokébola: trajetória, abertura e entrada do Pokémon refeitas, com
+    movimento contínuo.
+  - Clique duplo e botão Confirmar: a animação toca no golpe ou no alvo
+    escolhido, e só depois dela a tela muda.
+  - Demonstrativos das animações aqui na tela de Mudanças: toque num
+    botão acima para ver.
+
+========================================================================
+2. NOCAUTE
+========================================================================
+  - O ícone de nocauteado tem a esfera completa, sem nada em volta
+    dela.
+  - Os ícones de stat change e de condição volátil caem junto com o
+    Pokémon.
+  - Correção: quando entrava o substituto, a animação de stat change de
+    um Pokémon nocauteado podia tocar de novo.
+
+========================================================================
+3. COUNTER, MIRROR COAT, METAL BURST E COMEUPPANCE
+========================================================================
+  - Não têm mais PD.
+  - Dano estimado: com um golpe do adversário selecionado, mostra o
+    dano que será devolvido. Sem golpe selecionado, ou se ele não ativa
+    o contra-ataque, não mostra % nem Dano estimado.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.1.33
 Mudanças em relação à v1.1.32
 ########################################################################
