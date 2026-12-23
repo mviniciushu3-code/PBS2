@@ -58,7 +58,7 @@ const $ = id => document.getElementById(id), PEDRA = { 'Froslass':'Froslassite',
 const cena = CenaMega(THREE, { EffectComposer, RenderPass, UnrealBloomPass, OutputPass }, $('palco'), matchMedia('(prefers-reduced-motion: reduce)').matches), FIM = cena.T.fim, dados = window.DADOS;
 let mon, t = -1, tocando = false, mega = false, vel = 1, pedido = 0, parado = false;
 function texto(){ const n = mon.name.replace(/ [XY]$/, ''), x = mon.name.match(/ [XY]$/)?.[0] || '', m = $('msg');
-  if(t >= 0 && t < 1){ m.textContent = `A ${PEDRA[mon.name]} de ${n} está reagindo ao Omni Ring!`; m.classList.add('on'); } else if(t >= 7.45 && t < FIM + .01 || t < 0 && mega && performance.now() < ate){ m.textContent = `${n} Mega Evoluiu para Mega ${n}${x}!`; m.classList.add('on'); } else m.classList.remove('on');
+  if(t >= 0 && t < 1){ m.textContent = `A ${PEDRA[mon.name]} de ${n} está reagindo ao Omni Ring!`; m.classList.add('on'); } else if(t >= FIM - .65 && t < FIM + .01 || t < 0 && mega && performance.now() < ate){ m.textContent = `${n} Mega Evoluiu para Mega ${n}${x}!`; m.classList.add('on'); } else m.classList.remove('on');
   $('seg').value = Math.max(0, t < 0 && mega ? FIM : t).toFixed(2).replace('.', ',') + ' s'; $('mega').disabled = tocando; $('base').disabled = tocando || t < 0 && !mega; }
 let ate = 0;
 async function escolher(m){ const p = ++pedido; await Promise.all(m.forms.map(async f => { if(!f.im){ const i = new Image(); i.src = f.img; await i.decode(); f.im = i; } })); if(p !== pedido) return; mon = m; t = -1; tocando = mega = false; $('tempo').value = 0; cena.trocar(m); document.querySelectorAll('#mons button').forEach((b, i) => b.setAttribute('aria-pressed', dados[i] === m)); texto(); }
