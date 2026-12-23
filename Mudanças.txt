@@ -2,6 +2,26 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.10.0
+Mudanças em relação à v1.9.1
+########################################################################
+
+========================================================================
+1. SPRITES VIVOS (NOVO)
+========================================================================
+  - Os mini sprites começam a se mexer no campo de batalha: o corpo
+    dobra por dentro, sem trocar o desenho nem as cores.
+  - Os primeiros são Crabominable, Clawitzer, Aegislash (escudo e
+    espada) e Toxicroak. Cada um tem o movimento dele e um gesto
+    próprio. Os outros continuam parados e entram aos poucos.
+  - Vale para o estilo PokéSprite (Opções → Mini sprites). No
+    Clássico, só o Crabominable se mexe. HOME e Champions ficam
+    parados.
+  - Durante um golpe, ou em aparelho lento, o movimento usa menos
+    quadros para não pesar.
+  - Demonstrativos dos cinco aqui nas notas.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.9.1
 Mudanças em relação à v1.9.0
 ########################################################################
