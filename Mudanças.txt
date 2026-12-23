@@ -2,6 +2,60 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.8.3
+Mudanças em relação à v1.8.2
+########################################################################
+
+========================================================================
+1. CENÁRIOS EM 3D
+========================================================================
+  - Estádio, Praia, Neve e Noite foram refeitos do zero em 3D, em Full
+    HD, com uma versão para o celular em pé e outra para telas largas.
+  - Estádio: arquibancadas com torcida, telões, painéis de led que
+    correm e gramado fio a fio.
+  - Praia: dia de sol com ondas quebrando, areia molhada, coqueiros e
+    uma ilha no horizonte.
+  - Neve: serra, floresta nevada e a aurora refletida no lago
+    congelado.
+  - Noite: campina florida, lago e montanhas sob a Via Láctea. A Lua é
+    a mesma de antes.
+  - O cenário não para mais de se mexer quando o aparelho está lento:
+    ele só diminui o ritmo.
+
+========================================================================
+2. GOLPES
+========================================================================
+  - Novo botão Reproduzir animação no card de detalhes dos golpes que
+    têm animação: o Pokémon usa o golpe contra um Substitute.
+  - Heat Wave e Blizzard vão na horizontal em Singles, a partir do
+    lado de quem ataca.
+  - Corrigidos Close Combat, Fake Out, Sucker Punch e Helping Hand,
+    que não apareciam desde a v1.8.0.
+  - O filtro de status (queimado, envenenado, paralisado...) continua
+    no sprite enquanto ele ataca e leva dano.
+
+========================================================================
+3. CLIMA
+========================================================================
+  - A animação de clima e de terreno só começa depois que os Pokémon
+    entraram em campo e a habilidade apareceu no log.
+  - Se dois Pokémon mudam o clima ao entrar, cada um aparece na sua
+    vez. Antes, só o último era mostrado.
+
+========================================================================
+4. BARRA DE HP
+========================================================================
+  - A barra desce de forma mais suave.
+  - A perda de HP que sobe ao lado do Pokémon faz um movimento só,
+    contínuo.
+
+========================================================================
+5. TELA DE BATALHA
+========================================================================
+  - Escolha o próximo Pokémon fica no centro e na cor do cenário.
+  - Neve: o fundo do log agora é azul-escuro.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.8.2
 Mudanças em relação à v1.8.1
 ########################################################################
