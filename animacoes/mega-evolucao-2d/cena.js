@@ -125,18 +125,45 @@ for(let i = 0; i < 9; i++){ const a0 = i * 2.4, inc = -.75 + (i % 5) * .36, pts 
   const m = fita(pts, [.12, .34 + (i % 3) * .16], i % 2 ? ['#ffffff', '#ffd3f4', '#e58be0'] : ['#ff9fe0', '#ffffff', '#c9a2ff'], { plana: true, ordem: 6 }); m.material.uniforms.uFrente.value = 1; m.userData = { d: i * .035, v: 1.6 + (i % 3) * .5 }; casulo.add(m); }
 
 // ---------- a bola: energia -> pedra -> placas ----------
-// Rachaduras traçadas sobre os quadros do jogo; pontos em pixels do quadro, centro (402, 390), raio 298
-const LIN = [[1, [150, 200], [165, 222], [190, 262], [312, 265], [365, 335], [380, 407]], [.12, [262, 128], [280, 125], [385, 150], [430, 155], [452, 156]], [.75, [452, 156], [466, 128], [482, 104]], [.15, [385, 150], [345, 205], [312, 265]], [.7, [430, 155], [398, 218], [385, 300], [365, 335]], [.25, [452, 156], [482, 170], [525, 150], [578, 143]], [.05, [482, 170], [535, 215], [565, 265], [606, 330], [628, 420]],
-  [1, [380, 407], [300, 436], [215, 462], [188, 502], [200, 560], [184, 612]], [1, [380, 407], [450, 440], [518, 470], [498, 520], [512, 566], [496, 616]], [.8, [518, 470], [560, 448], [622, 420], [670, 428]], [.3, [670, 428], [668, 500], [634, 548], [640, 600]], [.25, [670, 428], [692, 380], [690, 290], [672, 222]], [.2, [190, 262], [184, 320], [190, 405], [215, 462]], [.3, [200, 560], [290, 548], [388, 572], [498, 520]], [.1, [262, 128], [205, 168], [165, 222]]];
-const S = 1024, fx = x => ((x - 402) / 298 * .5 + .5) * S, fy = y => ((y - 390) / 298 * .5 + .5) * S;
-const racho = pintar(S, S, g => { g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round'; let s = 11; const rn = () => (s = s * 16807 % 2147483647) / 2147483647 - .5;
-  LIN.forEach(([q, ...p]) => { const pp = []; p.forEach((a, i) => { if(i){ const b = p[i - 1], n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 26)); for(let k = 1; k < n; k++) pp.push([mix(b[0], a[0], k / n) + rn() * 5, mix(b[1], a[1], k / n) + rn() * 5]); } pp.push(a); });
-    const risca = (c, w, dy, bl) => { g.filter = bl ? `blur(${bl}px)` : 'none'; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pp.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](fx(x), fy(y) + dy)); g.stroke(); };
-    risca('rgb(255,0,0)', 9, 0, 0); risca(`rgb(0,${Math.round(255 * q)},0)`, 6.5, 3, 0); risca(`rgb(0,0,${Math.round(210 * q)})`, 22, 2, 14); }); g.filter = 'none'; }, false);
-const bolaU = { uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uFim: { value: 0 }, uBase: { value: .72 }, uMapa: { value: racho } };
+// Rachaduras traçadas sobre quatro quadros do jogo alinhados na mesma esfera; pontos em pixels, centro (410, 410), raio 398.
+// Cada trecho: pontos e camadas [cor, de, até, força], medidas a partir da linha (+ = para cima ou para a esquerda):
+// r = vão escuro, g = brasa, b = parede clara da pedra
+const LIN = [
+  [[[72, 170], [96, 206], [120, 244]], ['g', -3.5, 2.5, 1], ['b', 2.5, 7, .5]],
+  [[[120, 244], [162, 240], [205, 242], [248, 243], [290, 256]], ['r', 0, 6.5, 1], ['g', -5, 1, 1]],
+  [[[290, 256], [322, 300], [360, 354]], ['r', 3, 6, 1], ['r', -6, -3, 1], ['g', -4, 4.5, 1]],
+  [[[360, 354], [378, 296], [398, 215], [420, 166], [444, 112]], ['r', 0, 6, 1], ['g', -5.5, 1, 1]],
+  [[[390, 94], [345, 150], [312, 192], [290, 256]], ['r', -4.5, 4.5, 1]], [[[299, 228], [290, 256]], ['g', -5, 0, 1]],
+  [[[164, 96], [196, 82], [240, 69], [292, 68], [340, 82], [390, 94], [444, 111], [472, 104]], ['r', -3.5, 4, 1]],
+  [[[472, 104], [490, 68], [514, 32]], ['r', -1, 7.5, 1]], [[[472, 104], [488, 74], [500, 52]], ['g', -5, 0, 1]],
+  [[[472, 104], [512, 125]], ['r', -3.5, 4.5, 1]], [[[505, 126], [520, 121], [552, 110]], ['g', -4, 1.5, 1]],
+  [[[512, 122], [550, 104], [595, 94], [656, 96]], ['r', -1, 6.5, 1]],
+  [[[512, 125], [560, 160], [600, 206], [634, 254]], ['r', -3, 3, 1]], [[[634, 254], [662, 302], [690, 372], [712, 460]], ['r', -2, 2, .45]],
+  [[[360, 350], [368, 388], [374, 416], [383, 443]], ['r', -6, -2, 1], ['g', -3, 4.5, 1]],
+  [[[383, 443], [322, 464], [258, 487], [158, 518]], ['b', -7, 0, .85], ['g', -1, 5, 1]],
+  [[[383, 443], [430, 468], [482, 492], [570, 528]], ['b', -7, 0, .85], ['g', -1, 5, 1]],
+  [[[570, 528], [612, 509], [655, 488], [708, 460]], ['b', -5, 3, .95], ['g', 2, 4.5, .6]],
+  [[[708, 460], [738, 465], [774, 468]], ['b', -4, 0, .8], ['g', -1, 4, 1]],
+  [[[774, 468], [786, 425], [798, 370], [801, 320], [790, 262]], ['b', -3, 2, 1]],
+  [[[158, 518], [140, 548], [122, 577]], ['b', 2, 6, .6], ['g', -3, 3, 1]], [[[122, 577], [92, 588], [56, 602]], ['g', -1, 3.5, .9], ['b', -5, 0, .7]], [[[122, 577], [146, 636], [176, 706]], ['b', -3, 3, .75]],
+  [[[570, 528], [552, 566]], ['g', -1, 4, .9]], [[[570, 528], [546, 580], [512, 645], [482, 706]], ['b', -5, 3, .8]],
+  [[[770, 468], [764, 548], [742, 628], [716, 706]], ['b', -2.5, 2.5, .7]],
+  [[[120, 244], [112, 300], [114, 366], [124, 432], [158, 518]], ['b', -3, 2.5, .38]]];
+const LASCAS = [[[126, 436], [104, 500], [142, 512], 'r', .42], [[124, 420], [128, 446], [146, 494], 'b', .3], [[374, 296], [350, 338], [362, 344], 'r', .4], [[402, 176], [387, 214], [393, 246], 'b', .5]];
+const S = 2048, fx = x => ((x - 410) / 398 * .5 + .5) * S, fy = y => ((y - 410) / 398 * .5 + .5) * S, tom = (c, f) => c === 'r' ? `rgb(${Math.round(255 * f)},0,0)` : c === 'g' ? `rgb(0,${Math.round(255 * f)},0)` : `rgb(0,0,${Math.round(255 * f)})`;
+const racho = pintar(S, S, g => { g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; let s = 11; const rn = () => (s = s * 16807 % 2147483647) / 2147483647 - .5;
+  LIN.forEach(([p, ...cam]) => {
+    // quebra cada reta em pedaços curtos e irregulares; a linha é a mesma para todas as camadas
+    const l = [p[0]]; for(let i = 1; i < p.length; i++){ const a = p[i - 1], b = p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 21)); for(let k = 1; k <= n; k++) l.push(k < n || i < p.length - 1 ? [mix(a[0], b[0], k / n) + rn() * 2.6, mix(a[1], b[1], k / n) + rn() * 2.6] : b); }
+    const nor = l.map((_, i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], h = Math.hypot(dx, dy) || 1; let n = [dy / h, -dx / h]; if(Math.abs(dx) > Math.abs(dy) * .8 ? n[1] > 0 : n[0] > 0) n = [-n[0], -n[1]]; return n; });
+    cam.forEach(([c, de, ate, f]) => { g.fillStyle = tom(c, f); g.beginPath(); const A = l.map((q, i) => { const o = de * (1 + rn() * .5); return [q[0] + nor[i][0] * o, q[1] + nor[i][1] * o]; }), B = l.map((q, i) => { const o = ate * (1 + rn() * .5); return [q[0] + nor[i][0] * o, q[1] + nor[i][1] * o]; }).reverse(); [...A, ...B].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](fx(x), fy(y))); g.closePath(); g.fill(); }); });
+  LASCAS.forEach(([a, b, d, c, f]) => { g.fillStyle = tom(c, f); g.beginPath(); [a, b, d].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](fx(x), fy(y))); g.closePath(); g.fill(); }); }, false);
+const brilhoR = pintar(512, 512, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgb(17,17,17)';
+  LIN.forEach(([p, ...cam]) => { if(cam.some(c => c[0] === 'g')) for(let w = 1; w <= 10; w++){ g.lineWidth = w * 2.6; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](fx(x) / 4, fy(y) / 4)); g.stroke(); } }); }, false);
+const bolaU = { uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uFim: { value: 0 }, uBase: { value: .72 }, uMapa: { value: racho }, uBrilho: { value: brilhoR } };
 const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE.ShaderMaterial({ uniforms: bolaU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   vertexShader: `varying vec2 v; void main(){ v = (uv - .5) * 2.8; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uFim, uBase; uniform vec3 uCor; uniform sampler2D uMapa; ${RUIDO}
+  fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uFim, uBase; uniform vec3 uCor; uniform sampler2D uMapa, uBrilho; ${RUIDO}
     void main(){
       vec2 p = v; float r = length(p), px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
       float dentro = smoothstep(1. + px, 1. - px, r) * smoothstep(base - px, base + px, p.y);
@@ -159,9 +186,9 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       c += (vec3(1., .88, .62) * gl * .62 + vec3(1., .86, .95) * exp(-abs(f.y) * 26. - abs(f.x) * 5.) * .34) * smoothstep(.5, 1., uPedra);
       // rachaduras: vão escuro, borda em brasa que clareia, brilho em volta
       float cresce = smoothstep(uRacha * 1.7, uRacha * 1.7 - .25, length(p - vec2(-.08, -.05)));
-      vec3 m = texture2D(uMapa, p * .5 + .5).rgb * cresce, ac = texture2D(uMapa, (p + vec2(.004, .017)) * .5 + .5).rgb * cresce;
-      vec3 brasa = mix(vec3(1., .33, .10), vec3(1., .84, .42), uCalor);
-      c += vec3(.26, .22, .22) * max(0., ac.r - m.r); c = mix(c, vec3(.15, .095, .10), m.r * .94); c = mix(c, brasa * (1.05 + uCalor * .5), clamp(m.g * 1.15, 0., 1.)); c += brasa * m.b * (.26 + uCalor * .55);
+      vec3 m = min(vec3(1.), texture2D(uMapa, p * .5 + .5).rgb) * cresce; float hal = min(1., texture2D(uBrilho, p * .5 + .5).r) * cresce;
+      vec3 brasa = mix(vec3(1., .31, .09), vec3(1., .74, .26), uCalor);
+      c = mix(c, vec3(.25, .17, .19), m.r); c = mix(c, mix(vec3(.66, .56, .60), vec3(.88, .82, .84), smoothstep(.8, .98, p.x)), m.b * .92); c += brasa * hal * (.09 + uCalor * .26); c = mix(c, brasa * (1. + uCalor * .22), m.g);
       c += vec3(1., .85, .6) * uFim * .5;
       // véus que escapam da silhueta
       float fora = smoothstep(1.17, 1.03, r) * smoothstep(.99, 1.01, r) * smoothstep(base, base + .1, p.y);
@@ -195,30 +222,30 @@ const neve = pontos(230, () => [sorte(-3.4, 3.4), sorte(-2.4, 2.6), sorte(-1.6, 
 const glitter = pontos(120, () => [sorte(-3.2, 3.2), sorte(-2.2, 2), sorte(-1.5, 1.8), sorte(-.12, .12), sorte(.03, .2), 0], `c = vR.x < .25 ? vec3(.55, 1., .45) : vR.x < .5 ? vec3(1., .45, .95) : vec3(1., 1., .92); a = smoothstep(1., .1, r) * (.5 + .5 * sin(uT * 7. + vR.y * 30.));`, `p = position + aV * uT; tam = .02 + aR.z * aR.z * .045;`, 6);
 const poeira = pontos(36, () => { const a = sorte(0, 6.28), r = sorte(.02, .3); return [SIMB.x + Math.cos(a) * r, SIMB.y + Math.sin(a) * r * 1.4, 0, Math.cos(a) * sorte(.2, 1.5), Math.sin(a) * sorte(.2, 1.2) - .1, 0]; }, `c = mix(vec3(.42, .62, 1.), vec3(.95, .85, 1.), vR.x); a = smoothstep(1., .2, r);`, `p = position + aV * (1. - exp(-uT * 2.2)) + vec3(0., -.25, 0.) * uT * uT; tam = .03 + aR.z * .06; vB = smoothstep(1.1, .3, uT) * (.6 + .4 * sin(uT * 22. + aR.y * 40.));`, 7);
 
-const vaga = [[650, 275, 1.25], [487, 333, .5], [178, 250, .5], [183, 312, .38], [560, 300, .3], [640, 640, .42], [230, 700, .3]];           // brilhos em volta do símbolo, também medidos no quadro
-const brilhos = pontos(vaga.length, i => [(vaga[i][0] - 334) * 1.45 / 836, (484 - vaga[i][1]) * 1.45 / 836, 0, vaga[i][2], 0, 0], `c = vec3(1., .86, 1.); a = smoothstep(.62, .4, r) + smoothstep(1., 0., r) * .45;`, `p = position + vec3(0., sin(uT * 2.5 + aR.x * 6.) * .012, 0.); tam = .15 * aV.x; vB = .85 + .15 * sin(uT * 13. + aR.y * 9.);`, 9);
+const vaga = [[640, 285, 1.1], [544, 341, .72], [209, 241, .66], [179, 296, .4], [576, 798, .8], [337, 838, .6], [120, 640, .34]];           // brilhos em volta do símbolo, também medidos no quadro
+const brilhos = pontos(vaga.length, i => [(vaga[i][0] - 352) * 1.45 / 836, (484 - vaga[i][1]) * 1.45 / 836, 0, vaga[i][2], 0, 0], `c = vec3(1., .86, 1.); a = smoothstep(.62, .4, r) + smoothstep(1., 0., r) * .45;`, `p = position + vec3(0., sin(uT * 2.5 + aR.x * 6.) * .012, 0.); tam = .115 * aV.x; vB = .85 + .15 * sin(uT * 13. + aR.y * 9.);`, 9);
 // lascas pontudas que voam quando ele se desfaz
 const cacos = pontos(15, () => { const e = Math.random() < .3; return [SIMB.x + (e ? sorte(.02, .16) : sorte(-.12, .2)), SIMB.y + (e ? sorte(-.2, .1) : sorte(-.05, .28)), .1, sorte(-.25, .75), sorte(-.6, .3), e ? 1 : 0]; }, `float g = vR.x * 6.28 + uT * (vR.y - .5) * 9.; q = mat2(cos(g), sin(g), -sin(g), cos(g)) * q; float l = .16 + vR.z * .14; a = step(abs(q.x) / l + abs(q.y + q.x * .4) / .48, 1.); c = vE > .5 ? vec3(1., .86, .38) : mix(vec3(.20, .55, 1.), vec3(.55, .98, 1.), vR.y);`, `vE = aV.z; p = position + vec3(aV.xy, 0.) * (1. - exp(-uT * 2.6)); tam = .06 + aR.z * aR.z * .13; vB = smoothstep(aR.x * .15, aR.x * .15 + .05, uT) * smoothstep(.65 + aR.y * .15, .35, uT);`, 9);
 
 // ---------- símbolo da Mega ----------
 // Contorno, vãos e cores traçados sobre quadros do Champions (coordenadas em pixels do quadro ampliado, 792×936).
 // É uma folha curvada em 3D: o laço fica de frente e a lâmina de perfil; ao girar, o laço estreita e a lâmina se abre.
-const FORA = [[335, 76], [360, 66], [380, 84], [379, 140], [356, 205], [343, 268], [372, 328], [430, 374], [490, 424], [532, 480], [564, 540], [579, 600], [572, 670], [545, 730], [495, 790], [430, 845], [370, 888], [325, 902], [284, 894], [265, 866], [268, 825], [258, 780], [235, 730], [200, 685], [150, 640], [105, 592], [89, 555], [105, 505], [140, 450], [180, 385], [222, 315], [250, 250], [270, 190], [295, 140], [318, 98]];
-const VAOS = [[[288, 384], [332, 404], [386, 456], [345, 458], [252, 436]], [[384, 491], [456, 494], [464, 509], [402, 511]], [[182, 546], [214, 521], [300, 534], [400, 545], [470, 546], [472, 602], [420, 609], [300, 598], [236, 592]], [[322, 638], [474, 645], [458, 664], [372, 662]], [[304, 690], [372, 706], [458, 690], [362, 782]]];
-const TINTAS = [[350, 120, '#b9f7dc'], [308, 235, '#6cecee'], [300, 312, '#7df0f0'], [345, 352, '#c4f2ff'], [370, 150, '#fff3a8'], [215, 400, '#fff07a'], [160, 490, '#f4ec4a'], [122, 545, '#fbf6a0'], [160, 605, '#5ff3e6'], [240, 652, '#74faf4'], [262, 722, '#d7a4ff'], [288, 792, '#f084f8'], [300, 866, '#f268dc'], [360, 850, '#f452b8'], [430, 800, '#ff5490'], [500, 742, '#fb7050'], [532, 662, '#f27c3a'], [528, 570, '#f58a2e'], [506, 512, '#f26a60'], [452, 452, '#ee62bc'], [398, 388, '#f09cf2'], [270, 486, '#7cf0ec'], [350, 528, '#ffe4fb'], [370, 620, '#ffe4fb'], [380, 676, '#ffd0f4']];
+const FORA = [[385, 63], [400, 72], [397, 106], [380, 166], [366, 226], [361, 271], [371, 311], [401, 351], [452, 388], [511, 428], [564, 478], [599, 532], [621, 586], [631, 636], [621, 688], [594, 728], [549, 776], [489, 816], [447, 850], [419, 878], [379, 904], [347, 911], [313, 902], [296, 871], [295, 831], [279, 784], [259, 736], [234, 701], [189, 656], [139, 611], [99, 566], [87, 524], [104, 474], [139, 421], [179, 366], [214, 306], [244, 248], [281, 198], [321, 134], [359, 81]];
+const VAOS = [[[253, 378], [289, 373], [349, 393], [407, 434], [460, 474], [409, 478], [329, 463], [228, 431]], [[187, 504], [249, 516], [379, 537], [516, 537], [527, 586], [536, 642], [409, 633], [319, 617], [243, 596], [173, 534]], [[344, 696], [409, 696], [495, 701], [474, 730], [424, 770], [381, 788], [364, 746]]];
+const TINTAS = [[377, 106, '#c4f6c8'], [339, 186, '#b4f8d4'], [327, 266, '#7ff5ea'], [349, 321, '#7ef6ee'], [384, 371, '#a4f2f4'], [274, 266, '#e4f8c0'], [264, 331, '#f8fbcc'], [219, 366, '#fcfa86'], [169, 436, '#fbf86a'], [139, 506, '#f8f45c'], [117, 551, '#e6fa8c'], [167, 581, '#74fdf0'], [217, 636, '#6cfff6'], [269, 678, '#84fdf6'], [317, 661, '#b4e4ff'], [289, 728, '#e4b0ff'], [311, 778, '#f29cff'], [329, 838, '#ff8cf0'], [364, 878, '#ff7cdc'], [409, 838, '#ff6cc4'], [461, 778, '#ff70a8'], [511, 744, '#ff7c80'], [559, 696, '#ff8e6c'], [587, 626, '#ff965a'], [574, 556, '#ff8664'], [539, 504, '#ff6e94'], [489, 451, '#ff78d2'], [439, 408, '#f4a0ff'], [269, 488, '#7efdf0'], [329, 502, '#8cfaf4'], [429, 508, '#ff8ce8'], [489, 508, '#ff7ed0'], [389, 666, '#ff94e4'], [469, 668, '#ff86bc'], [294, 354, '#fffff0']];
 const simTex = pintar(792, 936, (g, W, H) => {
   const cam2 = (p, liso) => { const n = p.length; g.moveTo((p[n - 1][0] + p[0][0]) / 2, (p[n - 1][1] + p[0][1]) / 2); p.forEach((a, i) => { const b = p[(i + 1) % n]; if(liso) g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); else g.arcTo(a[0], a[1], b[0], b[1], 5); }); g.closePath(); };
   // cores: média pelos pontos medidos mais próximos
   const w = 132, h = 156, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mg = m.getContext('2d'), im = mg.createImageData(w, h), cs = TINTAS.map(([x, y, c]) => { const k = parseInt(c.slice(1), 16); return [x, y, k >> 16, k >> 8 & 255, k & 255]; });
   for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ let r = 0, v = 0, b = 0, t = 0; for(const c of cs){ const d = (c[0] - x * 6) ** 2 + (c[1] - y * 6) ** 2 + 900, q = 1 / (d * d); r += c[2] * q; v += c[3] * q; b += c[4] * q; t += q; } im.data.set([r / t, v / t, b / t, 255], (y * w + x) * 4); }
   mg.putImageData(im, 0, 0); g.save(); g.beginPath(); cam2(FORA, true); VAOS.forEach(v => cam2(v)); g.clip('evenodd'); g.imageSmoothingEnabled = true; g.drawImage(m, 0, 0, W, H); g.restore();
-  g.strokeStyle = '#fffaff'; g.lineJoin = 'round'; g.lineWidth = 17; g.beginPath(); cam2(FORA, true); g.stroke(); g.lineWidth = 13; VAOS.forEach(v => { g.beginPath(); cam2(v); g.stroke(); });
+  g.strokeStyle = '#fffaff'; g.lineJoin = 'round'; g.lineWidth = 15; g.beginPath(); cam2(FORA, true); g.stroke(); g.lineWidth = 14; VAOS.forEach(v => { g.beginPath(); cam2(v); g.stroke(); });
 }); simTex.anisotropy = 8;
 const simU = { uMapa: { value: simTex }, uDes: { value: 0 }, uAzul: { value: 0 }, uLuz: { value: 0 } };
 const simEsc = 1.45 / 836, dna = (() => { const nx = 66, ny = 78, pos = [], uv = [], idx = [];
-  for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const x = i / nx * 792, y = j / ny * 936, b = 1 - suave(faixa(y, 235, 420)), xc = y < 205 ? mix(357, 312, faixa(y, 72, 205)) : mix(312, 292, faixa(y, 205, 300)), d = x - xc;
-    const lamina = 118 * Math.tanh(d * 3.1 / 118) * mix(.10, 1, faixa(y, 66, 300) ** .8), laco = 75 - 95 * ((x - 334) / 245) ** 2 + (y - 640) * .12;
-    pos.push((x - 334) * simEsc, (484 - y) * simEsc, mix(laco, lamina, b) * simEsc); uv.push(x / 792, 1 - y / 936); if(i < nx && j < ny){ const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); } }
+  for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++){ const x = i / nx * 792, y = j / ny * 936, b = 1 - suave(faixa(y, 235, 420)), xc = y < 205 ? mix(389, 346, faixa(y, 66, 205)) : mix(346, 318, faixa(y, 205, 300)), d = x - xc;
+    const lamina = 66 * Math.tanh(d * 2.2 / 66) * mix(.10, 1, faixa(y, 66, 300) ** .8), laco = 75 - 95 * ((x - 360) / 271) ** 2 + (y - 640) * .12;
+    pos.push((x - 352) * simEsc, (484 - y) * simEsc, mix(laco, lamina, b) * simEsc); uv.push(x / 792, 1 - y / 936); if(i < nx && j < ny){ const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: simU,
     vertexShader: `varying vec2 v; uniform float uDes; void main(){ v = uv; vec3 p = position; float solto = smoothstep(.72, .40, uv.y) * uDes; p.xy += vec2((uv.x - .42) * .55, -.10) * solto; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
@@ -231,8 +258,8 @@ const simEsc = 1.45 / 836, dna = (() => { const nx = 66, ny = 78, pos = [], uv =
         float a = k.a * (uDes > 0. ? smoothstep(0., .035, vivo) : 1.); if(a < .02) discard;
         vec3 c = mix(k.rgb, vec3(1.), uDes > 0. ? smoothstep(.10, .0, vivo) * .85 : 0.);
         float claro = dot(c, vec3(.33)); c = mix(c, mix(vec3(.02, .22, .88), vec3(.10, .80, .90), smoothstep(.62, .85, v.y)) * (.55 + claro * .6), uAzul * smoothstep(.62, .40, v.x));
-        c = mix(c, vec3(1.), max(uLuz, .07));
-        gl_FragColor = vec4(c * 1.06 * a, a); }` })); m.renderOrder = 8; m.frustumCulled = false; return m; })();
+        c = mix(c, vec3(1.), uLuz);
+        gl_FragColor = vec4(c * .97 * a, a); }` })); m.renderOrder = 8; m.frustumCulled = false; return m; })();
 const simb = new THREE.Group(); simb.position.copy(SIMB); simb.add(dna); dna.add(brilhos); cena.add(simb);
 const estouro = estrela.clone(); estouro.material = estrela.material.clone(); estouro.renderOrder = 9; estouro.position.set(0, 0, .3); simb.add(estouro);
 const redemoinho = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uG: { value: 0 } }, vertexShader: `varying vec2 v; void main(){ v = (uv - .5) * 2.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
@@ -257,7 +284,7 @@ function desenhar(real, megaParada, agora){
   // cor da bola
   if(t < T.ciano) tmp.copy(CS[0]).lerp(CS[1], faixa(t, T.azul, T.ciano)); else if(t < T.desbota) tmp.copy(CS[1]).lerp(CS[2], faixa(t, T.agua, 1.96)); else tmp.copy(CS[2]).lerp(CS[3], faixa(t, T.desbota, T.pedra));
   const pedra = on ? suave(faixa(t, T.desbota + .06, T.racha)) : 0, a = on && t < T.branco ? faixa(t, T.bola, T.fechada) : 0;
-  bola.visible = a > 0; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = real < RACHA ? real : RACHA + .06 * (1 - Math.exp(-(real - RACHA) / .06)); bolaU.uA.value = a; bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; bolaU.uRes.value = 1 - faixa(real, RACHA, RACHA + .16); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? suave(faixa(q, 0, .13)) : 0; bolaU.uCalor.value = suave(faixa(real, RACHA + .1, RACHA + .32)); bolaU.uFim.value = faixa(t, 2.9, T.branco);
+  bola.visible = a > 0; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = real < RACHA ? real : RACHA + .06 * (1 - Math.exp(-(real - RACHA) / .06)); bolaU.uA.value = a; bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; bolaU.uRes.value = 1 - faixa(real, RACHA, RACHA + .16); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? suave(faixa(q, 0, .13)) : 0; bolaU.uCalor.value = suave(faixa(real, RACHA + .16, RACHA + .33)); bolaU.uFim.value = faixa(t, 2.9, T.branco);
   U.uBola.value.copy(tmp).multiplyScalar(a * (1 - pedra * .65)); U.uTinta.value.setRGB(.075, .042, .10).lerp(sr(cor('#2a1838')), faixa(t, T.racha, T.clarao) * .5);
   // Pokémon: some assim que a bola fecha; volta branco e ganha cor aos poucos
   const luz = on ? (t < T.branco ? suave(faixa(t, .5, .85)) : t < T.revela ? 1 : chaves(t, [[T.revela, 1], [3.75, .52], [4.2, .40], [5.2, .30], [T.corte, .12], [T.corte + .01, 0]])) : 0;
