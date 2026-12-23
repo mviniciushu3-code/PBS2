@@ -2,6 +2,41 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.8.0
+Mudanças em relação à v1.7.0
+########################################################################
+
+========================================================================
+1. SPRITES E BARRA DE HP EM 2.5D
+========================================================================
+  - Os Pokémon em campo ganharam volume, luz, sombra e reflexo. A luz
+    muda com o cenário: sol na Praia, luar na Noite, lava no Vulcão,
+    gelo na Neve.
+  - A sombra é a silhueta do próprio Pokémon, no chão, e o reflexo é
+    mais nítido no gelo.
+  - A luz dos golpes bate nos Pokémon.
+  - Vale para os dois estilos em pixel: Clássico e PokéSprite. O lugar
+    e o tamanho de tudo são os mesmos.
+  - A barra de HP também tem volume, luz do cenário, sombra e reflexo.
+
+========================================================================
+2. ANIMAÇÕES
+========================================================================
+  - Mais 20 golpes especiais têm animação própria, em Full HD: Acid
+    Spray, Apple Acid, Earth Power, Final Gambit, Flash Cannon, Icy
+    Wind, Light of Ruin, Mirror Coat, Mud-Slap, Muddy Water, Parabolic
+    Charge, Power Gem, Shell Side Arm, Spit Up, Steel Beam, Thunder
+    Cage, Twin Beam, Water Spout, Whirlpool e Zap Cannon.
+  - Golpes com muitas partículas, como Mud Shot, Ancient Power,
+    Mystical Fire e Scorching Sands, ficaram mais leves.
+
+========================================================================
+3. CAMPO
+========================================================================
+  - O nome do Pokémon da CPU (ou do Player 2) fica em cima da barra de
+    HP.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.7.0
 Mudanças em relação à v1.6.0
 ########################################################################
