@@ -3,7 +3,7 @@
 window.CenaMega = (THREE, { EffectComposer, RenderPass, UnrealBloomPass, OutputPass }, palco, calmo) => {
 // ---------- linha do tempo (segundos) ----------
 const T = { fita: .42, bola: .5, fechada: .92, azul: 1.08, ciano: 1.42, agua: 1.79, desbota: 1.98, pedra: 2.17, racha: 2.64, clarao: 2.958, branco: 3.125, branco2: 3.21, revela: 3.42, aurora: 3.67, simbolo: 4.25, pico: 4.46, roxo: 5.3, desfaz: 5.48, corte: 6.167, volta: 7.3, fim: 8.1 };
-// A bola perde a cor, freia, assenta no chão e só então racha, aos poucos. Esses dois trechos duram mais que na linha do tempo acima:
+// A bola perde a cor e vira pedra ainda girando, até rachar. Esse trecho dura mais que na linha do tempo acima:
 const TR = [[0, 0], [T.desbota, T.desbota], [T.desbota + 1.4, T.racha], [T.desbota + 1.72, T.clarao]], ATRASO = T.desbota + 1.72 - T.clarao, RACHA = T.desbota + 1.4;
 const tempo = r => { if(r >= TR[3][0]) return r - ATRASO; let i = 0; while(i < 2 && r >= TR[i + 1][0]) i++; return TR[i][1] + (r - TR[i][0]) * (TR[i + 1][1] - TR[i][1]) / (TR[i + 1][0] - TR[i][0]); };
 const PES = -1.5, R = 1.55, CHAO = .72, CENTRO = PES + CHAO * R, SIMB = new THREE.Vector3(0, 2.05, 0);
@@ -256,8 +256,8 @@ function desenhar(real, megaParada, agora){
   v3.copy(SIMB).project(cam); U.uSim.value.set((v3.x + 1) / 2, (v3.y + 1) / 2); U.uRoxo.value = on ? pulso(t, T.pico, T.pico + .35, 5.95, T.corte) : 0; U.uRosa.value = 1 - faixa(t, 5.4, 5.78); U.uLinhas.value = on ? pulso(t, T.pico - .12, T.pico + .05, 5.5, 5.95) : 0;
   // cor da bola
   if(t < T.ciano) tmp.copy(CS[0]).lerp(CS[1], faixa(t, T.azul, T.ciano)); else if(t < T.desbota) tmp.copy(CS[1]).lerp(CS[2], faixa(t, T.agua, 1.96)); else tmp.copy(CS[2]).lerp(CS[3], faixa(t, T.desbota, T.pedra));
-  const pedra = on ? suave(faixa(t, T.pedra - .1, 2.42)) : 0, a = on && t < T.branco ? faixa(t, T.bola, T.fechada) : 0;
-  bola.visible = a > 0; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = real < T.desbota ? real : T.desbota + (x => x - x * x / 2.8)(Math.min(1.4, real - T.desbota)); bolaU.uA.value = a; bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; bolaU.uRes.value = 1 - faixa(t, 2.42, 2.66); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? suave(faixa(q, 0, .13)) : 0; bolaU.uCalor.value = suave(faixa(real, RACHA + .1, RACHA + .32)); bolaU.uFim.value = faixa(t, 2.9, T.branco);
+  const pedra = on ? suave(faixa(t, T.desbota + .06, T.racha)) : 0, a = on && t < T.branco ? faixa(t, T.bola, T.fechada) : 0;
+  bola.visible = a > 0; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = real < RACHA ? real : RACHA + .06 * (1 - Math.exp(-(real - RACHA) / .06)); bolaU.uA.value = a; bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; bolaU.uRes.value = 1 - faixa(real, RACHA, RACHA + .16); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? suave(faixa(q, 0, .13)) : 0; bolaU.uCalor.value = suave(faixa(real, RACHA + .1, RACHA + .32)); bolaU.uFim.value = faixa(t, 2.9, T.branco);
   U.uBola.value.copy(tmp).multiplyScalar(a * (1 - pedra * .65)); U.uTinta.value.setRGB(.075, .042, .10).lerp(sr(cor('#2a1838')), faixa(t, T.racha, T.clarao) * .5);
   // Pokémon: some assim que a bola fecha; volta branco e ganha cor aos poucos
   const luz = on ? (t < T.branco ? suave(faixa(t, .5, .85)) : t < T.revela ? 1 : chaves(t, [[T.revela, 1], [3.75, .52], [4.2, .40], [5.2, .30], [T.corte, .12], [T.corte + .01, 0]])) : 0;
