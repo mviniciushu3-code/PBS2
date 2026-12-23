@@ -2,6 +2,23 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.8.4
+Mudanças em relação à v1.8.3
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA
+========================================================================
+  - Nova opção de estilo do campo: Clássico, 3D ou Sem campo. Fica em
+    Opções > Campo e também no menu que abre ao segurar o campo.
+  - 3D: Estádio, Praia, Vulcão, Neve e Noite foram refeitos em 3D, em
+    Full HD, com a mesma composição dos campos de antes.
+  - Sem campo: os Pokémon ficam em cima do cenário da página, e só a
+    borda animada delimita a área da batalha.
+  - A escolha vale para qualquer cenário, em Singles e Doubles, e
+    também para a animação do golpe no card de detalhes.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.8.3
 Mudanças em relação à v1.8.2
 ########################################################################

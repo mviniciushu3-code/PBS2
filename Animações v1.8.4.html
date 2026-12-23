@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animações — v1.8.3</title>
+<title>Animações — v1.8.4</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--font-body:Poppins,system-ui,sans-serif}
@@ -85,7 +85,7 @@ button:focus-visible{outline:2px solid #6fe3b4;outline-offset:2px}
 .pk-ico.hd-on{ position:relative; overflow:visible !important; background-size:0 0 !important; } .pk-ico.hd-on > :not(.hd-b){ visibility:hidden; } .hd-b{ position:absolute; left:-8px; top:-8px; width:56px; height:46px; max-width:none; image-rendering:auto; pointer-events:none; } .hd-b.hd-l{ image-rendering:pixelated; } .hd-g{ overflow:hidden; } .hd-g > canvas{ position:absolute; max-width:none; will-change:transform; }
 
 </style></head><body><main>
-<h1>Animações — v1.8.3</h1>
+<h1>Animações — v1.8.4</h1>
 <div id="battleContent"><div class="dbl-field"><div class="bt-field" id="F"><div class="bt-field-side bt-field-cpu"></div><div class="bt-field-side bt-field-me"></div></div></div></div>
 <h2>Mini sprites em 2.5D (v1.8.0; a luz muda com o cenário)</h2><div class="row" id="ms"></div><div class="row" id="ce" style="margin-top:6px"></div><div class="row" id="tm" style="margin-top:6px"></div>
 <h2>Golpes especiais novos (v1.8.0)</h2><div class="row" id="e8"></div>
@@ -2489,7 +2489,7 @@ return { ...A, stage }; })();
 // desenha a parte parada de um tema em c (já na escala certa)
 function arenaBase(c, k, v){ const a = ARENA_ART[k] || ARENA_ART.gramado; v.a = Math.max(.6, Math.min(2.4, v.W * v.H / 600000)); a.base(c, v); ARENA_ART.stage(c, v, a.halo); }
 // demonstrativo (Mudanças e arquivo só com as animações): o cenário k num canvas de W x H, enquanto on() disser que sim
-function arenaShow(m, k, W, H, on){ if(!arenaReady(k, W, H, () => { if(on()) arenaShow(m, k, W, H, on); })) return; const q = Math.min(3, Math.max(window.devicePixelRatio || 1, 1920 / W)), v = { W, H, t: Math.round(H * .46), b: Math.round(H * .46) + 2, l: 0, r: W, f: false }, b = document.createElement('canvas'); [m, b].forEach(e => { e.width = Math.round(W * q); e.height = Math.round(H * q); });
+function arenaShow(m, k, W, H, on, top){ if(!arenaReady(k, W, H, () => { if(on()) arenaShow(m, k, W, H, on, top); })) return; const q = Math.min(3, Math.max(window.devicePixelRatio || 1, 1920 / W)), v = { W, H, t: top || Math.round(H * .46), b: (top || Math.round(H * .46)) + 2, l: 0, r: W, f: false }, b = document.createElement('canvas'); [m, b].forEach(e => { e.width = Math.round(W * q); e.height = Math.round(H * q); });
   const d = b.getContext('2d'), c = m.getContext('2d'); d.setTransform(q, 0, 0, q, 0, 0); arenaBase(d, k, v); const t0 = performance.now(); let l = 0; const f = n => { if(!m.isConnected || !on()) return; requestAnimationFrame(f); if(n - l < 31) return; l = n; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(b, 0, 0); c.setTransform(q, 0, 0, q, 0, 0); ['soft', 'live'].forEach(z => { c.save(); ARENA_ART[k][z](c, v, (n - t0) / 1000 + 3); c.restore(); }); }; requestAnimationFrame(f); }
 /* ===== /ARENA ===== */
 let arN = 0; function arGo(k){ const n = ++arN, m = document.getElementById('arx'); document.querySelectorAll('#arb button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); arenaShow(m, k, m.clientWidth, m.clientHeight, () => n === arN); }
