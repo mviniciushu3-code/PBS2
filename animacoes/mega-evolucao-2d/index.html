@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mega Evolução 2D</title>
-<meta name="claude:search" content="Animação de Mega Evolução no estilo do Pokémon Champions com sprites 2D pixelados: estrela na barriga, fitas de luz, bola de energia que vira pedra e racha, clarão, aurora, símbolo de DNA e close final. A pessoa escolhe entre dez Megas, toca, muda a velocidade e avança quadro a quadro. Fundo escuro.">
+<meta name="claude:search" content="Animação de Mega Evolução no estilo do Pokémon Champions com sprites 2D pixelados: estrela na barriga, fitas de luz, bola de energia que vira pedra e racha, clarão, aurora, símbolo da Mega e close final. A pessoa escolhe entre dez Megas, toca, muda a velocidade e avança quadro a quadro. Fundo escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -15,13 +15,14 @@
   body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.55 var(--body); }
   main{ max-width:1100px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:14px; }
   h1{ font:700 clamp(22px,4vw,30px)/1.1 var(--display); margin:0; }
-  .palco{ position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#07060c; }
+  .palco{ position:sticky; top:8px; z-index:2; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#07060c; }
   .palco canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
   .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; pointer-events:none; }
   .msg{ position:absolute; left:0; right:0; bottom:0; padding:9% 6% 5%; text-align:center; font:500 clamp(13px,2.1vw,21px)/1.35 var(--body); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.75); background:linear-gradient(transparent, rgba(5,6,14,.55)); opacity:0; transition:opacity .15s; pointer-events:none; }
   .msg.on{ opacity:1; }
   .aviso{ position:absolute; inset:0; display:grid; place-items:center; padding:16px; text-align:center; color:var(--text-dim); }
   @media (max-width:600px){ .palco{ aspect-ratio:4/3; } }
+  @media (max-height:520px){ .palco{ position:relative; top:0; } }
   .painel{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; }
   .linha{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:10px; align-items:center; } .linha > :first-child{ font:500 13px var(--mono); color:var(--text-dim); }
   .ops{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
