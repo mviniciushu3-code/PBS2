@@ -2,6 +2,58 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.9.0
+Mudanças em relação à v1.8.5
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES: GOLPES FÍSICOS
+========================================================================
+  - 51 golpes físicos têm animação própria, em Full HD:
+    Acrobatics, Aqua Jet, Bitter Blade, Blaze Kick, Body Slam,
+    Bullet Punch, Crunch, Darkest Lariat, Double-Edge, Dragon
+    Rush, Drain Punch, Earthquake, Extreme Speed, Fire Punch,
+    Flame Charge, Gunk Shot, Heavy Slam, High Horsepower, Ice
+    Punch, Icicle Crash, Iron Tail, Knock Off, Kowtow Cleave, Leaf
+    Blade, Liquidation, Megahorn, Meteor Mash, Night Slash,
+    Outrage, Phantom Force, Play Rough, Poison Jab, Poltergeist,
+    Power Whip, Psychic Fangs, Psycho Cut, Rage Fist, Sacred
+    Sword, Shadow Claw, Shadow Sneak, Stone Edge, Superpower,
+    Thunder Punch, Triple Axel, U-turn, Volt Tackle, Waterfall,
+    Wild Charge, Wood Hammer, X-Scissor e Zen Headbutt.
+  - Earthquake foi refeito.
+  - Triple Axel: o HP desce junto com cada chute, e a animação
+    para no último chute que acertou.
+
+========================================================================
+2. ANIMAÇÃO GENÉRICA (NOVO)
+========================================================================
+  - Todo golpe físico ou especial sem animação própria agora usa
+    uma animação genérica, na cor do tipo dele. São três:
+      . Físico de contato: o Pokémon investe envolto em energia.
+      . Físico à distância: três dardos de energia, o último mais
+        forte.
+      . Especial: o Pokémon junta energia e lança uma esfera.
+  - Se o tipo do golpe mudar na batalha (Pixilate, Aura Wheel...),
+    a cor da genérica muda junto.
+  - Antes, os físicos só se mexiam, sem efeito, e muitos especiais
+    não tinham animação nenhuma.
+
+========================================================================
+3. CORREÇÃO
+========================================================================
+  - Depois de golpes como Swords Dance e Nasty Plot, a luz dos
+    golpes nos sprites parava de funcionar. Corrigido.
+
+========================================================================
+4. DOWNLOAD DAS ANIMAÇÕES
+========================================================================
+  - As imagens dos golpes novos são baixadas da internet só para
+    os Pokémon em campo, e ficam guardadas no navegador.
+  - Se elas não chegarem a tempo ou sem internet, o golpe toca a
+    animação simples de antes e a batalha segue.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.8.5
 Mudanças em relação à v1.8.4
 ########################################################################
