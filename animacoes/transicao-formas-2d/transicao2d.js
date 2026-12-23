@@ -1,5 +1,6 @@
 // Transição entre dois sprites 2D (40×30), em canvas comum: sem WebGL, sem biblioteca e sem dados prontos.
 // Uso:  const tr = Transicao2D.criar(imgA, imgB, corA, corB);      (imagens já carregadas)
+//       manual: { forma, mistura, luz } troca o ritmo pronto por valores seus (usado na Mega Evolução)
 //       tr.desenhar(ctx, { t: 0..1, estilo: 'metamorfose' | 'luz', x, y, escala });   (x, y = canto do sprite)
 window.Transicao2D = (() => {
   const M = 6, W = 40 + M * 2, H = 30 + M * 2, G = 14, GH = 12;                  // margem, área de trabalho e grade de deformação
@@ -56,11 +57,11 @@ window.Transicao2D = (() => {
 
   function criar(imgA, imgB, corA = '#ffffff', corB = corA){
     const A = ler(imgA), B = ler(imgB), AB = campo(A.pts, B.pts), BA = campo(B.pts, A.pts), cv = tela(), g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, cA = rgb(corA), cB = rgb(corB);
-    function desenhar(ctx, { t, estilo = 'metamorfose', x = 0, y = 0, escala = 1, escalaY = escala }){
-      t = lim(t, 0, 1); const luz = estilo === 'luz', arco = Math.sin(Math.PI * t), k = luz ? passo(t, .16, .84) : passo(t, 0, 1), mist = luz ? passo(t, .4, .6) : passo(t, .15, .85);
-      const br = luz ? passo(t, 0, .26) * (1 - passo(t, .74, 1)) : arco ** 3 * .16, cor = cA.map((c, i) => c + (cB[i] - c) * t);
+    function desenhar(ctx, { t, estilo = 'metamorfose', x = 0, y = 0, escala = 1, escalaY = escala, manual = null }){
+      t = lim(t, 0, 1); const luz = estilo === 'luz', arco = Math.sin(Math.PI * t), k = manual ? manual.forma : luz ? passo(t, .16, .84) : passo(t, 0, 1), mist = manual ? manual.mistura : luz ? passo(t, .4, .6) : passo(t, .15, .85);
+      const br = manual ? manual.luz : luz ? passo(t, 0, .26) * (1 - passo(t, .74, 1)) : arco ** 3 * .16, cor = cA.map((c, i) => c + (cB[i] - c) * t);
       ctx.save(); ctx.imageSmoothingEnabled = false;
-      if(t === 0 || t === 1) ctx.drawImage(t ? imgB : imgA, x, y, 40 * escala, 30 * escalaY);       // parado: o sprite original, intocado
+      if((t === 0 || t === 1) && !(manual && manual.luz > 0)) ctx.drawImage(t ? imgB : imgA, x, y, 40 * escala, 30 * escalaY);       // parado: o sprite original, intocado
       else {
         for(let py = 0, i = 0; py < H; py++) for(let px = 0; px < W; px++, i++){
           const a = origem(AB, px, py, k), b = origem(BA, px, py, 1 - k), dA = ler2(A.dist, a[0], a[1]), dB = ler2(B.dist, b[0], b[1]);

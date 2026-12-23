@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega Evolução 2D</title>
+<meta name="claude:search" content="Animação de Mega Evolução em 3D (Three.js) com os sprites 2D pixelados do Pokémon: a silhueta muda para a forma Mega dentro da esfera, a pedra racha e a Mega aparece na aurora com o símbolo de DNA. A pessoa escolhe entre dez Megas, toca a animação, muda a velocidade e avança quadro a quadro. Fundo escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: palco 16:9 em Three.js (a cena da Mega), com a caixa de mensagem e o tempo por cima; controles embaixo.
+     Paleta e fontes da Calculadora PD (tema escuro do site). */
+  :root{
+    --bg:#10131A; --panel:#191D26; --panel-2:#212633; --line:#2B3140;
+    --text:#E7E7EC; --text-dim:#9198AA; --mint:#6FE3B4; --amber:#FFB454;
+    --font-display:'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+    --font-body:'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    color-scheme: dark;
+  }
+  *{ box-sizing:border-box; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font-body); }
+  .wrap{ max-width:1000px; margin:0 auto; padding-block:24px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:14px; }
+  h1{ font-family:var(--font-display); font-size:clamp(22px, 4vw, 30px); margin:4px 0 6px; text-wrap:balance; }
+  .stage{ position:relative; width:100%; aspect-ratio:16/9; max-width:100%; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#07060c; }
+  .stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .flash{ position:absolute; inset:0; background:#fffdf7; opacity:0; pointer-events:none; }
+  .msg{ position:absolute; left:50%; bottom:5%; transform:translate(-50%, 6px); width:min(86%, 560px); padding:10px 16px; border-radius:10px; background:rgba(10,12,18,.86); border:1px solid rgba(255,255,255,.16); font-size:clamp(13px, 1.6vw, 15px); text-align:center; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; }
+  .msg.show{ opacity:1; transform:translate(-50%, 0); }
+  .clock{ position:absolute; left:10px; top:10px; font-family:var(--font-mono); font-size:13px; padding:4px 8px; border-radius:6px; background:rgba(10,12,18,.7); color:var(--text-dim); pointer-events:none; }
+  .clock b{ color:var(--text); }
+  .loading{ position:absolute; inset:0; display:grid; place-items:center; font-family:var(--font-mono); font-size:12px; color:var(--text-dim); }
+  .controls{ display:flex; flex-direction:column; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .row-label{ font-family:var(--font-mono); font-size:13px; color:var(--text-dim); min-width:78px; }
+  .btn{ font-family:var(--font-mono); font-size:13px; min-height:40px; color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:7px 13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .btn img{ width:40px; height:30px; image-rendering:pixelated; margin:-6px -2px -6px -8px; }
+  .btn:hover{ border-color:var(--text-dim); }
+  .btn:focus-visible{ outline:2px solid var(--mint); outline-offset:2px; }
+  .btn.on{ border-color:var(--mint); color:var(--mint); }
+  .btn.mega{ border-color:var(--amber); color:var(--amber); font-size:13px; padding:9px 16px; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .seg{ display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .seg .btn{ border:0; border-radius:0; }
+  body{ margin:0; }
+  input[type=range]{ flex:1; min-width:160px; height:40px; accent-color:var(--mint); margin:0; }
+  @media (max-width:600px){ .stage{ aspect-ratio:1/1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mega Evolução com sprites 2D</h1>
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Carregando…</div>
+    <div class="flash" id="flash"></div>
+    <div class="msg" id="msg"></div>
+    <div class="clock" id="clock">t = <b>0,00 s</b> · pronto</div>
+  </div>
+  <section class="controls" aria-label="Controles">
+    <div class="row"><span class="row-label">Mega</span><button type="button" class="btn mega" id="btnMega" disabled>Mega Evoluir</button><button type="button" class="btn" id="btnReset" disabled>Voltar à forma base</button></div>
+    <div class="row" id="pickRow"><span class="row-label">Pokémon</span></div>
+    <div class="row"><span class="row-label">Velocidade</span><div class="seg" role="group" aria-label="Velocidade"><button type="button" class="btn on" data-spd="1">1×</button><button type="button" class="btn" data-spd="0.5">0,5×</button><button type="button" class="btn" data-spd="0.25">0,25×</button></div></div>
+    <div class="row"><label class="row-label" for="tempo">Quadro</label><input type="range" id="tempo" min="0" max="1000" value="0"></div>
+  </section>
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script src="dados.js"></script>
+<script src="transicao2d.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const ease = x => x * x * x * (x * (x * 6 - 15) + 10);
+const carregar = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+// Sprite 2D (40×30) na cena: transicao2d.js desenha num canvas, que vira a textura de um plano
+class Sprite2D {
+  constructor(){
+    const E = 8, px = 1.15 / 40; this.E = E; this.cv = Object.assign(document.createElement('canvas'), { width: 52 * E, height: 42 * E }); this.g = this.cv.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.generateMipmaps = false; this.tex.minFilter = THREE.LinearFilter; this.tex.magFilter = THREE.NearestFilter;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(52 * px, 42 * px), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthTest: false, depthWrite: false })); m.position.y = 13 * px;
+    this.grupo = new THREE.Group(); this.grupo.add(m); this.antes = '';
+  }
+  definir(a, b){ this.tr = Transicao2D.criar(a.img, b.img, a.color, b.color); this.antes = ''; }
+  desenhar({ t, malha, mistura, luz }){
+    const ch = [t, malha, mistura, luz].join(); if(ch === this.antes) return; this.antes = ch;      // parado: não redesenha
+    this.g.clearRect(0, 0, this.cv.width, this.cv.height); this.tr.desenhar(this.g, { t, estilo: 'luz', x: 6 * this.E, y: 6 * this.E, escala: this.E, manual: { forma: malha, mistura, luz } }); this.tex.needsUpdate = true;
+  }
+}
+
+const $ = id => document.getElementById(id);
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PEDRA = { 'Froslass':'Froslassite', 'Charizard Y':'Charizardite Y', 'Charizard X':'Charizardite X', 'Raichu X':'Raichunite X', 'Raichu Y':'Raichunite Y', 'Garchomp':'Garchompite', 'Lucario':'Lucarionite', 'Gardevoir':'Gardevoirite', 'Gengar':'Gengarite', 'Houndoom':'Houndoominite' };
+const MONS = window.DADOS;
+let mon = null;
+
+// ===== renderer / cena / câmera =====
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 100);
+const CAM0 = new THREE.Vector3(0, 0.15, 6.7);
+camera.position.copy(CAM0);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(800, 450), 0.5, 0.45, 0.86);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+
+// ===== utilidades =====
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const span = (t, a, b) => clamp01((t - a) / (b - a));
+const smooth = x => x * x * (3 - 2 * x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const C = hex => new THREE.Color(hex);
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const softDot = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const starTex = canvasTex(128, 128, (g, w) => { g.translate(w / 2, w / 2); const gr = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, w / 2, 0, 6.283); g.fill();
+  g.fillStyle = '#fff'; for(let i = 0; i < 4; i++){ g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -w / 2); g.lineTo(4, 0); g.lineTo(-4, 0); g.closePath(); g.fill(); } });
+const beamTex = canvasTex(256, 16, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(.5, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = v; g.fillRect(0, 0, w, h); });
+const add = (map, color, opacity = 1) => new THREE.SpriteMaterial({ map, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+
+// ===== fundo: arena escura -> aurora (roxo, verde, rosa) com linhas radiais =====
+const NOISE = `
+  vec3 hash3(vec3 p){ p = vec3(dot(p, vec3(127.1,311.7,74.7)), dot(p, vec3(269.5,183.3,246.1)), dot(p, vec3(113.5,271.9,124.6))); return fract(sin(p) * 43758.5453123); }
+  float hash1(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
+  float vnoise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    float n = mix(mix(mix(hash1(i), hash1(i+vec3(1,0,0)), f.x), mix(hash1(i+vec3(0,1,0)), hash1(i+vec3(1,1,0)), f.x), f.y),
+                  mix(mix(hash1(i+vec3(0,0,1)), hash1(i+vec3(1,0,1)), f.x), mix(hash1(i+vec3(0,1,1)), hash1(i+vec3(1,1,1)), f.x), f.y), f.z); return n; }
+  float fbm(vec3 p){ float a = .5, s = 0.; for(int i = 0; i < 4; i++){ s += a * vnoise(p); p *= 2.03; a *= .5; } return s; }`;
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uAur: { value: 0 }, uDim: { value: 0 }, uLines: { value: 0 }, uCenter: { value: new THREE.Vector2(.5, .78) }, uPurple: { value: 0 }, uAspect: { value: 16 / 9 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.); }`,
+  fragmentShader: `varying vec2 vUv; uniform float uTime, uAur, uDim, uLines, uPurple, uAspect; uniform vec2 uCenter; ${NOISE}
+    void main(){
+      vec2 uv = vUv;
+      // arena: fundo escuro com luzes quentes desfocadas
+      vec3 arena = mix(vec3(.006,.008,.018), vec3(.022,.016,.036), smoothstep(.2, 1., uv.y));
+      float lights = smoothstep(.72, .95, fbm(vec3(uv * vec2(14., 4.), uTime * .05)));
+      arena += vec3(.9, .42, .15) * lights * .22 * smoothstep(.45, .9, uv.y);
+      arena *= 1. - uDim;
+      // aurora: faixas suaves que fluem (roxo #6a4760, verde #9ea794, rosa #a08993, amarelo #dce277)
+      vec3 q = vec3(uv * vec2(uAspect, 1.) * 1.5, uTime * .12);
+      float a = fbm(q + vec3(fbm(q * 1.7 + 3.), fbm(q * 1.3 - 5.), 0.));
+      float b = fbm(q * 2.1 + vec3(7., uTime * .1, 1.));
+      vec3 aur = vec3(.10,.03,.11);                                        // roxo escuro
+      aur = mix(aur, vec3(.16,.30,.17), smoothstep(.40, .62, a));          // verde
+      aur = mix(aur, vec3(.55,.16,.42), smoothstep(.55, .78, b) * .85);    // rosa forte
+      aur = mix(aur, vec3(.32,.58,.48), smoothstep(.68, .86, a) * .7);     // verde-água claro
+      aur += vec3(.65,.70,.22) * smoothstep(.83, .95, a) * .35;             // toques amarelos
+      float wisp = smoothstep(.62, .8, fbm(vec3(uv.x * 1.2, uv.y * 7., uTime * .25) + vec3(fbm(q * 1.2), 0., 0.)));   // fios de luz esticados (sem contorno)
+      aur += vec3(.95, .9, 1.) * wisp * .16;
+      aur = mix(aur, vec3(.30,.08,.36), uPurple);
+      vec2 d = (uv - uCenter) * vec2(uAspect, 1.);
+      float r = length(d);
+      aur += vec3(1., .85, .95) * exp(-r * 4.5) * .22;
+      // linhas radiais (velocidade) saindo do símbolo
+      float ang = atan(d.y, d.x);
+      float ln = pow(max(0., sin(ang * 90. + hash1(vec3(floor(ang * 14.3), 0., 0.)) * 6.28)), 40.) * smoothstep(.06, .35, r) * (.6 + .4 * sin(r * 18. - uTime * 14.));
+      aur += vec3(1.) * ln * uLines * .32;
+      gl_FragColor = vec4(mix(arena, aur, uAur), 1.);
+    }`,
+  depthWrite: false, depthTest: false,
+});
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat); bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+// ===== Pokémon: sprite 2D que se deforma da forma base para a Mega (transicao2d.js) =====
+const PES = -1.5, ALT = 2.75, SYM_POS = new THREE.Vector3(0, 1.55, 0.2);
+const morph = new Sprite2D(); const poke = morph.grupo; poke.position.set(0, PES, 0); poke.scale.setScalar(ALT); scene.add(poke);
+// ===== plataforma da arena (some quando a aurora entra) =====
+const pisoMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uCor: { value: new THREE.Color() }, uA: { value: 1 }, uSombra: { value: 1 } },
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `varying vec2 vP; uniform vec3 uCor; uniform float uA, uSombra; void main(){ float r = length(vP), px = fwidth(r);
+    vec3 c = mix(vec3(.02,.025,.045), uCor * .16, 1. - smoothstep(0., 1.7, r)); float a = smoothstep(1.9 + px, 1.9 - px, r) * .85;
+    float an = smoothstep(px * 2., 0., abs(r - 1.88)) + .35 * smoothstep(px * 1.5, 0., abs(r - 1.55)); c += uCor * an * .8;
+    c *= 1. - .75 * uSombra * smoothstep(1.05, .1, length(vP * vec2(1., 1.5))); c += uCor * .10 * exp(-abs(r - 1.9) * 5.); a = max(a, .35 * exp(-max(0., r - 1.9) * 4.) * step(r, 3.));
+    gl_FragColor = vec4(c, a * uA); }` });
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), pisoMat); piso.rotation.x = -Math.PI / 2; piso.position.y = PES + .02; piso.renderOrder = -5; scene.add(piso);
+
+// ===== estrela no peito =====
+const chest = new THREE.Sprite(add(starTex, 0xffffff, 0)); chest.position.set(0, -0.1, 0.3); scene.add(chest);
+
+// ===== fitas rosa e brancas (arcos que giram em eixos diferentes) =====
+const ribbons = new THREE.Group(); scene.add(ribbons);
+for(let i = 0; i < 12; i++){
+  const g = new THREE.TorusGeometry(1.15 + (i % 4) * .12, i % 2 ? .07 : .04, 6, 64, rnd(1.6, 2.6));
+  const m = new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb3ea : 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(g, m); mesh.rotation.set(rnd(0, 6.28), rnd(0, 6.28), rnd(0, 6.28)); mesh.userData.spin = new THREE.Vector3(rnd(-3, 3), rnd(2, 5), rnd(-3, 3)); mesh.userData.r0 = mesh.rotation.clone(); ribbons.add(mesh);
+}
+ribbons.position.y = -0.1;
+
+// ===== esfera: bandas iridescentes -> pedra fosca -> rachaduras (Voronoi) =====
+const sphereMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uColA: { value: C('#d6a2e3') }, uColB: { value: C('#ffffff') }, uMatte: { value: 0 }, uCrack: { value: 0 }, uAlpha: { value: 0 }, uBands: { value: 1 } },
+  vertexShader: `varying vec3 vPos; varying vec3 vN; varying vec3 vView;
+    void main(){ vPos = position; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vView = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 vPos; varying vec3 vN; varying vec3 vView; uniform float uTime, uMatte, uCrack, uAlpha, uBands; uniform vec3 uColA, uColB; ${NOISE}
+    vec2 voro(vec3 p){ vec3 b = floor(p), f = fract(p); float d1 = 8., d2 = 8.; float id = 0.;
+      for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) for(int z=-1;z<=1;z++){ vec3 o = vec3(x,y,z); vec3 r = o + hash3(b + o) - f; float d = dot(r, r);
+        if(d < d1){ d2 = d1; d1 = d; id = hash1(b + o); } else if(d < d2){ d2 = d; } }
+      return vec2(sqrt(d2) - sqrt(d1), id); }
+    void main(){
+      vec3 n = normalize(vN), p = normalize(vPos);
+      float fres = pow(1. - max(0., dot(n, vView)), 2.2);
+      // bandas diagonais deslizando (a esfera "gira")
+      float s = p.y * 1.1 + p.x * .65 + p.z * .2;
+      float w = fbm(p * 2.2 + vec3(0., uTime * .4, 0.));
+      float band = sin(s * 6.5 - uTime * 7. + w * 3.);
+      float streak = smoothstep(.45, .95, band);
+      float thin = smoothstep(.82, 1., sin(s * 15. - uTime * 11. + w * 5.));
+      vec3 deep = uColA * vec3(.55, .62, .95);                      // vales azul-violeta
+      vec3 col = mix(deep, uColA, smoothstep(-.6, .5, band));
+      float broad = smoothstep(.15, .9, band);                          // faixas largas e borradas (movimento)
+      col = mix(col, uColB * .95, clamp(broad * .75 + thin * .4, 0., .9) * uBands);
+      // pedra fosca (lilás-acinzentada), iluminada de cima à esquerda, com rastros rosados que somem
+      float lit = .5 + .5 * dot(n, normalize(vec3(-.45, .65, .6)));
+      vec3 stone = mix(vec3(.17,.11,.13), vec3(.50,.36,.42), lit);
+      stone += vec3(.45,.22,.36) * streak * (1. - uCrack) * .22;
+      col = mix(col, stone, uMatte);
+      // rachaduras: arestas entre as placas, cada placa abre num instante diferente
+      vec2 v = voro(p * 1.45);
+      float edge = 1. - smoothstep(.0, .025 + .02 * uCrack, v.x);
+      float open = step(v.y * .45, uCrack);
+      vec3 crackCol = mix(vec3(1., .40, .10), vec3(1., .92, .65), 1. - smoothstep(0., .012, v.x));
+      col = mix(col, crackCol * 2.2, edge * open * min(1., uCrack * 1.6));
+      col += vec3(1., .5, .15) * (1. - smoothstep(0., .09, v.x)) * open * uCrack * .35;
+      col += vec3(1.) * fres * (.32 - .2 * uMatte);
+      gl_FragColor = vec4(col, uAlpha);
+    }`,
+  transparent: true, depthWrite: false,
+});
+const SPH_R = 1.55;
+const sphere = new THREE.Mesh(new THREE.SphereGeometry(SPH_R, 96, 64), sphereMat); sphere.position.set(0, -0.1, 0.05); sphere.rotation.z = -0.35; scene.add(sphere);
+
+// ===== cacos da esfera (cada triângulo voa para fora e gira) =====
+const shardGeo = (() => { const g = new THREE.IcosahedronGeometry(SPH_R, 3); const pos = g.attributes.position, n = pos.count;
+  const cen = new Float32Array(n * 3), rnds = new Float32Array(n); for(let i = 0; i < n; i += 3){ const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3, cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3, r = Math.random();
+    for(let k = 0; k < 3; k++){ cen.set([cx, cy, cz], (i + k) * 3); rnds[i + k] = r; } }
+  g.setAttribute('aCen', new THREE.BufferAttribute(cen, 3)); g.setAttribute('aRnd', new THREE.BufferAttribute(rnds, 1)); return g; })();
+const shardMat = new THREE.ShaderMaterial({
+  uniforms: { uK: { value: 0 } },
+  vertexShader: `attribute vec3 aCen; attribute float aRnd; uniform float uK; varying float vR; varying vec3 vN;
+    mat3 rot(vec3 ax, float a){ ax = normalize(ax); float s = sin(a), c = cos(a), oc = 1. - c; return mat3(oc*ax.x*ax.x+c, oc*ax.x*ax.y-ax.z*s, oc*ax.z*ax.x+ax.y*s, oc*ax.x*ax.y+ax.z*s, oc*ax.y*ax.y+c, oc*ax.y*ax.z-ax.x*s, oc*ax.z*ax.x-ax.y*s, oc*ax.y*ax.z+ax.x*s, oc*ax.z*ax.z+c); }
+    void main(){ vR = aRnd; vec3 local = position - aCen; mat3 R = rot(vec3(aRnd, 1. - aRnd, .5), uK * (4. + aRnd * 8.));
+      vec3 p = aCen + R * local * (1. - uK * .75) + normalize(aCen) * uK * (2.2 + aRnd * 3.5) + vec3(0., -uK * uK * 1.5, 0.);
+      vN = normalize(normalMatrix * (R * normal)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+  fragmentShader: `varying float vR; varying vec3 vN; uniform float uK; void main(){ float l = .55 + .45 * max(0., dot(normalize(vN), normalize(vec3(-.4,.6,.7))));
+    vec3 c = mix(vec3(.62,.52,.55), vec3(1., .78, .5), vR * .6) * l + vec3(1., .6, .2) * (1. - uK) * .8; gl_FragColor = vec4(c, pow(1. - uK, 2.) * .55); }`,
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+});
+const shards = new THREE.Mesh(shardGeo, shardMat); shards.position.copy(sphere.position); shards.visible = false; scene.add(shards);
+
+// ===== feixes dourados (atrás da esfera) e raios das rachaduras =====
+const beams = new THREE.Group(); beams.position.set(0, -0.1, -0.6); scene.add(beams);
+for(let i = 0; i < 3; i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(9, .5), new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffd98a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.geometry.translate(4.5, 0, 0); m.userData.base = i * 2.1; beams.add(m); }
+const rays = new THREE.Group(); rays.position.set(0, -0.1, -0.4); scene.add(rays);
+for(let i = 0; i < 18; i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(6, .22 + (i % 3) * .1), new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffb04a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.geometry.translate(3, 0, 0); m.rotation.z = i / 18 * Math.PI * 2 + rnd(-.08, .08); rays.add(m); }
+
+// ===== partículas (detritos dourados e brilhos) =====
+function makePoints(n, color, size){ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const m = new THREE.PointsMaterial({ map: softDot, color, size, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const p = new THREE.Points(g, m); p.userData.v = Array.from({ length: n }, () => new THREE.Vector3()); scene.add(p); return p; }
+const debris = makePoints(160, 0xffc36b, .09);
+const sparkles = makePoints(700, 0xfffbe8, .07);
+const dust = makePoints(120, 0xffffff, .08);
+
+// ===== símbolo da Mega: DNA em dupla hélice 3D (fita amarela/laranja, fita ciano/azul/rosa, degraus) =====
+function helixGroup(){
+  const grp = new THREE.Group();
+  const H = 1.25, Wm = .42, TURN = Math.PI * 2.05;
+  const curve = (phase) => new THREE.CatmullRomCurve3(Array.from({ length: 40 }, (_, i) => { const u = i / 39, env = Math.pow(Math.sin(Math.PI * u), .85) * (.72 + .28 * u), a = u * TURN + phase, bend = Math.sin(u * Math.PI) * .12;
+    return new THREE.Vector3(bend + env * Wm * Math.cos(a), -H / 2 + u * H, env * Wm * Math.sin(a)); }));
+  const colorTube = (phase, stops) => { const geo = new THREE.TubeGeometry(curve(phase), 120, .065, 10, false); const n = geo.attributes.position.count, col = new Float32Array(n * 3), seg = 11;
+    for(let i = 0; i < n; i++){ const u = Math.floor(i / seg) / 120; let c = stops[0][1].clone(); for(let s = 1; s < stops.length; s++){ if(u >= stops[s - 1][0]) c = stops[s - 1][1].clone().lerp(stops[s][1], clamp01((u - stops[s - 1][0]) / (stops[s][0] - stops[s - 1][0]))); } col.set([c.r, c.g, c.b], i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true })); };
+  grp.add(colorTube(0, [[0, C('#ffe45c')], [.5, C('#ffb238')], [1, C('#ff7a3d')]]));
+  grp.add(colorTube(Math.PI, [[0, C('#5ef0ff')], [.55, C('#4f8dff')], [1, C('#ff6fd0')]]));
+  const c1 = curve(0), c2 = curve(Math.PI);
+  for(let i = 1; i < 9; i++){ const u = i / 9, a = c1.getPoint(u), b = c2.getPoint(u), len = a.distanceTo(b); if(len < .05) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, len, 8), new THREE.MeshBasicMaterial({ color: 0xfff6ff, transparent: true }));
+    m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); grp.add(m); }
+  grp.rotation.z = -.32;
+  return grp;
+}
+const sym = new THREE.Group(); sym.position.copy(SYM_POS); scene.add(sym);
+const helix = helixGroup(); sym.add(helix);
+const echo = helixGroup(); echo.traverse(o => { if(o.material){ o.material = o.material.clone(); o.material.opacity = .3; o.material.blending = THREE.AdditiveBlending; o.material.depthWrite = false; } }); sym.add(echo);
+const symGlow = new THREE.Sprite(add(softDot, 0xe08ba8, 0)); symGlow.scale.set(1.6, 1.6, 1); symGlow.position.set(0, 0, -0.3); sym.add(symGlow);
+const symBurst = new THREE.Sprite(add(starTex, 0xffffff, 0)); symBurst.scale.set(3, 3, 1); sym.add(symBurst);
+sym.visible = false;
+const helixPts = []; { const c = helix.children[0].geometry.parameters.path, d = helix.children[1].geometry.parameters.path; for(let i = 0; i <= 30; i++){ helixPts.push(c.getPoint(i / 30), d.getPoint(i / 30)); } }
+
+// ===== rastros de arco-íris (fitas em volta do Pokémon) =====
+const trailMat = (color) => new THREE.ShaderMaterial({ uniforms: { uHead: { value: 0 }, uA: { value: 0 }, uCol: { value: C(color) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `varying vec2 vUv; uniform float uHead, uA; uniform vec3 uCol; void main(){ float d = fract(uHead - vUv.x); float a = smoothstep(.45, 0., d) * smoothstep(0., .01, d); gl_FragColor = vec4(uCol * 1.1, a * uA); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const trails = new THREE.Group(); trails.position.set(0, -0.2, 0); scene.add(trails);
+[['#78f0aa', 1.45, .38, -.25], ['#ff96dc', 1.6, .3, .2], ['#ffe678', 1.3, .45, .55]].forEach(([c, r, sq, tilt]) => {
+  const pts = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r * sq, Math.sin(a) * r * .6); });
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .075, 8, true), trailMat(c)); m.rotation.z = tilt; trails.add(m); });
+
+// ===== linha do tempo (segundos, medidos no vídeo) =====
+const T = { star0: 0, rib0: .45, rib1: 1.0, sph0: .5, blue0: 1.08, cyan: 1.42, teal0: 1.79, green: 1.96, fade: 2.0, desat1: 2.17, mauveEnd: 2.63, crack0: 2.667, flash: 2.958, white0: 3.125, white1: 3.21, rev: 3.42, scene: 3.67, sym0: 4.25, symPeak: 4.46, symEnd: 5.6, cut: 6.167, out0: 5.2, out1: 6.1, trail0: 5.4, trail1: 6.95, fecha: 6.95, end: 7.9, mor0: 1.0, mor1: 2.1 };   // medidos no vídeo, quadro a quadro (24 quadros/s)
+const STAGES = [[0, 'mensagem e estrela no peito'], [.5, 'fitas fecham a esfera (rosa)'], [1.08, 'rosa vira azul'], [1.42, 'a silhueta muda dentro da esfera'], [1.79, 'verde-água'], [2.0, 'perde a cor'], [2.17, 'pedra lilás'], [2.667, 'rachaduras douradas'], [2.958, 'clarão'], [3.42, 'luz da revelação'], [3.67, 'aurora'], [4.25, 'estouro do símbolo'], [4.6, 'símbolo de DNA girando'], [5.3, 'brilho roxo / rastros'], [5.62, 'símbolo se desfaz'], [6.167, 'close final'], [6.95, 'volta para a arena']];
+let simT = -1, playing = false, t = 0, speed = 1, lastNow = performance.now(), isMega = false;
+function stageName(t){ let s = STAGES[0][1]; STAGES.forEach(([a, n]) => { if(t >= a) s = n; }); return s; }
+const pal = { pink: C('#d6a2e3'), cyan: C('#92f0f4'), teal: C('#87e5ce'), fade: C('#c4c9c0') };
+const tmpC = new THREE.Color();
+let pedido = 0;
+async function setMon(m){ if(playing) return; const p = ++pedido; await Promise.all(m.forms.map(async f => { if(!(f.img instanceof Image)) f.img = await carregar(f.src = f.img); })); if(p !== pedido || playing) return;
+  mon = m; morph.definir(m.forms[0], m.forms[1]); isMega = false; resetVisual(); $('btnMega').disabled = false; $('btnReset').disabled = true;
+  document.querySelectorAll('#pickRow .btn').forEach(b => { const on = b.dataset.k === m.name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('tempo').value = 0; $('clock').innerHTML = `t = <b>0,00 s</b> · pronto`; }
+function resetVisual(){ t = 0; simT = -1; [debris, sparkles, dust].forEach(p => p.material.opacity = 0); applyT(-1); }
+function start(){ if(playing || !mon) return; isMega = false; simT = -1; playing = true; t = 0; $('btnMega').disabled = true; $('btnReset').disabled = true;
+  debris.userData.v.forEach(v => v.set(0, 0, 0)); spawnDone = { debris: false, sparkles: false, dust: false }; shakeT = -1;
+  $('msg').innerHTML = `A <b>${PEDRA[mon.name]}</b> de ${mon.name.replace(/ [XY]$/, '')} está reagindo à Key Stone!`; $('msg').classList.add('show'); }
+let spawnDone = {}, shakeT = -1;
+function spawn(points, n, fn){ const pos = points.geometry.attributes.position; for(let i = 0; i < n; i++){ const r = fn(i); pos.setXYZ(i, r[0], r[1], r[2]); points.userData.v[i].set(r[3], r[4], r[5]); } pos.needsUpdate = true; }
+
+const PK = { t: 0, luz: 0, pop: 1 }, cores = {}, corDe = i => { const h = mon ? mon.forms[i].color : '#888888'; return cores[h] ||= C(h); };
+function desenharPoke(tempo){ if(!mon || !poke.visible) return; const r = reduce ? 0 : Math.sin(tempo * 2.1) * .009, k = ALT * PK.pop; poke.scale.set(k * (1 - r * .5), k * (1 + r), k);
+  const e = ease(PK.t); morph.desenhar({ estilo: 1, t: PK.t, malha: e, mistura: span(PK.t, .4, .6), luz: PK.luz, halo: PK.luz * .9, tempo }); }
+function applyT(t){
+  const on = t >= 0;
+  // estrela no peito
+  const st = on ? Math.min(span(t, .15, .42), 1 - span(t, .5, .7)) : 0;
+  chest.material.opacity = st * .9; chest.scale.setScalar(.3 + st * .9); chest.material.rotation = t * 2;
+  // fitas
+  const rb = on ? Math.min(span(t, T.rib0, T.rib0 + .15), 1 - span(t, T.rib1, T.rib1 + .25)) : 0;
+  ribbons.children.forEach(r => r.material.opacity = rb * .9); ribbons.scale.setScalar(.75 + .3 * smooth(span(t, T.rib0, T.rib1)));
+  // esfera
+  const sa = on ? Math.min(span(t, T.sph0, T.sph0 + .45), t < T.white0 ? 1 : 0) : 0;
+  sphere.visible = sa > 0; sphereMat.uniforms.uAlpha.value = sa * lerp(lerp(1, .4, span(t, .9, 1.15)), 1, span(t, 2.0, 2.3));   // translúcida enquanto a silhueta muda lá dentro
+  sphere.scale.setScalar(.55 + .45 * smooth(span(t, T.sph0, T.sph0 + .55)) + (t > T.crack0 ? Math.sin(t * 90) * .012 : 0));
+  // cor: rosa-lilás -> ciano -> verde-água -> desbota -> pedra
+  if(t < T.cyan) tmpC.copy(pal.pink).lerp(pal.cyan, span(t, T.blue0, T.cyan));
+  else if(t < T.green) tmpC.copy(pal.cyan).lerp(pal.teal, span(t, T.teal0, T.green));
+  else tmpC.copy(pal.teal).lerp(pal.fade, span(t, T.fade, T.desat1));
+  sphereMat.uniforms.uColA.value.copy(tmpC);
+  sphereMat.uniforms.uBands.value = 1 - span(t, T.fade, T.desat1 + .25) * .85;
+  sphereMat.uniforms.uMatte.value = span(t, T.desat1 - .05, T.mauveEnd - .2);
+  sphereMat.uniforms.uCrack.value = span(t, T.crack0 - .02, T.crack0 + .2);
+  // feixes dourados e raios
+  const bm = on ? Math.min(span(t, 1.0, 1.25), 1 - span(t, 2.0, 2.3)) : 0;
+  beams.children.forEach((b, i) => { b.material.opacity = bm * .9; b.rotation.z = b.userData.base + t * 1.6; });
+  const ry = on ? Math.min(span(t, T.crack0, T.crack0 + .12), 1 - span(t, T.flash + .05, T.flash + .25)) : 0;
+  rays.children.forEach((r, i) => { r.material.opacity = ry * (.6 + .4 * Math.sin(t * 40 + i)); r.scale.set(.6 + span(t, T.crack0, T.flash) * .9, 1, 1); });
+  // cacos
+  const sk = span(t, T.white1 - .05, T.white1 + .45); shards.visible = on && t >= T.white1 && sk < 1; shardMat.uniforms.uK.value = sk;
+  // clarão
+  const fl = on ? (t < T.flash ? 0 : t < T.white0 ? lerp(.78, 1, span(t, T.flash, T.white0)) : t < T.white1 ? 1 : t < T.rev ? lerp(1, .72, span(t, T.white1, T.rev)) : lerp(.55, 0, span(t, T.rev, T.scene + .1))) : 0;
+  $('flash').style.opacity = fl;
+  // Pokémon: a forma base vira luz, muda de contorno dentro da esfera e reaparece como Mega, ganhando cor
+  const mt = on ? (t < T.white0 ? span(t, T.mor0, T.mor1) : 1) : (isMega ? 1 : 0), wh = on ? (t < T.white0 ? ease(span(t, .55, .95)) : 1 - ease(span(t, T.rev, T.scene + .25))) : 0;
+  PK.t = mt; PK.luz = wh;
+  poke.visible = !on || t < 2.35 || t >= T.white0;
+  const pop = on && t >= T.rev ? 1 + .14 * (1 - smooth(span(t, T.rev, T.rev + .5))) : 1; PK.pop = pop;
+  pisoMat.uniforms.uCor.value.copy(corDe(0)).lerp(corDe(1), mt); pisoMat.uniforms.uSombra.value = poke.visible ? 1 : 0;
+  pisoMat.uniforms.uA.value = on ? (t < T.cut ? 1 - span(t, .6, 1.0) : span(t, 6.5, 7.3)) : 1;
+  // fundo: escurece durante a esfera; aurora na revelação; roxo no fim do símbolo
+  bgMat.uniforms.uDim.value = on ? Math.min(span(t, .55, 1.0), 1 - span(t, 6.3, 6.95)) * .75 : 0;
+  bgMat.uniforms.uAur.value = on ? (t < T.cut ? span(t, T.rev, T.scene) : 0) : 0;   // corte seco para o close final
+  bgMat.uniforms.uLines.value = on ? Math.min(span(t, T.sym0, T.symPeak), 1 - span(t, 5.2, 5.6)) : 0;
+  bgMat.uniforms.uPurple.value = on ? Math.min(span(t, 5.3, 5.55), 1 - span(t, 5.95, T.cut)) * .3 : 0;
+  // símbolo
+  const sk2 = span(t, T.sym0, T.symEnd); sym.visible = on && t >= T.sym0 && t < 6.05;
+  if(sym.visible){
+    const appear = smooth(span(t, T.symPeak - .1, T.symPeak + .1)), dis = span(t, 5.62, 5.95);
+    helix.scale.setScalar(.74 * (.55 + .45 * appear + (t < T.sym0 + .3 ? .12 * Math.sin(span(t, T.sym0, T.sym0 + .3) * Math.PI) : 0)) * (1 - dis * .75));
+    helix.rotation.y = (t - T.sym0) * 4.2; echo.rotation.y = helix.rotation.y;
+    const ek = span(t, T.symPeak - .1, T.symPeak + .35); echo.visible = ek < 1; echo.scale.setScalar(.74 * (3.2 - 2.2 * smooth(ek))); echo.traverse(o => { if(o.material) o.material.opacity = .3 * (1 - ek); });
+    helix.traverse(o => { if(o.material) o.material.opacity = 1 - dis; });
+    symBurst.material.opacity = .85 * Math.min(span(t, T.sym0, T.symPeak), 1 - span(t, T.symPeak, T.symPeak + .25)); symBurst.material.rotation = t * .8; symBurst.scale.setScalar(.6 + 2.4 * span(t, T.sym0, T.symPeak + .2));
+    symGlow.material.opacity = Math.min(span(t, T.sym0, T.sym0 + .15), 1 - span(t, 5.75, 6.05)) * (.45 + .55 * span(t, 4.95, 5.3)); symGlow.scale.setScalar(1.3 + 1.3 * span(t, 4.95, 5.35));
+    symGlow.material.color.copy(C('#e08ba8')).lerp(C('#c957d0'), span(t, 5.3, 5.55)).lerp(C('#8a4dff'), span(t, 5.55, 5.9));
+  }
+  // rastros
+  const tr = on ? Math.min(span(t, T.trail0, T.trail0 + .2), 1 - span(t, T.trail1 - .5, T.trail1)) : 0;
+  trails.children.forEach((m, i) => { m.material.uniforms.uA.value = tr; m.material.uniforms.uHead.value = t * (.55 + i * .12) + i * .33; });
+  trails.rotation.y = t * .6;
+  // câmera (como no vídeo): chega bem perto da esfera, close na revelação, afasta no fim do símbolo, close rápido no final
+  let cz = CAM0.z, cy = CAM0.y, look = -0.05;
+  if(on){
+    if(t < T.flash){ cz = lerp(CAM0.z, 5.0, smooth(span(t, .45, 1.25))); look = lerp(-.05, -.18, smooth(span(t, .45, 1.25))); cy = lerp(CAM0.y, .1, smooth(span(t, .45, 1.25))); }
+    else if(t < T.cut){ cz = lerp(5.5, 8.3, smooth(span(t, 3.9, 6.05))); cy = lerp(.25, .15, span(t, T.out0, T.out1)); look = lerp(.25, -.05, span(t, T.out0, T.out1)); }
+    else { const f = ease(span(t, T.fecha - .15, T.end)); cz = lerp(lerp(4.7, 5.4, smooth(span(t, T.cut, T.fecha))), CAM0.z, f); cy = lerp(.25, CAM0.y, f); look = lerp(.1, -.05, f); }
+  }
+  camera.position.set(on && t >= T.flash && t < T.cut ? Math.sin(t * .7) * .15 : (on && t >= T.cut ? .35 * (1 - ease(span(t, T.fecha - .15, T.end))) : 0), cy, cz);
+  if(shakeT >= 0 && t - shakeT < .35){ const k = 1 - (t - shakeT) / .35; camera.position.x += Math.sin(t * 120) * .06 * k; camera.position.y += Math.cos(t * 97) * .05 * k; }
+  camera.lookAt(0, look, 0);
+  // centro do símbolo na tela (para as linhas radiais da aurora)
+  const v = SYM_POS.clone().project(camera); bgMat.uniforms.uCenter.value.set((v.x + 1) / 2, (v.y + 1) / 2);
+}
+
+function updateParticles(dt){
+  // detritos dourados durante as rachaduras
+  if(t >= T.crack0 && !spawnDone.debris){ spawnDone.debris = true; shakeT = t;
+    spawn(debris, 160, () => { const a = rnd(0, 6.28), b = rnd(-1, 1), r = SPH_R * .95, x = Math.cos(a) * Math.sqrt(1 - b * b) * r, y = b * r - .1, z = Math.sin(a) * Math.sqrt(1 - b * b) * r; return [x, y, z, x * rnd(.6, 1.6), y * rnd(.6, 1.6) + rnd(0, 1), z * .5]; }); }
+  debris.material.opacity = Math.min(span(t, T.crack0, T.crack0 + .05), 1 - span(t, T.flash + .1, T.flash + .7));
+  if(t >= T.rev && !spawnDone.sparkles){ spawnDone.sparkles = true; spawn(sparkles, 700, () => [rnd(-5, 5), rnd(-2.6, 2.8), rnd(-2, 1.5), rnd(-.15, .15), rnd(.05, .35), 0]); }
+  sparkles.material.opacity = Math.min(span(t, T.rev, T.rev + .3), 1 - span(t, 6.9, 7.2)) * (.8 + .2 * Math.sin(t * 9));
+  if(t >= 5.62 && !spawnDone.dust){ spawnDone.dust = true; spawn(dust, 120, (i) => { const p = helixPts[i % helixPts.length].clone().applyEuler(new THREE.Euler(0, (5.62 - T.sym0) * 4.2, -.32)).add(SYM_POS); return [p.x, p.y, p.z, rnd(-1.2, 1.2), rnd(-.6, 1.2), rnd(-.5, .5)]; }); }
+  dust.material.opacity = Math.min(span(t, 5.62, 5.72), 1 - span(t, 5.95, 6.4));
+  dust.material.color.copy(C('#fff3b0')).lerp(C('#8fe8ff'), .5 + .5 * Math.sin(t * 10));
+  [debris, sparkles, dust].forEach(P => { const pos = P.geometry.attributes.position; for(let i = 0; i < pos.count; i++){ const v = P.userData.v[i]; pos.setXYZ(i, pos.getX(i) + v.x * dt, pos.getY(i) + v.y * dt, pos.getZ(i) + v.z * dt); if(P === debris) v.y -= 3.2 * dt; } pos.needsUpdate = true; });
+}
+
+let frozen = false, suave = -1;   // suave: versão calma, para quem pede menos movimento
+function loop(now){
+  if(frozen){ requestAnimationFrame(loop); return; }
+  const dt = Math.min(.05, (now - lastNow) / 1000) * speed; lastNow = now;
+  const tt = now / 1000;
+  ribbons.children.forEach(r => { r.rotation.x += r.userData.spin.x * dt * 2; r.rotation.y += r.userData.spin.y * dt * 2; r.rotation.z += r.userData.spin.z * dt * 2; });
+  sphereMat.uniforms.uTime.value = tt * speed; bgMat.uniforms.uTime.value = tt;
+  if(playing){
+    t += dt;
+    if(t >= 1.35) $('msg').classList.remove('show');   // libera a vista da silhueta
+    if(t >= T.white0) isMega = true;
+    applyT(t); updateParticles(dt);
+    $('clock').innerHTML = `t = <b>${t.toFixed(2).replace('.', ',')} s</b> · ${stageName(t)}`;
+    $('tempo').value = t / T.end * 1000;
+    if(t >= T.end){ playing = false; applyT(-1); $('btnReset').disabled = false; $('clock').innerHTML = `t = <b>${T.end.toFixed(2).replace('.', ',')} s</b> · fim`; }
+  }
+  if(suave >= 0){ suave = Math.min(1, suave + dt / 1.2); PK.t = suave; PK.luz = 0; if(suave >= 1){ suave = -1; isMega = true; applyT(-1); } }
+  desenharPoke(tt); composer.render();
+  requestAnimationFrame(loop);
+}
+
+MONS.forEach(m => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; b.className = 'btn'; b.dataset.k = m.name; im.src = m.forms[1].img; im.alt = ''; b.append(im, m.name); b.addEventListener('click', () => { if(playing){ playing = false; $('msg').classList.remove('show'); $('flash').style.opacity = 0; } setMon(m); }); $('pickRow').appendChild(b); });
+document.querySelectorAll('[data-spd]').forEach(b => b.addEventListener('click', () => { speed = Number(b.dataset.spd); document.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('on', x === b)); }));
+$('btnMega').addEventListener('click', () => { if(reduce){ suave = 0; $('btnMega').disabled = true; $('btnReset').disabled = false; return; } start(); });
+$('btnReset').addEventListener('click', () => { if(!playing) setMon(mon); });
+$('tempo').addEventListener('input', e => { suave = -1; seek(e.target.value / 1000 * T.end); $('btnMega').disabled = false; $('btnReset').disabled = false; });
+await setMon(MONS[0]); resize(); $('loading').remove(); requestAnimationFrame(loop);
+// Modo de análise (24 quadros/s): desenha a cena exatamente no instante pedido, simulando as partículas desde o início em passos de 1/24 s.
+function seek(target){
+  if(simT < 0 || target < simT){ playing = false; isMega = false; t = 0; simT = 0; start(); playing = false; debris.userData.v.forEach(v => v.set(0, 0, 0)); }
+  const step = 1 / 24;
+  while(simT + step <= target + 1e-6){ simT += step; t = simT; if(t >= T.flash + .08) isMega = true; applyT(t); updateParticles(step); }
+  t = target; applyT(t); sphereMat.uniforms.uTime.value = t; bgMat.uniforms.uTime.value = t;
+  ribbons.children.forEach(r => { r.rotation.set(r.userData.r0.x + r.userData.spin.x * t * 2, r.userData.r0.y + r.userData.spin.y * t * 2, r.userData.r0.z + r.userData.spin.z * t * 2); });
+  $('msg').classList.toggle('show', t < 1.35); shakeT = -1; $('clock').innerHTML = `t = <b>${t.toFixed(3).replace('.', ',')} s</b> · ${stageName(t)}`;
+  desenharPoke(t); composer.render();
+}
+window.__demo = { get t(){ return t; }, get playing(){ return playing; }, seek, ver: async (i, k) => { frozen = true; await setMon(MONS[i]); k < 0 ? (isMega = k < -1, applyT(-1), desenharPoke(1), composer.render()) : seek(k); }, freeze(){ frozen = true; } };
+</script>
+<script>setTimeout(() => { const a = document.getElementById('loading'); if(a) a.textContent = 'A animação não abriu. Ela precisa de WebGL e de internet para carregar a biblioteca Three.js.'; }, 15000);</script>
+</body>
+</html>
