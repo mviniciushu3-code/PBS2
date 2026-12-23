@@ -68,9 +68,15 @@ $('mega').onclick = () => { t = 0; mega = false; tocando = true; texto(); }; $('
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vel = +b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('tempo').oninput = e => { tocando = false; t = e.target.value / 1000 * FIM; texto(); };
 let antes = performance.now();
-function quadro(agora){ const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
-  if(!parado){ if(tocando){ t += dt * vel; $('tempo').value = t / FIM * 1000; if(t >= FIM){ t = -1; tocando = false; mega = true; ate = agora + 1400; } } texto(); cena.desenhar(t, mega, agora / 1000); } requestAnimationFrame(quadro); }
-await escolher(dados[0]); $('aviso').remove(); requestAnimationFrame(quadro);
+// Passo suavizado, para um quadro atrasado não virar um tranco; se o aparelho não acompanhar, baixa um pouco a nitidez
+let passo = 1 / 60, ritmo = [];
+function quadro(agora){ const dt = Math.min(.05, (agora - antes) / 1000); antes = agora; passo += (dt - passo) * .2;
+  if(tocando && !parado){ ritmo.push(dt); if(ritmo.length === 14){ if(ritmo.sort((a, b) => a - b)[7] > .021) cena.aliviar(); ritmo = []; } }
+  if(!parado){ if(tocando){ t += passo * vel; $('tempo').value = t / FIM * 1000; if(t >= FIM){ t = -1; tocando = false; mega = true; ate = agora + 1400; } } texto(); cena.desenhar(t, mega, agora / 1000); } requestAnimationFrame(quadro); }
+await escolher(dados[0]);
+// desenha uma vez cada trecho antes de mostrar: assim nada precisa ser preparado no meio da animação
+{ const c = $('palco').querySelector('canvas'); c.style.visibility = 'hidden'; for(const k of [.6, 1.4, 2.7, 3.2, 3.5, 4.4, 4.9, 5.4, 6.2]){ cena.desenhar(k, false, 0); await new Promise(f => setTimeout(f)); } cena.desenhar(-1, false, 0); c.style.visibility = ''; antes = performance.now(); }
+$('aviso').remove(); requestAnimationFrame(quadro);
 window.__demo = { async ver(i, k){ parado = true; await escolher(dados[i]); t = k; mega = k < -1; texto(); cena.desenhar(k < 0 ? -1 : k, mega, 1); } };
 </script>
 <script>setTimeout(() => { const a = document.getElementById('aviso'); if(a) a.textContent = 'A animação não abriu. Ela precisa de WebGL e de internet para carregar a biblioteca Three.js.'; }, 15000);</script>

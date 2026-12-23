@@ -15,12 +15,16 @@ function pintar(w, h, f, srgb = true){ const c = Object.assign(document.createEl
 
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); palco.prepend(renderer.domElement);
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 16 / 9, .1, 100); cena.add(cam);
-const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(new RenderPass(cena, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(800, 450), .34, .5, .88)); comp.addPass(new OutputPass());
+const comp = new EffectComposer(renderer); comp.addPass(new RenderPass(cena, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(800, 450), .34, .5, .88)); comp.addPass(new OutputPass());
 const medir = () => { const w = palco.clientWidth, h = palco.clientHeight; if(!w) return; renderer.setSize(w, h, false); comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
 new ResizeObserver(medir).observe(palco); medir();
+// O ruído dos véus vem pronto numa textura 3D: calculá-lo em cada pixel era o que mais pesava
+const ruido = (() => { const n = 32, d = new Uint16Array(n ** 3); for(let z = 0, i = 0; z < n; z++) for(let y = 0; y < n; y++) for(let x = 0; x < n; x++, i++){ const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; d[i] = THREE.DataUtils.toHalfFloat(v - Math.floor(v)); }
+  const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return { value: t }; })();
 const RUIDO = `
+  uniform highp sampler3D uRu;
   float h1(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
-  float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return texture(uRu, (i + f + .5) / 32.).r; }
   float fbm(vec3 p){ return vn(p)*.55 + vn(p*2.1+3.)*.28 + vn(p*4.3+7.)*.17; }
   float crista(float n, float k){ return pow(max(0., 1. - abs(n * 2. - 1.) * 1.6), k); }
   vec3 lin(vec3 c){ return pow(max(c, 0.), vec3(2.2)); }`;
@@ -63,9 +67,10 @@ const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       float cau = crista(fbm(vec3(s.x * 1.6, s.y * 9., uTempo * .7)), 7.);
       esc += uBola * chao * (exp(-s.x * s.x * 2.6) * .16 + cau * .5 * exp(-s.x * s.x * 1.4));
       c = mix(c, esc, uEsc);
-      // revelação: arena atrás de uma névoa verde-acinzentada, véus de luz e manchas magenta
       vec2 p = (vUv - vec2(.5, .52)) * vec2(uAsp, 1.); float r = length(p);
-      float cz = dot(ar, vec3(.33)); vec3 au = mix(vec3(cz), ar, .8) * .30 + vec3(.215, .262, .222);
+      if(uAur > 0.){
+      // revelação: arena atrás de uma névoa verde-acinzentada, véus de luz e manchas magenta
+            float cz = dot(ar, vec3(.33)); vec3 au = mix(vec3(cz), ar, .8) * .30 + vec3(.215, .262, .222);
       vec2 w = p * mat2(.97, .24, -.24, .97); w += .12 * vec2(fbm(vec3(p * 1.4, uTempo * .22)), fbm(vec3(p * 1.4 + 9., uTempo * .22)));
       float v1 = crista(fbm(vec3(w.x * .75, w.y * 2.2, uTempo * .30)), 3.), v2 = crista(fbm(vec3(w.x * .6 + 4., w.y * 4.4 - 2., uTempo * .36)), 9.), v3 = fbm(vec3(w * 1.25 + 20., uTempo * .15));
       au += vec3(.50, .74, .66) * v1 * .20 + vec3(.80, 1., .95) * v2 * .26;
@@ -82,10 +87,10 @@ const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       au = mix(au, miolo, uRoxo * exp(-pow(rs / .21, 3.)) * .96);
       au += (vec3(.60, .36, .52) * fR + vec3(.34, .40, .66) * fA) * .55 * uLinhas;
       au += vec3(.92, .95, 1.) * raio * uLinhas * .75;
-      c = mix(c, au, uAur);
+      c = mix(c, au, uAur); }
       // close final: arena escura e desfocada
-      vec3 fi = ar * vec3(.10, .12, .19) + vec3(.022, .026, .052) + vec3(.12, .06, .24) * crista(fbm(vec3(p.x * .7, p.y * 5., uTempo * .3)), 6.) * .35;
-      c = mix(c, fi, uFinal);
+      if(uFinal > 0.){ vec3 fi = ar * vec3(.10, .12, .19) + vec3(.022, .026, .052) + vec3(.12, .06, .24) * crista(fbm(vec3(p.x * .7, p.y * 5., uTempo * .3)), 6.) * .35;
+      c = mix(c, fi, uFinal); }
       gl_FragColor = vec4(lin(c), 1.); }` })); fundo.frustumCulled = false; fundo.renderOrder = -10; cena.add(fundo);
 
 // ---------- Pokémon (sprite 40×30) e reflexo no chão ----------
@@ -180,7 +185,7 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
   vertexShader: `varying vec2 v; void main(){ v = (uv - .5) * 2.8; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
   fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uBase; uniform vec3 uCor; uniform float uAbre, uEngole; uniform sampler2D uMapa, uBrilho, uCaminho, uAlcance; ${RUIDO}
     void main(){
-      vec2 p = v; float r = length(p), px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
+      vec2 p = v; float r = length(p); if(r > 1.4) discard; float px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
       float dentro = smoothstep(1. + px, 1. - px, r) * smoothstep(base - px, base + px, p.y);
       vec3 n = vec3(p, sqrt(max(0., 1. - r * r)));
       // energia: véus finos e inclinados correndo em volta da bola
@@ -200,7 +205,7 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       float gl = exp(-abs(e.y) * 34. - abs(e.x) * 5.) + .7 * exp(-abs(e.x + e.y * .9) * 34. - abs(e.y) * 7.) + .5 * exp(-dot(e, e) * 60.);
       c += (vec3(1., .88, .62) * gl * .62 + vec3(1., .86, .95) * exp(-abs(f.y) * 26. - abs(f.x) * 5.) * .34) * smoothstep(.5, 1., uPedra);
       // rachaduras: vão escuro, borda em brasa que clareia, brilho em volta
-      vec2 cm = texture2D(uCaminho, p * .5 + .5).rg; float idade = uRacha - cm.r, abre = uAbre, dl = texture2D(uAlcance, p * .5 + .5).r * 120. * (1. + .16 * (vn(vec3(p * 7., 2.)) - .5));
+      if(uRacha > 0.){ vec2 cm = texture2D(uCaminho, p * .5 + .5).rg; float idade = uRacha - cm.r, abre = uAbre, dl = texture2D(uAlcance, p * .5 + .5).r * 120. * (1. + .16 * (vn(vec3(p * 7., 2.)) - .5));
       float cresce = smoothstep(0., .02, idade) * smoothstep(abre * 1.15 + .24, abre * 1.15 + .08, cm.g);
       vec3 m = min(vec3(1.), texture2D(uMapa, p * .5 + .5).rgb) * cresce; float hal = min(1., texture2D(uBrilho, p * .5 + .5).r) * smoothstep(0., .02, idade);
       vec3 brasa = mix(vec3(1., .31, .09), vec3(1., .74, .26), uCalor);
@@ -209,6 +214,7 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       float larg = uCalor * uCalor * 5.5 * (.55 + .9 * vn(vec3(p * 4.5, 6.))) + uEngole * uEngole * 20.;
       c += vec3(1., .52, .20) * exp(-max(0., dl - larg) / (3. + uCalor * 9. + uEngole * 12.)) * (uCalor * .55 + uEngole * .5);
       c = mix(c, vec3(1., .95, .80), smoothstep(larg + 1.5, larg - 1.5, dl) * smoothstep(.15, .5, uCalor));
+      }
       // véus que escapam da silhueta
       float fora = smoothstep(1.17, 1.03, r) * smoothstep(.99, 1.01, r) * smoothstep(base, base + .1, p.y);
       vec2 k = mat2(.92, -.39, .39, .92) * p; k.y += .10 * k.x * k.x;
@@ -389,5 +395,7 @@ function desenhar(real, megaParada, agora){
   const eo = on ? pulso(t, T.simbolo, T.pico, T.pico - .02, T.pico + .14) : 0; estouro.material.uniforms.uA.value = eo * 1.2; estouro.material.uniforms.uG.value = t * 1.2; estouro.scale.setScalar(.4 + 2.6 * faixa(t, T.simbolo, T.pico + .1)); redemoinho.material.uniforms.uA.value = on ? pulso(t, T.simbolo - .02, T.simbolo + .1, T.pico, T.pico + .25) : 0; redemoinho.material.uniforms.uG.value = t * 26; redemoinho.scale.setScalar(1.1 + faixa(t, T.simbolo, T.pico) * .7);
   comp.render();
 }
-return { T: { ...T, fim: FIM }, desenhar, trocar(m){ mon = m; meio = m.forms.slice(0, 2).map(f => centro(f.im)); ultimo = ''; tr = Transicao2D.criar(m.forms[0].im, m.forms[1].im, '#fffaf0', '#ffffff'); } };
+cena.traverse(o => { if(o.material?.fragmentShader?.includes('uRu')) o.material.uniforms.uRu = ruido; });
+let nitidez = renderer.getPixelRatio();
+return { aliviar(){ if(nitidez <= 1.25) return false; nitidez = Math.max(1.25, nitidez * .8); renderer.setPixelRatio(nitidez); medir(); return true; }, T: { ...T, fim: FIM }, desenhar, trocar(m){ mon = m; meio = m.forms.slice(0, 2).map(f => centro(f.im)); ultimo = ''; tr = Transicao2D.criar(m.forms[0].im, m.forms[1].im, '#fffaf0', '#ffffff'); } };
 };
