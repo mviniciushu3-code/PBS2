@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transição de Formas PD</title>
+<meta name="claude:search" content="Amostras de animação de transição entre formas de um mesmo Pokémon (Rotom, Aegislash, Palafin, Castform, Giratina, Meloetta, Wishiwashi, Morpeko). A pessoa escolhe o Pokémon, a forma e um de quatro estilos (metamorfose, silhueta de luz, partículas, varredura), compara os quatro juntos e controla velocidade e tempo. Fundo escuro, palco grande em WebGL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Paleta e fontes da Calculadora PD (tema escuro do site) */
+  :root{ --bg:#10131A; --panel:#191D26; --panel-2:#212633; --line:#2B3140; --text:#E7E7EC; --text-dim:#9AA1B3; --mint:#6FE3B4; --cor:#6FE3B4;
+    --display:'Space Grotesk','Segoe UI',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; color-scheme:dark; }
+  *{ box-sizing:border-box; min-width:0; }
+  body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.55 var(--body); }
+  main{ max-width:1000px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:14px; }
+  h1{ font:700 clamp(24px,4vw,32px)/1.1 var(--display); margin:0; }
+  .palco{ position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#0b0d13; }
+  .palco canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .nome{ position:absolute; left:16px; top:12px; font:700 clamp(17px,2.6vw,24px)/1.2 var(--display); pointer-events:none; }
+  .nome small{ display:block; font:500 13px/1.4 var(--mono); color:var(--text-dim); }
+  .rot{ position:absolute; font:500 13px/1 var(--mono); color:var(--text); transform:translateX(-50%); pointer-events:none; white-space:nowrap; }
+  .aviso{ position:absolute; inset:0; display:grid; place-items:center; padding:16px; text-align:center; color:var(--text-dim); }
+  @media (max-width:600px){ .palco{ aspect-ratio:1/1; } }
+  .painel{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .linha{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:10px; align-items:center; }
+  .linha > span{ font:500 13px var(--mono); color:var(--text-dim); }
+  .ops{ display:flex; flex-wrap:wrap; gap:8px; }
+  @media (max-width:600px){ .linha{ grid-template-columns:minmax(0,1fr); gap:6px; } }
+  button{ font:500 13px var(--mono); color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:0 14px; min-height:40px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  button img{ width:32px; height:32px; margin-left:-8px; object-fit:contain; }
+  button:hover{ border-color:var(--text-dim); } button:focus-visible, input:focus-visible{ outline:2px solid var(--mint); outline-offset:2px; }
+  button[aria-pressed=true]{ border-color:var(--mint); color:var(--mint); }
+  input[type=range]{ width:100%; height:40px; accent-color:var(--mint); margin:0; }
+  .desc{ margin:0; color:var(--text-dim); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transição entre formas</h1>
+  <div class="palco" id="palco"><div class="nome" id="nome" aria-live="polite"></div><div class="aviso" id="aviso">Carregando…</div></div>
+  <section class="painel" aria-label="Controles">
+    <div class="linha"><span>Estilo</span><div class="ops" id="estilos"></div></div>
+    <p class="desc" id="desc"></p>
+    <div class="linha"><span>Pokémon</span><div class="ops" id="mons"></div></div>
+    <div class="linha"><span>Forma</span><div class="ops" id="formas"></div></div>
+    <div class="linha"><span>Reprodução</span><div class="ops"><button type="button" id="repetir">Repetir</button><button type="button" id="ciclo" aria-pressed="true">Trocar sozinho</button><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="0.5" aria-pressed="false">0,5×</button><button type="button" data-v="0.25" aria-pressed="false">0,25×</button></div></div>
+    <div class="linha"><label for="tempo" style="font:500 13px var(--mono);color:var(--text-dim)">Quadro</label><input type="range" id="tempo" min="0" max="1000" value="0"></div>
+  </section>
+</main>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script src="dados.js"></script>
+<script src="morph.js"></script>
+<script type="module">
+import * as THREE from 'three';
+const { Morph, carregar, clamp01 } = window.PDMorph(THREE);
+const $ = id => document.getElementById(id), palco = $('palco');
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ESTILOS = [
+  { nome: 'Metamorfose', dur: 1.2, desc: 'O corpo se deforma de uma forma até a outra e as cores se misturam no caminho. É a mais discreta. Dura 1,2 s.' },
+  { nome: 'Silhueta de luz', dur: 1.8, desc: 'O Pokémon vira luz, a silhueta muda de contorno e as cores voltam. Lembra a evolução dos jogos. Dura 1,8 s.' },
+  { nome: 'Partículas', dur: 2.2, desc: 'O corpo se solta em pontos coloridos que giram e montam a nova forma. Dura 2,2 s.' },
+  { nome: 'Varredura', dur: 1.6, desc: 'Uma faixa de luz sobe e o corpo muda de forma conforme ela passa. Dura 1,6 s.' },
+];
+const DUR4 = 2.2;
+let estilo = 0, mon, de = 0, para = 1, t = 0, tocando = false, fila = null, vel = 1, ciclo = !calmo, espera = 0;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false;   // os shaders já escrevem sRGB
+palco.prepend(renderer.domElement);
+const cena = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, 0, -5, 5), morph = new Morph(renderer);
+const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, uniforms: { uCor: { value: new THREE.Color() }, uAsp: { value: 1 }, uAlt: { value: 1.2 }, uPulso: { value: 0 }, uSombra: { value: .3 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .99, 1.); }`,
+  fragmentShader: `varying vec2 vUv; uniform vec3 uCor; uniform float uAsp, uAlt, uPulso, uSombra;
+    void main(){
+      vec2 p = vec2((vUv.x - .5) * uAsp * uAlt, vUv.y * uAlt - .16);                       // y = 0 é o chão
+      vec3 c = mix(vec3(.050,.058,.082), vec3(.085,.098,.135), smoothstep(1.1, 0., p.y));
+      c += uCor * .30 * exp(-dot(p - vec2(0., .5), p - vec2(0., .5)) * 3.4) * (1. + uPulso * .5);
+      vec2 q = vec2(p.x, p.y * 4.2); float r = length(q), px = fwidth(r);                     // plataforma em perspectiva
+      vec3 d = mix(vec3(.10,.115,.16), uCor * .42, .55 - .4 * smoothstep(0., .62, r));
+      c = mix(c, d, smoothstep(.62 + px, .62 - px, r));
+      c += uCor * .75 * smoothstep(px * 1.6, 0., abs(r - .62)) + uCor * .25 * smoothstep(px * 1.4, 0., abs(r - .5));
+      c += uCor * uPulso * .4 * smoothstep(.09, 0., abs(r - .62 - .25 * uPulso));
+      c *= 1. - .6 * smoothstep(1., .2, length(vec2(p.x / uSombra, (p.y) * 13.)));
+      c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5) - .5) / 255.;
+      gl_FragColor = vec4(c, 1.); }` }));
+fundo.frustumCulled = false; fundo.renderOrder = -1; cena.add(fundo, morph.grupo); morph.quad.renderOrder = 2;
+
+const dados = window.DADOS;
+let L = 1, A = 1;
+function medir(){ L = palco.clientWidth; A = palco.clientHeight; renderer.setSize(L, A, false); rotulos(); }
+function rotulos(){ palco.querySelectorAll('.rot').forEach(e => e.remove()); if(estilo !== 4) return;
+  ESTILOS.forEach((e, i) => { const d = document.createElement('div'); d.className = 'rot'; d.textContent = e.nome; const [x, y, w, h] = celula(i); d.style.left = x + w / 2 + 'px'; d.style.top = A - y - 22 + 'px'; palco.append(d); }); }
+function celula(i){ const w = L / 2, h = A / 2; return [(i % 2) * w, i < 2 ? h : 0, w, h]; }
+const largura = f => f.larg ||= (() => { const c = morph.celulas(f.img).filter(p => p.y > .7); const x = c.map(p => p.x); return Math.max(.12, (Math.max(...x) - Math.min(...x)) * .5); })();
+
+function desenhar(agora){
+  const tempo = agora / 1000, vis = i => { const n = estilo === 4 ? i : estilo; return clamp01(estilo === 4 ? t * DUR4 / ESTILOS[n].dur : t); };
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, L, A); renderer.clear();
+  (estilo === 4 ? [0, 1, 2, 3] : [estilo]).forEach(n => {
+    const [x, y, w, h] = estilo === 4 ? celula(n) : [0, 0, L, A], k = vis(n), arco = Math.sin(Math.PI * k), alt = 1.22, asp = w / h;
+    morph.estilo(n, k, tempo);
+    const esc = Math.min(1, asp * alt / 1.02); cam.left = -asp * alt / 2; cam.right = asp * alt / 2; cam.top = alt - .16; cam.bottom = -.16; cam.updateProjectionMatrix();
+    const resp = calmo ? 0 : Math.sin(tempo * 2.1) * .009; morph.grupo.scale.set(esc * (1 - resp * .5 + (n === 0 ? arco * .03 : 0)), esc * (1 + resp + (n === 0 ? arco * .03 : 0)), 1);
+    morph.grupo.position.y = n === 1 ? arco * .035 : 0;
+    if(morph.pontos) morph.pontos.material.uniforms.uPx.value = h / alt * esc * renderer.getPixelRatio();
+    const u = fundo.material.uniforms; u.uCor.value.copy(morph.corA).lerp(morph.corB, k); u.uAsp.value = asp; u.uAlt.value = alt; u.uPulso.value = arco; u.uSombra.value = THREE.MathUtils.lerp(largura(morph.par[0]), largura(morph.par[1]), k) * esc * 1.15;
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(cena, cam);
+  });
+  renderer.setScissorTest(false);
+}
+const duracao = () => estilo === 4 ? DUR4 : ESTILOS[estilo].dur;
+function parDe(a, b){ de = a; para = b; morph.definir(mon.forms[a], mon.forms[b], mon.fields[`${a}-${b}`], mon.fields[`${b}-${a}`]); }
+function tocar(){ t = 0; tocando = true; marcar(); }
+const atual = () => t >= .5 ? para : de;
+function irPara(f){ if(tocando){ fila = f; marcar(); return; } const a = atual(); if(f === a){ t = f === para ? 1 : 0; marcar(); return; } parDe(a, f); tocar(); }
+function marcar(){
+  const alvo = fila ?? (tocando ? para : atual()), f = mon.forms[alvo];
+  document.querySelectorAll('#formas button').forEach((b, i) => b.setAttribute('aria-pressed', i === alvo));
+  const n = $('nome'); n.textContent = mon.name; const s = document.createElement('small'); s.textContent = f.name; n.append(s);
+}
+async function escolher(m){
+  await Promise.all(m.forms.map(async f => f.img = f.img instanceof Image ? f.img : await carregar(f.src = f.img)));
+  mon = m; fila = null; tocando = false; t = 0; espera = .7; parDe(0, 1);
+  document.querySelectorAll('#mons button').forEach((b, i) => b.setAttribute('aria-pressed', dados[i] === m));
+  $('formas').replaceChildren(...m.forms.map((f, i) => { const b = document.createElement('button'), im = new Image(); b.type = 'button'; im.src = f.src; im.alt = ''; b.append(im, f.name); b.onclick = () => irPara(i); return b; }));
+  marcar();
+}
+function setEstilo(i){ estilo = i; document.querySelectorAll('#estilos button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('desc').textContent = i === 4 ? 'As quatro ao mesmo tempo, na mesma troca de forma, cada uma na sua duração.' : ESTILOS[i].desc; rotulos(); if(mon) tocar(); }
+const btn = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; return b; };
+$('estilos').append(...ESTILOS.map((e, i) => btn(e.nome, () => setEstilo(i))), btn('Comparar as quatro', () => setEstilo(4)));
+$('mons').append(...dados.map(m => { const src = m.forms[0].img, b = btn(m.name, () => escolher(m)), im = new Image(); im.src = src; im.alt = ''; b.prepend(im); return b; }));
+$('repetir').onclick = tocar;
+$('ciclo').onclick = () => { ciclo = !ciclo; espera = .2; $('ciclo').setAttribute('aria-pressed', ciclo); };
+$('ciclo').setAttribute('aria-pressed', ciclo);
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vel = +b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('tempo').oninput = e => { tocando = false; fila = null; ciclo = false; $('ciclo').setAttribute('aria-pressed', false); t = e.target.value / 1000; marcar(); };
+
+let antes = performance.now(), parado = false;
+function quadro(agora){
+  const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
+  if(!parado){
+    if(tocando){ t += dt * vel / duracao(); if(t >= 1){ t = 1; tocando = false; espera = 1.1; const f = fila; fila = null; if(f !== null && f !== para) irPara(f); else marcar(); } }
+    else if(ciclo && (espera -= dt) <= 0) irPara((atual() + 1) % mon.forms.length);
+    $('tempo').value = t * 1000; desenhar(agora);
+  }
+  requestAnimationFrame(quadro);
+}
+setEstilo(0); await escolher(dados[0]); new ResizeObserver(medir).observe(palco); medir(); $('aviso').remove(); requestAnimationFrame(quadro);
+window.__demo = { ver(m, a, b, e, k){ parado = true; return escolher(dados[m]).then(() => { estilo = e; rotulos(); parDe(a, b); tocando = false; t = k; marcar(); desenhar(1000); }); } };
+</script>
+<script>setTimeout(() => { const a = document.getElementById('aviso'); if(a) a.textContent = 'A animação não abriu. Ela precisa de WebGL e de internet para carregar a biblioteca Three.js.'; }, 15000);</script>
+</body>
+</html>
