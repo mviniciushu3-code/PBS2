@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transição de Formas 2D</title>
+<meta name="claude:search" content="Animações de troca de forma com os sprites 2D pixelados do Pokémon, em dois estilos lado a lado: metamorfose e silhueta de luz. A pessoa escolhe entre oito Pokémon (Rotom, Aegislash, Palafin, Castform, Giratina, Meloetta, Wishiwashi, Morpeko), a forma e a velocidade, e vê também no tamanho da calculadora. Fundo escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Paleta e fontes da Calculadora PD (tema escuro do site) */
+  :root{ --bg:#10131A; --panel:#191D26; --panel-2:#212633; --line:#2B3140; --text:#E7E7EC; --text-dim:#9AA1B3; --mint:#6FE3B4;
+    --display:'Space Grotesk','Segoe UI',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; color-scheme:dark; }
+  *{ box-sizing:border-box; min-width:0; }
+  body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.55 var(--body); }
+  main{ max-width:1000px; margin:0 auto; padding:20px 16px 40px; display:flex; flex-direction:column; gap:14px; }
+  h1{ font:700 clamp(24px,4vw,32px)/1.1 var(--display); margin:0; }
+  .dupla{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  figure{ margin:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--panel); }
+  figure > canvas{ display:block; width:100%; aspect-ratio:1/.82; }
+  figcaption{ padding:12px 14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 12px; border-top:1px solid var(--line); }
+  figcaption b{ font:700 18px/1.2 var(--display); display:block; }
+  figcaption small{ font:500 13px var(--mono); color:var(--text-dim); }
+  .mini{ text-align:center; } .mini canvas{ display:block; width:130px; height:98px; margin:-6px auto -4px; }
+  @media (max-width:600px){ .dupla{ gap:8px; } figure > canvas{ aspect-ratio:1/1; } figcaption{ padding:10px; justify-content:center; text-align:center; } figcaption b{ font-size:16px; } }
+  .painel{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .linha{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:10px; align-items:center; }
+  .linha > :first-child{ font:500 13px var(--mono); color:var(--text-dim); }
+  .ops{ display:flex; flex-wrap:wrap; gap:8px; }
+  @media (max-width:600px){ .linha{ grid-template-columns:minmax(0,1fr); gap:6px; } }
+  button{ font:500 13px var(--mono); color:var(--text); background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:0 14px; min-height:40px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  button img{ width:40px; height:30px; margin:0 -2px 0 -8px; image-rendering:pixelated; }
+  button:hover{ border-color:var(--text-dim); } button:focus-visible, input:focus-visible{ outline:2px solid var(--mint); outline-offset:2px; }
+  button[aria-pressed=true]{ border-color:var(--mint); color:var(--mint); }
+  input[type=range]{ width:100%; height:40px; accent-color:var(--mint); margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transição entre formas em 2D</h1>
+  <div class="dupla">
+    <figure><canvas data-e="metamorfose"></canvas><figcaption><div><b>Metamorfose</b><small>1,2 s</small></div><div class="mini"><canvas data-m="metamorfose"></canvas><small>na calculadora</small></div></figcaption></figure>
+    <figure><canvas data-e="luz"></canvas><figcaption><div><b>Silhueta de luz</b><small>1,8 s</small></div><div class="mini"><canvas data-m="luz"></canvas><small>na calculadora</small></div></figcaption></figure>
+  </div>
+  <section class="painel" aria-label="Controles">
+    <div class="linha"><span>Pokémon</span><div class="ops" id="mons"></div></div>
+    <div class="linha"><span>Forma</span><div class="ops" id="formas"></div></div>
+    <div class="linha"><span>Reprodução</span><div class="ops"><button type="button" id="repetir">Repetir</button><button type="button" id="ciclo">Trocar sozinho</button><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="0.5" aria-pressed="false">0,5×</button><button type="button" data-v="0.25" aria-pressed="false">0,25×</button></div></div>
+    <div class="linha"><label for="tempo">Quadro</label><input type="range" id="tempo" min="0" max="1000" value="0"></div>
+  </section>
+</main>
+<script src="dados.js"></script>
+<script src="transicao2d.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), DUR = { metamorfose: 1.2, luz: 1.8 }, TOTAL = 1.8, dados = window.DADOS;
+let mon, de = 0, para = 1, tr, t = 0, tocando = false, fila = null, vel = 1, ciclo = !matchMedia('(prefers-reduced-motion: reduce)').matches, espera = .8, pedido = 0, parado = false;
+const lim = x => Math.max(0, Math.min(1, x)), grandes = [...document.querySelectorAll('[data-e]')], minis = [...document.querySelectorAll('[data-m]')];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const medir = () => [...grandes, ...minis].forEach(c => { const r = Math.min(3, devicePixelRatio || 1); c.width = Math.round(c.clientWidth * r); c.height = Math.round(c.clientHeight * r); });
+
+function palco(c, k, tempo){
+  const g = c.getContext('2d'), W = c.width, H = c.height, arco = Math.sin(Math.PI * k), a = rgb(mon.forms[de].color), b = rgb(mon.forms[para].color), cor = a.map((v, i) => Math.round(v + (b[i] - v) * k)).join();
+  const esc = Math.max(1, Math.floor(Math.min(W / 46, H / 37))), cx = Math.round(W / 2), pe = Math.round(H * .5 + esc * 14);   // escala inteira: pixels iguais
+  g.fillStyle = '#10131b'; g.fillRect(0, 0, W, H);
+  const luz = g.createRadialGradient(cx, H * .48, 0, cx, H * .48, W * .55); luz.addColorStop(0, `rgba(${cor},${.26 + arco * .14})`); luz.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = luz; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(cx, pe - esc); g.scale(1, .24); const R = Math.min(W * .4, esc * 19);
+  const ch = g.createRadialGradient(0, 0, 0, 0, 0, R); ch.addColorStop(0, 'rgba(0,0,0,.6)'); ch.addColorStop(.5, `rgba(${cor},.10)`); ch.addColorStop(1, `rgba(${cor},.22)`); g.fillStyle = ch; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+  g.lineWidth = esc * .45; g.strokeStyle = `rgba(${cor},.8)`; g.stroke(); if(arco > .01){ g.lineWidth = esc * 1.2; g.strokeStyle = `rgba(${cor},${arco * .5})`; g.beginPath(); g.arc(0, 0, R * (1 + k * .28), 0, 7); g.stroke(); }
+  g.restore();
+  tr.desenhar(g, { t: k, estilo: c.dataset.e, x: cx - 20 * esc, y: pe - 30 * esc, escala: esc });
+}
+function desenhar(){ if(!tr) return;
+  grandes.forEach(c => palco(c, lim(t * TOTAL / DUR[c.dataset.e])));
+  minis.forEach(c => { const g = c.getContext('2d'), e = c.width / 130 * 2.5; g.clearRect(0, 0, c.width, c.height); tr.desenhar(g, { t: lim(t * TOTAL / DUR[c.dataset.m]), estilo: c.dataset.m, x: (c.width - 40 * e) / 2, y: (c.height - 30 * e) / 2, escala: e }); });   // 100×75, como no card
+}
+const atual = () => t >= .5 ? para : de;
+function parDe(a, b){ de = a; para = b; const A = mon.forms[a], B = mon.forms[b]; tr = (mon.prontos ||= {})[`${a}-${b}`] ||= Transicao2D.criar(A.im, B.im, A.color, B.color); }
+function marcar(){ const alvo = fila ?? (tocando ? para : atual()); document.querySelectorAll('#formas button').forEach((b, i) => b.setAttribute('aria-pressed', i === alvo)); }
+function tocar(){ t = 0; tocando = true; marcar(); }
+function irPara(f){ if(tocando){ fila = f; marcar(); return; } const a = atual(); if(f === a){ t = f === para ? 1 : 0; marcar(); return; } parDe(a, f); tocar(); }
+async function escolher(m){ const p = ++pedido; await Promise.all(m.forms.map(async f => { if(!f.im){ const i = new Image(); i.src = f.img; await i.decode(); f.im = i; } })); if(p !== pedido) return;
+  mon = m; fila = null; tocando = false; t = 0; espera = .8; parDe(0, 1);
+  document.querySelectorAll('#mons button').forEach((b, i) => b.setAttribute('aria-pressed', dados[i] === m)); $('formas').replaceChildren(...m.forms.map((f, i) => botao(f, () => irPara(i)))); marcar(); }
+function botao(f, fn, nome = f.name){ const b = document.createElement('button'), i = new Image(); b.type = 'button'; i.src = f.img; i.alt = ''; b.append(i, nome); b.onclick = fn; return b; }
+$('mons').append(...dados.map(m => botao(m.forms[0], () => escolher(m), m.name)));
+$('repetir').onclick = tocar;
+const mCiclo = () => $('ciclo').setAttribute('aria-pressed', ciclo); $('ciclo').onclick = () => { ciclo = !ciclo; espera = .2; mCiclo(); }; mCiclo();
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vel = +b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('tempo').oninput = e => { tocando = false; fila = null; ciclo = false; mCiclo(); t = e.target.value / 1000; marcar(); };
+let antes = performance.now();
+function quadro(agora){ const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
+  if(!parado && mon){
+    if(tocando){ t += dt * vel / TOTAL; if(t >= 1){ t = 1; tocando = false; espera = 1; const f = fila; fila = null; if(f !== null && f !== para) irPara(f); else marcar(); } }
+    else if(ciclo && (espera -= dt) <= 0) irPara((atual() + 1) % mon.forms.length);
+    $('tempo').value = t * 1000; desenhar(); }
+  requestAnimationFrame(quadro); }
+const ro = new ResizeObserver(() => { medir(); desenhar(); }); ro.observe(grandes[0]); medir(); escolher(dados[0]); requestAnimationFrame(quadro);
+window.__demo = { async ver(m, a, b, k){ parado = true; await escolher(dados[m]); mon.prontos = {}; const t2 = performance.now(); parDe(a, b); const ms = performance.now() - t2, D = document.createElement('canvas'); D.width = 7 * 184; D.height = 2 * 144; const g = D.getContext('2d'); g.fillStyle = '#10131b'; g.fillRect(0, 0, D.width, D.height);
+  const t1 = performance.now(); ['metamorfose', 'luz'].forEach((e, j) => [0, .2, .35, .5, .65, .8, 1].forEach((k, i) => tr.desenhar(g, { t: k, estilo: e, x: i * 184 + 12, y: j * 144 + 12, escala: 4 }))); return [Math.round(ms), ((performance.now() - t1) / 14).toFixed(1), D.toDataURL()]; } };
+}
+</script>
+</body>
+</html>
