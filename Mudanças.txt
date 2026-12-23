@@ -2,6 +2,24 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.8.1
+Mudanças em relação à v1.8.0
+########################################################################
+
+========================================================================
+1. DESEMPENHO
+========================================================================
+  - Os sprites em 2.5D (Clássico e PokéSprite) ficaram muito mais
+    leves durante os golpes, principalmente no celular. O visual e o
+    Full HD são os mesmos.
+
+========================================================================
+2. ANIMAÇÕES
+========================================================================
+  - Corrigida uma linha fina que podia aparecer na beirada de alguns
+    golpes, como Earth Power.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.8.0
 Mudanças em relação à v1.7.0
 ########################################################################
