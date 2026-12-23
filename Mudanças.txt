@@ -2,6 +2,33 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.8.2
+Mudanças em relação à v1.8.1
+########################################################################
+
+========================================================================
+1. CONTADOR DE FPS
+========================================================================
+  - Novo botão FPS em Opções > Exibição (desligado por padrão). Mostra
+    no canto da tela os quadros por segundo de agora e o pior valor
+    dos últimos 5 segundos, que é o que revela as travadas.
+
+========================================================================
+2. DESEMPENHO
+========================================================================
+  - O turno ficou muito mais leve, em todos os estilos de sprite:
+    enquanto a barra de HP descia, o app media o texto de todos os
+    cards do banco a cada quadro, sem precisar.
+  - Cada passo do log redesenha a tela em cerca de um terço do tempo:
+    menos medições, e uma regra de estilo que era refeita na página
+    inteira a cada mudança foi trocada.
+  - Em telas de 120 Hz, os golpes são pintados a 60 quadros por
+    segundo; o movimento dos Pokémon continua a 120.
+  - Cenário, moldura e clima são pintados no mesmo quadro, e a lava do
+    Vulcão ficou bem mais leve.
+  - Nada mudou no visual nem na resolução.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.8.1
 Mudanças em relação à v1.8.0
 ########################################################################
