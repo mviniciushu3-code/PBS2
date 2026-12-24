@@ -37,24 +37,24 @@ const RUIDO = `
 const HOR = .70;                                              // altura do horizonte no desenho (0 = topo)
 const arena = new THREE.Texture(); { const im = new Image(); im.onload = () => { arena.image = im; arena.needsUpdate = true; }; im.src = window.ARENA_FUNDO; }
 arena.wrapS = THREE.MirroredRepeatWrapping; arena.wrapT = THREE.ClampToEdgeWrapping; arena.generateMipmaps = false; arena.minFilter = arena.magFilter = THREE.LinearFilter;
-const fundoU = { uQuente: { value: 0 }, uArena: { value: arena }, uTempo: { value: 0 }, uAsp: { value: 1.78 }, uPe: { value: .15 }, uZoom: { value: 1 }, uEsc: { value: 0 }, uAur: { value: 0 }, uFinal: { value: 0 }, uRoxo: { value: 0 }, uLinhas: { value: 0 }, uSim: { value: new THREE.Vector2(.5, .8) }, uBola: { value: new THREE.Color(0) }, uTinta: { value: new THREE.Color(0) }, uMiolo: { value: new THREE.Vector3() } };
+const fundoU = { uQuente: { value: 0 }, uVolta: { value: 1 }, uRisco: { value: 0 }, uNuvem: { value: 0 }, uArena: { value: arena }, uTempo: { value: 0 }, uAsp: { value: 1.78 }, uPe: { value: .15 }, uZoom: { value: 1 }, uEsc: { value: 0 }, uAur: { value: 0 }, uFinal: { value: 0 }, uRoxo: { value: 0 }, uLinhas: { value: 0 }, uSim: { value: new THREE.Vector2(.5, .8) }, uBola: { value: new THREE.Color(0) }, uTinta: { value: new THREE.Color(0) }, uMiolo: { value: new THREE.Vector3() } };
 const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: fundoU, depthTest: false, depthWrite: false,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .999, 1.); }`,
-  fragmentShader: `varying vec2 vUv; uniform sampler2D uArena; uniform float uQuente, uTempo, uAsp, uPe, uZoom, uEsc, uAur, uFinal, uRoxo, uLinhas; uniform vec2 uSim; uniform vec3 uBola, uTinta, uMiolo; ${RUIDO}
+  fragmentShader: `varying vec2 vUv; uniform sampler2D uArena; uniform float uNuvem, uRisco, uVolta, uQuente, uTempo, uAsp, uPe, uZoom, uEsc, uAur, uFinal, uRoxo, uLinhas; uniform vec2 uSim; uniform vec3 uBola, uTinta, uMiolo; ${RUIDO}
     void main(){
       vec2 s = vec2((vUv.x - .5) * uAsp, vUv.y - uPe);                       // y = 0 na linha dos pés
       vec2 q = vec2(s.x / uZoom / 1.7778 + .5, .235 + s.y / uZoom);
       vec3 ar = texture2D(uArena, vec2(((q.x - .5) * 1.7778 + 1.60) / 3.20, (q.y - .524 + .75) / 1.78)).rgb; float chao = smoothstep(.43, .40, q.y);
       vec3 c = ar * .92 * mix(vec3(1.), vec3(1., .74, .60), uQuente);
       // durante a esfera: quase preto, chão roxo-azulado e o reflexo da bola
-      vec3 esc = ar * vec3(.18, .062, .036) + uTinta * chao * .45;
+      vec3 esc = ar * vec3(.165, .056, .033) * mix(1., .30, chao) + uTinta * chao * .22;
       float cau = crista(fbm(vec3(s.x * 1.6, s.y * 9., uTempo * .7)), 7.);
-      esc += uBola * chao * (exp(-s.x * s.x * 2.6) * .16 + cau * .12 * exp(-s.x * s.x * 1.4));
+      esc += uBola * chao * (exp(-s.x * s.x * 2.6) * .16 + cau * .02 * exp(-s.x * s.x * 1.4));
       c = mix(c, esc, uEsc);
       vec2 p = (vUv - vec2(.5, .52)) * vec2(uAsp, 1.); float r = length(p);
       if(uAur > 0.){
       // revelação: arena atrás de uma névoa verde-acinzentada, véus de luz e manchas magenta
-            float cz = dot(ar, vec3(.33)); float bd = smoothstep(.22, .78, r); vec3 au = mix(vec3(cz), ar, .8) * mix(vec3(.30), vec3(.36, .28, .26), bd) + mix(vec3(.235, .300, .248), vec3(.262, .205, .222), bd);
+            vec3 ar0 = ar; ar *= uVolta; float cz = dot(ar, vec3(.33)); float bd = smoothstep(.22, .78, r); vec3 au = mix(vec3(cz), ar, .8) * mix(vec3(.30), vec3(.36, .28, .26), bd) + mix(vec3(.235, .300, .248), vec3(.262, .205, .222), bd);
       vec2 w = p * mat2(.97, .24, -.24, .97); w += .12 * vec2(fbm(vec3(p * 1.4, uTempo * .22)), fbm(vec3(p * 1.4 + 9., uTempo * .22)));
       float v1 = crista(fbm(vec3(w.x * .75, w.y * 2.2, uTempo * .30)), 3.), v2 = crista(fbm(vec3(w.x * .6 + 4., w.y * 4.4 - 2., uTempo * .36)), 9.), v3 = fbm(vec3(w * 1.25 + 20., uTempo * .15));
       au += mix(vec3(.50, .74, .66), vec3(.66, .60, .66), bd) * v1 * .20 + vec3(.80, 1., .95) * v2 * .26;
@@ -71,6 +71,9 @@ const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       au = mix(au, miolo, uRoxo * exp(-pow(rs / .21, 3.)) * .96);
       au += (vec3(.60, .36, .52) * fR + vec3(.34, .40, .66) * fA) * .55 * uLinhas;
       au += vec3(.92, .95, 1.) * raio * uLinhas * .75;
+      float f2 = floor(an * 92.), c2 = h1(vec3(f2, 8., 4.)), an2 = fract(c2 * 9. + uTempo * (.8 + c2 * .9)), i2 = .10 + an2 * 1.15;
+      float r2 = smoothstep(.5, .08, abs(fract(an * 92.) - .5) * (1. + rs * 2.5)) * step(.52, c2) * smoothstep(i2, i2 + .03, rs) * smoothstep(i2 + .05 + .22 * an2 + .08 * c2, i2 + .04, rs) * smoothstep(1., .75, an2) * smoothstep(0., .12, an2);
+      au += vec3(.95, 1., .97) * r2 * uRisco * .62; au = mix(au, vec3(.97, 1., .98), uNuvem * exp(-rs * rs * (15. + 9. * vn(vec3(an * 1.6, uTempo * 1.4, 3.)))));
       c = mix(c, au, uAur); }
       // close final: arena escura e desfocada
       if(uFinal > 0.){ vec3 fi = ar * vec3(.13, .13, .14) + vec3(.046, .054, .048) + vec3(.10, .11, .09) * crista(fbm(vec3(p.x * .7, p.y * 5., uTempo * .3)), 6.) * .35;
@@ -123,11 +126,11 @@ const nasce = new THREE.Mesh(new THREE.PlaneGeometry(2.28 * R, 2.28 * R), new TH
   fragmentShader: `varying vec2 v; uniform sampler2D uM; uniform float uQ, uA, uF, uTempo, uTr; ${RUIDO}
     float qd(float i){ vec2 u = clamp(v, .004, .996); return texture2D(uM, vec2((mod(i, 5.) + u.x) / 5., 1. - (floor(i / 5.) + 1. - u.y) / 4.)).r; }
     void main(){ float i = floor(uQ), m = mix(qd(i), qd(min(19., i + 1.)), uQ - i), r = length(v - .5) * 2.28;
-      vec3 c = mix(vec3(.95, .68, .98), vec3(1.), smoothstep(.30, .92, m)); float a = pow(min(1., m * mix(1.6, 1., smoothstep(4., 12., uQ))), 1.3) * uA, f = uF * (1. - smoothstep(.80, 1.02, r));
+      vec3 c = mix(vec3(.95, .68, .98), vec3(1.), smoothstep(.30, .92, m)); float a = pow(min(1., m * mix(1.4, 1., smoothstep(4., 12., uQ))), 1.45) * uA, f = uF * (1. - smoothstep(.80, 1.02, r));
       // troca: os claros se abrem seguindo as mesmas faixas brancas da bola que está por trás
       if(uTr > 0.){ vec2 p = (v - .5) * 2.28; vec3 n = vec3(p, sqrt(max(0., 1. - r * r))); n.xy = mat2(.92, -.39, .39, .92) * n.xy; float g = atan(n.x, n.z + .35), dob = fbm(vec3(g * 1.3 - uTempo * 1.9, n.y * 2.4, uTempo * 0.342)), veu = fbm(vec3(g * .6 - uTempo * 2.6, n.y * 5. + dob * 1.2, 3.));
         float k = mix(-.02, .46, uTr); a *= pow(smoothstep(k, k + .28, veu), .7); }
-      float t = a + f * (1. - a); if(t < .003) discard; gl_FragColor = vec4((lin(c) * a + lin(vec3(.13, .10, .42)) * f * (1. - a)) / t, t); }` })); nasce.position.set(0, CENTRO, .05); nasce.renderOrder = 6; cena.add(nasce);
+      float t = a + f * (1. - a); if(t < .003) discard; gl_FragColor = vec4((lin(c) * a + lin(vec3(.13, .10, .42)) * f * (1. - a)) / t, t); }` })); nasce.position.set(-.036 * R, CENTRO, .05); nasce.scale.setScalar(1.0245); nasce.renderOrder = 6; cena.add(nasce);
 
 // ---------- a bola: energia -> pedra -> placas ----------
 // Rachaduras traçadas sobre quatro quadros do jogo alinhados na mesma esfera; pontos em pixels, centro (410, 410), raio 398.
@@ -178,12 +181,18 @@ const alcance = pintar(512, 512, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 5
 const VQ = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2], VC = [[[0.314, 0.133, 0.431], [0.361, 0.196, 0.549], [0.353, 0.204, 0.471], [0.306, 0.243, 0.51]], [[0.431, 0.196, 0.471], [0.549, 0.392, 0.706], [0.529, 0.306, 0.51], [0.353, 0.282, 0.49]], [[0.616, 0.337, 0.58], [0.565, 0.376, 0.643], [0.576, 0.341, 0.62], [0.463, 0.451, 0.667]], [[0.671, 0.286, 0.553], [0.596, 0.38, 0.675], [0.667, 0.686, 0.922], [0.576, 0.725, 0.871]], [[0.651, 0.435, 0.761], [0.686, 0.573, 0.941], [0.765, 0.882, 0.988], [0.659, 0.906, 0.973]], [[0.659, 0.549, 0.965], [0.667, 0.804, 0.98], [0.725, 0.961, 0.992], [0.745, 0.988, 0.988]], [[0.667, 0.729, 0.98], [0.647, 0.965, 0.992], [0.784, 0.988, 0.988], [0.745, 0.992, 0.988]], [[0.62, 0.831, 0.988], [0.678, 0.996, 0.992], [0.784, 0.992, 0.992], [0.714, 0.996, 0.961]], [[0.624, 0.992, 0.992], [0.686, 0.992, 0.992], [0.765, 0.992, 0.992], [0.663, 0.996, 0.871]], [[0.69, 0.992, 0.992], [0.714, 0.992, 0.992], [0.745, 0.996, 0.98], [0.706, 0.996, 0.871]], [[0.698, 0.992, 0.996], [0.725, 0.996, 0.992], [0.729, 0.996, 0.937], [0.749, 0.992, 0.769]], [[0.718, 0.992, 0.992], [0.667, 0.992, 0.918], [0.745, 0.992, 0.827], [0.871, 0.992, 0.757]], [[0.702, 0.988, 0.98], [0.659, 0.961, 0.816], [0.769, 0.988, 0.765], [0.757, 0.776, 0.596]], [[0.678, 0.894, 0.871], [0.706, 0.937, 0.796], [0.773, 0.914, 0.729], [0.737, 0.682, 0.541]], [[0.698, 0.839, 0.784], [0.714, 0.776, 0.698], [0.725, 0.69, 0.612], [0.62, 0.486, 0.482]], [[0.714, 0.765, 0.714], [0.71, 0.663, 0.659], [0.596, 0.514, 0.482], [0.443, 0.282, 0.365]], [[0.671, 0.6, 0.635], [0.573, 0.467, 0.498], [0.4, 0.286, 0.353], [0.243, 0.075, 0.192]]];       // cores do fundo dos véus: [instante] × [altura]
 const tomU = { uTom: { value: new THREE.Vector3(1, 1, 1) }, uPe2: { value: new THREE.Vector3() } };
 const BRX = [0, .6, .87, 1.0, 1.4, 1.75, 2.0, 2.2, 2.4], BRY = [0, .02, .085, .09, .075, .05, .05, .03, 0];
-const bolaU = { ...tomU, uVale: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uBr: { value: 0 }, uFx: { value: 0 }, uBase: { value: .72 }, uMapa: { value: racho }, uBrilho: { value: brilhoR }, uCaminho: { value: caminho }, uAlcance: { value: alcance }, uAbre: { value: 0 }, uEngole: { value: 0 } };
+const quadros = new THREE.Texture(); { const im = new Image(); im.onload = () => { quadros.image = im; quadros.needsUpdate = true; }; im.src = window.QUADROS_BOLA; } quadros.minFilter = quadros.magFilter = THREE.LinearFilter; quadros.generateMipmaps = false;
+// graus que a bola gira de um quadro para o outro: serve para rodar liso entre dois quadros
+const GRAUS = [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 2.9, 7.42, 10.75, 11.5, 12.75, 13.88, 14.0, 13.88, 13.62, 13.12, 12.75, 12.88, 12.5, 11.62, 11.12, 11.62, 11.75, 10.25, 10.0, 11.5, 12.25, 12.0, 11.38, 11.0, 11.38, 12.0, 11.12, 9.38, 9.62, 10.62, 10.75, 9.75, 7.38, 5.88, 6.25, 7.12, 7.25, 6.38, 5.38, 5.12, 5.38, 5.25, 4.75, 4.62, 5.0, 5.38, 5.0];
+const bolaU = { ...tomU, uVale: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uBr: { value: 0 }, uQd: { value: quadros }, uQn: { value: 0 }, uOm: { value: 0 }, uVid: { value: 0 }, uFx: { value: 0 }, uBase: { value: .72 }, uMapa: { value: racho }, uBrilho: { value: brilhoR }, uCaminho: { value: caminho }, uAlcance: { value: alcance }, uAbre: { value: 0 }, uEngole: { value: 0 } };
 const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE.ShaderMaterial({ uniforms: bolaU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   vertexShader: `varying vec2 v; void main(){ v = (uv - .5) * 2.8; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uBase, uBr, uFx; uniform vec3 uCor, uVale[4], uTom, uPe2; uniform float uAbre, uEngole; uniform sampler2D uMapa, uBrilho, uCaminho, uAlcance; ${RUIDO}
+  fragmentShader: `varying vec2 v; uniform sampler2D uQd; uniform float uQn, uOm, uVid; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uBase, uBr, uFx; uniform vec3 uCor, uVale[4], uTom, uPe2; uniform float uAbre, uEngole; uniform sampler2D uMapa, uBrilho, uCaminho, uAlcance; ${RUIDO}
+    vec3 qd(float i, vec2 p){ vec2 u = clamp(p / 2.28 + .5, .004, .996); i = min(i, 56.); return texture2D(uQd, vec2((mod(i, 8.) + u.x) / 8., 1. - (floor(i / 8.) + 1. - u.y) / 8.)).rgb; }
+    vec2 rola(vec2 p, float a){ float r2 = dot(p, p); if(r2 > .97) return p; vec2 q = vec2(.92 * p.x + .39 * p.y, .92 * p.y - .39 * p.x); float z = sqrt(1. - r2), c = cos(a), sn = sin(a); float x = q.x * c + z * sn, zz = z * c - q.x * sn; if(zz < 0.) return p; q.x = x; return vec2(.92 * q.x - .39 * q.y, .92 * q.y + .39 * q.x); }
+    vec3 filme(vec2 p){ float i = floor(uQn), f = uQn - i, w = uOm * smoothstep(.985, .80, length(p)) * smoothstep(-.80, -.45, p.y); return mix(qd(i, rola(p, -f * w)), qd(i + 1., rola(p, (1. - f) * w)), f); }
     void main(){
-      vec2 p = v; float r = length(p); if(r > 1.4) discard; if(uPedra < 1. && r > .9) r *= 1. + (1. - uPedra) * .022 * (vn(vec3((p.x * .92 + p.y * .39) * 1.6 - uTempo * 2.6, (p.y * .92 - p.x * .39) * 15., 21.)) - .5); float px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
+      vec2 p = v; float r = length(p); if(r > 1.4) discard; if(uPedra < 1. && r > .9) r *= 1. + (1. - uPedra) * (1. - uVid) * .022 * (vn(vec3((p.x * .92 + p.y * .39) * 1.6 - uTempo * 2.6, (p.y * .92 - p.x * .39) * 15., 21.)) - .5); float px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
       float dentro = smoothstep(1. + px, 1. - px, r) * smoothstep(base - px, base + px, p.y);
       vec3 n = vec3(p, sqrt(max(0., 1. - r * r)));
       // energia: véus finos e inclinados correndo em volta da bola
@@ -200,10 +209,12 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       pe = pe * uTom + uPe2 * (1. - luz); pe += (vec3(.84, .68, .78) * largo * .36 + ouro * fino * .85) * uRes + vec3(1., .88, .98) * pow(largo, .7) * uFx;
       vec3 c = mix(en, pe, uPedra);
       c = mix(c, vec3(.13, .03, .12), smoothstep(-.55, -.98, p.y) * smoothstep(0., .5, uPedra) * .85 * smoothstep(.75, .95, uBase));
+      c = mix(c, vec3(0.), uVid);
       // reflexos parados: uma estrela suave à direita e um risco à esquerda
       vec2 e = p - vec2(.70, .21), f = p - vec2(-.36, .66); e = mat2(.97, -.24, .24, .97) * e; f = mat2(.95, -.3, .3, .95) * f;
       float gl = exp(-abs(e.y) * 34. - abs(e.x) * 5.) + .7 * exp(-abs(e.x + e.y * .9) * 34. - abs(e.y) * 7.) + .5 * exp(-dot(e, e) * 60.);
-      c += (vec3(1., .88, .62) * gl * .62 + vec3(1., .86, .95) * exp(-abs(f.y) * 26. - abs(f.x) * 5.) * .34) * smoothstep(.5, 1., uPedra);
+      c += (vec3(1., .88, .62) * gl * .62 + vec3(1., .86, .95) * exp(-abs(f.y) * 26. - abs(f.x) * 5.) * .34) * smoothstep(.5, 1., uPedra) * (1. - uVid);
+      if(uVid > 0.) c += filme(p) * uVid;
       // rachaduras: vão escuro, borda em brasa que clareia, brilho em volta
       if(uRacha > 0.){ vec2 cm = texture2D(uCaminho, p * .5 + .5).rg; float idade = uRacha - cm.r, abre = uAbre, dl = texture2D(uAlcance, p * .5 + .5).r * 120. * (1. + .16 * (vn(vec3(p * 7., 2.)) - .5));
       float cresce = smoothstep(0., .02, idade) * smoothstep(abre * 1.15 + .24, abre * 1.15 + .08, cm.g);
@@ -218,10 +229,11 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       // véus que escapam da silhueta
       float fora = smoothstep(1.17, 1.03, r) * smoothstep(.99, 1.01, r) * smoothstep(base, base + .1, p.y);
       vec2 k = mat2(.92, -.39, .39, .92) * p; k.y += .10 * k.x * k.x;
-      float fi = crista(fbm(vec3(k.x * .8 - uTempo * 2.6, k.y * 4.2, 12.)), 7.) * smoothstep(.35, .6, vn(vec3(k.x * 1.2 - uTempo * 2.6, k.y * 2., 40.))) * fora * mix(1.3, 1.1 * uRes, uPedra);
+      float fi = crista(fbm(vec3(k.x * .8 - uTempo * 2.6, k.y * 4.2, 12.)), 7.) * smoothstep(.35, .6, vn(vec3(k.x * 1.2 - uTempo * 2.6, k.y * 2., 40.))) * fora * mix(1.3, .25 * uRes, uPedra);
       vec3 cf = mix(mix(uCor, vec3(1.), .6), vec3(.80, .60, .74), uPedra), ch = mix(uCor, vec3(1.), .35);
       float halo = exp(-max(0., r - 1.) * 9.) * smoothstep(1.38, 1.1, r) * (1. - uPedra) * .08 * smoothstep(base - .05, base + .1, p.y);
       vec3 pre = lin(c) * dentro + (lin(cf) * fi * 1.2 + lin(ch) * halo * .5) * (1. - dentro); float al = max(dentro, fi * .5 * (1. - dentro));
+      if(uVid > 0.){ vec3 fo = filme(p) * smoothstep(1.13, 1.09, r); pre = mix(pre, lin(fo), uVid); al = mix(al, max(dentro, max(fo.r, max(fo.g, fo.b))), uVid); }
       gl_FragColor = vec4(pre, al) * uA; }` })); bola.position.set(0, CENTRO, .05); bola.renderOrder = 5; cena.add(bola);
 
 // ---------- explosão: as placas se soltam pelas rachaduras e voam, com a luz saindo do meio ----------
@@ -293,7 +305,8 @@ function pontos(n, gera, frag, vert, ordem){ const a = { position: [], aV: [], a
   const g = new THREE.BufferGeometry(); Object.entries(a).forEach(([k, d]) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, 3)));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uH: { value: 450 } }, vertexShader: `attribute vec3 aV, aR; uniform float uT, uH; varying vec3 vR; varying float vB, vE; void main(){ vE = 0.; vR = aR; vB = 1.; vec3 p; float tam; ${vert} vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = max(1.5, tam * uH / -mv.z); }`, fragmentShader: `uniform float uA, uT; varying vec3 vR; varying float vB, vE; void main(){ vec2 q = gl_PointCoord - .5; float r = length(q) * 2.; vec3 c; float a; ${frag} gl_FragColor = vec4(c * a * uA * vB, 1.); }` })); m.frustumCulled = false; m.renderOrder = ordem; cena.add(m); return m; }
 const lascas = pontos(130, () => { const a = sorte(-.4, 3.55), r = R * sorte(.7, 1.05); return [Math.cos(a) * r, CENTRO + Math.max(-CHAO * R, Math.sin(a) * r), .3, Math.cos(a) * sorte(.6, 2.8), Math.sin(a) * sorte(.6, 2.4) + .5, sorte(-.4, .4)]; }, `float g = vR.x * 6.28; q = mat2(cos(g), sin(g), -sin(g), cos(g)) * q; float l = vR.y > .45 ? 3.6 : 1.; r = length(q * vec2(1., l)) * 2.; c = mix(vec3(1., .95, .75), vec3(.95, .85, .10), step(.45, vR.y)); a = smoothstep(1., .55, r);`, `float s = uT - aR.x * .7; vB = step(0., s) * smoothstep(.75, .25, s); s = max(0., s); p = position + aV * s + vec3(0., -.7, 0.) * s * s; tam = .04 + aR.z * .04;`, 7);
-const neve = pontos(230, () => [sorte(-3.4, 3.4), sorte(-2.4, 2.6), sorte(-1.6, 1.9), 0, 0, 0], `q.y *= 1. + vR.z * .5; r = length(q) * 2.; c = mix(vec3(1.), vec3(.86, 1., .90), vR.x); a = smoothstep(1., .62, r) * (.35 + .65 * vR.y);`, `p = position; vec2 d = normalize(position.xy - vec2(0., -.3) + .001); p.xy += d * (1. - exp(-uT * 1.5)) * (.6 + aR.x * 1.3) + vec2(sin(uT * 1.3 + aR.y * 9.) * .08, uT * (.03 + .10 * aR.z)); tam = .022 + pow(aR.y, 3.) * .075; vB = smoothstep(0., .15, uT);`, 6);
+const neve = pontos(430, () => [sorte(-3.4, 3.4), sorte(-2.4, 2.6), sorte(-1.6, 1.9), 0, 0, 0], `q.y *= 1. + vR.z * .5; r = length(q) * 2.; c = mix(vec3(1.), vec3(.86, 1., .90), vR.x); a = smoothstep(1., .62, r) * (.35 + .65 * vR.y);`, `p = position; vec2 d = normalize(position.xy - vec2(0., -.3) + .001); p.xy += d * (1. - exp(-uT * 1.5)) * (.6 + aR.x * 1.3) + vec2(sin(uT * 1.3 + aR.y * 9.) * .08, uT * (.03 + .10 * aR.z)); tam = .022 + pow(aR.y, 3.) * .075; vB = smoothstep(0., .15, uT);`, 6);
+const flutua = pontos(46, () => [sorte(-3.1, 3.1), sorte(-1.75, 1.55), sorte(-.8, 1.2), sorte(-.10, .10), sorte(-.06, .14), 0], `c = vec3(1.); float ci = fract(uT * (.35 + vR.x * .3) + vR.y); a = (smoothstep(.34, .10, r) + smoothstep(1., 0., r) * .35) * sin(ci * 3.1416) * (.5 + .5 * vR.z);`, `p = position + aV * uT; tam = .035 + aR.z * aR.z * aR.z * aR.z * .15;`, 6);
 const glitter = pontos(120, () => [sorte(-3.2, 3.2), sorte(-2.2, 2), sorte(-1.5, 1.8), sorte(-.12, .12), sorte(.03, .2), 0], `c = vR.x < .25 ? vec3(.55, 1., .45) : vR.x < .5 ? vec3(1., .45, .95) : vec3(1., 1., .92); a = smoothstep(1., .1, r) * (.5 + .5 * sin(uT * 7. + vR.y * 30.));`, `p = position + aV * uT; tam = .02 + aR.z * aR.z * .045;`, 6);
 const poeira = pontos(36, () => { const a = sorte(0, 6.28), r = sorte(.02, .3); return [SIMB.x + Math.cos(a) * r, SIMB.y + Math.sin(a) * r * 1.4, 0, Math.cos(a) * sorte(.2, 1.5), Math.sin(a) * sorte(.2, 1.2) - .1, 0]; }, `c = mix(vec3(.42, .62, 1.), vec3(.95, .85, 1.), vR.x); a = smoothstep(1., .2, r);`, `p = position + aV * (1. - exp(-uT * 2.2)) + vec3(0., -.25, 0.) * uT * uT; tam = .03 + aR.z * .06; vB = smoothstep(1.1, .3, uT) * (.6 + .4 * sin(uT * 22. + aR.y * 40.));`, 7);
 
@@ -380,19 +393,19 @@ function desenhar(real, megaParada, agora){
   if(real > 0) real *= RITMO; const t = real < 0 ? real : tempo(real);
   const on = t >= 0, mega = on ? t >= T.branco : megaParada, U = fundoU;
   // câmera: [distância, altura do centro da tela, desvio lateral]
-  let c = PARADO; if(on) c = t < T.racha ? chaves(t, [[0, [5.35, -.30, 0]], [.5, [5.28, -.34, 0]], [T.desbota, [5.28, -.34, 0]], [T.racha, [4.4, -.13, 0]]])
-    : t < T.branco ? [4.4, -.13, 0] : t < T.corte ? curva(t, [[T.branco, [3.85, -.28, 0]], [3.75, [4.15, -.2, 0]], [4.1, [4.6, 0, 0]], [4.5, [6.7, .55, 0]], [5.2, [7.5, .72, 0]], [6.17, [7.9, .8, 0]]]) : chaves(t, [[T.corte, [4.0, -.33, .1]], [7.2, [4.35, -.30, .05]], [T.volta, [4.4, -.3, .05]], [T.fim, PARADO]]);
+  let c = PARADO; if(on) c = t < T.racha ? chaves(t, [[0, [5.32, -.28, 0]], [.5, [5.2, -.29, 0]], [T.racha, [5.2, -.29, 0]]])
+    : t < T.branco ? [mix(mix(5.2, 4.85, suave(faixa(real, RACHA + .1, RACHA + .5))), 4.7, suave(faixa(real, RACHA + .4, SOLTA))), -.28, 0] : t < T.corte ? curva(t, [[T.branco, [3.85, -.28, 0]], [3.75, [4.15, -.2, 0]], [4.1, [4.6, 0, 0]], [4.5, [6.7, .55, 0]], [5.2, [7.5, .72, 0]], [6.17, [7.9, .8, 0]]]) : chaves(t, [[T.corte, [4.0, -.33, .1]], [7.2, [4.35, -.30, .05]], [T.volta, [4.4, -.3, .05]], [T.fim, PARADO]]);
   const ap = Math.max(1, 1.5 / cam.aspect), q0 = real - RACHA, trem = on && !calmo && q0 > 0 && t < T.branco ? .003 + .015 * suave(faixa(q0, 0, .95)) + .035 * faixa(real, SOLTA, SOLTA + .1) : 0;
   cam.position.set(c[2] + Math.sin(real * 121) * trem, c[1] + (on && t >= T.corte ? -.18 * (1 - faixa(t, T.volta, T.fim)) : .08) + Math.cos(real * 97) * trem, c[0] * ap); cam.lookAt(0, c[1], 0); cam.updateMatrixWorld();
   // luz da arena
   const ta = on ? t : agora, corte = on && t >= T.corte;
-  U.uTempo.value = ta; U.uQuente.value = on && t < T.branco ? suave(faixa(real, .42, .85)) : 0; U.uAsp.value = cam.aspect; U.uEsc.value = on && t < T.clarao ? suave(faixa(real, .72, 1.50)) : 0; U.uAur.value = on && t >= T.clarao && !corte ? 1 - faixa(t, 5.75, T.corte) * .35 : 0; U.uFinal.value = corte ? 1 - suave(faixa(t, T.volta, T.fim)) : 0;
-  v3.set(0, PES, 0).project(cam); U.uPe.value = (v3.y + 1) / 2; U.uZoom.value = 5.6 * ap / cam.position.z * (1 / ap);
+  U.uTempo.value = ta; U.uNuvem.value = on ? .92 * suave(faixa(t, T.simbolo - .02, T.pico - .06)) * (1 - suave(faixa(t, T.pico - .03, T.pico + .22))) : 0; U.uRisco.value = on ? pulso(t, T.simbolo - .05, T.simbolo + .2, 5.1, 5.7) : 0; U.uVolta.value = on ? .16 * (1 - suave(faixa(real, 3.7, 4.1))) + .62 * suave(faixa(real, 5.0, 5.6)) : 1; U.uQuente.value = on && t < T.branco ? suave(faixa(real, .42, .85)) : 0; U.uAsp.value = cam.aspect; U.uEsc.value = on && t < T.clarao ? suave(faixa(real, .72, 1.50)) : 0; U.uAur.value = on && t >= T.clarao && !corte ? 1 - faixa(t, 5.75, T.corte) * .35 : 0; U.uFinal.value = corte ? 1 - suave(faixa(t, T.volta, T.fim)) : 0;
+  v3.set(0, PES, 0).project(cam); U.uPe.value = (v3.y + 1) / 2; U.uZoom.value = 5.6 * ap / cam.position.z * (1 / ap); if(on && t >= T.branco && t < T.corte) U.uZoom.value = Math.max(.90, U.uZoom.value);
   v3.copy(SIMB).project(cam); U.uSim.value.set((v3.x + 1) / 2, (v3.y + 1) / 2); U.uRoxo.value = on ? pulso(t, T.pico, T.pico + .35, 5.95, T.corte) : 0; { const m = curva(real / 7 * 360, MIOLO); U.uMiolo.value.set(m[0], m[1], m[2]); } U.uLinhas.value = on ? pulso(t, T.pico - .12, T.pico + .05, 5.5, 5.95) : 0;
   // cor da bola
   if(t < T.ciano) tmp.copy(CS[0]).lerp(CS[1], faixa(t, T.azul, T.ciano)); else if(t < T.desbota) tmp.copy(CS[1]).lerp(CS[2], faixa(t, T.agua, 1.96)); else tmp.copy(CS[2]).lerp(CS[3], faixa(t, T.desbota, T.pedra));
-  const pedra = on ? suave(faixa(real, 1.96, 2.36)) : 0, a = on && t < T.branco ? suave(faixa(real, .53, .74)) : 0;
-  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? 1 + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = fase(real); bolaU.uBase.value = mix(1.25, .72, suave(faixa(real, 2.0, 2.36))); bolaU.uBr.value = curva1(real, BRX, BRY); bolaU.uFx.value = .50 * (1 - suave(faixa(real, 1.98, 2.24))); bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = 1 - suave(faixa(real, RACHA + .08, RACHA + .62)); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
+  const pedra = on ? suave(faixa(real, 1.96, 2.36)) : 0, a = on && t < T.branco ? suave(faixa(real, .62, .72)) : 0;
+  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? 1 + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = fase(real); bolaU.uBase.value = mix(1.25, .72, suave(faixa(real, 2.40, 2.50))); { const fq = Math.max(0, Math.min(56, (real - .30) * 30 - 10)); bolaU.uQn.value = fq; bolaU.uOm.value = GRAUS[Math.floor(fq)] * Math.PI / 180; bolaU.uVid.value = real < SOLTA ? 1 - suave(faixa(real, 2.36, 2.52)) : 0; } bolaU.uBr.value = curva1(real, BRX, BRY); bolaU.uFx.value = .50 * (1 - suave(faixa(real, 1.98, 2.24))); bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = .30 * (1 - suave(faixa(real, RACHA + .08, RACHA + .62))); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
   U.uBola.value.copy(tmp).multiplyScalar(a * (1 - pedra * .65)); U.uTinta.value.setRGB(.075, .042, .10).lerp(sr(cor('#2a1838')), faixa(t, T.racha, T.clarao) * .5);
   // Pokémon: some assim que a bola fecha; volta branco e ganha cor aos poucos
   const luz = on ? (t < T.branco ? suave(faixa(t, .5, .85)) : t < T.revela ? 1 : chaves(t, [[T.revela, 1], [3.75, .52], [4.2, .40], [5.2, .30], [T.corte, .12], [T.corte + .01, 0]])) : 0;
@@ -404,12 +417,13 @@ function desenhar(real, megaParada, agora){
   // estrela da pedra
   const es1 = on ? pulso(t, .04, .22, .62, .85) : 0; estrela.visible = es1 > 0; estrela.material.uniforms.uA.value = es1; estrela.material.uniforms.uG.value = .35 + t * .9; estrela.scale.setScalar(.5 + 1.0 * es1 + faixa(t, .45, .8) * 1.6);
   // faixas de luz que nascem no chão e formam a esfera, no ritmo do jogo (30 quadros por segundo)
-  const qn = (real - .30) * 30 + 2, an = 1 - suave(faixa(qn, 17.6, 19.4)); nasce.visible = on && qn > 0 && an > 0; nasceU.uQ.value = Math.max(0, Math.min(19, qn)); nasceU.uA.value = an; bolaT.value = fase(real); nasceU.uTr.value = suave(faixa(qn, 14.5, 19)); nasceU.uF.value = .55 * suave(faixa(qn, 5, 11)) * (1 - suave(faixa(qn, 11, 15)));
+  const qn = (real - .30) * 30 + 3, an = 1 - suave(faixa(qn, 13.8, 16.5)); nasce.visible = on && qn > 0 && an > 0; nasceU.uQ.value = Math.max(0, Math.min(19, qn)); nasceU.uA.value = an; bolaT.value = fase(real); nasceU.uTr.value = 0; nasceU.uF.value = .55 * suave(faixa(qn, 5, 11)) * (1 - suave(faixa(qn, 11, 15)));
   // feixes
-  { const q = 95 + (real - .30) * 30; giro.visible = on && q > 105 && q < 152; giro.children.forEach(m => { const { q0, q1 } = m.userData, u = m.material.uniforms; m.visible = q > q0 - 1 && q < q1 + 5; u.uA.value = 1 - faixa(q, q1, q1 + 1.2); u.uD.value = suave(faixa(q, q0 - 1, q0 + 3)) * 1.3; u.uB.value = suave(faixa(q, q0 - 1, q0 + 2.4)) * (1 - faixa(q, q1 + 1.5, q1 + 5)); u.uC.value = faixa(q, q1 - 1, q1 + 6) * .45; }); }
+  { const q = 95 + (real - .30) * 30; giro.visible = on && q > 105 && q < 152; giro.children.forEach(m => { const { q0, q1 } = m.userData, u = m.material.uniforms; m.visible = q > q0 - 1.6 && q < q1 + 5; u.uA.value = 1 - faixa(q, q1, q1 + 1.2); u.uD.value = suave(faixa(q, q0 - 1.6, q0 + 2)) * 1.3; u.uB.value = suave(faixa(q, q0 - 1.6, q0 + 1.2)) * (1 - faixa(q, q1 + 1.5, q1 + 5)); u.uC.value = faixa(q, q1 - 1, q1 + 6) * .45; }); }
   const f2 = on ? Math.min(faixa(real, RACHA + .12, RACHA + .2), 1 - faixa(t, T.branco, T.branco2)) : 0; raios.visible = f2 > 0; raios.children.forEach((m, i) => m.material.uniforms.uA.value = f2 * suave(faixa(q0, .22 + (i * 5 % 12) * .035, .55 + (i * 5 % 12) * .035)) * Math.max(.2, .8 + .35 * Math.sin(real * 11 + m.userData.f)) * (1 + faixa(t, 2.85, 3) * .8));
   moverPedras(on ? t : -1, real - RACHA);
   const pt = (m, t0, op) => { m.visible = on && op > 0; m.material.uniforms.uT.value = t - t0; m.material.uniforms.uA.value = op; m.material.uniforms.uH.value = palco.clientHeight * renderer.getPixelRatio() * 1.45; };
+  pt(flutua, -3, on && t < T.branco ? .9 * suave(faixa(real, .05, .25)) * (1 - suave(faixa(real, 2.2, 2.45))) : 0);
   pt(lascas, t - Math.max(0, real - RACHA - .1), on ? Math.min(faixa(real, RACHA + .1, RACHA + .5), 1 - faixa(t, T.branco, T.branco2 + .3)) : 0); pt(neve, T.branco2, on ? pulso(t, T.branco2, T.revela, 5.6, T.corte) : 0); pt(glitter, T.corte, corte ? 1 - faixa(t, T.volta, T.fim) : 0); pt(poeira, 5.46, on ? pulso(t, 5.46, 5.55, 6.0, T.corte) : 0);
   pt(brilhos, 4.5, on ? pulso(t, 4.6, 4.75, 5.72, 5.9) : 0); pt(cacos, T.desfaz + .06, on ? pulso(t, T.desfaz, T.desfaz + .08, 5.98, T.corte) : 0);
   pt(fagulhas, t - Math.max(0, real - RACHA - .03), on && real > RACHA ? 1 - faixa(real, RACHA + .75, RACHA + .9) : 0);
