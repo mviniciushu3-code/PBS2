@@ -2,6 +2,59 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.11.0
+Mudanças em relação à v1.10.1
+########################################################################
+
+========================================================================
+1. TELA DE BATALHA
+========================================================================
+  - No começo de cada turno nenhum Pokémon vem selecionado: aparece o
+    botão Fight, e o Confirmar só volta depois dele. Tocar em Fight
+    abre os golpes do Pokémon do slot 1.
+  - Undo na tela dos golpes: sem golpe escolhido, volta para o Fight;
+    com golpe escolhido, volta para o Pokémon que escolheu.
+  - O botão Fight tem animação de clique.
+  - O clima não fica mais preso no campo de batalha: ocupa a tela
+    inteira e vai enfraquecendo aos poucos da moldura para o meio do
+    campo.
+  - Nova opção "Log imersiva": o fundo do log fica transparente e
+    mostra o cenário.
+  - Nova opção "Ordem de Speed": mostra ou esconde a ordem de Speed ao
+    lado do campo.
+  - O aviso de encerrar a batalha acompanha as cores do cenário, e
+    "Sem encerrar" virou "Voltar ao menu".
+  - O botão de tela cheia fica sempre no mesmo canto, para entrar e
+    para sair.
+
+========================================================================
+2. ESCOLHA DAS LEADS
+========================================================================
+  - A tela fica centralizada, e cada card mostra tipos, item,
+    habilidade e golpes. Segurar o card abre os detalhes do Pokémon.
+  - Tocar no time da CPU mostra os detalhes dos Pokémon dela; tocar de
+    novo no título fecha.
+  - Modo Infinito: os cards da nova equipe também mostram item,
+    habilidade e golpes.
+
+========================================================================
+3. ANIMAÇÕES
+========================================================================
+  - Golpes multistrike: o próximo hit só começa quando a barra de HP
+    do hit anterior terminou de descer. Vale também para o Triple
+    Axel, chute por chute.
+  - O reflexo e a sombra caem junto com o Pokémon nocauteado.
+  - O Substitute tem o mesmo tamanho dos Pokémon e entrou no 2.5D, com
+    reflexo, sombra e luz.
+
+========================================================================
+4. DESEMPENHO
+========================================================================
+  - O clima é desenhado fora da linha principal da página nos
+    navegadores que permitem, e tocar em opções recalcula bem menos
+    coisa da tela.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.10.1
 Mudanças em relação à v1.10.0
 ########################################################################
