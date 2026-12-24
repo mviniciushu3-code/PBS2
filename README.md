@@ -1,1 +1,1 @@
-# PBS2
+# Pokémon Battle Studio
