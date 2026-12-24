@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animações — v1.10.0</title>
+<title>Animações — v1.10.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--font-body:Poppins,system-ui,sans-serif}
@@ -85,7 +85,7 @@ button:focus-visible{outline:2px solid #6fe3b4;outline-offset:2px}
 .pk-ico.hd-on{ position:relative; overflow:visible !important; background-size:0 0 !important; } .pk-ico.hd-on > :not(.hd-b){ visibility:hidden; } .hd-b{ position:absolute; left:-8px; top:-8px; width:56px; height:46px; max-width:none; image-rendering:auto; pointer-events:none; } .hd-b.hd-l{ image-rendering:pixelated; } .hd-g{ overflow:hidden; } .hd-g > canvas{ position:absolute; max-width:none; will-change:transform; }
 
 </style></head><body><main>
-<h1>Animações — v1.10.0</h1>
+<h1>Animações — v1.10.1</h1>
 <div id="battleContent"><div class="dbl-field"><div class="bt-field" id="F"><div class="bt-field-side bt-field-cpu"></div><div class="bt-field-side bt-field-me"></div></div></div></div>
 <h2>Sprites vivos (v1.10.0; estilo PokéSprite)</h2><div class="row" id="vv"></div>
 <h2>Golpes físicos (v1.9.0; as imagens vêm da internet)</h2><div class="row" id="fis"></div>
@@ -3091,7 +3091,7 @@ function miss(b, sd){
 }
 function crit(b, sd){   // v1.2.0: só o texto (sem animação no Pokémon)
   const D = 1000, ly = lblY(b, sd, 11);
-  return { dur: D, crit: true, sprF: null, draw(c, t){ word(c, 'Critical Hit', b.x, ly, 11, '#ffd54a', fxSeg(t, 0, 120) * (1 - fxSeg(t, 820, 980))); } };
+  return { dur: D, crit: true, sprF: null, draw(c, t){ word(c, 'A Critical Hit', b.x, ly, 11, '#ffd54a', fxSeg(t, 0, 120) * (1 - fxSeg(t, 820, 980))); } };
 }
 return [miss, crit]; })();
 // quem está em cada lugar do campo mudou = entrou alguém (inclui as leads, no começo da batalha). Undo / Redo e batalha reaberta: sem animação.

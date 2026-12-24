@@ -2,6 +2,56 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.10.1
+Mudanças em relação à v1.10.0
+########################################################################
+
+========================================================================
+1. TELA DE BATALHA
+========================================================================
+  - O campo de batalha vem em 3D por padrão.
+  - Os botões Stats, item e habilidade vêm ocultos, e o log flutuante
+    vem ligado no celular. Quem já tinha mudado essas opções continua
+    com a escolha que fez; tudo fica em Opções.
+  - Os Pokémon em campo ficaram maiores. Os do Player 1 subiram e os
+    da CPU (ou do Player 2) desceram.
+  - Tocar de novo no seu Pokémon selecionado tira a seleção: os golpes
+    e o botão da Mega somem e aparece o botão Fight, em 3D, com um
+    visual para cada campo. Ele traz os golpes de volta. Vale em
+    Singles e Doubles.
+  - Pokébolas da CPU (ou do Player 2) embaixo dos cards dos Pokémon.
+  - Os ícones de stats mudaram de "2× Atk" para "×2 Atk".
+  - Novo ícone de preso pelo item Choice, desenhado a partir do Choice
+    Scarf.
+  - O aviso em cima do banco ("No Retreat: não pode trocar..." e
+    parecidos) saiu.
+
+========================================================================
+2. ANIMAÇÕES
+========================================================================
+  - Golpes multistrike: os hits saem bem mais rápido, um logo depois
+    do outro.
+  - "Critical Hit" agora é "A Critical Hit".
+  - Rocky Helmet, Rough Skin, Iron Barbs, recuo e Life Orb esperam a
+    animação do golpe terminar. No Triple Axel, o atacante perdia HP
+    no meio dos chutes; em Doubles, nos golpes em área, o HP dele caía
+    junto com o dos alvos.
+
+========================================================================
+3. MODO INFINITO
+========================================================================
+  - Escolha das leads: cards menores, com sprite e nome, para caber
+    tudo na tela. Segurar um card mostra os detalhes do Pokémon.
+  - Doubles: o último Pokémon nocauteado não volta mais ao campo
+    quando a equipe inteira cai.
+
+========================================================================
+4. CORREÇÕES
+========================================================================
+  - O botão de pausa continua no lugar enquanto o log do turno está em
+    cima dos golpes, e pausar segura esse log na tela.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.10.0
 Mudanças em relação à v1.9.1
 ########################################################################
