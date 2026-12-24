@@ -4,7 +4,7 @@ window.CenaMega = (THREE, { EffectComposer, RenderPass, UnrealBloomPass, OutputP
 // ---------- linha do tempo (segundos) ----------
 const T = { fita: .42, bola: .5, fechada: .92, azul: 1.08, ciano: 1.42, agua: 1.79, desbota: 1.98, pedra: 2.17, racha: 2.64, clarao: 2.958, branco: 3.125, branco2: 3.21, revela: 3.42, aurora: 3.67, simbolo: 4.25, pico: 4.46, roxo: 5.3, desfaz: 5.48, corte: 6.167, volta: 7.3, fim: 8.1 };
 // Relógio de verdade: [segundo da animação, ponto da linha do tempo acima]. A rachadura corre devagar; o resto anda mais ligeiro.
-const TR = [[0, 0], [1.55, T.desbota], [2.35, T.racha], [3.32, T.clarao], [4.15, T.simbolo], [5.25, T.desfaz], [5.72, T.corte], [7, T.fim]], RACHA = TR[2][0], SOLTA = TR[3][0] - .27, RITMO = 7 / 6, FIM = TR[7][0] / RITMO;       // RITMO: a mesma animação de 7 s, tocada por igual em 6 s
+const TR = [[0, 0], [1.55, T.desbota], [2.35, T.racha], [3.32, T.clarao], [4.15, T.simbolo], [5.25, T.desfaz], [5.72, T.corte], [7, T.fim]], RACHA = TR[2][0], SOLTA = TR[3][0] - .21, RITMO = 1, FIM = TR[7][0];
 // curva cúbica que passa por todas as chaves sem mudar de velocidade de repente
 const curva1 = (t, x, y) => { const n = x.length; if(t <= x[0]) return y[0]; if(t >= x[n - 1]) return y[n - 1]; let i = 0; while(t >= x[i + 1]) i++; const s = k => (y[k + 1] - y[k]) / (x[k + 1] - x[k]), m = k => { if(k === 0) return s(0); if(k === n - 1) return s(n - 2); const a = s(k - 1), b = s(k); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
   const h = x[i + 1] - x[i], u = (t - x[i]) / h, u2 = u * u, u3 = u2 * u; return y[i] * (2 * u3 - 3 * u2 + 1) + m(i) * h * (u3 - 2 * u2 + u) + y[i + 1] * (3 * u2 - 2 * u3) + m(i + 1) * h * (u3 - u2); };
@@ -263,7 +263,7 @@ const miolo = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.ShaderMat
       float b = smoothstep(ate + .02 + uS * .25, ate - .03 - uS * .5, r), o = exp(-max(0., r - ate) * (5. - uS * 2.6)) * (.25 + uS * .75);
       float vio = smoothstep(.55, .85, vn(vec3(p.x * .35 + uS, p.y * 7., 20.))) * smoothstep(.9, 1.3, r) * smoothstep(3.4, 1.4, r) * uS;
       b *= smoothstep(-.76 - uS * 4., -.71 - uS * 4., p.y); vec3 c = vec3(1., .985, .94) * b + (vec3(1., .60, .20) * o * .7 + vec3(.45, .16, .62) * vio * .6) * (1. - b); gl_FragColor = vec4(c, b) * uEnt; }` })); miolo.position.set(0, CENTRO, 0); miolo.renderOrder = 5; miolo.frustumCulled = false; miolo.onBeforeRender = q => q.clearDepth(); cena.add(miolo);
-const VOO = .44, VX = [0, .06, .20, .45, .68, .85, 1], VY = [0, .05, .33, .52, .78, 1.12, 1.6], voo = k => curva1(k, VX, VY);
+const VOO = .38, VX = [0, .06, .20, .45, .68, .85, 1], VY = [0, .05, .33, .52, .78, 1.12, 1.6], voo = k => curva1(k, VX, VY);
 function soltar(k){ const vis = k > 0; placas.visible = miolo.visible = vis; if(!vis) return; placaU.uS.value = Math.min(1, voo(k)); placaU.uFim.value = miolo.material.uniforms.uFim.value = faixa(k, .55, 1) ** 1.8;
   placas.children.forEach(m => { const { c, v, e, g, f, j } = m.userData, d = voo(k) * f, w = d * j; m.position.set(c[0] + v[0] * w, c[1] + v[1] * w, v[2] * d); m.quaternion.setFromAxisAngle(e, g * d); }); }
 // lascas claras que saltam das frestas no estouro, e pedaços de pedra que ainda atravessam o branco
@@ -375,6 +375,8 @@ const VQL = VQ.map((q, i) => [q, VC[i].flat()]);
 const MIOLO = [[224, [1, .98, .99]], [234, [.97, .90, .95]], [243, [.93, .74, .83]], [253, [.88, .57, .74]], [264, [.83, .47, .81]], [272, [.72, .42, .80]], [284, [.52, .40, .72]], [300, [.44, .36, .64]]];
 // a pedra escurece um pouco ao esfriar e depois esquenta com a luz de dentro
 const TOM = [[100, [1.08, 1.10, 1.06, 0, 0, 0]], [116, [1.04, 1.06, 1.02, 0, 0, 0]], [130, [.86, .88, .88, 0, 0, 0]], [142, [1.08, 1.06, 1.0, .05, .025, .02]], [150, [1.19, 1.17, 1.10, .075, .04, .037]], [157, [1.35, 1.31, 1.23, .125, .08, .078]]];
+// giro da esfera: nasce devagar, ganha velocidade aos poucos e só então segue no ritmo cheio (ângulo = velocidade somada no tempo)
+const GI = { v0: .22, v1: 1.85, de: .36, ate: 1.5 }, fase = r => { const D = GI.ate - GI.de, u = faixa(r, GI.de, GI.ate); return GI.v0 * r + (GI.v1 - GI.v0) * (D * (u ** 3 - u ** 4 / 2) + Math.max(0, r - GI.ate)); };
 function desenhar(real, megaParada, agora){
   if(real > 0) real *= RITMO; const t = real < 0 ? real : tempo(real);
   const on = t >= 0, mega = on ? t >= T.branco : megaParada, U = fundoU;
@@ -391,7 +393,7 @@ function desenhar(real, megaParada, agora){
   // cor da bola
   if(t < T.ciano) tmp.copy(CS[0]).lerp(CS[1], faixa(t, T.azul, T.ciano)); else if(t < T.desbota) tmp.copy(CS[1]).lerp(CS[2], faixa(t, T.agua, 1.96)); else tmp.copy(CS[2]).lerp(CS[3], faixa(t, T.desbota, T.pedra));
   const pedra = on ? suave(faixa(t, T.desbota + .06, T.racha)) : 0, a = on && t < T.branco ? faixa(t, T.bola, T.fechada) : 0;
-  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = real * 1.9; bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = 1 - suave(faixa(real, RACHA + .08, RACHA + .62)); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
+  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? mix(.82, 1, suave(faixa(t, T.bola, T.fechada))) + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = fase(real); bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = 1 - suave(faixa(real, RACHA + .08, RACHA + .62)); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
   U.uBola.value.copy(tmp).multiplyScalar(a * (1 - pedra * .65)); U.uTinta.value.setRGB(.075, .042, .10).lerp(sr(cor('#2a1838')), faixa(t, T.racha, T.clarao) * .5);
   // Pokémon: some assim que a bola fecha; volta branco e ganha cor aos poucos
   const luz = on ? (t < T.branco ? suave(faixa(t, .5, .85)) : t < T.revela ? 1 : chaves(t, [[T.revela, 1], [3.75, .52], [4.2, .40], [5.2, .30], [T.corte, .12], [T.corte + .01, 0]])) : 0;
@@ -403,7 +405,7 @@ function desenhar(real, megaParada, agora){
   // estrela da pedra
   const es1 = on ? pulso(t, .04, .22, .62, .85) : 0; estrela.visible = es1 > 0; estrela.material.uniforms.uA.value = es1; estrela.material.uniforms.uG.value = .35 + t * .9; estrela.scale.setScalar(.5 + 1.0 * es1 + faixa(t, .45, .8) * 1.6);
   // fitas do casulo
-  casulo.visible = on && t > T.fita && t < 1.35; casulo.rotation.y = t * 7.6; casulo.children.forEach(m => { const k = faixa(t, T.fita + m.userData.d, T.fita + m.userData.d + .42); m.material.uniforms.uFim.value = k * 1.12; m.material.uniforms.uIni.value = -.22 + faixa(t, .85, 1.35) * 1.2; m.material.uniforms.uA.value = .55 * (1 - faixa(t, .95, 1.25)); });
+  casulo.visible = on && t > T.fita && t < 1.35; casulo.rotation.y = fase(real) * 5.1; casulo.children.forEach(m => { const k = faixa(t, T.fita + m.userData.d, T.fita + m.userData.d + .42); m.material.uniforms.uFim.value = k * 1.12; m.material.uniforms.uIni.value = -.22 + faixa(t, .85, 1.35) * 1.2; m.material.uniforms.uA.value = .55 * (1 - faixa(t, .95, 1.25)); });
   // feixes
   const f1 = on ? pulso(t, 1.05, 1.3, 1.95, 2.25) : 0; giro.visible = f1 > 0; giro.rotation.z = t * 1.6; feixes.forEach(f => f.material.uniforms.uA.value = f1 * .75);
   const f2 = on ? Math.min(faixa(real, RACHA + .12, RACHA + .2), 1 - faixa(t, T.branco, T.branco2)) : 0; raios.visible = f2 > 0; raios.children.forEach((m, i) => m.material.uniforms.uA.value = f2 * suave(faixa(q0, .22 + (i * 5 % 12) * .035, .55 + (i * 5 % 12) * .035)) * Math.max(.2, .8 + .35 * Math.sin(real * 11 + m.userData.f)) * (1 + faixa(t, 2.85, 3) * .8));
@@ -413,7 +415,7 @@ function desenhar(real, megaParada, agora){
   pt(brilhos, 4.5, on ? pulso(t, 4.6, 4.75, 5.72, 5.9) : 0); pt(cacos, T.desfaz + .06, on ? pulso(t, T.desfaz, T.desfaz + .08, 5.98, T.corte) : 0);
   pt(fagulhas, t - Math.max(0, real - RACHA - .03), on && real > RACHA ? 1 - faixa(real, RACHA + .75, RACHA + .9) : 0);
   // clarão
-  clarao.style.opacity = (calmo ? .5 : 1) * (!on || t < T.branco ? (on ? faixa(real, SOLTA + .31, SOLTA + VOO) ** 1.8 : 0) : 1);
+  clarao.style.opacity = (calmo ? .5 : 1) * (!on || t < T.branco ? (on ? faixa(real, SOLTA + .265, SOLTA + VOO) ** 1.8 : 0) : 1);
   if(on && t >= T.branco && t < 3.9 && !calmo){ const c = t < T.branco2 ? 1 : t < T.revela ? mix(1, .62, suave(faixa(t, T.branco2, T.revela))) : .62 * (1 - faixa(t, T.revela, 3.85)) ** 2, e = 1 - suave(faixa(t, T.branco2 - .03, T.revela - .02)); clarao.style.background = `radial-gradient(ellipse 72% 88% at 50% 46%, rgba(255,254,250,${c.toFixed(3)}) 22%, rgba(255,254,250,${e.toFixed(3)}) 100%)`; } else { clarao.style.background = ''; if(on && t >= T.branco) clarao.style.opacity = calmo ? .5 * (1 - faixa(t, T.branco2, 3.85)) : 0; }
   // símbolo
   simb.visible = on && t >= T.simbolo && t < 6; const ap2 = suave(faixa(t, T.pico - .12, T.pico + .02)), des = faixa(t, T.desfaz, 5.92); dna.visible = ap2 > 0; dna.rotation.y = 4.3 * (1 - faixa(t, 4.32, 5.2)) ** 1.7 + .16 - .84 * faixa(t, 4.5, 5.48) - .55 * faixa(t, 5.48, 5.95);
