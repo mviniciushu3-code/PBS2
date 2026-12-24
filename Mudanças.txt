@@ -2,6 +2,25 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.14.0
+Mudanças em relação à v1.13.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES: MAIS 11 GOLPES
+========================================================================
+  - 11 golpes têm animação nova: Acid Spray, Fire Blast, Hurricane,
+    Iron Head, Leaf Blade, Moonblast, Mud-Slap, Sludge Bomb,
+    Thunderbolt, Venoshock e Wave Crash.
+  - Fire Blast usava a animação genérica. Os outros dez foram
+    refeitos.
+  - Iron Head agora é uma cabeçada de verdade: o Pokémon recua a
+    cabeça e bate no alvo.
+  - Leaf Blade ganhou uma espada verde que faz os três cortes.
+  - Nesses 11, o efeito passa da moldura do campo de batalha e vai
+    perdendo força até sumir, e a tela não treme.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.13.0
 https://github.com/mviniciushu3-code/PBS2/tree/0e03ccb4a2e32f6819adf2a68602ac212085e823
 Mudanças em relação à v1.12.0
