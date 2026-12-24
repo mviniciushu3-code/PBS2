@@ -3,7 +3,6 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
-https://github.com/mviniciushu3-code/PBS2/tree/750eb456a8aea9039bcbf23749fff3bc056049a5
 Mudanças em relação à v1.11.2
 ########################################################################
 
@@ -15,13 +14,13 @@ Mudanças em relação à v1.11.2
     com o sprite do estilo escolhido em Mini sprites. Vale em Singles e
     em Doubles, para os dois lados, e no Mega Agora (Modo Arceus).
   - Enquanto ela toca, todo o resto da tela escurece e a luz dela se
-    espalha pelo cenário, mais fraca longe do Pokémon.
+    espalha pelo cenário, enfraquecendo aos poucos com a distância.
   - Undo e Redo pulam a animação na hora. A pausa do turno também pausa
     a animação. Com as animações ou os Golpes desligados nas Opções,
     ela não toca.
-  - O botão Mega Agora fica em preto e branco. Reverter Mega e Reverter
-    Agora ficam com a cor que era dele. Ao tocar, Mega Evoluir e
-    Reverter Mega ficam como antes.
+  - Antes do toque, o botão Mega Evoluir fica com o emblema em preto e
+    branco, e Reverter Mega e Reverter Agora, com ele colorido. Depois do
+    toque, ficam como antes.
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.2
