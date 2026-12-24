@@ -1407,11 +1407,10 @@ body.force-mobile .battle-dbl-layout > .dbl-field{ left:calc(var(--fld-l, 0px) -
 .bt-field .bt-name, .bt-field .bt-hg-r{ text-shadow:0 1px 0 rgba(6,16,24,.95), 1px 0 0 rgba(6,16,24,.8), -1px 0 0 rgba(6,16,24,.8), 0 -1px 0 rgba(6,16,24,.7), 0 0 4px rgba(6,16,24,.7); }
 /* v1.12.0: Mega Evolução — a tela inteira escurece, menos a animação */
 .mg-ov{ position:fixed; inset:0; z-index:9000; opacity:0; visibility:hidden; pointer-events:none; overflow:hidden; transition:opacity .35s, visibility 0s .35s; } .mg-ov.on{ opacity:1; visibility:visible; transition:opacity .35s; } .mg-ov.ja{ transition:none; } .mg-ov::before{ content:""; position:absolute; inset:0; background:rgba(3,4,10,.76); }
-.mg-st{ position:absolute; } .mg-st > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; } .mg-st > .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; -webkit-mask:radial-gradient(circle closest-side at 50% 52%, #000 30%, rgba(0,0,0,.5) 62%, transparent 100%); mask:radial-gradient(circle closest-side at 50% 52%, #000 30%, rgba(0,0,0,.5) 62%, transparent 100%); }
+.mg-st{ position:absolute; inset:0; } .mg-st > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; } .mg-st > .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; -webkit-mask:radial-gradient(circle closest-side at 50% 51%, #000 15%, rgba(0,0,0,.5) 31%, rgba(0,0,0,.22) 48%, transparent 100%); mask:radial-gradient(circle closest-side at 50% 51%, #000 15%, rgba(0,0,0,.5) 31%, rgba(0,0,0,.22) 48%, transparent 100%); }
 .mg-tx{ position:absolute; text-align:center; font:500 14px/1.3 var(--font-body); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); opacity:0; transition:opacity .15s; } .mg-tx.on{ opacity:1; }
-/* v1.12.0: Mega Agora e Reverter têm cor própria; tocar em Mega Evoluir (arco-íris) e em Reverter Mega (preto e branco) continua igual */
-.battle-toolbar-btn.mega-btn.mg-now:not(.mega-on){ background:linear-gradient(180deg, #B455E0, #7A2FB8) !important; border-color:#E3A6FF !important; color:#fff !important; }
-.battle-toolbar-btn.mega-btn.mg-rev:not(.mega-on){ background:linear-gradient(180deg, #F0A03C, #C46A12) !important; border-color:#FFD79A !important; color:#fff !important; } .battle-toolbar-btn.mega-btn.mg-rev:not(.mega-on) .mega-ico.mega-mono{ filter:grayscale(1) brightness(1.7); }
+/* v1.12.0: Mega Agora em preto e branco; Reverter Mega e Reverter Agora com a cor que era da Mega Agora (tocado, Reverter Mega segue em preto e branco) */
+.battle-toolbar-btn.mega-btn.mg-now{ filter:grayscale(1); } .mega-btn.mg-now .mega-ico{ filter:brightness(1.35) contrast(1.1); } .mega-btn.mg-rev:not(.mega-on) .mega-ico.mega-mono{ filter:none; }
 /* v1.11.2: Pokémon selecionado = contorno branco em volta do nome + barra de HP */
 .bt-field-slot.bt-sel-mon .bt-hp-bar::before{ content:''; position:absolute; inset:-19px -6px -5px; border:1.5px solid rgba(255,255,255,.92); border-radius:9px; box-shadow:0 0 0 1px rgba(6,16,24,.35), inset 0 0 0 1px rgba(6,16,24,.35); pointer-events:none; }
 .bt-field .bt-field-slot.bt-sel-mon .bt-name .bt-name-in{ text-shadow:0 1px 0 rgba(6,16,24,.95), 1px 0 0 rgba(6,16,24,.85), -1px 0 0 rgba(6,16,24,.85), 0 -1px 0 rgba(6,16,24,.8), 0 0 5px rgba(6,16,24,.85); }   /* nome legível em qualquer campo */
@@ -18753,16 +18752,16 @@ function mvPlay(ov, p, name, kind){
 // v1.11.1: demonstrativo de golpe com vários hits: a barra e a etiqueta descem junto com cada hit (o mesmo que a batalha faz). hit(i) = baixa o HP
 async function fxHitsDemo(R, H, clk, vivo, hit){ let p = null; for(let i = 0; i < H.length && vivo(); i++){ await new Promise(ok => { const st = () => { if(!vivo() || clk() - R.t0 >= H[i]) return ok(); requestAnimationFrame(st); }; st(); }); if(vivo()) p = hit(i); } await p; }
 /* ===== v1.12.0: MEGA EVOLUÇÃO (a do Pokémon Champions) =====
-   Acontece NO CAMPO, em volta do próprio sprite: a cena (WebGL, Full HD, fundo transparente) é posta em cima dele, no tamanho dele, e todo o resto da tela escurece (.mg-ov).
+   Acontece NO CAMPO, em volta do próprio sprite: a cena (WebGL, Full HD, fundo transparente) cobre a tela, presa ao lugar e ao tamanho dele; todo o resto escurece (.mg-ov) e a luz se espalha pelo cenário.
    O módulo e as 2 imagens ficam em golpes/ (mega-*), no GitHub (endereço fixo, por commit). O relógio é o presClock: a pausa do turno também pausa. */
-const MG = { base: 'https://raw.githubusercontent.com/mviniciushu3-code/PBS2/ac7086e47a6c9be8ff65668987c65b26f6523951/golpes/', p: null, r: null, c: null, no: false, bad: -1e9, w: null, run: null, el: null, IN: 350,
+const MG = { base: 'https://raw.githubusercontent.com/mviniciushu3-code/PBS2/63f7099c0d51956c693aecc7f749ced3351b4710/golpes/', p: null, r: null, c: null, no: false, bad: -1e9, w: null, run: null, el: null, IN: 350,
   get(k){ return fetch(MG.base + k, { cache: 'force-cache', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined }).then(r => { if(!r.ok) throw new Error(r.status + ' ' + k); return r.blob(); }).then(b => URL.createObjectURL(new Blob([b], { type: /js$/.test(k) ? 'text/javascript' : 'image/webp' }))); },
   // baixa tudo (1,2 MB, uma vez só; depois vem do cache do navegador)
   load(){ if(MG.p) return MG.p; const im = async u => { const i = new Image(); i.src = u; await i.decode(); return i; };
     MG.p = Promise.all(['mega-evolucao.js', 'mega-bola.webp', 'mega-molde.webp'].map(MG.get)).then(async ([js, q, m]) => { const I = await Promise.all([q, m].map(im));
       if(!window.CenaMega) await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = js; document.head.appendChild(s); }); return { quadros: I[0], molde: I[1] }; });
     MG.p.catch(() => { MG.p = null; MG.bad = performance.now(); }); return MG.p; },
-  box(){ if(MG.el) return MG.el; const o = document.createElement('div'); o.className = 'mg-ov'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<div class="mg-st" style="width:490px;height:280px"><div class="flash"></div></div><div class="mg-tx"></div>'; document.body.appendChild(o); return MG.el = o; },
+  box(){ if(MG.el) return MG.el; const o = document.createElement('div'); o.className = 'mg-ov'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<div class="mg-st"><div class="flash"></div></div><div class="mg-tx"></div>'; document.body.appendChild(o); return MG.el = o; },
   // monta a cena e prepara os efeitos antes da hora, para nada engasgar no meio
   ready(){ if(MG.r) return MG.r; const r = MG.r = MG.load().then(async I => { const st = MG.box().firstChild; let c;
       try { c = CenaMega(st, matchMedia('(prefers-reduced-motion: reduce)').matches, I); } catch(e){ MG.no = true; throw e; } await c.aquecer(); MG.c = c; });
@@ -18770,8 +18769,8 @@ const MG = { base: 'https://raw.githubusercontent.com/mviniciushu3-code/PBS2/ac7
   free(){ if(!MG.c || MG.run) return; const c = MG.c; MG.c = MG.r = null; try { c.fim(); } catch(e){} },
   hide(el){ if(MG.hid === el) return; if(MG.hid) MG.hid.style.removeProperty('visibility'); MG.hid = el; if(el) el.style.setProperty('visibility', 'hidden', 'important'); } };
 // a cena fica exatamente sobre o sprite: u = px da tela por px do sprite (caixa de 40×30)
-function mgPlace(R, sp, f, t){ const o = MG.box(), st = o.firstChild, V = o.getBoundingClientRect(), z = V.width / o.offsetWidth || 1, b = sp.getBoundingClientRect(), u = b.width / 40, A = MG.c.area, k = u / A.px, W = A.l * k, H = A.a * k, x = b.left + b.width / 2 - V.left, y = b.top + R.pe * u - V.top;
-  const s = `width:${(W / z).toFixed(2)}px;height:${(H / z).toFixed(2)}px;left:${((x - W / 2) / z).toFixed(2)}px;top:${((y - A.pe * k) / z).toFixed(2)}px;transform-origin:50% ${(A.pe / A.a * 100).toFixed(3)}%;transform:scale(${MG.c.zoom(t).toFixed(4)})`; if(R.s !== s){ const g = MG.wh !== W; R.s = s; MG.wh = W; st.style.cssText = s; if(g) MG.c.medir(); }
+function mgPlace(R, sp, f, t){ const o = MG.box(), V = o.getBoundingClientRect(), z = V.width / o.offsetWidth || 1, b = sp.getBoundingClientRect(), u = b.width / 40, k = u / MG.c.px / z;
+  MG.c.lugar((b.left + b.width / 2 - V.left) / z, (b.top + R.pe * u - V.top) / z, k * MG.c.zoom(t), k);
   const q = f.getBoundingClientRect(), x2 = o.lastChild, s2 = `left:${((q.left - V.left) / z).toFixed(1)}px;width:${(q.width / z).toFixed(1)}px;top:${((Math.min(q.bottom, V.bottom) - V.top) / z - 34).toFixed(1)}px`; if(R.s2 !== s2){ R.s2 = s2; x2.style.cssText = s2; } }
 // F = [forma base, Mega] (imagem, recorte e lugar na caixa) · tx = [frase do começo, frase do fim] · o = { el: campo, spr: sprite, flip: espelhado?, clk: relógio, ok: ainda vale?, see: está na tela? }. Devolve quanto dura
 function mgStart(F, tx, o){ if(!MG.c) return 0; if(MG.c.perdeu()){ MG.run = null; MG.free(); return 0; } if(!o.el() || !o.spr()) return 0; const pe = F[0].pe; MG.c.trocar(F.map(f => Object.assign({}, f, { b: [f.b[0], f.b[1] + 28 - pe, f.b[2], f.b[3]] })), o.flip);
@@ -27865,7 +27864,6 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
-https://github.com/mviniciushu3-code/PBS2/tree/b4cc63fcc09044535227f8b4875352ce85d5219f
 Mudanças em relação à v1.11.2
 ########################################################################
 
@@ -27876,12 +27874,14 @@ Mudanças em relação à v1.11.2
     acontece no campo, em volta do próprio Pokémon e no tamanho dele,
     com o sprite do estilo escolhido em Mini sprites. Vale em Singles e
     em Doubles, para os dois lados, e no Mega Agora (Modo Arceus).
-  - Enquanto ela toca, todo o resto da tela escurece.
+  - Enquanto ela toca, todo o resto da tela escurece e a luz dela se
+    espalha pelo cenário, mais fraca longe do Pokémon.
   - Undo e Redo pulam a animação na hora. A pausa do turno também pausa
     a animação. Com as animações ou os Golpes desligados nas Opções,
     ela não toca.
-  - Os botões Mega Agora e Reverter Mega têm cores próprias. Ao tocar,
-    Mega Evoluir e Reverter Mega ficam como antes.
+  - O botão Mega Agora fica em preto e branco. Reverter Mega e Reverter
+    Agora ficam com a cor que era dele. Ao tocar, Mega Evoluir e
+    Reverter Mega ficam como antes.
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.2
