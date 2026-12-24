@@ -1408,7 +1408,7 @@ body.force-mobile .battle-dbl-layout > .dbl-field{ left:calc(var(--fld-l, 0px) -
 /* v1.12.0: Mega Evolução — a tela inteira escurece, menos a animação */
 .mg-ov{ position:fixed; inset:0; z-index:9000; opacity:0; visibility:hidden; pointer-events:none; overflow:hidden; transition:opacity .35s, visibility 0s .35s; } .mg-ov.on{ opacity:1; visibility:visible; transition:opacity .35s; } .mg-ov.ja{ transition:none; } .mg-ov::before{ content:""; position:absolute; inset:0; background:rgba(3,4,10,.76); }
 .mg-st{ position:absolute; inset:0; } .mg-st > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; } .mg-st > .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; -webkit-mask:radial-gradient(circle closest-side at 50% 51%, #000 15%, rgba(0,0,0,.5) 31%, rgba(0,0,0,.22) 48%, transparent 100%); mask:radial-gradient(circle closest-side at 50% 51%, #000 15%, rgba(0,0,0,.5) 31%, rgba(0,0,0,.22) 48%, transparent 100%); }
-.mg-tx{ position:absolute; text-align:center; font:500 14px/1.3 var(--font-body); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); opacity:0; transition:opacity .15s; } .mg-tx.on{ opacity:1; }
+.mg-tx{ position:absolute; text-align:center; font:500 11px/1.3 var(--font-body); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); opacity:0; transition:opacity .15s; } .mg-tx.on{ opacity:1; }
 /* v1.12.0: Mega Agora em preto e branco; Reverter Mega e Reverter Agora com a cor que era da Mega Agora (tocado, Reverter Mega segue em preto e branco) */
 .battle-toolbar-btn.mega-btn.mg-now{ filter:grayscale(1); } .mega-btn.mg-now .mega-ico{ filter:brightness(1.35) contrast(1.1); } .mega-btn.mg-rev:not(.mega-on) .mega-ico.mega-mono{ filter:none; }
 /* v1.11.2: Pokémon selecionado = contorno branco em volta do nome + barra de HP */
@@ -27864,7 +27864,6 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
-https://github.com/mviniciushu3-code/PBS2/tree/3b5d9c873f7c351920b9a17365eaee02d9cb88e4
 Mudanças em relação à v1.11.2
 ########################################################################
 
