@@ -51,7 +51,6 @@
 <script src="molde.js"></script>
 <script src="arena.js"></script>
 <script src="quadros.js"></script>
-<script src="filme.js"></script>
 <script src="cena.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -72,10 +71,9 @@ $('mega').onclick = () => { t = 0; mega = false; tocando = true; texto(); }; $('
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vel = +b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('tempo').oninput = e => { tocando = false; t = e.target.value / 1000 * FIM; texto(); };
 let antes = performance.now();
-// Passo suavizado, para um quadro atrasado não virar um tranco; se o aparelho não acompanhar, baixa um pouco a nitidez
-let passo = 1 / 60, ritmo = [];
-function quadro(agora){ const dt = Math.min(.05, (agora - antes) / 1000); antes = agora; passo += (dt - passo) * .2;
-  if(tocando && !parado){ ritmo.push(dt); if(ritmo.length === 14){ if(ritmo.sort((a, b) => a - b)[7] > .021) cena.aliviar(); ritmo = []; } }
+// Passo suavizado, para um quadro atrasado não virar um tranco
+let passo = 1 / 60;
+function quadro(agora){ const dt = Math.min(.12, (agora - antes) / 1000); antes = agora; passo += (dt - passo) * .2;
   if(!parado){ if(tocando){ t += passo * vel; $('tempo').value = t / FIM * 1000; if(t >= FIM){ t = -1; tocando = false; mega = true; ate = agora + 1400; } } texto(); cena.desenhar(t, mega, agora / 1000); } requestAnimationFrame(quadro); }
 await escolher(dados[0]); await cena.pronto;
 // desenha uma vez cada trecho antes de mostrar: assim nada precisa ser preparado no meio da animação
