@@ -51,6 +51,7 @@
 <script src="molde.js"></script>
 <script src="arena.js"></script>
 <script src="quadros.js"></script>
+<script src="filme.js"></script>
 <script src="cena.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -76,7 +77,7 @@ let passo = 1 / 60, ritmo = [];
 function quadro(agora){ const dt = Math.min(.05, (agora - antes) / 1000); antes = agora; passo += (dt - passo) * .2;
   if(tocando && !parado){ ritmo.push(dt); if(ritmo.length === 14){ if(ritmo.sort((a, b) => a - b)[7] > .021) cena.aliviar(); ritmo = []; } }
   if(!parado){ if(tocando){ t += passo * vel; $('tempo').value = t / FIM * 1000; if(t >= FIM){ t = -1; tocando = false; mega = true; ate = agora + 1400; } } texto(); cena.desenhar(t, mega, agora / 1000); } requestAnimationFrame(quadro); }
-await escolher(dados[0]);
+await escolher(dados[0]); await cena.pronto;
 // desenha uma vez cada trecho antes de mostrar: assim nada precisa ser preparado no meio da animação
 { const c = $('palco').querySelector('canvas'); c.style.visibility = 'hidden'; for(const k of [.3, .55, 1.2, 1.9, 2.3, 2.7, 2.8, 2.88, 3, 3.3, 3.75, 4.2, 4.6, 4.9, 5.3]){ cena.desenhar(k, false, 0); await new Promise(f => setTimeout(f)); } cena.desenhar(-1, false, 0); c.style.visibility = ''; antes = performance.now(); }
 $('aviso').remove(); requestAnimationFrame(quadro);
