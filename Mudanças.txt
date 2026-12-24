@@ -2,6 +2,52 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.11.1
+Mudanças em relação à v1.11.0
+########################################################################
+
+========================================================================
+1. CLIMA E TERRENO
+========================================================================
+  - O clima e o terreno são mais fortes no campo de batalha e vão
+    enfraquecendo conforme se afastam dele.
+  - Os terrenos ocupam a tela inteira.
+  - O Sol nasce um pouco acima do campo de batalha, com raios e luz
+    mais fortes.
+  - Durante um golpe, clima, terreno, Trick Room e Tailwind saem da
+    frente e escurecem: a animação do golpe fica acima de tudo.
+  - Com a moldura desligada não sobra mais nenhum contorno em volta do
+    campo.
+
+========================================================================
+2. GOLPES E HP
+========================================================================
+  - Multistrike: o golpe não espera mais o HP. A barra desce mais
+    rápido, e a queda e a etiqueta de −% saem junto com cada hit.
+  - Golpe em área que erra um dos alvos: o erro aparece primeiro,
+    antes do HP dos outros.
+  - Nocaute: a barra de HP e o nome caem na mesma velocidade do
+    Pokémon.
+
+========================================================================
+3. STAT CHANGES
+========================================================================
+  - Um de cada vez: cada mudança aparece com o seu trecho do log, o
+    seu ícone e a sua animação (Weak Armor, Shell Smash...).
+  - Weak Armor no primeiro golpe do turno só mostrava a queda.
+    Corrigido.
+  - Doubles: o ícone não aparece mais antes da linha do log. Singles:
+    o aumento da Stamina aparece antes do recuo.
+
+========================================================================
+4. ESCOLHA DOS GOLPES
+========================================================================
+  - Doubles: se um Pokémon já escolheu a ação, o Fight vai direto para
+    o que falta.
+  - Undo depois que o turno começou: volta com os golpes e os alvos
+    usados já marcados.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.11.0
 Mudanças em relação à v1.10.1
 ########################################################################
