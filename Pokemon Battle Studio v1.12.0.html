@@ -1406,9 +1406,12 @@ body.force-mobile .battle-dbl-layout > .dbl-field{ left:calc(var(--fld-l, 0px) -
 .dbl-field > .bt-field:is(.fld-vulcao, .fld-neve, .fld-noite){ background-size:cover, 100% 100%; background-position:center 55%, center; }   /* arte do Pokémon Showdown (fx/bg-volcanocave, bg-icecave e bg-meadow à noite), redesenhada em 2008×1336 */
 .bt-field .bt-name, .bt-field .bt-hg-r{ text-shadow:0 1px 0 rgba(6,16,24,.95), 1px 0 0 rgba(6,16,24,.8), -1px 0 0 rgba(6,16,24,.8), 0 -1px 0 rgba(6,16,24,.7), 0 0 4px rgba(6,16,24,.7); }
 /* v1.12.0: Mega Evolução — a tela inteira escurece, menos a animação */
-.mg-ov{ position:fixed; inset:0; z-index:9000; background:rgba(3,4,10,.86); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .35s, visibility 0s .35s; } .mg-ov.on{ opacity:1; visibility:visible; transition:opacity .35s; } .mg-ov.lock{ pointer-events:auto; }
-.mg-st{ position:absolute; container-type:inline-size; overflow:hidden; border-radius:16px; background:#07060c; box-shadow:0 0 0 1px rgba(255,255,255,.10), 0 12px 60px rgba(0,0,0,.8); } .mg-st > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; } .mg-st > .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; }
-.mg-tx{ position:absolute; left:0; right:0; bottom:0; padding:0 4% 2.2%; text-align:center; font:500 clamp(11px,2.9cqw,22px)/1.3 var(--font-body); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); opacity:0; transition:opacity .15s; } .mg-tx.on{ opacity:1; }
+.mg-ov{ position:fixed; inset:0; z-index:9000; opacity:0; visibility:hidden; pointer-events:none; overflow:hidden; transition:opacity .35s, visibility 0s .35s; } .mg-ov.on{ opacity:1; visibility:visible; transition:opacity .35s; } .mg-ov.ja{ transition:none; } .mg-ov::before{ content:""; position:absolute; inset:0; background:rgba(3,4,10,.76); }
+.mg-st{ position:absolute; } .mg-st > canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; } .mg-st > .flash{ position:absolute; inset:0; background:#fffdf8; opacity:0; -webkit-mask:radial-gradient(circle closest-side at 50% 52%, #000 30%, rgba(0,0,0,.5) 62%, transparent 100%); mask:radial-gradient(circle closest-side at 50% 52%, #000 30%, rgba(0,0,0,.5) 62%, transparent 100%); }
+.mg-tx{ position:absolute; text-align:center; font:500 14px/1.3 var(--font-body); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); opacity:0; transition:opacity .15s; } .mg-tx.on{ opacity:1; }
+/* v1.12.0: Mega Agora e Reverter têm cor própria; tocar em Mega Evoluir (arco-íris) e em Reverter Mega (preto e branco) continua igual */
+.battle-toolbar-btn.mega-btn.mg-now:not(.mega-on){ background:linear-gradient(180deg, #B455E0, #7A2FB8) !important; border-color:#E3A6FF !important; color:#fff !important; }
+.battle-toolbar-btn.mega-btn.mg-rev:not(.mega-on){ background:linear-gradient(180deg, #F0A03C, #C46A12) !important; border-color:#FFD79A !important; color:#fff !important; } .battle-toolbar-btn.mega-btn.mg-rev:not(.mega-on) .mega-ico.mega-mono{ filter:grayscale(1) brightness(1.7); }
 /* v1.11.2: Pokémon selecionado = contorno branco em volta do nome + barra de HP */
 .bt-field-slot.bt-sel-mon .bt-hp-bar::before{ content:''; position:absolute; inset:-19px -6px -5px; border:1.5px solid rgba(255,255,255,.92); border-radius:9px; box-shadow:0 0 0 1px rgba(6,16,24,.35), inset 0 0 0 1px rgba(6,16,24,.35); pointer-events:none; }
 .bt-field .bt-field-slot.bt-sel-mon .bt-name .bt-name-in{ text-shadow:0 1px 0 rgba(6,16,24,.95), 1px 0 0 rgba(6,16,24,.85), -1px 0 0 rgba(6,16,24,.85), 0 -1px 0 rgba(6,16,24,.8), 0 0 5px rgba(6,16,24,.85); }   /* nome legível em qualquer campo */
@@ -8868,7 +8871,7 @@ function megaTargetOf(side, idx){
   const f = megaFormFor(spName(p), it); return (f && findDexEntry(f)) ? f : null;
 }
 // Mega Evolui (ou reverte). Devolve { text, changes } ou null.
-const mgInfo = (p0, from, b, to) => ({ from, to, a: p0.name, b, item: (p0.itemReal !== undefined ? p0.itemReal : p0.item) || '' });   // v1.12.0
+const mgInfo = (p0, from, b, to, side, idx) => ({ sd: side, slot: battle.format === 'doubles' ? Math.max(0, (battle.sides[side].active || []).indexOf(idx)) : 0, from, to, a: p0.name, b, item: (p0.itemReal !== undefined ? p0.itemReal : p0.item) || '' });   // v1.12.0
 function megaApply(side, idx, revert){
   if(battle && !revert){ const _fs = fieldSideOf(idx); if(_fs) volOf(_fs, idx).lastActTurn = battle.turn; }   // Beta 98: Mega conta como ação (Truant)
   const p0 = battle.sharedPrepared[idx]; if(!p0) return null; const _from = iconNameOf(p0);
@@ -8888,7 +8891,7 @@ function megaApply(side, idx, revert){
   const text = revert ? LF.megaRevert(p0.name, p1.name) : LF.mega(p0.name, p1.name, p1.ability);
   const _s0 = snapNow();   // v1.8.5
   const changes = abilityStartChanges(side, idx, false).concat(traceRecheck(side, false));   // habilidade da Mega ativa na hora (ex.: Drought)
-  return Object.assign({ text, changes }, _s0, revert ? null : { mega: mgInfo(p0, _from, p1.name, iconNameOf(p1)) });   // v1.12.0: mega = o que a animação mostra
+  return Object.assign({ text, changes }, _s0, revert ? null : { mega: mgInfo(p0, _from, p1.name, iconNameOf(p1), side, idx) });   // v1.12.0: mega = o que a animação mostra
 }
 // Preparado "como se" estivesse com outra forma (para a CPU avaliar a Mega sem aplicar).
 function preparedAsForm(idx, megaName){
@@ -9004,8 +9007,8 @@ function megaBarHtml0(side){
   if(!mode) return '';
   const on = P[idx] === mode, _ic = mode === 'mega' ? MEGA_ICON : MEGA_ICON_MONO, lbl = mode === 'mega' ? `${MEGA_ICON} Mega Evoluir` : `${MEGA_ICON_MONO} Reverter Mega`;
   // Beta 93: ativado = contorno com o degradê do emblema da Mega (sem o "✓")
-  const turnBtn = human ? `<button type="button" class="battle-toolbar-btn mega-btn${on ? ' mega-on' + (mode === 'revert' ? ' mega-on-mono' : '') : ''}" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="turn" title="${mode === 'mega' ? 'Mega Evolui no início do turno (depois das trocas, antes dos golpes)' : 'Volta à forma normal no início do turno'}">${lbl}</button>` : '';
-  const nowBtn = arc ? `<button type="button" class="battle-toolbar-btn mega-btn" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="now" title="Modo Arceus: ${mode === 'mega' ? 'Mega Evolui' : 'reverte'} AGORA, sem esperar o turno">${_ic} ${mode === 'mega' ? 'Mega Agora' : 'Reverter Agora'}</button>` : '';
+  const turnBtn = human ? `<button type="button" class="battle-toolbar-btn mega-btn${mode === 'revert' ? ' mg-rev' : ''}${on ? ' mega-on' + (mode === 'revert' ? ' mega-on-mono' : '') : ''}" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="turn" title="${mode === 'mega' ? 'Mega Evolui no início do turno (depois das trocas, antes dos golpes)' : 'Volta à forma normal no início do turno'}">${lbl}</button>` : '';
+  const nowBtn = arc ? `<button type="button" class="battle-toolbar-btn mega-btn ${mode === 'revert' ? 'mg-rev' : 'mg-now'}" data-mega-side="${side}" data-mega-mode="${mode}" data-mega-when="now" title="Modo Arceus: ${mode === 'mega' ? 'Mega Evolui' : 'reverte'} AGORA, sem esperar o turno">${_ic} ${mode === 'mega' ? 'Mega Agora' : 'Reverter Agora'}</button>` : '';
   return `<div class="mega-bar" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0;">${turnBtn}${nowBtn}</div>`;
 }
 // Beta 93: lugar da barra de Mega reservado — se o time tem alguém que pode Mega Evoluir (ou o Modo Arceus edita Mega),
@@ -9015,20 +9018,16 @@ function megaSlotHtml(side){
   const bar = megaBarHtml(side); return bar ? `<div class="mega-slot" data-lock="mega">${bar}</div>` : '';
 }
 // ⏱️ Agora (modo Arceus): Mega / reversão na hora, fora do turno.
-function megaNow(side, idx, revert){   // v1.12.0: a animação toca primeiro
-  const p = battle.sharedPrepared[idx], to = revert ? null : megaTargetOf(side, idx); if(!to || !p || !mgOn()){ megaNow0(side, idx, revert); return; }
-  const id = battle._cryId, own = presOwner(), M = mgInfo(p, iconNameOf(p), to, iconNameOf(Object.assign({}, p, { name: to }))), same = () => battle && battle._cryId === id && BT.view === own; MG.box().classList.add('lock');
-  const end = () => { MG.el.classList.remove('lock'); if(same() && !presActive() && megaTargetOf(side, idx) === to) megaNow0(side, idx, false); };
-  const go = () => { if(!same()){ MG.el.classList.remove('lock'); return; } const w = mgHold(M); if(w){ setTimeout(go, w); return; } const d = mgPlay(M, true); if(d) presLater(end, d, own); else end(); }; go();
-}
-function megaNow0(side, idx, revert){
+function megaNow(side, idx, revert){
+  const _sg = battle.format !== 'doubles', _l0 = battle.log[battle.log.length - 1], _nw = _sg && (!_l0 || _l0.turn !== battle.turn), le = _nw ? newTurnLog(battle.turn) : _l0, _v0 = _sg ? snapView() : null, _an = !revert && !battleFastMode && mgOn();   // v1.12.0: a Mega Agora passa pelo log, como no turno (o card só muda depois da animação)
+  if(_an && _sg) freezeBattleView(le); else if(_an){ if(!battle._tl){ battle._tl = dNewTL(battle.turn); battle.log.push(battle._tl); } const T = battle._tl, n = T.lines.length; freezeBattleView(T); if(n) T.snaps[n - 1] = dViewSnap(); }
   const r = megaApply(side, idx, revert); if(!r) return;
   if(battle.format === 'doubles'){
-    dLog(r.text); dLogChanges(r.changes, idx); dblPush(); renderBattle(); return;
+    dLog(r.text); if(r._dsnap) battle._tl.snaps[battle._tl.snaps.length - 1] = r._dsnap; if(r.mega) (battle._tl.mega || (battle._tl.mega = {}))[battle._tl.lines.length - 1] = r.mega; dLogChanges(r.changes, idx); dblPush(); renderBattle(); return;
   }
-  let le = battle.log[battle.log.length - 1];
-  if(!le || le.turn !== battle.turn){ le = newTurnLog(battle.turn); battle.log.push(le); }
-  le.actions.push({ side, type: 'note', text: r.text });
+  if(_nw) battle.log.push(le);
+  if(_an && r.mega){ const n = le.actions.length; if(n) le.actions[n - 1]._snap = _v0; le._shown = n; battle._presentLog = le; }
+  le.actions.push(Object.assign({ side, type: 'note', text: r.text }, r._snap ? { _snap: r._snap } : {}, r.mega ? { mega: r.mega } : {}));
   r.changes.forEach(c => le.actions.push(Object.assign({ side }, c)));
   pushSnapshot(); renderBattle();
 }
@@ -18754,43 +18753,52 @@ function mvPlay(ov, p, name, kind){
 // v1.11.1: demonstrativo de golpe com vários hits: a barra e a etiqueta descem junto com cada hit (o mesmo que a batalha faz). hit(i) = baixa o HP
 async function fxHitsDemo(R, H, clk, vivo, hit){ let p = null; for(let i = 0; i < H.length && vivo(); i++){ await new Promise(ok => { const st = () => { if(!vivo() || clk() - R.t0 >= H[i]) return ok(); requestAnimationFrame(st); }; st(); }); if(vivo()) p = hit(i); } await p; }
 /* ===== v1.12.0: MEGA EVOLUÇÃO (a do Pokémon Champions) =====
-   A cena é 3D (WebGL, Full HD) com o sprite do estilo escolhido. O módulo e as 3 imagens ficam em golpes/ (mega-*), no GitHub (endereço fixo, por commit).
-   Toca em cima do campo; o resto da tela escurece (.mg-ov). O relógio é o presClock: a pausa do turno também pausa. */
-const MG = { base: 'https://raw.githubusercontent.com/mviniciushu3-code/PBS2/eb82e3e323674c410bd4fe725df58236752b4fcb/golpes/', p: null, r: null, c: null, no: false, bad: -1e9, w: null, run: null, el: null, IN: 350,
+   Acontece NO CAMPO, em volta do próprio sprite: a cena (WebGL, Full HD, fundo transparente) é posta em cima dele, no tamanho dele, e todo o resto da tela escurece (.mg-ov).
+   O módulo e as 2 imagens ficam em golpes/ (mega-*), no GitHub (endereço fixo, por commit). O relógio é o presClock: a pausa do turno também pausa. */
+const MG = { base: 'https://raw.githubusercontent.com/mviniciushu3-code/PBS2/ac7086e47a6c9be8ff65668987c65b26f6523951/golpes/', p: null, r: null, c: null, no: false, bad: -1e9, w: null, run: null, el: null, IN: 350,
   get(k){ return fetch(MG.base + k, { cache: 'force-cache', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined }).then(r => { if(!r.ok) throw new Error(r.status + ' ' + k); return r.blob(); }).then(b => URL.createObjectURL(new Blob([b], { type: /js$/.test(k) ? 'text/javascript' : 'image/webp' }))); },
-  // baixa tudo (1,6 MB, uma vez só; depois vem do cache do navegador)
+  // baixa tudo (1,2 MB, uma vez só; depois vem do cache do navegador)
   load(){ if(MG.p) return MG.p; const im = async u => { const i = new Image(); i.src = u; await i.decode(); return i; };
-    MG.p = Promise.all(['mega-evolucao.js', 'mega-arena.webp', 'mega-bola.webp', 'mega-molde.webp'].map(MG.get)).then(async ([js, a, q, m]) => { const I = await Promise.all([a, q, m].map(im));
-      if(!window.CenaMega) await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = js; document.head.appendChild(s); }); return { arena: I[0], quadros: I[1], molde: I[2] }; });
+    MG.p = Promise.all(['mega-evolucao.js', 'mega-bola.webp', 'mega-molde.webp'].map(MG.get)).then(async ([js, q, m]) => { const I = await Promise.all([q, m].map(im));
+      if(!window.CenaMega) await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = no; s.src = js; document.head.appendChild(s); }); return { quadros: I[0], molde: I[1] }; });
     MG.p.catch(() => { MG.p = null; MG.bad = performance.now(); }); return MG.p; },
-  box(){ if(MG.el) return MG.el; const o = document.createElement('div'); o.className = 'mg-ov'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<div class="mg-st"><div class="flash"></div><div class="mg-tx"></div></div>'; document.body.appendChild(o); return MG.el = o; },
+  box(){ if(MG.el) return MG.el; const o = document.createElement('div'); o.className = 'mg-ov'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<div class="mg-st" style="width:490px;height:280px"><div class="flash"></div></div><div class="mg-tx"></div>'; document.body.appendChild(o); return MG.el = o; },
   // monta a cena e prepara os efeitos antes da hora, para nada engasgar no meio
-  ready(){ if(MG.r) return MG.r; const r = MG.r = MG.load().then(async I => { const st = MG.box().firstChild; if(!st.style.width) Object.assign(st.style, { width: '640px', height: '400px' }); let c;
+  ready(){ if(MG.r) return MG.r; const r = MG.r = MG.load().then(async I => { const st = MG.box().firstChild; let c;
       try { c = CenaMega(st, matchMedia('(prefers-reduced-motion: reduce)').matches, I); } catch(e){ MG.no = true; throw e; } await c.aquecer(); MG.c = c; });
     r.catch(() => { MG.r = null; MG.bad = performance.now(); }); return r; },
-  free(){ if(!MG.c || MG.run) return; const c = MG.c; MG.c = MG.r = null; try { c.fim(); } catch(e){} } };
-// sobre o campo, do tamanho dele, sempre inteiro dentro da tela
-function mgPlace(f){ const b = f.getBoundingClientRect(), o = MG.box(), st = o.firstChild, V = o.getBoundingClientRect(), z = V.width / o.offsetWidth || 1, vw = V.width, vh = V.height, w = Math.min(b.width, vw), h = Math.min(Math.max(b.height, w * .5625), vh - 8), x = fxClamp(b.left + (b.width - w) / 2, 0, vw - w), y = fxClamp(b.top + (b.height - h) / 2, 4, vh - h - 4);
-  const s = `width:${(w / z).toFixed(1)}px;height:${(h / z).toFixed(1)}px;left:${(x / z).toFixed(1)}px;top:${(y / z).toFixed(1)}px`; if(MG._s !== s){ const g = MG._w !== w + 'x' + h; MG._s = s; MG._w = w + 'x' + h; st.style.cssText = s; if(g && MG.c) MG.c.medir(); } }
-// F = [forma base, Mega] (imagem, recorte e lugar) · tx = [frase do começo, frase do fim] · o = { el: campo, clk: relógio, ok: ainda vale?, see: está na tela?, lock }. Devolve quanto dura
-function mgStart(F, tx, o){ if(!MG.c) return 0; if(MG.c.perdeu()){ MG.run = null; MG.free(); return 0; } const f = o.el(); if(!f) return 0; mgPlace(f); MG.c.trocar(F); const R = MG.run = Object.assign({ tx, t0: 0, dur: MG.IN + MG.c.T.fim * 1000 }, o); R.t0 = R.clk();
-  MG.el.classList.toggle('lock', !!o.lock); MG.el.classList.add('on'); cancelAnimationFrame(MG.raf); mgFrame(); return R.dur; }
-function mgFrame(){ const R = MG.run; if(!R) return; if(!R.ok()){ mgEnd(); return; } const v = R.see(), f = v && R.el(); MG.el.style.display = f ? '' : 'none'; const n = R.clk() - R.t0, t = (n - MG.IN) / 1000, D = MG.c.T.fim;
-  if(f){ mgPlace(f); try { MG.c.desenhar(t < 0 || t >= D ? -1 : t, t >= D, n / 1000); } catch(e){ console.error(e); mgEnd(); return; }
-    const x = MG.el.querySelector('.mg-tx'), k = t < 0 ? -1 : t < D / 7 ? 0 : t > D - .65 ? 1 : -1; if(k >= 0 && R.tx[k]) x.textContent = R.tx[k]; x.classList.toggle('on', k >= 0 && !!R.tx[k]); }
-  if(n >= R.dur){ mgEnd(); return; } MG.raf = requestAnimationFrame(mgFrame); }
-function mgEnd(){ MG.run = null; if(MG.el){ MG.el.classList.remove('on', 'lock'); MG.el.style.display = ''; } }
+  free(){ if(!MG.c || MG.run) return; const c = MG.c; MG.c = MG.r = null; try { c.fim(); } catch(e){} },
+  hide(el){ if(MG.hid === el) return; if(MG.hid) MG.hid.style.removeProperty('visibility'); MG.hid = el; if(el) el.style.setProperty('visibility', 'hidden', 'important'); } };
+// a cena fica exatamente sobre o sprite: u = px da tela por px do sprite (caixa de 40×30)
+function mgPlace(R, sp, f, t){ const o = MG.box(), st = o.firstChild, V = o.getBoundingClientRect(), z = V.width / o.offsetWidth || 1, b = sp.getBoundingClientRect(), u = b.width / 40, A = MG.c.area, k = u / A.px, W = A.l * k, H = A.a * k, x = b.left + b.width / 2 - V.left, y = b.top + R.pe * u - V.top;
+  const s = `width:${(W / z).toFixed(2)}px;height:${(H / z).toFixed(2)}px;left:${((x - W / 2) / z).toFixed(2)}px;top:${((y - A.pe * k) / z).toFixed(2)}px;transform-origin:50% ${(A.pe / A.a * 100).toFixed(3)}%;transform:scale(${MG.c.zoom(t).toFixed(4)})`; if(R.s !== s){ const g = MG.wh !== W; R.s = s; MG.wh = W; st.style.cssText = s; if(g) MG.c.medir(); }
+  const q = f.getBoundingClientRect(), x2 = o.lastChild, s2 = `left:${((q.left - V.left) / z).toFixed(1)}px;width:${(q.width / z).toFixed(1)}px;top:${((Math.min(q.bottom, V.bottom) - V.top) / z - 34).toFixed(1)}px`; if(R.s2 !== s2){ R.s2 = s2; x2.style.cssText = s2; } }
+// F = [forma base, Mega] (imagem, recorte e lugar na caixa) · tx = [frase do começo, frase do fim] · o = { el: campo, spr: sprite, flip: espelhado?, clk: relógio, ok: ainda vale?, see: está na tela? }. Devolve quanto dura
+function mgStart(F, tx, o){ if(!MG.c) return 0; if(MG.c.perdeu()){ MG.run = null; MG.free(); return 0; } if(!o.el() || !o.spr()) return 0; const pe = F[0].pe; MG.c.trocar(F.map(f => Object.assign({}, f, { b: [f.b[0], f.b[1] + 28 - pe, f.b[2], f.b[3]] })), o.flip);
+  const R = MG.run = Object.assign({ tx, pe, t0: 0, dur: MG.IN + MG.c.T.fim * 1000 }, o); R.t0 = R.clk(); MG.box().classList.remove('ja'); MG.el.lastChild.classList.remove('on'); cancelAnimationFrame(MG.raf); mgFrame(); if(MG.run) MG.el.classList.add('on'); return R.dur; }
+function mgFrame(){ const R = MG.run; if(!R) return; if(!R.ok()){ mgCut(); return; } const v = R.see(), f = v && R.el(), sp = f && R.spr(); MG.el.style.display = sp ? '' : 'none'; const n = R.clk() - R.t0, t = (n - MG.IN) / 1000, D = MG.c.T.fim;
+  if(n >= R.dur){ mgEnd(); return; }
+  if(sp){ mgPlace(R, sp, f, t); if(n >= MG.IN * .6) MG.hide(sp); try { MG.c.desenhar(t < 0 ? -1 : t, false, n / 1000); } catch(e){ console.error(e); mgCut(); return; }
+    const x = MG.el.lastChild, k = t < 0 ? -1 : t < D / 7 ? 0 : t > D - .65 ? 1 : -1; if(k >= 0 && R.tx[k]) x.textContent = R.tx[k]; x.classList.toggle('on', k >= 0 && !!R.tx[k]); }
+  MG.raf = requestAnimationFrame(mgFrame); }
+function mgEnd(){ MG.run = null; cancelAnimationFrame(MG.raf); if(MG.el){ MG.el.classList.remove('on'); MG.el.style.display = ''; } setTimeout(() => { if(!MG.run) MG.hide(null); }, 120); }
+// Undo, Redo ou batalha trocada: some na hora, sem esmaecer
+function mgCut(){ if(typeof MG === 'undefined' || !MG.el || !MG.run) return; MG.el.classList.add('ja'); MG.run = null; cancelAnimationFrame(MG.raf); MG.el.classList.remove('on'); MG.el.style.display = ''; MG.hide(null); }
 const mgNome = n => String(n || '').replace(/^(.*?)-Mega(?:-([A-Z]))?$/, (m, a, b) => 'Mega ' + a + (b ? ' ' + b : ''));
 const mgFrases = M => [M.item ? `A ${M.item} de ${M.a} está reagindo ao Omni Ring!` : '', `${M.a} Mega Evoluiu para ${mgNome(M.b)}!`];
-// imagem de um Pokémon no estilo escolhido: { im, r: recorte, b: lugar na caixa de 40×30, com os pés no chão da cena }; null = ainda baixando; false = não tem
-function mgFace(name){ const A = pkStyle !== 'classico' ? pkArt(name, pkStyle) : null, I = A && PK_IMG[A.url]; if(A && !(I && I.bad)){ if(!I || !I.im || !I.u){ pkLoad(A.url); return null; } return { im: I.im, r: [A.sx, A.sy, A.sw, A.sh], b: [A.l, 28 - A.h, A.w, A.h], px: A.px }; }
-  const n = pkIconIdx(name), C = PK_IMG[PK_CL]; if(n == null || (C && C.bad)) return false; if(!C || !C.im || !C.u){ pkLoad(PK_CL); return null; } return { im: C.im, r: [n % 12 * 40, Math.floor(n / 12) * 30, 40, 30], b: [0, 0, 40, 30], px: true }; }
+// linha dos pés: última linha pintada do sprite Clássico (0 a 30)
+function mgPe(im, x, y){ const c = document.createElement('canvas'); c.width = 40; c.height = 30; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, x, y, 40, 30, 0, 0, 40, 30); try { const d = g.getImageData(0, 0, 40, 30).data; for(let i = 1199; i >= 0; i--) if(d[i * 4 + 3] > 127) return Math.floor(i / 40) + 1; } catch(e){} return 28; }
+// imagem de um Pokémon no estilo escolhido, no lugar exato em que ele aparece na caixa de 40×30: { im, r: recorte, b: lugar, pe: linha dos pés }; null = ainda baixando; false = não tem
+function mgFace(name){ const A = pkStyle !== 'classico' ? pkArt(name, pkStyle) : null, I = A && PK_IMG[A.url]; if(A && !(I && I.bad)){ if(!I || !I.im || !I.u){ pkLoad(A.url); return null; } return { im: I.im, r: [A.sx, A.sy, A.sw, A.sh], b: [A.l, A.t, A.w, A.h], pe: A.t + A.h, px: A.px, dx: 0 }; }
+  const n = pkIconIdx(name), C = PK_IMG[PK_CL]; if(n == null || (C && C.bad)) return false; if(!C || !C.im || !C.u){ pkLoad(PK_CL); return null; } const x = n % 12 * 40, y = Math.floor(n / 12) * 30; return { im: C.im, r: [x, y, 40, 30], b: [0, 0, 40, 30], pe: mgPe(C.im, x, y), px: true, dx: pkIconDx(n) || 0 }; }
 const mgOn = () => !MG.no && animMove && fxOk();
 // o turno espera (no máximo 8 s) a cena ficar pronta; devolve quanto falta até olhar de novo (0 = pode tocar ou seguir sem ela)
 function mgHold(M){ if(!M || !mgOn()) return 0; const n = performance.now(); if(n - MG.bad < 20000) return 0; const F = [mgFace(M.from), mgFace(M.to)]; if(F.includes(false)) return 0; if(MG.c && !F.includes(null)){ MG.w = null; return 0; }
   MG.ready().catch(() => {}); if(MG.w == null) MG.w = n; if(n - MG.w > 8000){ MG.w = null; MG.bad = n; return 0; } return 60; }
-function mgPlay(M, lock){ if(!M || !mgOn() || !MG.c) return 0; const F = [mgFace(M.from), mgFace(M.to)]; if(!F[0] || !F[1]) return 0; const own = presOwner(), id = battle._cryId, P = pres || dpres;
-  return mgStart(F, mgFrases(M), { lock, clk: () => presClock(own), see: () => BT.view === own, ok: () => BT.view !== own || !!(battle && battle._cryId === id && !battleFastMode && (!P || pres === P || dpres === P)), el: () => { const f = document.querySelector('#battleContent .dbl-field > .bt-field'); return f && f.offsetWidth ? f : null; } }); }
+function mgPlay(M){ if(!M || !mgOn() || !MG.c) return 0; const F = [mgFace(M.from), mgFace(M.to)], key = M.sd + M.slot, G = () => { const g = FX.geo[key]; return g && g.el.isConnected && g.el.classList.contains('pk-ico') ? g : null; }, g = G(); if(!F[0] || !F[1] || !g) return 0;
+  F[1].b = [F[1].b[0] + F[1].dx - F[0].dx, ...F[1].b.slice(1)];   // o Clássico centraliza cada desenho: a Mega já nasce onde vai ficar
+  const own = presOwner(), id = battle._cryId, P = pres || dpres;
+  return mgStart(F, mgFrases(M), { flip: g.sx < 0, clk: () => presClock(own), see: () => BT.view === own, ok: () => BT.view !== own || !!(battle && battle._cryId === id && !battleFastMode && (pres === P || dpres === P)), el: () => { const f = document.querySelector('#battleContent .dbl-field > .bt-field'); return f && f.offsetWidth ? f : null; }, spr: () => { const q = G(); return q && q.el; } }); }
 // alguém pode Mega Evoluir: baixa os arquivos; já está em campo: monta a cena. Ninguém mais pode: solta a memória
 function mgSync(){ if(MG.no || !animMove || battleFastMode || __bgRun || !battle || !battle.sides || battle.finished) return; const k = [battle._cryId, battle.turn, JSON.stringify(battle.megaUsed || {}), JSON.stringify(battle.megaOv || {}), ['A', 'B'].map(s => { const S = battle.sides[s]; return S ? [].concat(battle.format === 'doubles' ? S.active || [] : S.activePokeIdx) : ''; }).join('|'), pkStyle].join(); if(MG.k === k) return; MG.k = k;
   const can = i => { const p = battle.sharedPrepared[i], it = p && normKey((p.itemReal !== undefined ? p.itemReal : p.item) || ''); return it ? megaFormFor(spName(p), it) : null; }; let any = false, now = false;
@@ -18836,8 +18844,8 @@ function fxDemo(box, L){
     else if(tp === 'tela'){ const B = document.createElement('div'); B.className = 'nd-cena'; B.style.cssText = 'position:absolute;inset:0;border-radius:16px;overflow:hidden;z-index:3;'; lay.appendChild(B); FX_CLI.tela(B, 'bt-field fld-' + kd, kd, mk, () => id === run && B.isConnected, k2); return; }   // v1.11.0: fica até outro botão ser tocado
     else if(tp === 'fight'){ const p = document.createElement('div'), c = document.createElement('span'); p.className = 'nd-c'; c.className = 'fight-btn'; c.dataset.f = mk; p.append(c); lay.appendChild(p); await wait(350); if(id !== run) return; fightFx(c); await wait(900); p.remove(); }
     else if(tp === 'hits'){ const m = fxDef(n), p = k => ({ x: G[k].x, y: G[k].y, sd: k[0], g: G[k] }), pA = p('A0'), pT = [p('B1')], R = { dur: m.dur, A: pA, T: pT, spr: { A0: g => fxSoft(m, m.att(g, pT)), B1: g => fxSoft(m, m.tgt(g, pA)), '@': () => m.fld }, draw: m.draw, under: m.under }; own(() => play(R)); await fxHitsDemo(R, m.hits, () => performance.now(), () => id === run && F.isConnected, i => go('B1', [88, 66, 34][i], id, 600)); if(id !== run) return; await wait(Math.max(0, R.dur - (performance.now() - R.t0))); }
-    else if(tp === 'mega'){ const M = { from: n.replace(/ [XY]$/, ''), to: mk, a: n.replace(/ [XY]$/, ''), b: mk, item: kd }; let F2; for(const t0 = performance.now(); ; ){ F2 = [mgFace(M.from), mgFace(M.to)]; if(MG.c && F2[0] && F2[1]) break; MG.ready().catch(() => {}); await wait(80); if(id !== run || !F.isConnected) return; if(performance.now() - t0 > 20000 || MG.no || F2.includes(false)){ b.classList.remove('on'); return; } }
-      await wait(mgStart(F2, mgFrases(M), { clk: () => performance.now(), see: () => true, ok: () => id === run && F.isConnected, el: () => F })); }   // v1.12.0
+    else if(tp === 'mega'){ const M = { from: n.replace(/ [XY]$/, ''), to: mk, a: n.replace(/ [XY]$/, ''), b: mk, item: kd }, sl = box.querySelector('[data-k="A0"] .nd-s'); sl.innerHTML = pkIcon(M.from); let F2; for(const t0 = performance.now(); ; ){ F2 = [mgFace(M.from), mgFace(M.to)]; if(MG.c && F2[0] && F2[1]) break; MG.ready().catch(() => {}); await wait(80); if(id !== run || !F.isConnected) return; if(performance.now() - t0 > 20000 || MG.no || F2.includes(false)){ b.classList.remove('on'); return; } }
+      await wait(mgStart(F2, mgFrases(M), { clk: () => performance.now(), see: () => true, ok: () => id === run && F.isConnected, el: () => F, spr: () => sl.firstElementChild, flip: false })); if(id !== run) return; sl.innerHTML = pkIcon(M.to); await wait(1600); if(id !== run) return; sl.innerHTML = pkIcon(who.A0); }   // v1.12.0
     else if(tp === 'loss') await go('B0', 62, id); else if(tp === 'heal') await go('A0', 75, id);
     else if(tp === 'miss' || tp === 'crit'){ if(tp === 'crit'){ const w = go('B1', 48, id); await wait(1200); if(id !== run) return void w; } const { sprF, ...R } = own(() => (tp === 'miss' ? fxMissRec : fxCritRec)(fxBody(G.B1), 'B')); own(() => play(Object.assign(R, { spr: sprF ? { B1: sprF } : {} }))); await wait(R.dur + 200); }
     else if(tp === 'out'){ own(() => play(fxBallOut('B0', G.B0))); await wait(BALL_OUT); }
@@ -21370,6 +21378,7 @@ let __dblTurnSeen = { A: null, B: null }; let dblShow = { A: 0, B: 0 }, cpuShowM
 let dblScrollReq = null; // Doubles: deslizar automaticamente para o outro slot depois de decidir a ação
 let dblSwScrollKey = null; // Doubles (celular): última opção de troca para a qual o card já deslizou
 function cancelPresentation(){
+  mgCut();   // v1.12.0
   presToken++; presPauseSet(false, true);   // v1.1.23: pulou a animação = sem pausa
   if(pres){ if(pres.timer) clearTimeout(pres.timer); pres.log._shown = pres.log.actions.length; pres = null; }
   if(dpres){ if(dpres.timer) clearTimeout(dpres.timer); dpres.log._shown = dpres.log.lines.length; dpres = null; }
@@ -27856,19 +27865,22 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
-https://github.com/mviniciushu3-code/PBS2/tree/b286a06ec6
 Mudanças em relação à v1.11.2
 ########################################################################
 
 ========================================================================
 1. MEGA EVOLUÇÃO
 ========================================================================
-  - A Mega Evolução tem animação, igual à do Pokémon Champions, com o
-    sprite do estilo escolhido em Mini sprites. Vale em Singles e em
-    Doubles, para os dois lados, e também no Mega Agora (Modo Arceus).
+  - A Mega Evolução tem animação, igual à do Pokémon Champions. Ela
+    acontece no campo, em volta do próprio Pokémon e no tamanho dele,
+    com o sprite do estilo escolhido em Mini sprites. Vale em Singles e
+    em Doubles, para os dois lados, e no Mega Agora (Modo Arceus).
   - Enquanto ela toca, todo o resto da tela escurece.
-  - A pausa do turno também pausa a animação. Com as animações ou os
-    Golpes desligados nas Opções, ela não toca.
+  - Undo e Redo pulam a animação na hora. A pausa do turno também pausa
+    a animação. Com as animações ou os Golpes desligados nas Opções,
+    ela não toca.
+  - Os botões Mega Agora e Reverter Mega têm cores próprias. Ao tocar,
+    Mega Evoluir e Reverter Mega ficam como antes.
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.2
