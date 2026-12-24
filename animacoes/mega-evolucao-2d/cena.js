@@ -35,41 +35,21 @@ const RUIDO = `
 
 // ---------- arena: arco de painéis, chamas laranja, luzes e chão espelhado ----------
 const HOR = .70;                                              // altura do horizonte no desenho (0 = topo)
-const arena = pintar(1600, 900, (g, W, H) => {
-  let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647, hy = H * HOR, cx = W / 2;
-  g.fillStyle = '#0a0d16'; g.fillRect(0, 0, W, H);
-  for(let i = 0; i < 900; i++){ g.fillStyle = ['#1d2740', '#2a2440', '#173040', '#33283a'][i % 4]; g.globalAlpha = .7; g.fillRect(rn() * W, rn() * hy * .8, 5, 4); } g.globalAlpha = 1;       // plateia
-  const cy = hy + 40, r1 = 330, r2 = 560;                      // arco
-  g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip();
-  g.fillStyle = '#071a1f'; g.beginPath(); g.arc(cx, cy, r1, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,150,150,.35)'; g.lineWidth = 2;
-  g.save(); g.beginPath(); g.arc(cx, cy, r1, 0, 7); g.clip(); for(let i = -12; i < 13; i++){ g.beginPath(); g.moveTo(cx + i * 60 - 230, cy - 400); g.lineTo(cx + i * 60 + 230, cy + 400); g.moveTo(cx + i * 60 + 230, cy - 400); g.lineTo(cx + i * 60 - 230, cy + 400); g.moveTo(0, cy - i * 52); g.lineTo(W, cy - i * 52); g.stroke(); } g.restore();
-  const N = 26, P = (k, r) => { const a = Math.PI * (1 + k / (N / 2)); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-  for(let i = 0; i < N / 2; i++) for(let j = 0; j < 2; j++){ const ra = r1 + (r2 - r1) * j / 2, rb = r1 + (r2 - r1) * (j + 1) / 2, o = j * .5, a = P(i + o, ra), b = P(i + 1 + o, ra), c = P(i + .5 + o, rb), d = P(i + 1.5 + o, rb);
-    [[a, b, c], [b, d, c]].forEach((t, k) => { const l = 66 + rn() * 74 - j * 12; g.fillStyle = `rgb(${l * .92},${l * .95},${l * 1.08})`; g.beginPath(); t.forEach((p, m) => m ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.strokeStyle = '#1b2130'; g.lineWidth = 3; g.stroke(); }); }
-  const chama = (x, y, e, v, c1, c2) => { g.save(); g.translate(x, y); g.scale(e * v, e); const f = g.createLinearGradient(0, -260, 0, 60); f.addColorStop(0, c1); f.addColorStop(1, c2); g.fillStyle = f; g.beginPath(); g.moveTo(-120, 60); g.bezierCurveTo(-170, -60, -60, -70, -90, -190); g.bezierCurveTo(-30, -170, -20, -110, -10, -90); g.bezierCurveTo(20, -150, 0, -220, 50, -280); g.bezierCurveTo(50, -190, 120, -160, 100, -70); g.bezierCurveTo(130, -80, 140, -110, 150, -140); g.bezierCurveTo(190, -60, 170, 0, 140, 60); g.closePath(); g.fill(); g.restore(); };
-  [[250, hy, .95, 1], [430, hy + 8, .62, -1], [70, hy, 1.15, -1], [1350, hy, .95, -1], [1170, hy + 8, .62, 1], [1530, hy, 1.15, 1]].forEach(([x, y, e, v]) => { chama(x, y, e, v, '#ffb13a', '#e2541c'); chama(x, y + 26, e * .62, v, '#ffe08a', '#ff9a2e'); });
-  for(let i = 0; i < 46; i++){ const a = Math.PI * (1.04 + .92 * rn()), r = r1 - 14 - rn() * 40; g.fillStyle = i % 3 ? '#59f0cf' : '#d9fff4'; g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3 + rn() * 4, 0, 7); g.fill(); }
-  g.restore();
-  // chão: o que está acima, refletido e escurecido, com linhas de luz em perspectiva
-  g.save(); g.beginPath(); g.rect(0, hy, W, H - hy); g.clip(); g.translate(0, hy * 2); g.scale(1, -1); g.globalAlpha = .42; g.filter = 'blur(5px)'; g.drawImage(g.canvas, 0, 0); g.restore(); g.filter = 'none';
-  const f = g.createLinearGradient(0, hy, 0, H); f.addColorStop(0, 'rgba(6,8,18,.35)'); f.addColorStop(1, 'rgba(6,8,18,.85)'); g.fillStyle = f; g.fillRect(0, hy, W, H - hy);
-  g.strokeStyle = 'rgba(120,150,220,.16)'; g.lineWidth = 2; for(let i = -16; i < 17; i++){ g.beginPath(); g.moveTo(cx + i * 60, hy); g.lineTo(cx + i * 260, H); g.stroke(); } for(let i = 1; i < 8; i++){ const y = hy + (H - hy) * (i / 8) ** 2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  g.fillStyle = 'rgba(190,240,255,.55)'; g.fillRect(0, hy - 2, W, 3);
-}, false);
-arena.wrapS = THREE.MirroredRepeatWrapping; arena.wrapT = THREE.ClampToEdgeWrapping;
-const fundoU = { uArena: { value: arena }, uTempo: { value: 0 }, uAsp: { value: 1.78 }, uPe: { value: .15 }, uZoom: { value: 1 }, uEsc: { value: 0 }, uAur: { value: 0 }, uFinal: { value: 0 }, uRoxo: { value: 0 }, uLinhas: { value: 0 }, uSim: { value: new THREE.Vector2(.5, .8) }, uBola: { value: new THREE.Color(0) }, uTinta: { value: new THREE.Color(0) }, uMiolo: { value: new THREE.Vector3() } };
+const arena = new THREE.Texture(); { const im = new Image(); im.onload = () => { arena.image = im; arena.needsUpdate = true; }; im.src = window.ARENA_FUNDO; }
+arena.wrapS = THREE.MirroredRepeatWrapping; arena.wrapT = THREE.ClampToEdgeWrapping; arena.generateMipmaps = false; arena.minFilter = arena.magFilter = THREE.LinearFilter;
+const fundoU = { uQuente: { value: 0 }, uArena: { value: arena }, uTempo: { value: 0 }, uAsp: { value: 1.78 }, uPe: { value: .15 }, uZoom: { value: 1 }, uEsc: { value: 0 }, uAur: { value: 0 }, uFinal: { value: 0 }, uRoxo: { value: 0 }, uLinhas: { value: 0 }, uSim: { value: new THREE.Vector2(.5, .8) }, uBola: { value: new THREE.Color(0) }, uTinta: { value: new THREE.Color(0) }, uMiolo: { value: new THREE.Vector3() } };
 const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: fundoU, depthTest: false, depthWrite: false,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .999, 1.); }`,
-  fragmentShader: `varying vec2 vUv; uniform sampler2D uArena; uniform float uTempo, uAsp, uPe, uZoom, uEsc, uAur, uFinal, uRoxo, uLinhas; uniform vec2 uSim; uniform vec3 uBola, uTinta, uMiolo; ${RUIDO}
+  fragmentShader: `varying vec2 vUv; uniform sampler2D uArena; uniform float uQuente, uTempo, uAsp, uPe, uZoom, uEsc, uAur, uFinal, uRoxo, uLinhas; uniform vec2 uSim; uniform vec3 uBola, uTinta, uMiolo; ${RUIDO}
     void main(){
       vec2 s = vec2((vUv.x - .5) * uAsp, vUv.y - uPe);                       // y = 0 na linha dos pés
       vec2 q = vec2(s.x / uZoom / 1.7778 + .5, .235 + s.y / uZoom);
-      vec3 ar = texture2D(uArena, q).rgb; float chao = smoothstep(.305, .28, q.y);
-      vec3 c = ar * .92;
+      vec3 ar = texture2D(uArena, vec2(((q.x - .5) * 1.7778 + 1.60) / 3.20, (q.y - .524 + .75) / 1.78)).rgb; float chao = smoothstep(.43, .40, q.y);
+      vec3 c = ar * .92 * mix(vec3(1.), vec3(1., .74, .60), uQuente);
       // durante a esfera: quase preto, chão roxo-azulado e o reflexo da bola
-      vec3 esc = ar * vec3(.07, .045, .06) + uTinta * mix(.35, 1., chao);
+      vec3 esc = ar * vec3(.18, .062, .036) + uTinta * chao * .45;
       float cau = crista(fbm(vec3(s.x * 1.6, s.y * 9., uTempo * .7)), 7.);
-      esc += uBola * chao * (exp(-s.x * s.x * 2.6) * .16 + cau * .5 * exp(-s.x * s.x * 1.4));
+      esc += uBola * chao * (exp(-s.x * s.x * 2.6) * .16 + cau * .12 * exp(-s.x * s.x * 1.4));
       c = mix(c, esc, uEsc);
       vec2 p = (vUv - vec2(.5, .52)) * vec2(uAsp, 1.); float r = length(p);
       if(uAur > 0.){
@@ -143,7 +123,7 @@ const nasce = new THREE.Mesh(new THREE.PlaneGeometry(2.28 * R, 2.28 * R), new TH
   fragmentShader: `varying vec2 v; uniform sampler2D uM; uniform float uQ, uA, uF, uTempo, uTr; ${RUIDO}
     float qd(float i){ vec2 u = clamp(v, .004, .996); return texture2D(uM, vec2((mod(i, 5.) + u.x) / 5., 1. - (floor(i / 5.) + 1. - u.y) / 4.)).r; }
     void main(){ float i = floor(uQ), m = mix(qd(i), qd(min(19., i + 1.)), uQ - i), r = length(v - .5) * 2.28;
-      vec3 c = mix(vec3(.90, .56, .97), vec3(1.), smoothstep(.36, .90, m)); float a = pow(m, 1.3) * uA, f = uF * (1. - smoothstep(.80, 1.02, r));
+      vec3 c = mix(vec3(.95, .68, .98), vec3(1.), smoothstep(.30, .92, m)); float a = pow(min(1., m * mix(1.6, 1., smoothstep(4., 12., uQ))), 1.3) * uA, f = uF * (1. - smoothstep(.80, 1.02, r));
       // troca: os claros se abrem seguindo as mesmas faixas brancas da bola que está por trás
       if(uTr > 0.){ vec2 p = (v - .5) * 2.28; vec3 n = vec3(p, sqrt(max(0., 1. - r * r))); n.xy = mat2(.92, -.39, .39, .92) * n.xy; float g = atan(n.x, n.z + .35), dob = fbm(vec3(g * 1.3 - uTempo * 1.9, n.y * 2.4, uTempo * 0.342)), veu = fbm(vec3(g * .6 - uTempo * 2.6, n.y * 5. + dob * 1.2, 3.));
         float k = mix(-.02, .46, uTr); a *= pow(smoothstep(k, k + .28, veu), .7); }
@@ -195,29 +175,31 @@ const caminho = pintar(1024, 1024, g => { g.fillStyle = 'rgb(255,255,0)'; g.fill
   for(const m of [22, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1]){ g.lineWidth = m * 2 * 1024 / 796; pc.forEach(([x, y, u, v, d]) => { g.strokeStyle = `rgb(${Math.round(d * 255)},${Math.round(Math.min(1, m / 9) * 255)},0)`; g.beginPath(); g.moveTo(fx(x) / 2, fy(y) / 2); g.lineTo(fx(u) / 2, fy(v) / 2); g.stroke(); }); } }, false);
 const alcance = pintar(512, 512, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512); g.lineCap = g.lineJoin = 'round';
   for(let m = 120; m >= 2; m -= m > 30 ? 3 : 1){ g.strokeStyle = `rgb(${Math.round(m / 120 * 255)},0,0)`; g.lineWidth = m * 2 * 512 / 796; LIN.forEach(([p, ...cam]) => { if(!cam.some(c => c[0] === 'g')) return; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](fx(x) / 4, fy(y) / 4)); g.stroke(); }); } }, false);
-const VQ = [0.544, 0.778, 0.933, 1.167, 1.478, 1.633, 1.769, 1.886, 2.022], VC = [[[0.573, 0.298, 0.525], [0.541, 0.353, 0.620], [0.549, 0.345, 0.624], [0.612, 0.510, 0.729]], [[0.604, 0.310, 0.537], [0.549, 0.349, 0.627], [0.565, 0.349, 0.643], [0.639, 0.533, 0.753]], [[0.616, 0.306, 0.573], [0.635, 0.424, 0.753], [0.573, 0.706, 0.925], [0.690, 0.863, 0.973]], [[0.698, 0.631, 0.965], [0.557, 0.776, 0.980], [0.651, 0.933, 0.988], [0.737, 0.973, 0.980]], [[0.643, 0.925, 0.984], [0.667, 0.980, 0.988], [0.706, 0.984, 0.980], [0.698, 0.980, 0.886]], [[0.682, 0.941, 0.941], [0.643, 0.965, 0.902], [0.663, 0.965, 0.812], [0.729, 0.980, 0.753]], [[0.667, 0.855, 0.839], [0.659, 0.886, 0.765], [0.753, 0.929, 0.749], [0.776, 0.773, 0.706]], [[0.710, 0.835, 0.773], [0.682, 0.725, 0.667], [0.706, 0.675, 0.643], [0.643, 0.541, 0.510]], [[0.694, 0.749, 0.706], [0.682, 0.655, 0.643], [0.647, 0.588, 0.573], [0.549, 0.420, 0.447]]];       // cores do fundo dos véus: [instante] × [altura]
+const VQ = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2], VC = [[[0.314, 0.133, 0.431], [0.361, 0.196, 0.549], [0.353, 0.204, 0.471], [0.306, 0.243, 0.51]], [[0.431, 0.196, 0.471], [0.549, 0.392, 0.706], [0.529, 0.306, 0.51], [0.353, 0.282, 0.49]], [[0.616, 0.337, 0.58], [0.565, 0.376, 0.643], [0.576, 0.341, 0.62], [0.463, 0.451, 0.667]], [[0.671, 0.286, 0.553], [0.596, 0.38, 0.675], [0.667, 0.686, 0.922], [0.576, 0.725, 0.871]], [[0.651, 0.435, 0.761], [0.686, 0.573, 0.941], [0.765, 0.882, 0.988], [0.659, 0.906, 0.973]], [[0.659, 0.549, 0.965], [0.667, 0.804, 0.98], [0.725, 0.961, 0.992], [0.745, 0.988, 0.988]], [[0.667, 0.729, 0.98], [0.647, 0.965, 0.992], [0.784, 0.988, 0.988], [0.745, 0.992, 0.988]], [[0.62, 0.831, 0.988], [0.678, 0.996, 0.992], [0.784, 0.992, 0.992], [0.714, 0.996, 0.961]], [[0.624, 0.992, 0.992], [0.686, 0.992, 0.992], [0.765, 0.992, 0.992], [0.663, 0.996, 0.871]], [[0.69, 0.992, 0.992], [0.714, 0.992, 0.992], [0.745, 0.996, 0.98], [0.706, 0.996, 0.871]], [[0.698, 0.992, 0.996], [0.725, 0.996, 0.992], [0.729, 0.996, 0.937], [0.749, 0.992, 0.769]], [[0.718, 0.992, 0.992], [0.667, 0.992, 0.918], [0.745, 0.992, 0.827], [0.871, 0.992, 0.757]], [[0.702, 0.988, 0.98], [0.659, 0.961, 0.816], [0.769, 0.988, 0.765], [0.757, 0.776, 0.596]], [[0.678, 0.894, 0.871], [0.706, 0.937, 0.796], [0.773, 0.914, 0.729], [0.737, 0.682, 0.541]], [[0.698, 0.839, 0.784], [0.714, 0.776, 0.698], [0.725, 0.69, 0.612], [0.62, 0.486, 0.482]], [[0.714, 0.765, 0.714], [0.71, 0.663, 0.659], [0.596, 0.514, 0.482], [0.443, 0.282, 0.365]], [[0.671, 0.6, 0.635], [0.573, 0.467, 0.498], [0.4, 0.286, 0.353], [0.243, 0.075, 0.192]]];       // cores do fundo dos véus: [instante] × [altura]
 const tomU = { uTom: { value: new THREE.Vector3(1, 1, 1) }, uPe2: { value: new THREE.Vector3() } };
-const bolaU = { ...tomU, uVale: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uBase: { value: .72 }, uMapa: { value: racho }, uBrilho: { value: brilhoR }, uCaminho: { value: caminho }, uAlcance: { value: alcance }, uAbre: { value: 0 }, uEngole: { value: 0 } };
+const BRX = [0, .6, .87, 1.0, 1.4, 1.75, 2.0, 2.2, 2.4], BRY = [0, .02, .085, .09, .075, .05, .05, .03, 0];
+const bolaU = { ...tomU, uVale: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uTempo: { value: 0 }, uA: { value: 0 }, uCor: { value: new THREE.Color() }, uPedra: { value: 0 }, uRacha: { value: 0 }, uCalor: { value: 0 }, uRes: { value: 1 }, uBr: { value: 0 }, uFx: { value: 0 }, uBase: { value: .72 }, uMapa: { value: racho }, uBrilho: { value: brilhoR }, uCaminho: { value: caminho }, uAlcance: { value: alcance }, uAbre: { value: 0 }, uEngole: { value: 0 } };
 const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE.ShaderMaterial({ uniforms: bolaU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   vertexShader: `varying vec2 v; void main(){ v = (uv - .5) * 2.8; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uBase; uniform vec3 uCor, uVale[4], uTom, uPe2; uniform float uAbre, uEngole; uniform sampler2D uMapa, uBrilho, uCaminho, uAlcance; ${RUIDO}
+  fragmentShader: `varying vec2 v; uniform float uTempo, uA, uPedra, uRacha, uCalor, uRes, uBase, uBr, uFx; uniform vec3 uCor, uVale[4], uTom, uPe2; uniform float uAbre, uEngole; uniform sampler2D uMapa, uBrilho, uCaminho, uAlcance; ${RUIDO}
     void main(){
-      vec2 p = v; float r = length(p); if(r > 1.4) discard; float px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
+      vec2 p = v; float r = length(p); if(r > 1.4) discard; if(uPedra < 1. && r > .9) r *= 1. + (1. - uPedra) * .022 * (vn(vec3((p.x * .92 + p.y * .39) * 1.6 - uTempo * 2.6, (p.y * .92 - p.x * .39) * 15., 21.)) - .5); float px = fwidth(r) * 1.2, base = -uBase + .11 * pow(abs(p.x), 6.);
       float dentro = smoothstep(1. + px, 1. - px, r) * smoothstep(base - px, base + px, p.y);
       vec3 n = vec3(p, sqrt(max(0., 1. - r * r)));
       // energia: véus finos e inclinados correndo em volta da bola
       vec3 q = n; q.xy = mat2(.92, -.39, .39, .92) * q.xy; float g = atan(q.x, q.z + .35);
       float dob = fbm(vec3(g * 1.3 - uTempo * 1.9, q.y * 2.4, uTempo * 0.342));
       float veu = fbm(vec3(g * .6 - uTempo * 2.6, q.y * 5. + dob * 1.2, 3.)), fino = crista(vn(vec3(g * .7 - uTempo * 2.1, q.y * 2.6 + dob * 1.5, 8.)), 16.) * smoothstep(.35, .7, vn(vec3(g * 1.6 - uTempo * 2., q.y * 2., 30.)));
-      float largo = smoothstep(.42, .72, veu), borda = pow(1. - n.z, 2.);
+      float largo = smoothstep(.42 - uBr, .72 - uBr * 2.6, veu), borda = pow(1. - n.z, 2.);
       float al4 = clamp((.85 - p.y) * 2.58 - .5, 0., 3.); vec3 va = mix(mix(mix(uVale[0], uVale[1], clamp(al4, 0., 1.)), uVale[2], clamp(al4 - 1., 0., 1.)), uVale[3], clamp(al4 - 2., 0., 1.));
       vec3 en = va * mix(.93, 1.07, smoothstep(.3, .65, dob)); en = mix(en, vec3(1.), pow(largo, .7) * .96); en = mix(en, vec3(1.), fino * .7); en = mix(en, vec3(1.), borda * .35);
       // pedra: lilás-acinzentada, clara em cima, amarronzada embaixo
       float luz = smoothstep(-.62, .95, n.y * .95 - n.x * .16 + n.z * .10 - .06);
       vec3 pe = mix(vec3(.27, .19, .21), vec3(.60, .50, .57), luz); pe = mix(pe, vec3(.74, .65, .74), smoothstep(.62, 1., luz) * .8); pe *= .93 + .14 * fbm(vec3(p * vec2(1.6, 3.2), 5.)); pe = mix(pe, vec3(.36, .25, .36), borda * .55);
       vec3 ouro = mix(vec3(1., .80, .90), vec3(1., .78, .42), smoothstep(-.35, .3, p.x));
-      pe = pe * uTom + uPe2 * (1. - luz); pe += (vec3(.84, .68, .78) * largo * .36 + ouro * fino * .85) * uRes;
+      pe = pe * uTom + uPe2 * (1. - luz); pe += (vec3(.84, .68, .78) * largo * .36 + ouro * fino * .85) * uRes + vec3(1., .88, .98) * pow(largo, .7) * uFx;
       vec3 c = mix(en, pe, uPedra);
+      c = mix(c, vec3(.13, .03, .12), smoothstep(-.55, -.98, p.y) * smoothstep(0., .5, uPedra) * .85 * smoothstep(.75, .95, uBase));
       // reflexos parados: uma estrela suave à direita e um risco à esquerda
       vec2 e = p - vec2(.70, .21), f = p - vec2(-.36, .66); e = mat2(.97, -.24, .24, .97) * e; f = mat2(.95, -.3, .3, .95) * f;
       float gl = exp(-abs(e.y) * 34. - abs(e.x) * 5.) + .7 * exp(-abs(e.x + e.y * .9) * 34. - abs(e.y) * 7.) + .5 * exp(-dot(e, e) * 60.);
@@ -238,7 +220,7 @@ const bola = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.8, R * 2.8), new THREE
       vec2 k = mat2(.92, -.39, .39, .92) * p; k.y += .10 * k.x * k.x;
       float fi = crista(fbm(vec3(k.x * .8 - uTempo * 2.6, k.y * 4.2, 12.)), 7.) * smoothstep(.35, .6, vn(vec3(k.x * 1.2 - uTempo * 2.6, k.y * 2., 40.))) * fora * mix(1.3, 1.1 * uRes, uPedra);
       vec3 cf = mix(mix(uCor, vec3(1.), .6), vec3(.80, .60, .74), uPedra), ch = mix(uCor, vec3(1.), .35);
-      float halo = exp(-max(0., r - 1.) * 9.) * smoothstep(1.38, 1.1, r) * (1. - uPedra) * .4 * smoothstep(base - .05, base + .1, p.y);
+      float halo = exp(-max(0., r - 1.) * 9.) * smoothstep(1.38, 1.1, r) * (1. - uPedra) * .08 * smoothstep(base - .05, base + .1, p.y);
       vec3 pre = lin(c) * dentro + (lin(cf) * fi * 1.2 + lin(ch) * halo * .5) * (1. - dentro); float al = max(dentro, fi * .5 * (1. - dentro));
       gl_FragColor = vec4(pre, al) * uA; }` })); bola.position.set(0, CENTRO, .05); bola.renderOrder = 5; cena.add(bola);
 
@@ -289,7 +271,15 @@ const raios = new THREE.Group(); raios.position.set(0, CENTRO, -.2); cena.add(ra
 [122, 104, 84, 74, 66, 36, 27, 17, 3, 150, 161, 196].forEach((g, i) => { const w = .085 + (i * 7 % 5) * .03, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, -w * .55, 0, 0, w * .55, 0, 5.5, -w * 1.7, 0, 5.5, w * 1.7, 0], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0, 1, 1], 2)); geo.setIndex([0, 2, 1, 1, 2, 3]);
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } }, vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `varying vec2 v; uniform float uA; void main(){ float b = smoothstep(0., .3, v.y) * smoothstep(1., .7, v.y); float d = smoothstep(1., .2, v.x); gl_FragColor = vec4(mix(vec3(1., .44, .12), vec3(1.75, 1.25, .46), b * d) * b * d * uA, 1.); }` })); m.rotation.z = g * Math.PI / 180; m.renderOrder = 2; m.userData.f = i * 1.7; raios.add(m); });
-const feixes = raios.children.filter((_, i) => i % 6 === 0).map(m => { const c = new THREE.Mesh(m.geometry, m.material.clone()); c.scale.y = 1.6; c.renderOrder = 2; return c; }); const giro = new THREE.Group(); giro.position.copy(raios.position); feixes.forEach((f, i) => { f.rotation.z = i * 2.1; giro.add(f); }); cena.add(giro);
+// Feixes curvos em volta da esfera de energia: [ângulo onde nasce, curva, acende, apaga, largura], nos quadros do vídeo
+const FEIXES = [[91, -4, 106, 112, .5], [37, 14, 110.5, 114, .5], [158, 34, 116.5, 120, .5], [8, 34, 116.5, 120, .5], [212, -16, 116.5, 120.5, .4], [92, 4, 118, 120, .3], [-14, -22, 120.5, 123.5, .5], [2, -16, 124.5, 127.5, .46], [208, 30, 124.5, 127.5, .4], [27, 26, 128.5, 132, .5], [-17, 12, 129, 132.5, .5], [152, 38, 133.5, 139.5, .62], [98, 6, 133.5, 137, .34], [33, 24, 135.5, 140, .66], [118, 6, 140.5, 143.5, .4], [36, 10, 140.5, 142, .4], [213, -14, 140.5, 144.3, .4]];
+const giro = new THREE.Group(); giro.position.set(0, CENTRO, -.2); cena.add(giro);
+FEIXES.forEach(([ang, cv, q0, q1, lw]) => { const n = 40, pos = [], uv = [], idx = [], a0 = ang * Math.PI / 180; let x = Math.cos(a0) * R * .96, y = Math.sin(a0) * R * .96; for(let i = 0; i <= n; i++){ const k = i / n, a = a0 + cv * Math.PI / 180 * (k * 2.2), w = lw * (.26 + .74 * Math.min(1, k * 1.9)) * 1.15; pos.push(x + Math.sin(a) * w, y - Math.cos(a) * w, 0, x - Math.sin(a) * w, y + Math.cos(a) * w, 0); uv.push(k, 0, k, 1); x += Math.cos(a) * 4.6 / n; y += Math.sin(a) * 4.6 / n; if(i < n){ const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uA: { value: 0 }, uB: { value: 0 }, uC: { value: 0 }, uD: { value: 0 } }, vertexShader: `varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    // aceso: miolo branco-creme; ao apagar encolhe do nascedouro para fora e vira um véu dourado transparente
+    fragmentShader: `varying vec2 v; uniform float uA, uB, uC, uD; ${RUIDO} void main(){ float w = abs(v.y - .5) * 2., n = vn(vec3(v.x * 3., v.y * 4., uB)); float m = smoothstep(1., .55, w + (n - .5) * .25), nu = smoothstep(.80, .42, w), pt = smoothstep(uC * 1.1 - .05, uC * 1.1 + .12, v.x) * smoothstep(0., .02, v.x) * smoothstep(uD, uD - .3, v.x);
+      float f = m * pt, al = f * mix(.42, 1., uA); vec3 c = mix(vec3(.42, .28, .09), mix(vec3(.90, .72, .36), vec3(1.3, 1.27, 1.1), nu), uA); gl_FragColor = vec4(lin(c) * al, al) * uB; }` })); m.renderOrder = 2; m.frustumCulled = false; m.userData = { q0, q1 }; giro.add(m); });
 
 // ---------- pedregulhos ----------
 cena.add(new THREE.HemisphereLight(0xffeedd, 0x4a3040, 1.6)); const sol = new THREE.DirectionalLight(0xffe2c0, 2.2); sol.position.set(-2, 4, 4); cena.add(sol);
@@ -382,26 +372,27 @@ const PARADO = [5.6, -.12, 0], clarao = palco.querySelector('.flash');
 const VQL = VQ.map((q, i) => [q, VC[i].flat()]);
 const MIOLO = [[224, [1, .98, .99]], [234, [.97, .90, .95]], [243, [.93, .74, .83]], [253, [.88, .57, .74]], [264, [.83, .47, .81]], [272, [.72, .42, .80]], [284, [.52, .40, .72]], [300, [.44, .36, .64]]];
 // a pedra escurece um pouco ao esfriar e depois esquenta com a luz de dentro
-const TOM = [[100, [1.08, 1.10, 1.06, 0, 0, 0]], [116, [1.04, 1.06, 1.02, 0, 0, 0]], [130, [.86, .88, .88, 0, 0, 0]], [142, [1.08, 1.06, 1.0, .05, .025, .02]], [150, [1.19, 1.17, 1.10, .075, .04, .037]], [157, [1.35, 1.31, 1.23, .125, .08, .078]]];
+const TOM = [[100, [1.08, 1.10, 1.06, 0, 0, 0]], [111, [1.0, 1.01, .99, 0, 0, 0]], [118, [.86, .87, .87, 0, 0, 0]], [130, [.86, .88, .88, 0, 0, 0]], [142, [1.08, 1.06, 1.0, .05, .025, .02]], [150, [1.19, 1.17, 1.10, .075, .04, .037]], [157, [1.35, 1.31, 1.23, .125, .08, .078]]];
 // giro da esfera: nasce devagar, ganha velocidade aos poucos e só então segue no ritmo cheio (ângulo = velocidade somada no tempo)
-const GI = { v0: .80, v1: 1.85, de: .36, ate: 1.4 }, fase = r => { const D = GI.ate - GI.de, u = faixa(r, GI.de, GI.ate); return GI.v0 * r + (GI.v1 - GI.v0) * (D * (u ** 3 - u ** 4 / 2) + Math.max(0, r - GI.ate)); };
+const GIRO = [[0, .20], [.55, .20], [.85, .34], [1.15, .80], [1.45, 1.30], [1.75, 1.55], [2.02, 1.50], [2.35, 1.0], [7, 1.0]], GX = GIRO.map(k => k[0]), GY = GIRO.map(k => k[1]), SOMA = (() => { const v = [0]; for(let i = 0; i < 840; i++) v.push(v[i] + curva1((i + .5) / 120, GX, GY) / 120); return v; })();
+const fase = r => { const x = Math.max(0, Math.min(839.99, r * 120)), i = Math.floor(x); return SOMA[i] + (SOMA[i + 1] - SOMA[i]) * (x - i); };
 function desenhar(real, megaParada, agora){
   if(real > 0) real *= RITMO; const t = real < 0 ? real : tempo(real);
   const on = t >= 0, mega = on ? t >= T.branco : megaParada, U = fundoU;
   // câmera: [distância, altura do centro da tela, desvio lateral]
-  let c = PARADO; if(on) c = t < T.racha ? chaves(t, [[0, [5.0, -.35, 0]], [.5, [4.85, -.36, 0]], [T.fechada, [4.4, -.13, 0]], [T.racha, [4.4, -.13, 0]]])
+  let c = PARADO; if(on) c = t < T.racha ? chaves(t, [[0, [5.35, -.30, 0]], [.5, [5.28, -.34, 0]], [T.desbota, [5.28, -.34, 0]], [T.racha, [4.4, -.13, 0]]])
     : t < T.branco ? [4.4, -.13, 0] : t < T.corte ? curva(t, [[T.branco, [3.85, -.28, 0]], [3.75, [4.15, -.2, 0]], [4.1, [4.6, 0, 0]], [4.5, [6.7, .55, 0]], [5.2, [7.5, .72, 0]], [6.17, [7.9, .8, 0]]]) : chaves(t, [[T.corte, [4.0, -.33, .1]], [7.2, [4.35, -.30, .05]], [T.volta, [4.4, -.3, .05]], [T.fim, PARADO]]);
   const ap = Math.max(1, 1.5 / cam.aspect), q0 = real - RACHA, trem = on && !calmo && q0 > 0 && t < T.branco ? .003 + .015 * suave(faixa(q0, 0, .95)) + .035 * faixa(real, SOLTA, SOLTA + .1) : 0;
   cam.position.set(c[2] + Math.sin(real * 121) * trem, c[1] + (on && t >= T.corte ? -.18 * (1 - faixa(t, T.volta, T.fim)) : .08) + Math.cos(real * 97) * trem, c[0] * ap); cam.lookAt(0, c[1], 0); cam.updateMatrixWorld();
   // luz da arena
   const ta = on ? t : agora, corte = on && t >= T.corte;
-  U.uTempo.value = ta; U.uAsp.value = cam.aspect; U.uEsc.value = on && t < T.clarao ? suave(faixa(real, .58, 1.05)) : 0; U.uAur.value = on && t >= T.clarao && !corte ? 1 - faixa(t, 5.75, T.corte) * .35 : 0; U.uFinal.value = corte ? 1 - suave(faixa(t, T.volta, T.fim)) : 0;
+  U.uTempo.value = ta; U.uQuente.value = on && t < T.branco ? suave(faixa(real, .42, .85)) : 0; U.uAsp.value = cam.aspect; U.uEsc.value = on && t < T.clarao ? suave(faixa(real, .72, 1.50)) : 0; U.uAur.value = on && t >= T.clarao && !corte ? 1 - faixa(t, 5.75, T.corte) * .35 : 0; U.uFinal.value = corte ? 1 - suave(faixa(t, T.volta, T.fim)) : 0;
   v3.set(0, PES, 0).project(cam); U.uPe.value = (v3.y + 1) / 2; U.uZoom.value = 5.6 * ap / cam.position.z * (1 / ap);
   v3.copy(SIMB).project(cam); U.uSim.value.set((v3.x + 1) / 2, (v3.y + 1) / 2); U.uRoxo.value = on ? pulso(t, T.pico, T.pico + .35, 5.95, T.corte) : 0; { const m = curva(real / 7 * 360, MIOLO); U.uMiolo.value.set(m[0], m[1], m[2]); } U.uLinhas.value = on ? pulso(t, T.pico - .12, T.pico + .05, 5.5, 5.95) : 0;
   // cor da bola
   if(t < T.ciano) tmp.copy(CS[0]).lerp(CS[1], faixa(t, T.azul, T.ciano)); else if(t < T.desbota) tmp.copy(CS[1]).lerp(CS[2], faixa(t, T.agua, 1.96)); else tmp.copy(CS[2]).lerp(CS[3], faixa(t, T.desbota, T.pedra));
-  const pedra = on ? suave(faixa(t, T.desbota + .06, T.racha)) : 0, a = on && t < T.branco ? suave(faixa(real, .53, .74)) : 0;
-  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? 1 + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = fase(real); bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = 1 - suave(faixa(real, RACHA + .08, RACHA + .62)); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
+  const pedra = on ? suave(faixa(real, 1.96, 2.36)) : 0, a = on && t < T.branco ? suave(faixa(real, .53, .74)) : 0;
+  const solta = on && t < T.branco2 ? faixa(real, SOLTA, SOLTA + VOO) : 0; soltar(solta); moverCacos(solta, on ? faixa(t, T.branco2 - .02, T.revela + .10) : 0); const troca = faixa(solta, 0, .13); bola.visible = a > 0 && troca < 1; bola.renderOrder = solta > 0 ? 5.8 : 5; miolo.material.uniforms.uEnt.value = troca; bola.scale.setScalar(on ? 1 + (t > T.racha ? .012 * faixa(t, T.racha, T.clarao) : 0) : 1); bolaU.uTempo.value = fase(real); bolaU.uBase.value = mix(1.25, .72, suave(faixa(real, 2.0, 2.36))); bolaU.uBr.value = curva1(real, BRX, BRY); bolaU.uFx.value = .50 * (1 - suave(faixa(real, 1.98, 2.24))); bolaU.uA.value = a * (1 - suave(troca)); bolaU.uCor.value.copy(tmp); bolaU.uPedra.value = pedra; { const q6 = curva(real, VQL); bolaU.uVale.value.forEach((v, i) => v.set(q6[i * 3], q6[i * 3 + 1], q6[i * 3 + 2])); const g = curva(real / 7 * 360, TOM); tomU.uTom.value.set(g[0], g[1], g[2]); tomU.uPe2.value.set(g[3], g[4], g[5]); } bolaU.uRes.value = 1 - suave(faixa(real, RACHA + .08, RACHA + .62)); const q = real - RACHA; bolaU.uRacha.value = on && q > 0 ? 1.04 * (1 - (1 - faixa(q, 0, .17)) ** 1.6) : 0; bolaU.uCalor.value = faixa(real, RACHA + .28, RACHA + .92) ** 1.35; bolaU.uAbre.value = suave(faixa(q, .04, .62)); bolaU.uEngole.value = faixa(real, SOLTA - .16, SOLTA + .10);
   U.uBola.value.copy(tmp).multiplyScalar(a * (1 - pedra * .65)); U.uTinta.value.setRGB(.075, .042, .10).lerp(sr(cor('#2a1838')), faixa(t, T.racha, T.clarao) * .5);
   // Pokémon: some assim que a bola fecha; volta branco e ganha cor aos poucos
   const luz = on ? (t < T.branco ? suave(faixa(t, .5, .85)) : t < T.revela ? 1 : chaves(t, [[T.revela, 1], [3.75, .52], [4.2, .40], [5.2, .30], [T.corte, .12], [T.corte + .01, 0]])) : 0;
@@ -413,9 +404,9 @@ function desenhar(real, megaParada, agora){
   // estrela da pedra
   const es1 = on ? pulso(t, .04, .22, .62, .85) : 0; estrela.visible = es1 > 0; estrela.material.uniforms.uA.value = es1; estrela.material.uniforms.uG.value = .35 + t * .9; estrela.scale.setScalar(.5 + 1.0 * es1 + faixa(t, .45, .8) * 1.6);
   // faixas de luz que nascem no chão e formam a esfera, no ritmo do jogo (30 quadros por segundo)
-  const qn = (real - .30) * 30 + 2, an = 1 - suave(faixa(qn, 17, 19)); nasce.visible = on && qn > 0 && an > 0; nasceU.uQ.value = Math.max(0, Math.min(19, qn)); nasceU.uA.value = an; bolaT.value = fase(real); nasceU.uTr.value = suave(faixa(qn, 11.5, 18.3)); nasceU.uF.value = .55 * suave(faixa(qn, 5, 11)) * an;
+  const qn = (real - .30) * 30 + 2, an = 1 - suave(faixa(qn, 17.6, 19.4)); nasce.visible = on && qn > 0 && an > 0; nasceU.uQ.value = Math.max(0, Math.min(19, qn)); nasceU.uA.value = an; bolaT.value = fase(real); nasceU.uTr.value = suave(faixa(qn, 14.5, 19)); nasceU.uF.value = .55 * suave(faixa(qn, 5, 11)) * (1 - suave(faixa(qn, 11, 15)));
   // feixes
-  const f1 = on ? pulso(t, 1.05, 1.3, 1.95, 2.25) : 0; giro.visible = f1 > 0; giro.rotation.z = t * 1.6; feixes.forEach(f => f.material.uniforms.uA.value = f1 * .75);
+  { const q = 95 + (real - .30) * 30; giro.visible = on && q > 105 && q < 152; giro.children.forEach(m => { const { q0, q1 } = m.userData, u = m.material.uniforms; m.visible = q > q0 - 1 && q < q1 + 5; u.uA.value = 1 - faixa(q, q1, q1 + 1.2); u.uD.value = suave(faixa(q, q0 - 1, q0 + 3)) * 1.3; u.uB.value = suave(faixa(q, q0 - 1, q0 + 2.4)) * (1 - faixa(q, q1 + 1.5, q1 + 5)); u.uC.value = faixa(q, q1 - 1, q1 + 6) * .45; }); }
   const f2 = on ? Math.min(faixa(real, RACHA + .12, RACHA + .2), 1 - faixa(t, T.branco, T.branco2)) : 0; raios.visible = f2 > 0; raios.children.forEach((m, i) => m.material.uniforms.uA.value = f2 * suave(faixa(q0, .22 + (i * 5 % 12) * .035, .55 + (i * 5 % 12) * .035)) * Math.max(.2, .8 + .35 * Math.sin(real * 11 + m.userData.f)) * (1 + faixa(t, 2.85, 3) * .8));
   moverPedras(on ? t : -1, real - RACHA);
   const pt = (m, t0, op) => { m.visible = on && op > 0; m.material.uniforms.uT.value = t - t0; m.material.uniforms.uA.value = op; m.material.uniforms.uH.value = palco.clientHeight * renderer.getPixelRatio() * 1.45; };
@@ -429,7 +420,7 @@ function desenhar(real, megaParada, agora){
   simb.visible = on && t >= T.simbolo && t < 6; const ap2 = suave(faixa(t, T.pico - .12, T.pico + .02)), des = faixa(t, T.desfaz, 5.92); dna.visible = ap2 > 0; dna.rotation.y = 4.3 * (1 - faixa(t, 4.32, 5.2)) ** 1.7 + .16 - .84 * faixa(t, 4.5, 5.48) - .55 * faixa(t, 5.48, 5.95);
   dna.scale.setScalar(Math.max(.001, chaves(t, [[T.simbolo, .95], [4.6, .80], [5.2, .63], [5.9, .58]]) * ap2)); simU.uDes.value = des; simU.uAzul.value = faixa(t, 5.6, 5.82); simU.uLuz.value = 1 - faixa(t, T.pico - .05, T.pico + .1);
   const eo = on ? pulso(t, T.simbolo, T.pico, T.pico - .02, T.pico + .14) : 0; estouro.material.uniforms.uA.value = eo * 1.2; estouro.material.uniforms.uG.value = t * 1.2; estouro.scale.setScalar(.4 + 2.6 * faixa(t, T.simbolo, T.pico + .1)); redemoinho.material.uniforms.uA.value = on ? pulso(t, T.simbolo - .02, T.simbolo + .1, T.pico, T.pico + .25) : 0; redemoinho.material.uniforms.uG.value = t * 26; redemoinho.scale.setScalar(1.1 + faixa(t, T.simbolo, T.pico) * .7);
-  const mac = on ? pulso(t, T.branco, T.branco + .01, 3.75, 4.15) : 0; halo.strength = .34 * (1 - .75 * (on ? Math.max(a * (1 - pedra), nasce.visible ? suave(faixa(qn, 1, 7)) : 0) : 0)); halo.threshold = .88 - .08 * mac; halo.highPassUniforms.smoothWidth.value = .01 + .15 * mac;
+  const mac = on ? pulso(t, T.branco, T.branco + .01, 3.75, 4.15) : 0; halo.strength = .34 * (1 - .75 * (on ? Math.max(a * (1 - suave(faixa(real, 2.32, 2.6))), nasce.visible ? suave(faixa(qn, 1, 7)) : 0) : 0)); halo.threshold = .88 - .08 * mac; halo.highPassUniforms.smoothWidth.value = .01 + .15 * mac;
   comp.render();
 }
 cena.traverse(o => { if(o.material?.fragmentShader?.includes('uRu')) o.material.uniforms.uRu = ruido; });
