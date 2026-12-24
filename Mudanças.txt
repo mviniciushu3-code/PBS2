@@ -2,6 +2,22 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.13.0
+Mudanças em relação à v1.12.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES: GOLPES ESPECIAIS
+========================================================================
+  - 9 golpes têm animação nova: Armor Cannon, Energy Ball,
+    Flamethrower, Focus Blast, Hydro Pump, Ice Beam, Night Shade,
+    Psychic e Scorching Sands.
+  - Energy Ball, Flamethrower, Focus Blast e Hydro Pump usavam a
+    animação genérica. Os outros cinco foram refeitos.
+  - Nesses 9, o efeito passa da moldura do campo de batalha e vai
+    perdendo força até sumir, e a tela não treme.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
 https://github.com/mviniciushu3-code/PBS2/tree/dec0e2672ee963ea450e5bd0ef9887c3306990aa
 Mudanças em relação à v1.11.2
