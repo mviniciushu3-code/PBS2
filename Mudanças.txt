@@ -2,6 +2,21 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.12.0
+Mudanças em relação à v1.11.2
+########################################################################
+
+========================================================================
+1. MEGA EVOLUÇÃO
+========================================================================
+  - A Mega Evolução tem animação, igual à do Pokémon Champions, com o
+    sprite do estilo escolhido em Mini sprites. Vale em Singles e em
+    Doubles, para os dois lados, e também no Mega Agora (Modo Arceus).
+  - Enquanto ela toca, todo o resto da tela escurece.
+  - A pausa do turno também pausa a animação. Com as animações ou os
+    Golpes desligados nas Opções, ela não toca.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.11.2
 https://github.com/mviniciushu3-code/PBS2/tree/8a44f1aa3c
 Mudanças em relação à v1.11.1
