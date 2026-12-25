@@ -2,8 +2,70 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.18.0
+Mudanças em relação à v1.17.0
+########################################################################
+
+========================================================================
+1. DESEMPENHO
+========================================================================
+  - Sprites BW animados: cada quadro agora é preparado uma vez só,
+    fora da linha principal do site, e depois só é trocado na tela.
+    Até ficar pronto, aparece o sprite parado.
+  - A entrada dos Pokémon só começa quando o resto da tela terminou de
+    carregar.
+  - O botão Fight só aparece depois das animações de entrada.
+
+========================================================================
+2. ANIMAÇÕES
+========================================================================
+  - Opções → Animações, com nomes novos: "Todas as animações",
+    "Animação dos golpes", "Animação dos sprites", "Animação da
+    Pokébola", "Animação do nocaute" e "Animação do Protect". ON =
+    ligada, OFF = desligada, em todas.
+  - "Todas as animações: OFF" agora para tudo: golpes, sprites, Mega,
+    pokébolas, clima, terreno, cenário, moldura e botões.
+  - "Animação dos golpes: OFF" desliga só os golpes. O clima, o
+    terreno e a Mega continuam.
+  - Clique refeito para as peças 3D (golpes, Confirmar, Undo, Redo,
+    Fight, alvos e cards): a placa desce com o dedo e volta macia. Ao
+    escolher, um brilho suave atravessa a placa; ao confirmar, ela
+    desce mais e acende.
+
+========================================================================
+3. BATALHA
+========================================================================
+  - O botão Fight só aparece no primeiro turno da partida. Nos turnos
+    seguintes, o Pokémon do slot 1 já começa selecionado, com os
+    golpes abertos.
+  - Pokébolas recolhidas: o Pokémon de cada uma aparece embaixo dela
+    no Player 1 e em cima dela na CPU / Player 2.
+  - O contorno branco do Pokémon selecionado voltou para o sprite, bem
+    suave.
+  - As mudanças de stats ficam embaixo da barra de HP.
+  - Doubles: com dois lugares vagos, os dois Pokémon são escolhidos
+    antes de o primeiro entrar. O Undo desfaz a última escolha.
+
+========================================================================
+4. CORREÇÕES
+========================================================================
+  - Outrage, Thrash, Petal Dance, Raging Fury, Uproar e golpes de dois
+    turnos: a batalha não trava mais. Os golpes aparecem normalmente,
+    com o golpe preso já marcado, e só ele pode ser usado. O mesmo
+    vale para o turno de recarga.
+  - Os botões não somem mais ao sair do site e voltar.
+  - Tocar nas pokébolas não faz mais os golpes parecerem clicados.
+
+========================================================================
+5. MUDANÇAS
+========================================================================
+  - Cada versão mostra a data e a hora em que foi publicada (horário
+    de Brasília).
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.17.0
 https://github.com/mviniciushu3-code/PBS2/tree/ba15bb1117
+Publicada em 25/12/2026 às 05:53 (horário de Brasília)
 Mudanças em relação à v1.16.0
 ########################################################################
 
@@ -28,6 +90,7 @@ Mudanças em relação à v1.16.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.16.0
 https://github.com/mviniciushu3-code/PBS2/tree/320b01ca84
+Publicada em 25/12/2026 às 05:38 (horário de Brasília)
 Mudanças em relação à v1.15.0
 ########################################################################
 
@@ -47,6 +110,7 @@ Mudanças em relação à v1.15.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.15.0
 https://github.com/mviniciushu3-code/PBS2/tree/090b06485f
+Publicada em 24/12/2026 às 22:58 (horário de Brasília)
 Mudanças em relação à v1.14.0
 ########################################################################
 
@@ -87,6 +151,7 @@ Mudanças em relação à v1.14.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.14.0
 https://github.com/mviniciushu3-code/PBS2/tree/cbd6c4a4fa934c800abb3559b9928438964ad281
+Publicada em 24/12/2026 às 12:14 (horário de Brasília)
 Mudanças em relação à v1.13.0
 ########################################################################
 
@@ -107,6 +172,7 @@ Mudanças em relação à v1.13.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.13.0
 https://github.com/mviniciushu3-code/PBS2/tree/0e03ccb4a2e32f6819adf2a68602ac212085e823
+Publicada em 24/12/2026 às 11:18 (horário de Brasília)
 Mudanças em relação à v1.12.0
 ########################################################################
 
@@ -124,6 +190,7 @@ Mudanças em relação à v1.12.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
 https://github.com/mviniciushu3-code/PBS2/tree/dec0e2672ee963ea450e5bd0ef9887c3306990aa
+Publicada em 24/12/2026 às 09:00 (horário de Brasília)
 Mudanças em relação à v1.11.2
 ########################################################################
 
@@ -146,6 +213,7 @@ Mudanças em relação à v1.11.2
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.2
 https://github.com/mviniciushu3-code/PBS2/tree/8a44f1aa3c
+Publicada em 24/12/2026 às 02:00 (horário de Brasília)
 Mudanças em relação à v1.11.1
 ########################################################################
 
@@ -174,6 +242,7 @@ Mudanças em relação à v1.11.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.1
 https://github.com/mviniciushu3-code/PBS2/tree/756ddb275d
+Publicada em 24/12/2026 às 01:52 (horário de Brasília)
 Mudanças em relação à v1.11.0
 ########################################################################
 
@@ -221,6 +290,7 @@ Mudanças em relação à v1.11.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.11.0
 https://github.com/mviniciushu3-code/PBS2/tree/bb64ff695e
+Publicada em 24/12/2026 às 01:52 (horário de Brasília)
 Mudanças em relação à v1.10.1
 ########################################################################
 
@@ -275,6 +345,7 @@ Mudanças em relação à v1.10.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.10.1
 https://github.com/mviniciushu3-code/PBS2/tree/5d81b0b8c6
+Publicada em 24/12/2026 às 01:52 (horário de Brasília)
 Mudanças em relação à v1.10.0
 ########################################################################
 
@@ -326,6 +397,7 @@ Mudanças em relação à v1.10.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.10.0
 https://github.com/mviniciushu3-code/PBS2/tree/32251641a2
+Publicada em 23/12/2026 às 16:25 (horário de Brasília)
 Mudanças em relação à v1.9.1
 ########################################################################
 
@@ -347,6 +419,7 @@ Mudanças em relação à v1.9.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.9.1
 https://github.com/mviniciushu3-code/PBS2/tree/d8ac0c5ca8
+Publicada em 23/12/2026 às 14:19 (horário de Brasília)
 Mudanças em relação à v1.9.0
 ########################################################################
 
@@ -359,6 +432,7 @@ Mudanças em relação à v1.9.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.9.0
 https://github.com/mviniciushu3-code/PBS2/tree/70de428949
+Publicada em 23/12/2026 às 14:15 (horário de Brasília)
 Mudanças em relação à v1.8.5
 ########################################################################
 
@@ -412,6 +486,7 @@ Mudanças em relação à v1.8.5
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.5
 https://github.com/mviniciushu3-code/PBS2/tree/62fad8357e
+Publicada em 23/12/2026 às 10:52 (horário de Brasília)
 Mudanças em relação à v1.8.4
 ########################################################################
 
@@ -462,6 +537,7 @@ Mudanças em relação à v1.8.4
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.4
 https://github.com/mviniciushu3-code/PBS2/tree/d91b1e863d
+Publicada em 23/12/2026 às 10:00 (horário de Brasília)
 Mudanças em relação à v1.8.3
 ########################################################################
 
@@ -480,6 +556,7 @@ Mudanças em relação à v1.8.3
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.3
 https://github.com/mviniciushu3-code/PBS2/tree/ee79eee011
+Publicada em 23/12/2026 às 03:32 (horário de Brasília)
 Mudanças em relação à v1.8.2
 ########################################################################
 
@@ -535,6 +612,7 @@ Mudanças em relação à v1.8.2
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.2
 https://github.com/mviniciushu3-code/PBS2/tree/6b869aade2
+Publicada em 22/12/2026 às 23:55 (horário de Brasília)
 Mudanças em relação à v1.8.1
 ########################################################################
 
@@ -563,6 +641,7 @@ Mudanças em relação à v1.8.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.1
 https://github.com/mviniciushu3-code/PBS2/tree/5682ff94f8
+Publicada em 22/12/2026 às 22:56 (horário de Brasília)
 Mudanças em relação à v1.8.0
 ########################################################################
 
@@ -582,6 +661,7 @@ Mudanças em relação à v1.8.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.8.0
 https://github.com/mviniciushu3-code/PBS2/tree/82371a0a24
+Publicada em 22/12/2026 às 22:15 (horário de Brasília)
 Mudanças em relação à v1.7.0
 ########################################################################
 
@@ -618,6 +698,7 @@ Mudanças em relação à v1.7.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.7.0
 https://github.com/mviniciushu3-code/PBS2/tree/6fd9cffc14
+Publicada em 22/12/2026 às 20:11 (horário de Brasília)
 Mudanças em relação à v1.6.0
 ########################################################################
 
@@ -663,6 +744,7 @@ Mudanças em relação à v1.6.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.6.0
 https://github.com/mviniciushu3-code/PBS2/tree/bdd3ece064
+Publicada em 22/12/2026 às 18:35 (horário de Brasília)
 Mudanças em relação à v1.5.0
 ########################################################################
 
@@ -702,6 +784,7 @@ Mudanças em relação à v1.5.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.5.0
 https://github.com/mviniciushu3-code/PBS2/tree/892faef4bd
+Publicada em 22/12/2026 às 16:41 (horário de Brasília)
 Mudanças em relação à v1.4.1
 ########################################################################
 
@@ -735,6 +818,7 @@ Mudanças em relação à v1.4.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.4.1
 https://github.com/mviniciushu3-code/PBS2/tree/2a6f9967df
+Publicada em 22/12/2026 às 15:15 (horário de Brasília)
 Mudanças em relação à v1.4.0
 ########################################################################
 
@@ -779,6 +863,7 @@ Mudanças em relação à v1.4.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.4.0
 https://github.com/mviniciushu3-code/PBS2/tree/f17b06cd34
+Publicada em 22/12/2026 às 14:48 (horário de Brasília)
 Mudanças em relação à v1.3.0
 ########################################################################
 
@@ -835,6 +920,7 @@ Mudanças em relação à v1.3.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.3.0
 https://github.com/mviniciushu3-code/PBS2/tree/aaa6d69969
+Publicada em 22/12/2026 às 13:53 (horário de Brasília)
 Mudanças em relação à v1.2.1
 ########################################################################
 
@@ -879,6 +965,7 @@ Mudanças em relação à v1.2.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.2.1
 https://github.com/mviniciushu3-code/PBS2/tree/70e1d54ae9
+Publicada em 22/12/2026 às 13:20 (horário de Brasília)
 Mudanças em relação à v1.2.0
 ########################################################################
 
@@ -895,6 +982,7 @@ Mudanças em relação à v1.2.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.2.0
 https://github.com/mviniciushu3-code/PBS2/tree/c363381dbd
+Publicada em 22/12/2026 às 12:41 (horário de Brasília)
 Mudanças em relação à v1.1.34
 ########################################################################
 
@@ -934,6 +1022,7 @@ Mudanças em relação à v1.1.34
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.34
 https://github.com/mviniciushu3-code/PBS2/tree/df23b0784f
+Publicada em 22/12/2026 às 11:59 (horário de Brasília)
 Mudanças em relação à v1.1.33
 ########################################################################
 
@@ -973,6 +1062,7 @@ Mudanças em relação à v1.1.33
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.33
 https://github.com/mviniciushu3-code/PBS2/tree/eccef02609
+Publicada em 22/12/2026 às 11:07 (horário de Brasília)
 Mudanças em relação à v1.1.32
 ########################################################################
 
@@ -992,6 +1082,7 @@ Mudanças em relação à v1.1.32
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.32
 https://github.com/mviniciushu3-code/PBS2/tree/cc80d83025
+Publicada em 22/12/2026 às 10:35 (horário de Brasília)
 Mudanças em relação à v1.1.31
 ########################################################################
 
@@ -1021,6 +1112,7 @@ Mudanças em relação à v1.1.31
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.31
 https://github.com/mviniciushu3-code/PBS2/tree/39c97a5a4b
+Publicada em 22/12/2026 às 10:03 (horário de Brasília)
 Mudanças em relação à v1.1.30
 ########################################################################
 
@@ -1069,6 +1161,7 @@ Mudanças em relação à v1.1.30
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.30
 https://github.com/mviniciushu3-code/PBS2/tree/1bb5fab081
+Publicada em 22/12/2026 às 03:04 (horário de Brasília)
 Mudanças em relação à v1.1.29
 ########################################################################
 
@@ -1117,6 +1210,7 @@ Mudanças em relação à v1.1.29
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.29
 https://github.com/mviniciushu3-code/PBS2/tree/37e97e211f
+Publicada em 22/12/2026 às 02:09 (horário de Brasília)
 Mudanças em relação à v1.1.28
 ########################################################################
 
@@ -1169,6 +1263,7 @@ Mudanças em relação à v1.1.28
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.28
 https://github.com/mviniciushu3-code/PBS2/tree/df231217d0
+Publicada em 22/12/2026 às 01:18 (horário de Brasília)
 Mudanças em relação à v1.1.27
 ########################################################################
 
@@ -1222,6 +1317,7 @@ Mudanças em relação à v1.1.27
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.27
 https://github.com/mviniciushu3-code/PBS2/tree/c56dea79be
+Publicada em 22/12/2026 às 00:33 (horário de Brasília)
 Mudanças em relação à v1.1.26
 ########################################################################
 
@@ -1237,6 +1333,7 @@ Mudanças em relação à v1.1.26
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.26
 https://github.com/mviniciushu3-code/PBS2/tree/bb23761752
+Publicada em 22/12/2026 às 00:18 (horário de Brasília)
 Mudanças em relação à v1.1.25
 ########################################################################
 
@@ -1302,6 +1399,7 @@ Mudanças em relação à v1.1.25
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.25
 https://github.com/mviniciushu3-code/PBS2/tree/b78a670953
+Publicada em 21/12/2026 às 23:40 (horário de Brasília)
 Mudanças em relação à v1.1.24
 ########################################################################
 
@@ -1363,6 +1461,7 @@ Mudanças em relação à v1.1.24
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.24
 https://github.com/mviniciushu3-code/PBS2/tree/eb54ea6af7
+Publicada em 21/12/2026 às 22:34 (horário de Brasília)
 Mudanças em relação à v1.1.23
 ########################################################################
 
@@ -1422,6 +1521,7 @@ Mudanças em relação à v1.1.23
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.23
 https://github.com/mviniciushu3-code/PBS2/tree/fcbad8f5f6
+Publicada em 21/12/2026 às 20:34 (horário de Brasília)
 Mudanças em relação à v1.1.22
 ########################################################################
 
@@ -1471,6 +1571,7 @@ Mudanças em relação à v1.1.22
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.22
 https://github.com/mviniciushu3-code/PBS2/tree/54e9a102fe
+Publicada em 21/12/2026 às 19:56 (horário de Brasília)
 Mudanças em relação à v1.1.21
 ########################################################################
 
@@ -1530,6 +1631,7 @@ Mudanças em relação à v1.1.21
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.21
 https://github.com/mviniciushu3-code/PBS2/tree/8f8f167f15
+Publicada em 21/12/2026 às 19:28 (horário de Brasília)
 Mudanças em relação à v1.1.20
 ########################################################################
 
@@ -1597,6 +1699,7 @@ Mudanças em relação à v1.1.20
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.20
 https://github.com/mviniciushu3-code/PBS2/tree/c77bd1ff8e
+Publicada em 21/12/2026 às 18:57 (horário de Brasília)
 Mudanças em relação à v1.1.19
 ########################################################################
 
@@ -1645,6 +1748,7 @@ Mudanças em relação à v1.1.19
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.19
 https://github.com/mviniciushu3-code/PBS2/tree/e4b1a4e54f
+Publicada em 21/12/2026 às 18:13 (horário de Brasília)
 Mudanças em relação à v1.1.18
 ########################################################################
 
@@ -1686,6 +1790,7 @@ Mudanças em relação à v1.1.18
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.18
 https://github.com/mviniciushu3-code/PBS2/tree/c26f00e3d6
+Publicada em 21/12/2026 às 17:57 (horário de Brasília)
 Mudanças em relação à v1.1.17
 ########################################################################
 
@@ -1717,6 +1822,7 @@ Mudanças em relação à v1.1.17
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.17
 https://github.com/mviniciushu3-code/PBS2/tree/3b43e1dc7a
+Publicada em 21/12/2026 às 03:10 (horário de Brasília)
 Mudanças em relação à v1.1.16
 ########################################################################
 
@@ -1784,6 +1890,7 @@ Mudanças em relação à v1.1.16
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.16
 https://github.com/mviniciushu3-code/PBS2/tree/bf6d621dba
+Publicada em 21/12/2026 às 00:33 (horário de Brasília)
 Mudanças em relação à v1.1.15
 ########################################################################
 
@@ -1833,6 +1940,7 @@ Mudanças em relação à v1.1.15
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.15
 https://github.com/mviniciushu3-code/PBS2/tree/5638ba8042
+Publicada em 20/12/2026 às 23:58 (horário de Brasília)
 Mudanças em relação à v1.1.14
 ########################################################################
 
@@ -1887,6 +1995,7 @@ Mudanças em relação à v1.1.14
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.14
 https://github.com/mviniciushu3-code/PBS2/tree/5c9eff0815
+Publicada em 20/12/2026 às 22:41 (horário de Brasília)
 Mudanças em relação à v1.1.13
 ########################################################################
 
@@ -1939,6 +2048,7 @@ Mudanças em relação à v1.1.13
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.13
 https://github.com/mviniciushu3-code/PBS2/tree/4a1167fad7
+Publicada em 20/12/2026 às 20:05 (horário de Brasília)
 Mudanças em relação à v1.1.12
 ########################################################################
 
@@ -2017,6 +2127,7 @@ Mudanças em relação à v1.1.12
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.12
 https://github.com/mviniciushu3-code/PBS2/tree/874fbd1c86
+Publicada em 20/12/2026 às 19:30 (horário de Brasília)
 Mudanças em relação à v1.1.11
 ########################################################################
 
@@ -2092,6 +2203,7 @@ Mudanças em relação à v1.1.11
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.11
 https://github.com/mviniciushu3-code/PBS2/tree/df4cad0b1c
+Publicada em 20/12/2026 às 17:57 (horário de Brasília)
 Mudanças em relação à v1.1.10
 ########################################################################
 
@@ -2114,6 +2226,7 @@ Mudanças em relação à v1.1.10
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.10
 https://github.com/mviniciushu3-code/PBS2/tree/f20f766885
+Publicada em 20/12/2026 às 14:11 (horário de Brasília)
 Mudanças em relação à v1.1.9
 ########################################################################
 
@@ -2255,6 +2368,7 @@ Mudanças em relação à v1.1.9
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.9
 https://github.com/mviniciushu3-code/PBS2/tree/e0d29ad151
+Publicada em 20/12/2026 às 12:54 (horário de Brasília)
 Mudanças em relação à v1.1.8
 ########################################################################
 
@@ -2332,6 +2446,7 @@ Mudanças em relação à v1.1.8
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.8
 https://github.com/mviniciushu3-code/PBS2/tree/ee40bcf08e
+Publicada em 20/12/2026 às 10:19 (horário de Brasília)
 Mudanças em relação à v1.1.7
 ########################################################################
 
@@ -2424,6 +2539,7 @@ Mudanças em relação à v1.1.7
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.7
 https://github.com/mviniciushu3-code/PBS2/tree/76a6f708e4
+Publicada em 20/12/2026 às 09:42 (horário de Brasília)
 Mudanças em relação à v1.1.6
 ########################################################################
 
@@ -2531,6 +2647,7 @@ Mudanças em relação à v1.1.6
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.6
 https://github.com/mviniciushu3-code/PBS2/tree/7b448ca8b8
+Publicada em 20/12/2026 às 09:04 (horário de Brasília)
 Mudanças em relação à v1.1.5
 ########################################################################
 
@@ -2609,6 +2726,7 @@ Mudanças em relação à v1.1.5
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.5
 https://github.com/mviniciushu3-code/PBS2/tree/1646ca1f1c
+Publicada em 20/12/2026 às 08:32 (horário de Brasília)
 Mudanças em relação à v1.1.4
 ########################################################################
 
@@ -2693,6 +2811,7 @@ Mudanças em relação à v1.1.4
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.4
 https://github.com/mviniciushu3-code/PBS2/tree/fb57267d20
+Publicada em 20/12/2026 às 07:51 (horário de Brasília)
 Mudanças em relação à v1.1.3
 ########################################################################
 
@@ -2774,6 +2893,7 @@ Mudanças em relação à v1.1.3
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.3
 https://github.com/mviniciushu3-code/PBS2/tree/d843f28958
+Publicada em 20/12/2026 às 01:01 (horário de Brasília)
 Mudanças em relação à v1.1.2
 ########################################################################
 
@@ -2844,6 +2964,7 @@ Mudanças em relação à v1.1.2
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.2
 https://github.com/mviniciushu3-code/PBS2/tree/e91e0848d2
+Publicada em 20/12/2026 às 00:25 (horário de Brasília)
 Mudanças em relação à v1.1.1
 ########################################################################
 
@@ -2931,6 +3052,7 @@ Mudanças em relação à v1.1.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.1
 https://github.com/mviniciushu3-code/PBS2/tree/8213b03afe
+Publicada em 19/12/2026 às 23:31 (horário de Brasília)
 Mudanças em relação à v1.1.0
 ########################################################################
 
@@ -3005,6 +3127,7 @@ Mudanças em relação à v1.1.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.1.0
 https://github.com/mviniciushu3-code/PBS2/tree/15f33b3755
+Publicada em 19/12/2026 às 21:54 (horário de Brasília)
 Mudanças em relação à v1.0.4
 ########################################################################
 
@@ -3070,6 +3193,7 @@ Mudanças em relação à v1.0.4
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.0.4
 https://github.com/mviniciushu3-code/PBS2/tree/ac8ec5a461
+Publicada em 19/12/2026 às 17:35 (horário de Brasília)
 Mudanças em relação à v1.0.3
 ########################################################################
 
@@ -3083,6 +3207,7 @@ Mudanças em relação à v1.0.3
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.0.3
 https://github.com/mviniciushu3-code/PBS2/tree/6f817f3db4
+Publicada em 19/12/2026 às 14:11 (horário de Brasília)
 Mudanças em relação à v1.0.2
 ########################################################################
 
@@ -3103,6 +3228,7 @@ Mudanças em relação à v1.0.2
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.0.2
 https://github.com/mviniciushu3-code/PBS2/tree/18d5e49ab1
+Publicada em 19/12/2026 às 14:08 (horário de Brasília)
 Mudanças em relação à v1.0.1
 ########################################################################
 
@@ -3116,6 +3242,7 @@ Mudanças em relação à v1.0.1
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.0.1
 https://github.com/mviniciushu3-code/PBS2/tree/abce14d854
+Publicada em 19/12/2026 às 14:04 (horário de Brasília)
 Mudanças em relação à v1.0.0
 ########################################################################
 
@@ -3136,6 +3263,7 @@ Mudanças em relação à v1.0.0
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.0.0
 https://github.com/mviniciushu3-code/PBS2/tree/452622a2e3
+Publicada em 19/12/2026 às 14:03 (horário de Brasília)
 Mudanças em relação à Calculadora PD Beta 160
 ########################################################################
 
@@ -3181,6 +3309,7 @@ Mudanças em relação à Calculadora PD Beta 160
 ########################################################################
 CALCULADORA PD — BETA 160
 https://github.com/mviniciushu3-code/PBS2/tree/9405de5f88
+Publicada em 19/12/2026 às 13:35 (horário de Brasília)
 Mudanças em relação à Beta 159
 ########################################################################
 
@@ -3217,6 +3346,7 @@ Mudanças em relação à Beta 159
 ########################################################################
 CALCULADORA PD — BETA 159
 https://github.com/mviniciushu3-code/PBS2/tree/130aac0dc7
+Publicada em 19/12/2026 às 13:14 (horário de Brasília)
 Mudanças em relação à Beta 158
 ########################################################################
 
@@ -3303,6 +3433,7 @@ Mudanças em relação à Beta 158
 ########################################################################
 CALCULADORA PD — BETA 158
 https://github.com/mviniciushu3-code/PBS2/tree/374a9ce70c
+Publicada em 19/12/2026 às 11:08 (horário de Brasília)
 Mudanças em relação à Beta 157
 ########################################################################
 
@@ -3391,6 +3522,7 @@ Mudanças em relação à Beta 157
 ########################################################################
 CALCULADORA PD — BETA 157
 https://github.com/mviniciushu3-code/PBS2/tree/aeb2ca5bac
+Publicada em 18/12/2026 às 21:07 (horário de Brasília)
 Mudanças em relação à Beta 156
 ########################################################################
 
@@ -3483,6 +3615,7 @@ Mudanças em relação à Beta 156
 ########################################################################
 CALCULADORA PD — BETA 156
 https://github.com/mviniciushu3-code/PBS2/tree/c96596d25d
+Publicada em 18/12/2026 às 20:54 (horário de Brasília)
 Mudanças em relação à Beta 155
 ########################################################################
 
@@ -3601,6 +3734,7 @@ Mudanças em relação à Beta 155
 ########################################################################
 CALCULADORA PD — BETA 155
 https://github.com/mviniciushu3-code/PBS2/tree/34f01e30cf
+Publicada em 18/12/2026 às 18:03 (horário de Brasília)
 Mudanças em relação à Beta 154
 ########################################################################
 
@@ -3725,6 +3859,7 @@ Mudanças em relação à Beta 154
 ########################################################################
 CALCULADORA PD — BETA 154
 https://github.com/mviniciushu3-code/PBS2/tree/a0b78b99ef
+Publicada em 18/12/2026 às 17:36 (horário de Brasília)
 Mudanças em relação à Beta 153
 ########################################################################
 
@@ -3842,6 +3977,7 @@ Mudanças em relação à Beta 153
 ########################################################################
 CALCULADORA PD — BETA 153
 https://github.com/mviniciushu3-code/PBS2/tree/e6cf652bd8
+Publicada em 18/12/2026 às 16:03 (horário de Brasília)
 Mudanças em relação à Beta 152
 ########################################################################
 
@@ -3913,6 +4049,7 @@ Mudanças em relação à Beta 152
 ########################################################################
 CALCULADORA PD — BETA 152
 https://github.com/mviniciushu3-code/PBS2/tree/4364b1003f
+Publicada em 18/12/2026 às 15:43 (horário de Brasília)
 Mudanças em relação à Beta 151
 ########################################################################
 
@@ -4026,6 +4163,7 @@ Mudanças em relação à Beta 151
 ########################################################################
 CALCULADORA PD — BETA 151
 https://github.com/mviniciushu3-code/PBS2/tree/c1da12819f
+Publicada em 17/12/2026 às 19:23 (horário de Brasília)
 Mudanças em relação à Beta 150
 ########################################################################
 
@@ -4139,6 +4277,7 @@ Mudanças em relação à Beta 150
 ########################################################################
 CALCULADORA PD — BETA 150
 https://github.com/mviniciushu3-code/PBS2/tree/89c351517a
+Publicada em 17/12/2026 às 12:20 (horário de Brasília)
 Mudanças em relação à Beta 149
 ########################################################################
 
@@ -4231,6 +4370,7 @@ Mudanças em relação à Beta 149
 ########################################################################
 CALCULADORA PD — BETA 149
 https://github.com/mviniciushu3-code/PBS2/tree/8195f5112a
+Publicada em 17/12/2026 às 10:59 (horário de Brasília)
 Mudanças em relação à Beta 148
 ########################################################################
 
@@ -4353,6 +4493,7 @@ Mudanças em relação à Beta 148
 ########################################################################
 CALCULADORA PD — BETA 148
 https://github.com/mviniciushu3-code/PBS2/tree/322a5cd27d
+Publicada em 17/12/2026 às 10:07 (horário de Brasília)
 Mudanças em relação à Beta 147
 ########################################################################
 
@@ -4439,6 +4580,7 @@ Mudanças em relação à Beta 147
 ########################################################################
 CALCULADORA PD — BETA 147
 https://github.com/mviniciushu3-code/PBS2/tree/e41e12d185
+Publicada em 13/12/2026 às 17:49 (horário de Brasília)
 Mudanças em relação à Beta 146
 ########################################################################
 
@@ -4560,6 +4702,7 @@ Mudanças em relação à Beta 146
 ########################################################################
 CALCULADORA PD — BETA 146
 https://github.com/mviniciushu3-code/PBS2/tree/fc2f06f119
+Publicada em 13/12/2026 às 14:25 (horário de Brasília)
 Mudanças em relação à Beta 145
 ########################################################################
 
@@ -4665,6 +4808,7 @@ Mudanças em relação à Beta 145
 ########################################################################
 CALCULADORA PD — BETA 145
 https://github.com/mviniciushu3-code/PBS2/tree/c0c6cbd9db
+Publicada em 12/12/2026 às 11:21 (horário de Brasília)
 Mudanças em relação à Beta 144
 ########################################################################
 
@@ -4761,6 +4905,7 @@ Mudanças em relação à Beta 144
 ########################################################################
 CALCULADORA PD — BETA 144
 https://github.com/mviniciushu3-code/PBS2/tree/cc89203951
+Publicada em 12/12/2026 às 10:20 (horário de Brasília)
 Mudanças em relação à Beta 143
 ########################################################################
 
@@ -4868,6 +5013,7 @@ Mudanças em relação à Beta 143
 ########################################################################
 CALCULADORA PD — BETA 143
 https://github.com/mviniciushu3-code/PBS2/tree/2f7eeedca1
+Publicada em 12/12/2026 às 09:26 (horário de Brasília)
 Mudanças em relação à Beta 142
 ########################################################################
 
@@ -4890,6 +5036,7 @@ Mudanças em relação à Beta 142
 ########################################################################
 CALCULADORA PD — BETA 142
 https://github.com/mviniciushu3-code/PBS2/tree/a260148f54
+Publicada em 12/12/2026 às 09:11 (horário de Brasília)
 Mudanças em relação à Beta 141
 ########################################################################
 
@@ -5016,6 +5163,7 @@ Mudanças em relação à Beta 141
 ########################################################################
 CALCULADORA PD — BETA 141
 https://github.com/mviniciushu3-code/PBS2/tree/7fe384fb4b
+Publicada em 11/12/2026 às 22:22 (horário de Brasília)
 Mudanças em relação à Beta 140
 ########################################################################
 
@@ -5195,6 +5343,7 @@ Mudanças em relação à Beta 140
 ########################################################################
 CALCULADORA PD — BETA 140
 https://github.com/mviniciushu3-code/PBS2/tree/b0cafa1700
+Publicada em 11/12/2026 às 21:11 (horário de Brasília)
 Mudanças em relação à Beta 139
 ########################################################################
 
@@ -5319,6 +5468,7 @@ Mudanças em relação à Beta 139
 ########################################################################
 CALCULADORA PD — BETA 139
 https://github.com/mviniciushu3-code/PBS2/tree/1cac0cbdc2
+Publicada em 11/12/2026 às 08:10 (horário de Brasília)
 Mudanças em relação à Beta 138
 ########################################################################
 
@@ -5474,6 +5624,7 @@ Mudanças em relação à Beta 138
 ########################################################################
 CALCULADORA PD — BETA 138
 https://github.com/mviniciushu3-code/PBS2/tree/acba60afbb
+Publicada em 11/12/2026 às 07:28 (horário de Brasília)
 Mudanças em relação à Beta 137
 ########################################################################
 
@@ -5583,6 +5734,7 @@ Mudanças em relação à Beta 137
 ########################################################################
 CALCULADORA PD — BETA 137
 https://github.com/mviniciushu3-code/PBS2/tree/8ce33370a4
+Publicada em 10/12/2026 às 23:09 (horário de Brasília)
 Mudanças em relação à Beta 136
 ########################################################################
 
@@ -5700,6 +5852,7 @@ Mudanças em relação à Beta 136
 ########################################################################
 CALCULADORA PD — BETA 136
 https://github.com/mviniciushu3-code/PBS2/tree/946611d9d6
+Publicada em 10/12/2026 às 22:36 (horário de Brasília)
 Mudanças em relação à Beta 135
 ########################################################################
 
@@ -5870,6 +6023,7 @@ TESTES
 ########################################################################
 CALCULADORA PD — BETA 135
 https://github.com/mviniciushu3-code/PBS2/tree/866fff68a5
+Publicada em 10/12/2026 às 21:54 (horário de Brasília)
 Mudanças em relação à Beta 134
 ########################################################################
 
@@ -5900,6 +6054,7 @@ Mudanças em relação à Beta 134
 ########################################################################
 CALCULADORA PD — BETA 134
 https://github.com/mviniciushu3-code/PBS2/tree/cd3b58eeaf
+Publicada em 10/12/2026 às 21:45 (horário de Brasília)
 Mudanças em relação à Beta 133
 ########################################################################
 
@@ -5997,6 +6152,7 @@ Mudanças em relação à Beta 133
 ########################################################################
 CALCULADORA PD — BETA 133
 https://github.com/mviniciushu3-code/PBS2/tree/c9fa88dc0d
+Publicada em 10/12/2026 às 21:18 (horário de Brasília)
 Mudanças em relação à Beta 132
 ########################################################################
 
@@ -6106,6 +6262,7 @@ Mudanças em relação à Beta 132
 ########################################################################
 CALCULADORA PD — BETA 132
 https://github.com/mviniciushu3-code/PBS2/tree/295895aae6
+Publicada em 10/12/2026 às 17:34 (horário de Brasília)
 Mudanças em relação à Beta 131
 ########################################################################
 
@@ -6244,6 +6401,7 @@ Mudanças em relação à Beta 131
 ########################################################################
 CALCULADORA PD — BETA 131
 https://github.com/mviniciushu3-code/PBS2/tree/7cbcde4a37
+Publicada em 10/12/2026 às 16:44 (horário de Brasília)
 Mudanças em relação à Beta 130
 ########################################################################
 
@@ -6328,6 +6486,7 @@ Mudanças em relação à Beta 130
 ########################################################################
 CALCULADORA PD — BETA 130
 https://github.com/mviniciushu3-code/PBS2/tree/b099d54b12
+Publicada em 10/12/2026 às 16:08 (horário de Brasília)
 Mudanças em relação à Beta 129
 ########################################################################
 
@@ -6382,6 +6541,7 @@ Só visual (sprites dos itens). Nenhuma mecânica mudou.
 ########################################################################
 CALCULADORA PD — BETA 129
 https://github.com/mviniciushu3-code/PBS2/tree/af96d3aaf9
+Publicada em 10/12/2026 às 16:05 (horário de Brasília)
 Mudanças em relação à Beta 128
 ########################################################################
 
@@ -6448,6 +6608,7 @@ itens) na Calculadora e na Batalha; mudança no PD da Batalha.
 ########################################################################
 CALCULADORA PD — BETA 128
 https://github.com/mviniciushu3-code/PBS2/tree/f03ae2ddcb
+Publicada em 10/12/2026 às 15:55 (horário de Brasília)
 Mudanças em relação à Beta 127
 ########################################################################
 
@@ -6476,6 +6637,7 @@ A aba Calculadora NÃO mudou. Correção da Batalha (Doubles).
 ########################################################################
 CALCULADORA PD — BETA 127
 https://github.com/mviniciushu3-code/PBS2/tree/9c4aa71865
+Publicada em 10/12/2026 às 15:44 (horário de Brasília)
 Mudanças em relação à Beta 126
 ########################################################################
 
@@ -6584,6 +6746,7 @@ Doubles).
 ########################################################################
 CALCULADORA PD — BETA 126
 https://github.com/mviniciushu3-code/PBS2/tree/27608d95e7
+Publicada em 10/12/2026 às 11:58 (horário de Brasília)
 Mudanças em relação à Beta 125
 ########################################################################
 
@@ -6719,6 +6882,7 @@ Doubles).
 ########################################################################
 CALCULADORA PD — BETA 125
 https://github.com/mviniciushu3-code/PBS2/tree/3fede9d7d7
+Publicada em 10/12/2026 às 10:07 (horário de Brasília)
 Mudanças em relação à Beta 124
 ########################################################################
 
@@ -6811,6 +6975,7 @@ efeito novo e Speed interna. O resto dos números é o mesmo da Beta 124.
 ########################################################################
 CALCULADORA PD — BETA 124
 https://github.com/mviniciushu3-code/PBS2/tree/45053bf0f7
+Publicada em 10/12/2026 às 09:55 (horário de Brasília)
 Mudanças em relação à Beta 123
 ########################################################################
 
@@ -6912,6 +7077,7 @@ Calculadora: só existem na batalha.
 ########################################################################
 CALCULADORA PD — BETA 123
 https://github.com/mviniciushu3-code/PBS2/tree/d6532c8b0d
+Publicada em 09/12/2026 às 21:47 (horário de Brasília)
 Mudanças em relação à Beta 122
 ########################################################################
 
@@ -6989,6 +7155,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 122
 https://github.com/mviniciushu3-code/PBS2/tree/12a5d4127a
+Publicada em 07/12/2026 às 18:39 (horário de Brasília)
 Mudanças em relação à Beta 121
 ########################################################################
 
@@ -7060,6 +7227,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 121
 https://github.com/mviniciushu3-code/PBS2/tree/ad12df8af7
+Publicada em 07/12/2026 às 17:35 (horário de Brasília)
 Mudanças em relação à Beta 120
 ########################################################################
 
@@ -7121,6 +7289,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 120
 https://github.com/mviniciushu3-code/PBS2/tree/41ddebd247
+Publicada em 07/12/2026 às 15:25 (horário de Brasília)
 Mudanças em relação à Beta 119
 ########################################################################
 
@@ -7179,6 +7348,7 @@ Fling e (só Singles) Trick Room e Tailwind.
 ########################################################################
 CALCULADORA PD — BETA 119
 https://github.com/mviniciushu3-code/PBS2/tree/e5a44b7ef9
+Publicada em 07/12/2026 às 14:48 (horário de Brasília)
 Mudanças em relação à Beta 118
 ########################################################################
 
@@ -7197,6 +7367,7 @@ A aba Calculadora não foi alterada (mesmos números da Beta 70).
 ########################################################################
 CALCULADORA PD — BETA 118
 https://github.com/mviniciushu3-code/PBS2/tree/311d41ebd1
+Publicada em 07/12/2026 às 14:46 (horário de Brasília)
 Mudanças em relação à Beta 117
 ########################################################################
 
@@ -7227,6 +7398,7 @@ Swallow, Magnetic Flux, Fling e (só Singles) Trick Room e Tailwind.
 ########################################################################
 CALCULADORA PD — BETA 117
 https://github.com/mviniciushu3-code/PBS2/tree/a6cb3d9f0b
+Publicada em 07/12/2026 às 13:58 (horário de Brasília)
 Mudanças em relação à Beta 116
 ########################################################################
 
@@ -7241,6 +7413,7 @@ A aba Calculadora não foi alterada (mesmos números da Beta 70).
 ########################################################################
 CALCULADORA PD — BETA 116
 https://github.com/mviniciushu3-code/PBS2/tree/72a2413394
+Publicada em 07/12/2026 às 13:53 (horário de Brasília)
 Mudanças em relação à Beta 115
 ########################################################################
 
@@ -7307,6 +7480,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 115
 https://github.com/mviniciushu3-code/PBS2/tree/2d635e8205
+Publicada em 06/12/2026 às 12:08 (horário de Brasília)
 Mudanças em relação à Beta 114
 ########################################################################
 
@@ -7376,6 +7550,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 114
 https://github.com/mviniciushu3-code/PBS2/tree/f114e8e46e
+Publicada em 06/12/2026 às 11:28 (horário de Brasília)
 Mudanças em relação à Beta 113
 ########################################################################
 
@@ -7445,6 +7620,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 113
 https://github.com/mviniciushu3-code/PBS2/tree/63b1a161c0
+Publicada em 05/12/2026 às 22:58 (horário de Brasília)
 Mudanças em relação à Beta 112
 ########################################################################
 
@@ -7516,6 +7692,7 @@ Tudo abaixo é da batalha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 112
 https://github.com/mviniciushu3-code/PBS2/tree/46d99ac0a1
+Publicada em 05/12/2026 às 20:01 (horário de Brasília)
 Mudanças em relação à Beta 111
 ########################################################################
 
@@ -7547,6 +7724,7 @@ Ditto escolhe Transform sozinha (Singles e Doubles).
 ########################################################################
 CALCULADORA PD — BETA 111
 https://github.com/mviniciushu3-code/PBS2/tree/0c47fa8c63
+Publicada em 05/12/2026 às 19:43 (horário de Brasília)
 Mudanças em relação à Beta 110
 ########################################################################
 
@@ -7660,6 +7838,7 @@ de pelo menos um golpe de dano válido"). Por isso dá erro.
 ########################################################################
 CALCULADORA PD — BETA 110
 https://github.com/mviniciushu3-code/PBS2/tree/7a65759a30
+Publicada em 05/12/2026 às 18:57 (horário de Brasília)
 Mudanças em relação à Beta 109
 ########################################################################
 
@@ -7751,6 +7930,7 @@ O Imposter (Transform ao entrar) NÃO foi feito (não foi pedido).
 ########################################################################
 CALCULADORA PD — BETA 109
 https://github.com/mviniciushu3-code/PBS2/tree/1fe88066a4
+Publicada em 05/12/2026 às 18:27 (horário de Brasília)
 Mudanças em relação à Beta 108
 ########################################################################
 
@@ -7803,6 +7983,7 @@ dos efeitos secundários (só dos golpes de status).
 ########################################################################
 CALCULADORA PD — BETA 108
 https://github.com/mviniciushu3-code/PBS2/tree/5e87377467
+Publicada em 05/12/2026 às 18:04 (horário de Brasília)
 Mudanças em relação à Beta 107
 ########################################################################
 
@@ -7948,6 +8129,7 @@ Aspect continuam na lista de falha (Bulbapedia).
 ########################################################################
 CALCULADORA PD — BETA 107
 https://github.com/mviniciushu3-code/PBS2/tree/379cf7dfef
+Publicada em 05/12/2026 às 17:13 (horário de Brasília)
 Mudanças em relação à Beta 106
 ########################################################################
 
@@ -8107,6 +8289,7 @@ A tela de alvos abriu em todos os casos. Precisa dos passos exatos
 ########################################################################
 CALCULADORA PD — BETA 106
 https://github.com/mviniciushu3-code/PBS2/tree/ec8e452e96
+Publicada em 05/12/2026 às 15:57 (horário de Brasília)
 Mudanças em relação à Beta 105
 ########################################################################
 
