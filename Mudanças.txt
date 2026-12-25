@@ -2,6 +2,24 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.16.0
+Mudanças em relação à v1.15.0
+########################################################################
+
+========================================================================
+1. MINI SPRITES
+========================================================================
+  - Novo estilo BW em Opções, Mini sprites: os sprites de Pokémon
+    Black e White (96×96), em todo o site. No campo de batalha eles
+    têm a luz, a sombra e o reflexo do cenário, como o Clássico e o
+    PokéSprite. São parados e sempre de frente.
+  - São 388 Pokémon e formas. Os que vieram depois da 5ª geração usam
+    os sprites no estilo BW do Pokémon Showdown.
+  - Ainda sem sprite BW, aparecem no Clássico: as Megas de Barbaracle,
+    Darkrai, Dragalge, Eelektross, Falinks, Magearna, Malamar, Pyroar,
+    Raichu (X e Y), Scolipede, Scrafty, Staraptor, Zeraora e Zygarde.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.15.0
 https://github.com/mviniciushu3-code/PBS2/tree/090b06485f
 Mudanças em relação à v1.14.0
