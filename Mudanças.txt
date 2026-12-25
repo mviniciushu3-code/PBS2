@@ -2,6 +2,29 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.17.0
+Mudanças em relação à v1.16.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÃO DOS SPRITES
+========================================================================
+  - Nova opção em Opções, Animações: "Sprites" liga e desliga as
+    animações dos sprites no campo de batalha. Vem ligada e fica salva
+    neste navegador.
+  - Estilo BW: os sprites agora se mexem no campo, com os quadros de
+    Pokémon Black e White. São 256 Pokémon e formas; os demais do
+    estilo BW continuam parados.
+  - A animação usa a luz do cenário e continua durante os golpes. Cada
+    uma é baixada da internet quando o Pokémon entra em campo;
+    enquanto carrega, aparece o sprite parado.
+  - A opção vale também para os sprites que já se mexiam: Crabominable,
+    Clawitzer, Aegislash (escudo e espada) e Toxicroak no PokéSprite, e
+    o Crabominable no Clássico.
+  - Em aparelho lento, a animação usa menos quadros para não pesar.
+  - Demonstrativos aqui nas notas.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.16.0
 https://github.com/mviniciushu3-code/PBS2/tree/320b01ca84
 Mudanças em relação à v1.15.0
