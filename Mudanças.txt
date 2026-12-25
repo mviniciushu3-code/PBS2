@@ -2,6 +2,45 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.15.0
+Mudanças em relação à v1.14.0
+########################################################################
+
+========================================================================
+1. BATALHA
+========================================================================
+  - A tela da batalha agora é feita de peças 3D renderizadas, no
+    material de cada cenário (aço no Estádio, madeira na Praia, rocha
+    com lava no Vulcão, gelo com neve na Neve e metal azul na Noite):
+    cards, golpes, alvos, botões, ícones, pokébolas, barra de HP e
+    logs. Os sprites não mudaram.
+  - Os golpes são placas como a do Fight, no lugar de sempre e com a
+    cor do tipo. Ao tocar, a placa afunda.
+  - O contorno branco do Pokémon selecionado acompanha o desenho da
+    barra de HP e as letras do nome (sem o retângulo).
+  - Doubles: a partir do segundo turno em campo, o golpe do turno
+    anterior já vem selecionado, como o alvo.
+  - A bandeira fica ao lado do robô, à esquerda.
+  - A página da batalha fica mais para baixo, no meio da tela.
+  - Fight, golpes, Confirmar, Undo e Redo têm clique de tecla: a placa
+    desce quando o dedo encosta, fica embaixo enquanto ele segura e
+    sobe quando solta, sempre na forma da placa.
+  - Undo e Redo também são placas como a do Fight, e as placas dos
+    golpes estão menores.
+  - Barra de HP com a luz do cenário, sombra e o reflexo do vidro.
+  - Entrada em campo: o nome e a barra de HP só aparecem depois do
+    Pokémon.
+  - As pokébolas apagam na hora do nocaute e acendem na hora em que o
+    Pokémon revive.
+  - Clima, terreno e as outras condições do campo continuam bem
+    visíveis durante os golpes (antes quase sumiam).
+
+========================================================================
+2. LOG
+========================================================================
+  - Log imersivo: sem as linhas horizontais depois do número do turno.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.14.0
 https://github.com/mviniciushu3-code/PBS2/tree/cbd6c4a4fa934c800abb3559b9928438964ad281
 Mudanças em relação à v1.13.0
