@@ -2,6 +2,57 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.19.0
+Mudanças em relação à v1.18.0
+########################################################################
+
+========================================================================
+1. BATALHA
+========================================================================
+  - O botão Fight aparece por padrão só no primeiro turno. Nos outros
+    turnos ele volta quando você tira a seleção do Pokémon.
+  - Tocar uma vez num golpe já marcado tira a seleção dele. Dois
+    toques seguidos continuam confirmando.
+  - O Confirmar fica apagado enquanto nada foi escolhido, também com o
+    Fight na tela.
+  - Tocar num Pokémon da CPU em campo mostra as informações dele acima
+    dos golpes, em Singles e Doubles.
+  - Pokébolas recolhidas: tocar no mini sprite mostra o card daquele
+    Pokémon e as informações dele. As pokébolas da CPU / Player 2
+    ficam no lado direito.
+
+========================================================================
+2. CAMPO
+========================================================================
+  - Um toque no campo de batalha mostra tudo num menu só: Tela cheia,
+    Modo Arceus, cenários, estilo e moldura.
+  - Segurar no campo de batalha mostra as opções de Mini sprites.
+  - "Animação dos sprites" também está em Opções → Mini sprites.
+  - Botão novo "2.5D: ON/OFF" (Opções → Mini sprites e segurando no
+    campo): desligado, tira a luz, a sombra e o reflexo dos mini
+    sprites. Eles continuam se mexendo, com as cores originais.
+
+========================================================================
+3. VISUAL
+========================================================================
+  - Undo, Redo, bandeira, robô, engrenagem, log e tela cheia usam a
+    mesma placa 3D dos golpes. Undo e Redo têm a altura do Confirmar,
+    e os outros têm todos a mesma altura.
+  - Nomes dos golpes com tamanhos próximos: os curtos não ficam mais
+    muito maiores que os compridos.
+  - "Reproduzir animação" (detalhes do golpe) usa o mesmo sprite do
+    campo: estilo escolhido, relevo e movimento.
+
+========================================================================
+4. CORREÇÕES
+========================================================================
+  - Ordem igual à do Showdown: a queda de stats de quem usou o golpe
+    (Close Combat, Draco Meteor...) vem logo depois do dano, antes do
+    Moxie e do Eelevate. O Life Orb vem por último.
+  - O contorno retangular antigo não aparece mais ao tocar nos golpes
+    e no Confirmar.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.18.0
 https://github.com/mviniciushu3-code/PBS2/tree/cadd8ce425
 Publicada em 25/12/2026 às 19:38 (horário de Brasília)
