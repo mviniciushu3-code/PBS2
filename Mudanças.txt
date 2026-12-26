@@ -2,6 +2,27 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.12.1
+Mudanças em relação à v1.12.0
+########################################################################
+
+========================================================================
+1. MEGA EVOLUÇÃO
+========================================================================
+  - A luz da animação agora ilumina o campo inteiro: o gramado, a borda,
+    as barras de HP, a torcida e os outros Pokémon, com a cor de cada
+    momento. Ela bate no relevo deles, do lado da esfera, e a sombra
+    de cada um cai para o lado contrário.
+  - A esfera continua redonda do começo até a explosão, pousada no
+    gramado. Antes, a parte de baixo ficava reta quando ela virava pedra.
+  - O Pokémon que Mega Evolui é o mesmo sprite 2.5D do campo, com a
+    mesma luz, a mesma sombra e a mesma animação.
+  - A forma Mega já aparece se mexendo e continua assim no campo, no
+    Clássico e no PokéSprite. O Mega Crabominable tem movimento
+    próprio; as outras Megas respiram. No HOME e no Champions, o
+    movimento é só durante a Mega Evolução.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.12.0
 https://github.com/mviniciushu3-code/PBS2/tree/dec0e2672ee963ea450e5bd0ef9887c3306990aa
 Mudanças em relação à v1.11.2
