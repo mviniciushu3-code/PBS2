@@ -2,6 +2,44 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.20.0
+Mudanças em relação à v1.19.0
+########################################################################
+
+========================================================================
+1. CAMPO
+========================================================================
+  - Sombra e reflexo acompanham os sprites 2.5D: cada quadro da
+    animação tem a sua sombra e o seu reflexo. Nos golpes, eles também
+    acompanham o giro e a mudança de tamanho do Pokémon.
+  - Opção nova, só no estilo BW: "Sprites de costas: ON/OFF" (Opções →
+    Mini sprites e segurando no campo). Os seus Pokémon aparecem de
+    costas, como no jogo. São 388 sprites, 226 deles animados. Quem
+    não tem animação de costas fica parado.
+  - O status não volátil (Burn, Paralysis, Poison...) fica em cima da
+    barra de HP, na esquerda, nos dois lados, em Singles e Doubles.
+
+========================================================================
+2. ORDEM DE SPEED
+========================================================================
+  - Os blocos 3D ficam cinza para os Pokémon nocauteados e para os que
+    já moveram no turno. Quem moveu fica cinza depois que a animação
+    do golpe termina.
+  - Pokémon nocauteado mostra o ícone de nocauteado no lugar da Speed,
+    também com o número da Speed desligado. Ele continua na mesma
+    posição da ordem.
+
+========================================================================
+3. CORREÇÕES
+========================================================================
+  - Redo pula também a animação do HP.
+  - Botão 3D desativado não deixa mais ver o cenário por trás: Undo e
+    Redo ficam escurecidos e opacos, como o Confirmar.
+  - High Horsepower: a ferradura podia sumir da animação depois que o
+    site ficava em segundo plano. Os desenhos guardados dos golpes
+    agora são refeitos ao voltar.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.19.0
 https://github.com/mviniciushu3-code/PBS2/tree/997b190923
 Publicada em 26/12/2026 às 09:51 (horário de Brasília)
