@@ -2,6 +2,41 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.20.1
+Mudanças em relação à v1.20.0
+########################################################################
+
+========================================================================
+1. GOLPES CORRIGIDOS (Singles e Doubles)
+========================================================================
+  - Night Shade e Seismic Toss: aparecem na lista de golpes e causam
+    dano igual ao nível do usuário. Vale a imunidade de tipo (Scrappy
+    e Mind's Eye acertam Ghost).
+  - Endeavor: aparece na lista de golpes e deixa o HP do alvo igual ao
+    do usuário. Sem efeito se o HP do alvo não for maior.
+  - Throat Chop: o alvo não usa golpes sonoros por 2 turnos.
+  - Psychic Noise: o alvo não se cura por 2 turnos.
+  - Syrup Bomb: a Spe do alvo cai 1 no fim de cada turno, por 3 turnos.
+  - Sparkling Aria: cura a queimadura dos Pokémon atingidos.
+  - Stomping Tantrum e Temper Flare: o BP dobra quando o golpe anterior
+    falhou. Isso também é guardado no Undo e no Redo.
+
+========================================================================
+2. FLING
+========================================================================
+  - O item é gasto, mesmo se o alvo se proteger ou o golpe errar.
+  - BP corrigido em mais de 50 itens (Iron Ball 130, Hard Stone 100,
+    Leftovers 10...). O PD do Teambuilder usa os mesmos valores.
+  - Efeitos no alvo: Flame Orb queima, Toxic Orb envenena gravemente,
+    Light Ball paralisa, Poison Barb envenena, King's Rock e Razor Fang
+    fazem hesitar. O alvo come a berry arremessada. Mental Herb e White
+    Herb também valem para ele.
+  - Falha sem item, com a Mega Stone do próprio Pokémon e com itens que
+    não podem ser arremessados. O dano estimado mostra 0%.
+  - Sem item, o nome do golpe na batalha aparece sem o BP.
+  - A Sheer Force não aumenta mais o BP do Fling.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.20.0
 https://github.com/mviniciushu3-code/PBS2/tree/4aee1f1779
 Publicada em 26/12/2026 às 12:08 (horário de Brasília)
