@@ -2,6 +2,45 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.21.0
+Mudanças em relação à v1.20.1
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES DE STATUS (Singles e Doubles)
+========================================================================
+  Baseadas no Black/White, em Full HD.
+  - Ao contrair: Burn, Poison, Badly Poisoned, Paralysis, Sleep,
+    Freeze e confusão. Badly Poisoned tem cor e bolhas próprias,
+    diferentes das do Poison.
+  - Ao sofrer o dano de Burn, Poison e Badly Poisoned no fim do
+    turno. O HP cai no impacto da animação.
+  - Full para: toca antes de o turno continuar.
+  - Sleep: toca quando o Pokémon tenta agir e continua dormindo.
+  - Freeze: o Pokémon congela e fica dentro de um bloco de gelo até
+    descongelar. O bloco se quebra quando ele descongela.
+  - Confusão: a mesma animação toca ao contrair e toda vez que o
+    Pokémon confuso tenta atacar, antes do golpe. Na mesma ação, a
+    ordem é: Sleep ou Freeze, confusão e Paralysis.
+  - Cor: o Pokémon fica com a cor do status, que clareia e escurece
+    aos poucos. Sleep não muda a cor.
+  - Velocidade do sprite: Paralysis 50%, Sleep 33%, Freeze parado.
+    Burn, Poison e confusão não mudam. Vale para os sprites que se
+    mexem (todos os animados do BW e os 2.5D do PokéSprite).
+  - Undo, Redo e troca de Pokémon mostram o status direto, sem repetir
+    a animação.
+  - "Animação dos golpes: OFF" desliga as animações de status. A cor, o
+    gelo e a velocidade continuam.
+  - Sem som, como as outras.
+
+========================================================================
+2. GOLPES DE FOGO (Singles e Doubles)
+========================================================================
+  - Animação nova: Blast Burn, Burn Up e Burning Jealousy. Burning
+    Jealousy mostra o fogo nos dois adversários.
+  - Refeitos: Armor Cannon, Bitter Blade e Blaze Kick.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.20.1
 https://github.com/mviniciushu3-code/PBS2/tree/c481fd11d2
 Publicada em 27/12/2026 às 12:59 (horário de Brasília)
