@@ -2,6 +2,44 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.23.0
+Mudanças em relação à v1.22.0
+########################################################################
+
+========================================================================
+1. ESTILOS DO CAMPO
+========================================================================
+  - "Sem campo" agora se chama "Imersivo".
+  - O estilo "3D" voltou a ser o de antes da v1.22.0.
+  - Estilo novo: "Imersivo 3D". O cenário 3D ocupa a tela inteira, atrás
+    dos botões, dos cards e do log.
+  - Imersivo 3D: "Câmera original" volta a câmera para a posição inicial.
+    "Travar câmera" impede que ela gire ou aproxime com o toque. As duas
+    ficam no menu do campo (toque no campo) e na engrenagem.
+  - Imersivo 3D: o zoom com dois dedos aproxima só a câmera, não a
+    página.
+
+========================================================================
+2. MEGA EVOLUÇÃO (Singles e Doubles)
+========================================================================
+  - A animação nova vale para todos os estilos de campo e de sprite.
+  - O resto da tela volta a escurecer durante a animação.
+
+========================================================================
+3. EXIBIÇÃO
+========================================================================
+  - "Log imersivo" vem ligado por padrão.
+  - As pokébolas do banco vêm recolhidas. Toque nelas para abrir.
+
+========================================================================
+4. CORREÇÕES
+========================================================================
+  - Celular: um quadro branco podia cobrir o campo quando a placa de
+    vídeo ficava sem memória. A Mega Evolução anterior não é mais
+    carregada junto com a nova, e a memória é liberada depois do uso. Se
+    a placa parar mesmo assim, o campo é montado de novo.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.22.0
 https://github.com/mviniciushu3-code/PBS2/tree/b1137faea5
 Publicada em 28/12/2026 às 01:33 (horário de Brasília)
