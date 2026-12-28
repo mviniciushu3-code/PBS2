@@ -2,6 +2,71 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.24.0
+Mudanças em relação à v1.23.0
+########################################################################
+Junta com a v1.23.0 as mudanças de outra v1.22.0, feita ao mesmo tempo
+em outro branch (https://github.com/mviniciushu3-code/PBS2/tree/3e30f09602):
+
+========================================================================
+1. MISS (Singles e Doubles)
+========================================================================
+  - O "Missed" vem antes da animação do golpe: o Pokémon desvia, o
+    golpe passa no lugar vazio e só depois ele volta.
+  - Pokémon no lado esquerdo da tela: o golpe passa pela direita e ele
+    desvia para a esquerda. No lado direito, o contrário.
+  - Nos Pokémon de cima (CPU / Player 2) a animação vai de cima para
+    baixo; nos do Player 1, de baixo para cima.
+  - Golpe em área: quem desviou sai do lugar antes e os outros são
+    atingidos normalmente.
+
+========================================================================
+2. ÍCONE DE NOCAUTEADO
+========================================================================
+  - Aparece assim que o HP chega a 0, na barra de HP e na ordem de
+    Speed, sem esperar o Pokémon cair.
+
+========================================================================
+3. ORDEM DE SPEED (Doubles)
+========================================================================
+  - Pokémon que entrou em campo durante o turno (troca, U-turn ou no
+    lugar de um nocauteado) também fica em cinza: ele não ataca
+    naquele turno. A cor volta quando o turno acaba.
+  - Pokémon escolhido mas ainda não confirmado volta a ter cor
+    própria: azul-ciano no Player 1 e vermelho rosado no outro lado.
+
+========================================================================
+4. TELA DO PRÓXIMO POKÉMON
+========================================================================
+  - Os nocauteados podem ser tocados para ver os detalhes (não dá para
+    confirmar um deles).
+  - Tocar de novo no mesmo Pokémon tira a seleção. Dois toques rápidos
+    continuam confirmando.
+  - Com dois lugares vagos, os botões são só "Esquerda" e "Direita".
+
+========================================================================
+5. SUBSTITUTE
+========================================================================
+  - Tamanho proporcional ao dos Pokémon.
+  - Com o Black/White e a opção de costas ligada, o Substitute do
+    Player 1 também aparece de costas.
+
+========================================================================
+6. CPU EM DOUBLES (Médio e Difícil)
+========================================================================
+  - Considera Lightning Rod e Storm Drain: não usa mais golpe Electric
+    ou Water de um alvo só quando ele seria atraído, no ataque, no
+    risco que corre e na escolha de quem entra.
+
+========================================================================
+7. DANO ESTIMADO E CURA
+========================================================================
+  - Helping Hand só entra no Dano estimado depois de confirmado.
+  - Cura virou uma pasta das Opções, com Potion 50%, Max Potion,
+    Revive 50% e Max Revive. O botão Cura ON/OFF e o bloco no card
+    saíram.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.23.0
 https://github.com/mviniciushu3-code/PBS2/tree/bb287dd9a5
 Publicada em 28/12/2026 às 08:45 (horário de Brasília)
