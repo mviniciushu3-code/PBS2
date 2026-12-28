@@ -2,6 +2,49 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.26.0
+Mudanças em relação à v1.25.0
+########################################################################
+
+========================================================================
+1. SPRITES PISCANDO
+========================================================================
+  - O balanço dos Pokémon sem animação própria foi refeito: antes cada
+    sprite tinha até duas animações presas a ele, religadas a cada
+    toque na tela e a cada linha do turno. Agora é um relógio só.
+  - A pokébola usa menos memória: 1 imagem no lugar de 40.
+
+========================================================================
+2. VITÓRIA, DERROTA, EMPATE E PLACAR (Singles e Doubles)
+========================================================================
+  - Fim de batalha: placa 3D de Vitória, Derrota ou Empate no material
+    do cenário. Quem venceu comemora pulando.
+  - No Player 1 x Player 2, a placa é sempre a de Vitória, e quem pula
+    é o lado que venceu.
+  - Modo Infinito com placar: a placa do placar aparece quando uma
+    equipe inteira cai, e o número sobe na hora.
+  - Undo, Redo e Modo Rápido não repetem essas animações.
+
+========================================================================
+3. VELOCIDADE DO SPRITE
+========================================================================
+  - O HP também muda a velocidade da animação do Pokémon: barra verde
+    100%, amarela 67%, vermelha 50%.
+  - Os status continuam como estavam (Paralysis 50%, Sleep 33%,
+    Freeze parado). Com os dois, vale o mais lento.
+
+========================================================================
+4. AJUSTES
+========================================================================
+  - Sombra e reflexo no chão acompanham o balanço do Pokémon.
+  - O −% da Sandstorm não sai mais em cima do −% do recuo: quando o
+    mesmo Pokémon perde ou ganha HP duas vezes seguidas, a segunda
+    etiqueta espera a primeira sair.
+  - Escolha do próximo Pokémon (Doubles): Esquerda e Direita com o
+    mesmo tamanho de letra.
+  - A janela Status e condições abre no centro da tela.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.25.0
 https://github.com/mviniciushu3-code/PBS2/tree/03d2f1ec3f
 Publicada em 28/12/2026 às 11:04 (horário de Brasília)
