@@ -2,6 +2,58 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.22.0
+Mudanças em relação à v1.21.0
+########################################################################
+
+========================================================================
+1. CAMPO 3D (Singles e Doubles, estilo "3D" do campo)
+========================================================================
+  - Os cinco cenários são 3D de verdade: arraste para girar 360°, use
+    dois dedos (ou a roda do mouse) para aproximar e afastar.
+  - Praia: areia dourada, quadra branca com a Pokébola no centro,
+    estrelas-do-mar, conchas, espuma, ilhas e céu claro.
+  - Os Pokémon têm sombra, recebem a luz do cenário, dos golpes e da
+    Mega Evolução. Vale para os cinco estilos de sprite.
+  - Frente e costas: o Pokémon só vira de costas quando a câmera está
+    bem atrás dele. No BW ele usa o desenho de costas; os outros
+    estilos usam o de frente.
+  - A barra de HP acompanha a distância, como o sprite.
+  - Mega Evolução nova, com a câmera girando. Mudança de forma com
+    transição no próprio sprite.
+  - Sprite sem animação própria ganha um movimento leve de respiração.
+    "Sprites animados: OFF" para tudo.
+  - Os estilos "Clássico" e "Sem campo" continuam iguais. Sem internet
+    para baixar o campo, ou em aparelho sem WebGL 2, vale o desenho
+    anterior.
+
+========================================================================
+2. BARRA DE HP
+========================================================================
+  - Cai e sobe mais rápido.
+
+========================================================================
+3. DESEMPENHO
+========================================================================
+  - O campo é desenhado na resolução da tela do celular e com menos
+    trabalho por quadro. Se o aparelho não acompanhar, a resolução do
+    campo diminui sozinha.
+  - A Mega Evolução só é carregada quando alguém pode Mega Evoluir.
+
+========================================================================
+4. MUDANÇA DE FORMA NA HORA (Singles e Doubles)
+========================================================================
+  - Castform: o sprite, o nome e o banco mudam no mesmo instante da
+    linha "mudou de forma" do log. Antes, só mudavam quando a
+    animação do turno terminava.
+  - Aegislash (Stance Change) e Morpeko (Hunger Switch): também mudam
+    junto com a linha do log. Antes havia um pequeno atraso.
+  - Castform que sai de campo volta à forma normal. Ao voltar com o
+    clima ativo, entra na forma normal e muda de forma em seguida, com
+    a linha no log. Antes, já entrava na forma do clima, sem a linha.
+  - Undo e Redo guardam a forma do Castform.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.21.0
 https://github.com/mviniciushu3-code/PBS2/tree/ea388926f9
 Publicada em 27/12/2026 às 22:01 (horário de Brasília)
