@@ -2,6 +2,71 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.30.0
+Mudanças em relação à v1.29.0
+########################################################################
+
+========================================================================
+1. RES (Singles e Doubles)
+========================================================================
+  - A RES e os stats acompanham o log: mudam no instante da linha de
+    clima, tipo ou stat change. Antes ficavam parados até o fim do
+    turno, e o detalhe já mostrava os valores do fim do turno.
+  - Areia e neve entram antes de item e habilidade, como no cálculo de
+    dano. Alguns Rock e Ice ficavam com a RES um pouco errada.
+  - Rock ou Ice que muda de tipo perde o bônus da areia ou da neve na
+    hora. Quem vira Rock ou Ice ganha.
+  - Quando a RES mostrada é a do HP que resta, aparece "RES atual".
+    Tocar nela volta para a RES com o HP cheio.
+
+========================================================================
+2. HABILIDADES (Singles e Doubles)
+========================================================================
+  - Mega Evolução com habilidade copiada ou trocada (Trace, Skill Swap,
+    Mummy...) passa a usar a habilidade da Mega. Gardevoir fica com
+    Pixilate.
+  - Commander: Tatsugiri sai do campo enquanto está na boca de Dondozo,
+    com sprite, nome, HP e ícones. Também sai da ordem de Speed e da
+    escolha de alvo.
+  - Commander: animação nova de entrar na boca e de sair dela.
+  - Doubles: a segunda fileira de stat changes do Player 1 não fica
+    mais escondida atrás da barra de HP.
+
+========================================================================
+3. PERFORMANCE
+========================================================================
+  - Bem menos trabalho para a placa de vídeo: a sombra das placas agora
+    faz parte do desenho delas.
+  - Durante o turno, o lado da tela que não mudou não é refeito.
+  - Batalhas longas: os turnos passados do log não são refeitos.
+  - Menos medições e recálculos a cada passo do log.
+  - Imersivo 3D: corrigido um erro que podia parar a animação de golpe.
+
+========================================================================
+4. PD
+========================================================================
+  - Opções em Exibição para mostrar só o PD máximo: uma para os cards
+    dos golpes e outra para o detalhe dos Pokémon. Tocar no PD também
+    troca.
+  - Detalhe dos golpes: PDR e PDS mostram a média (Med) depois de Min.
+    O botão ao lado abre os 16 valores, de R1 a R16.
+  - Opção em Exibição para mostrar no log o PD que saiu: [R1-99] com os
+    Rolls ligados, [PD 99] sem eles.
+
+========================================================================
+5. CAMPO E BOTÕES
+========================================================================
+  - Ícones de status e de status volátil mudam no instante em que a
+    linha aparece no log.
+  - Critical Hit sobe como o HP perdido, numa etiqueta amarela.
+  - Mega Evolução: o texto fica no centro do campo.
+  - Mega Evolução com o Player 1 de costas: Staraptor, Raichu, Falinks
+    e outras Megas sem sprite de costas não aparecem mais viradas para
+    o lado errado durante a animação.
+  - Os botões do log e das opções são fixos.
+
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.29.0
 https://github.com/mviniciushu3-code/PBS2/tree/bb2f50aa0f
 Publicada em 31/12/2026 às 10:41 (horário de Brasília)
