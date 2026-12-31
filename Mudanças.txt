@@ -2,6 +2,70 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.31.0
+Mudanças em relação à v1.30.0
+########################################################################
+
+========================================================================
+1. DEFINIR RNG — opção nova do Modo Arceus (Singles e Doubles)
+========================================================================
+  Onde ligar: ⚙️ Opções > Arceus > Definir RNG. O botão "Modo Arceus" não
+  liga esta opção junto, porque ela abre uma tela a cada golpe.
+  - A tela aparece depois da escolha do golpe e do alvo, antes de a ação
+    ser confirmada. Em PvP, vale para os dois jogadores.
+  - Conectou? Sim ou não, com a chance real (Accuracy, Evasion, clima,
+    item e habilidade). Golpe que sempre acerta fica travado em Sim.
+  - Quantidade de hits: só nos golpes de 2 a 5 hits.
+  - Crítico: sim ou não, com a chance atual.
+  - Roll: R1 a R16, cada um com quanto % o alvo perde. A conta usa tudo
+    o que foi escolhido na tela, e em vermelho é nocaute.
+  - Efeito secundário: sim ou não, com a chance. Tri Attack e Dire Claw
+    também deixam escolher qual efeito.
+  - Golpe de vários hits: uma janela para cada hit. Em Triple Axel e
+    Population Bomb, cada hit também pode errar.
+  - Golpe que acerta mais de um Pokémon: uma aba para cada alvo.
+  - Golpes de status que podem errar e Protect repetido também entram.
+  - Tudo já vem sorteado, com as mesmas chances de sempre. Voltar faz um
+    novo sorteio. Cancelar, ou Undo, traz a tela com o que foi escolhido.
+  - Continuam no sorteio normal: as ações da CPU e do modo automático,
+    os golpes chamados por outro (Sleep Talk, Copycat, Dancer) e as
+    chances de item, habilidade e status (Quick Claw, Static, paralisia,
+    confusão).
+
+========================================================================
+2. DETALHE DO POKÉMON (segurar o Pokémon)
+========================================================================
+  - Fundo com as cores dos tipos.
+  - Sprite antes do nome; tipos, HP em %, HP atual/total e RES na mesma
+    linha.
+  - O status só aparece se houver um, em ícone.
+  - Os SPs ficam escondidos; "Mostrar SPs" abre.
+  - Golpes com PD, se o PD nos detalhes estiver ligado. Tocar no PD ou
+    na RES funciona como no resto do app.
+  - A barra de Stats saiu do card da batalha e fica aqui, na parte de
+    baixo: stats, stat changes, Base Stats e build. Com a Build manual
+    ligada, tudo é editado aqui.
+  - A opção "Botão Stats" saiu de Exibição.
+
+========================================================================
+3. SPRITES, MENU E ITENS
+========================================================================
+  - Sprites BW: os Pokémon pequenos eram esticados até o tamanho dos
+    grandes. Tatsugiri, Sableye, Clefable e outros ficam proporcionais,
+    de frente, de costas e nos ícones.
+  - Menu de opções no centro da tela, com botões e letras maiores.
+  - Item consumido aparece como — (Item). Vale também para item perdido
+    (Knock Off).
+
+========================================================================
+4. SPEED (Singles)
+========================================================================
+  - Correção: se o stat change de Speed fosse editado à mão depois de o
+    golpe estar marcado, o turno usava a Speed antiga e o Pokémon mais
+    lento podia agir primeiro. Agora a Speed é lida quando o turno
+    começa.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.30.0
 https://github.com/mviniciushu3-code/PBS2/tree/93ea6b116c
 Publicada em 31/12/2026 às 11:46 (horário de Brasília)
