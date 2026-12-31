@@ -2,6 +2,36 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.27.0
+Mudanças em relação à v1.26.0
+########################################################################
+
+========================================================================
+1. ANIMAÇÕES NOVAS (Singles e Doubles)
+========================================================================
+  - Se feriu na confusão: o Pokémon cambaleia, pende para trás e se
+    joga de cabeça no chão. O HP cai na hora da batida.
+  - Tentou agir e continua congelado: o Pokémon empurra o gelo por
+    dentro três vezes, o bloco balança e racha, e as rachaduras
+    congelam de novo.
+
+========================================================================
+2. MISSED
+========================================================================
+  - O desvio agora acontece no momento em que o golpe iria acertar.
+    Antes o Pokémon desviava primeiro e só depois o golpe começava.
+  - Vale para todo golpe com animação, inclusive as genéricas e os que
+    acertam um alvo e erram o outro. Golpe sem animação mostra só o
+    desvio, como antes.
+
+========================================================================
+3. AJUSTE
+========================================================================
+  - Novidades: no primeiro toque em um demonstrativo de status, o
+    Pokémon não aparecia, só a sombra. Corrigido.
+
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.26.0
 https://github.com/mviniciushu3-code/PBS2/tree/1931276be2
 Publicada em 28/12/2026 às 12:16 (horário de Brasília)
