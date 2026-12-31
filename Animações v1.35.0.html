@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animações — v1.34.1</title>
+<title>Animações — v1.35.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--font-body:Poppins,system-ui,sans-serif}
@@ -100,7 +100,7 @@ button:focus-visible{outline:2px solid #6fe3b4;outline-offset:2px}
 .pk-ico.st-h{ position:relative; overflow:visible !important; } .hd-b.st-t, .hd-b.st-g{ z-index:1; } .hd-b[hidden]{ display:none; } .bt-sprite[class*=" st-"] .pk-ico.hd-on{ --stf: ; filter:none; }   /* v1.21.0: cor do status e bloco de gelo */
 .pk-ico.fm-on{ position:relative; overflow:visible !important; background-size:0 0 !important; } .pk-ico.fm-on > :not(.fm-c){ visibility:hidden !important; } .fm-c{ position:absolute; left:-16px; top:-30px; width:72px; height:72px; max-width:none; pointer-events:none; } .pk-ico.fm-on > .fm-c{ visibility:inherit !important; }
 </style></head><body><main>
-<h1>Animações — v1.34.1</h1>
+<h1>Animações — v1.35.0</h1>
 <h2>Clima e terreno na tela inteira (v1.11.2; mais fortes no campo, mais fracos longe dele)</h2><div id="tl"></div><div class="row" id="tlb"></div><div class="row" id="tlr" style="margin-top:6px"></div><div class="row" id="tlc" style="margin-top:6px"></div>
 <h2>Golpes e efeitos</h2>
 <div id="battleContent"><div class="dbl-field"><div class="bt-field" id="F"><div class="bt-field-side bt-field-cpu"></div><div class="bt-field-side bt-field-me"></div></div></div></div>
@@ -8553,7 +8553,7 @@ stat('sleep', ronco({ dur: 2620, te: 300, n: 3 })); stat('dormindo', ronco({ ini
 const PG = (c, P) => { c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); };
 const corta = (P, m, n) => { const O = []; for(let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length], u = (a[0] - m[0]) * n[0] + (a[1] - m[1]) * n[1], v = (b[0] - m[0]) * n[0] + (b[1] - m[1]) * n[1]; if(u <= 0) O.push(a); if(u < 0 !== v < 0 && u !== v){ const k = u / (u - v); O.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } } return O; };
 // onde o bloco fica: três formatos prontos (alto, quadrado, largo); s = tamanho de 1 ponto da arte, fx = ajuste de largura
-const BA = [.72, 1, 1.38], ONDE = b => { const W = b.w + 11 * b.e, H = b.h + 9 * b.e, a = W / H, k = a < .85 ? 0 : a < 1.18 ? 1 : 2, s = H / 352, fx = Math.max(.86, Math.min(1.35, W / (352 * BA[k] * .98) / s)); return { k, s, fx, x: b.x, y: b.g + 3 * b.e - 196 * s, hw: (192 * BA[k] + 40) * s * fx, top: b.g + 3 * b.e - (196 + 236) * s, bot: b.g + 3 * b.e + 40 * s, W, H }; };
+const BA = [.72, 1, 1.38], ONDE = b => { const W = b.w + 11 * b.e, H = b.h + 9 * b.e, a = W / H, k = a < .85 ? 0 : a < 1.18 ? 1 : 2, s = H / 352, fx = Math.max(.86, Math.min(2.2, W / (352 * BA[k] * .98) / s)); return { k, s, fx, x: b.x, y: b.g + 3 * b.e - 196 * s, hw: (192 * BA[k] + 40) * s * fx, top: b.g + 3 * b.e - (196 + 236) * s, bot: b.g + 3 * b.e + 40 * s, W, H }; };
 // geada: ramos de gelo que saem do peito para as pontas, só dentro do desenho do Pokémon
 let GC, GM; const MASC = (T, b) => { const i = ACHA(T), s = i && i.s, R = s && s.r; if(!R || !R.a) return null; const B = s._cx || (s._cx = VIVO.caixa(s)), N = HD_N; if(!GM) GM = document.createElement('canvas'); GM.width = B.w; GM.height = B.h; const m = GM.getContext('2d'), D = m.createImageData(B.w, B.h); for(let y = 0; y < B.h; y++) for(let x = 0; x < B.w; x++) D.data[(y * B.w + x) * 4 + 3] = R.a[((y + B.y + 10) * N + x + B.x + 10) * 4 + 3]; m.putImageData(D, 0, 0); return i; };
 const GEADA = (c, T, b, p, a) => { const i = p > 0 && a > 0 && VI.ggea && MASC(T, b); if(!i) return; const W = 400, H = Math.max(120, Math.min(640, Math.round(400 * b.h / b.w))); if(!GC) GC = document.createElement('canvas'); GC.width = W; GC.height = H; const g = GC.getContext('2d'), q = Math.min(9.99, p * 10), f = Math.floor(q), z = Math.max(W, H); g.save(); g.translate(W / 2, H / 2); g.scale(W / z, H / z); fr(g, 'ggea', f, 0, 0, z, {}); if(f < 9 && q % 1 > .02) fr(g, 'ggea', f + 1, 0, 0, z, { a: q % 1 }); g.restore(); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = false; if(i.sx < 0){ g.translate(W, 0); g.scale(-1, 1); } g.drawImage(GM, 0, 0, W, H); c.save(); c.globalAlpha *= a; c.drawImage(GC, b.x0, b.y0, b.w, b.h); c.restore(); };

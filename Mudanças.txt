@@ -2,6 +2,74 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.35.0
+Mudanças em relação à v1.34.1
+########################################################################
+
+========================================================================
+1. DEFINIR RNG: CATEGORIAS
+========================================================================
+  - O que é perguntado agora é dividido em 5 categorias, cada uma com o
+    seu ON / OFF (menu do campo e engrenagem):
+      Move · Duração · Status NV · Troca forçada · Fim do turno
+
+========================================================================
+2. DEFINIR RNG: JANELAS NOVAS
+========================================================================
+  Move
+  - Empate de Speed também nas trocas, na Mega Evolução, nas habilidades
+    ao entrar em campo e no fim do turno.
+  - King's Rock, Razor Fang e Stench: flinch depois do último efeito
+    secundário do golpe (só se o golpe não tem flinch próprio).
+  - Contato, dentro do próprio golpe: Static, Flame Body, Poison Point,
+    Effect Spore, Cute Charm e Poison Touch. Cursed Body também.
+  - Focus Band: janela própria quando o golpe derrubaria.
+  - Acupressure (qual stat) e Sleep Talk (qual golpe).
+  - Protect e parecidos e Ally Switch: janela com a chance atual quando
+    são usados em turnos seguidos.
+  Duração
+  - Confusão, golpes que prendem o usuário (Outrage e parecidos) e
+    golpes que prendem o alvo (Whirlpool e parecidos).
+  Troca forçada
+  - Roar, Whirlwind, Dragon Tail, Circle Throw e Red Card: quem entra.
+  Fim do turno
+  - Shed Skin, Healer, Harvest e Moody.
+
+========================================================================
+3. DEFINIR RNG: CHANCES JUNTAS, 101% E P1 / P2
+========================================================================
+  - No fim da janela do golpe aparecem as chances juntas:
+      Sem Full Para + Conectar
+      Conectar + efeito secundário
+      Sem Full Para + Conectar + efeito secundário
+    O mesmo vale para confusão, Attract, sono e congelamento.
+  - Golpe de status que não verifica precisão (Roar, Yawn, Toxic de um
+    tipo Poison, No Guard...) não abria a janela. Agora abre com 101%.
+  - Precisão que só passou de 100% com aumentos mostra 100%, não 101%.
+  - P1 e P2 têm etiqueta própria, como a CPU.
+  - No empate entre golpes a ordem da lista agora é fixa: antes o
+    sorteado vinha sempre em primeiro.
+
+========================================================================
+4. FIM DO TURNO
+========================================================================
+  - Os efeitos do fim do turno seguem a Speed (Trick Room inverte). Antes
+    o lado do Player 1 vinha sempre primeiro.
+
+========================================================================
+5. UNDO
+========================================================================
+  - Um toque mostra de novo toda a animação do turno.
+  - Dois toques voltam o turno direto, como antes.
+
+========================================================================
+6. BLOCO DE GELO
+========================================================================
+  - O bloco cobre o Pokémon inteiro. Ele ficava com o tamanho antigo
+    quando o sprite carregava depois, o que aparecia mais no Imersivo 3D.
+  - Nos estilos sem sprite animado, a largura segue a do Pokémon.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.34.1
 https://github.com/mviniciushu3-code/PBS2/tree/aab6d9a217
 Publicada em 31/12/2026 às 19:03 (horário de Brasília)
