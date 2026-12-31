@@ -2,10 +2,8 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
-POKÉMON BATTLE STUDIO — v1.25.0
-https://github.com/mviniciushu3-code/PBS2/tree/18a0400c0d
-Publicada em 30/12/2026 às 23:21 (horário de Brasília)
-Mudanças em relação à v1.24.0
+POKÉMON BATTLE STUDIO — v1.27.0
+Mudanças em relação à v1.26.0
 ########################################################################
 
 ========================================================================
@@ -19,13 +17,12 @@ Mudanças em relação à v1.24.0
 ========================================================================
 2. TRANSFORMAÇÃO (Singles e Doubles)
 ========================================================================
-  - A mudança de forma (Castform, Aegislash, Ditto...) tem animação em
-    todos os tipos de campo e em todos os estilos de sprite. Antes só
-    existia no Imersivo 3D.
+  - Animação refeita em todos os tipos de campo e estilos de sprite: o
+    contorno anda de uma forma até a outra, como no Imersivo 3D.
   - Sombra e reflexo mudam de forma junto com o Pokémon, também na
     Mega Evolução.
   - Quem muda de forma ao entrar (Castform, Ditto...) entra na forma
-    normal e só depois se transforma.
+    normal e só depois se transforma, também no começo da batalha.
   - Mega Evolução com animação para todos os Pokémon. Dragalge e
     outras Megas de Pokémon Legends: Z-A não tinham.
   - Mega Meowstic usa o desenho certo.
@@ -58,6 +55,119 @@ Mudanças em relação à v1.24.0
   - Pause fica indisponível por um instante no começo das animações,
     para não ser tocado sem querer.
   - Saiu o texto "sem PP: Struggle ou trocar".
+
+########################################################################
+POKÉMON BATTLE STUDIO — v1.26.0
+https://github.com/mviniciushu3-code/PBS2/tree/1931276be2
+Publicada em 28/12/2026 às 12:16 (horário de Brasília)
+Mudanças em relação à v1.25.0
+########################################################################
+
+========================================================================
+1. SPRITES PISCANDO
+========================================================================
+  - O balanço dos Pokémon sem animação própria foi refeito: antes cada
+    sprite tinha até duas animações presas a ele, religadas a cada
+    toque na tela e a cada linha do turno. Agora é um relógio só.
+  - A pokébola usa menos memória: 1 imagem no lugar de 40.
+
+========================================================================
+2. VITÓRIA, DERROTA, EMPATE E PLACAR (Singles e Doubles)
+========================================================================
+  - Fim de batalha: placa 3D de Vitória, Derrota ou Empate no material
+    do cenário. Quem venceu comemora pulando.
+  - No Player 1 x Player 2, a placa é sempre a de Vitória, e quem pula
+    é o lado que venceu.
+  - Modo Infinito com placar: a placa do placar aparece quando uma
+    equipe inteira cai, e o número sobe na hora.
+  - Undo, Redo e Modo Rápido não repetem essas animações.
+
+========================================================================
+3. VELOCIDADE DO SPRITE
+========================================================================
+  - O HP também muda a velocidade da animação do Pokémon: barra verde
+    100%, amarela 67%, vermelha 50%.
+  - Os status continuam como estavam (Paralysis 50%, Sleep 33%,
+    Freeze parado). Com os dois, vale o mais lento.
+
+========================================================================
+4. AJUSTES
+========================================================================
+  - Sombra e reflexo no chão acompanham o balanço do Pokémon.
+  - O −% da Sandstorm não sai mais em cima do −% do recuo: quando o
+    mesmo Pokémon perde ou ganha HP duas vezes seguidas, a segunda
+    etiqueta espera a primeira sair.
+  - Escolha do próximo Pokémon (Doubles): Esquerda e Direita com o
+    mesmo tamanho de letra.
+  - A janela Status e condições abre no centro da tela.
+
+########################################################################
+POKÉMON BATTLE STUDIO — v1.25.0
+https://github.com/mviniciushu3-code/PBS2/tree/03d2f1ec3f
+Publicada em 28/12/2026 às 11:04 (horário de Brasília)
+Mudanças em relação à v1.24.0
+########################################################################
+
+========================================================================
+1. POKÉBOLA (Singles e Doubles)
+========================================================================
+  - Animação nova de entrada e de saída. A bola fica inteira o tempo
+    todo: não se abre mais ao meio.
+  - Saindo: a luz vermelha sai do botão da bola, cobre o Pokémon e o
+    leva de volta para dentro.
+  - Entrando: a bola é arremessada, a luz sai do botão e vira o
+    Pokémon.
+
+========================================================================
+2. TRANSFORMAÇÕES
+========================================================================
+  - Correção: a animação de mudança de forma (Aegislash, Morpeko...)
+    só aparecia no Imersivo 3D. Agora aparece em todos os campos, em
+    todos os cenários e com todos os estilos de sprite.
+
+========================================================================
+3. MOVIMENTO DOS POKÉMON
+========================================================================
+  - O movimento de respiração do Imersivo 3D agora vale em todos os
+    campos e cenários, para todo Pokémon sem animação própria.
+  - Fica mais lento com Paralysis e Sleep e para com Freeze. O botão
+    que desliga a animação dos sprites também o desliga.
+
+========================================================================
+4. DANO DE SANDSTORM E BERRIES
+========================================================================
+  - Dano de Sandstorm: animação nova, no estilo do Champions.
+  - Berries: o Pokémon come a Berry em três mordidas, e só depois
+    aparece o efeito dela (HP, status, dano reduzido...).
+
+========================================================================
+5. MISS
+========================================================================
+  - Direção corrigida: nos Pokémon de cima (CPU / Player 2) o golpe
+    passa de baixo para cima; nos do Player 1, de cima para baixo.
+  - Efeito do golpe passando no vazio mais bem desenhado.
+
+========================================================================
+6. ORDEM DE SPEED (Doubles)
+========================================================================
+  - O bloco fica cinza assim que começa a animação do golpe daquele
+    Pokémon.
+  - Speed tie: os empatados ficam juntos em uma base única em 3D, no
+    lugar da linha tracejada.
+  - Sprites menores dentro dos blocos.
+
+========================================================================
+7. CLIMA, TERRENO E CONDIÇÕES DE CAMPO
+========================================================================
+  - Só golpes e a Mega Evolução os deixam mais fracos por um instante.
+    Status, stat changes, dano, Berries e pokébolas não mexem mais
+    neles.
+
+========================================================================
+8. POKÉBOLAS DO BANCO
+========================================================================
+  - Recolher as pokébolas também fecha o detalhe do Pokémon que
+    estava selecionado nelas.
 
 ########################################################################
 POKÉMON BATTLE STUDIO — v1.24.0
