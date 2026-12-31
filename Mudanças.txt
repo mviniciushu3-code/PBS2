@@ -2,6 +2,51 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.32.0
+Mudanças em relação à v1.31.0
+########################################################################
+
+========================================================================
+1. ITENS (Singles e Doubles)
+========================================================================
+  - Berry de redução de dano: o Pokémon come a Berry antes da animação
+    do golpe recebido. Vale também para golpes em área e de vários
+    hits.
+  - Leftovers, Shell Bell e Black Sludge: efeito do item, ícone ao lado
+    do Pokémon e animação de HP recuperado no sprite.
+  - Item consumido (Focus Sash, Weakness Policy, White Herb, Booster
+    Energy, Normal Gem, Eject Button, Red Card e outros): o mesmo efeito
+    com o ícone ao lado, sem a recuperação de HP. Item que não é
+    consumido não tem esse efeito. As Berries continuam só com a
+    animação de comer.
+  - Item removido (Knock Off, Thief, Covet, Magician, Pickpocket e
+    Corrosive Gas): o item sai do Pokémon, quica no chão e some.
+
+========================================================================
+2. COMMANDER (Doubles)
+========================================================================
+  - O Dondozo abre a boca e o Tatsugiri pula para dentro, em todos os
+    estilos de sprite e de campo.
+  - Correção: quando o Dondozo entrava por troca, o Tatsugiri entrava na
+    boca duas vezes.
+
+========================================================================
+3. SURF
+========================================================================
+  - Animação própria: a onda do Muddy Water com água azul. Em Doubles, a
+    água também sobe em volta do aliado.
+
+========================================================================
+4. CONFUSÃO, CONGELADO E MISSED
+========================================================================
+  - Se feriu na confusão: animação nova.
+  - Tentou agir e continua congelado: animação nova, com o bloco de gelo
+    em volta do Pokémon.
+  - Missed: em golpes de vários contatos (Close Combat, Acrobatics,
+    Icicle Crash, Liquidation, Poison Jab, Power Whip e X-Scissor), o
+    alvo desvia no primeiro contato, e não no último.
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.31.0
 https://github.com/mviniciushu3-code/PBS2/tree/6ced55e3cc
 Publicada em 31/12/2026 às 13:09 (horário de Brasília)
