@@ -2,6 +2,48 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.29.0
+Mudanças em relação à v1.28.0
+########################################################################
+
+========================================================================
+1. CAMPO DE BATALHA (Singles e Doubles)
+========================================================================
+  - Sair da página e voltar não deixa mais sprites invisíveis.
+  - Segurar o sprite de um Pokémon em campo abre os detalhes dele,
+    também no Imersivo 3D.
+  - Status volátil: ícone e turnos na mesma linha. Os ícones nunca mais
+    empurram o sprite, não importa quantos sejam.
+  - Detalhes de golpe e de Pokémon abrem no centro da página.
+
+========================================================================
+2. BANCO
+========================================================================
+  - Pokébolas e Pokémon um pouco maiores. O toque do Pokémon vai mais
+    para baixo e o da pokébola para cima, com um vão entre os dois. No
+    lado do oponente, onde a ordem é inversa, é ao contrário.
+  - O card aberto sozinho tem a largura da caixa de informações e
+    espaço em volta.
+
+========================================================================
+3. ORDEM DE SPEED (Doubles)
+========================================================================
+  - Os blocos voltam à cor normal assim que o turno acaba, menos os
+    nocauteados.
+  - Quem é escolhido para entrar no lugar de um nocauteado aparece com
+    a cor normal, não mais em azul-claro ou vermelho-claro.
+
+========================================================================
+4. MECÂNICAS (Singles e Doubles)
+========================================================================
+  - Encore em quem usou Fake Out ou First Impression e ainda vai agir:
+    neste turno usa o golpe e ele falha. Struggle só a partir do turno
+    seguinte. Antes virava Struggle na hora.
+  - Undo e Redo também mudam o placar em Singles.
+  - Doubles: a CPU nunca passa o turno sem ação.
+
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.28.0
 https://github.com/mviniciushu3-code/PBS2/tree/a82e29efd3
 Publicada em 31/12/2026 às 09:46 (horário de Brasília)
