@@ -2,6 +2,62 @@ MUDANÇAS DO POKÉMON BATTLE STUDIO
 (a versão mais nova fica sempre aqui em cima)
 
 ########################################################################
+POKÉMON BATTLE STUDIO — v1.25.0
+Mudanças em relação à v1.24.0
+########################################################################
+
+========================================================================
+1. CLIMA E TERRENO
+========================================================================
+  - Areia nova: grãos finos em lençóis que correm com o vento, sobre um
+    tom dourado leve. Vale para todos os tipos de campo.
+  - Todo clima e todo terreno chega e vai embora aos poucos. Nenhum
+    aparece pronto, nem no começo da batalha.
+
+========================================================================
+2. TRANSFORMAÇÃO (Singles e Doubles)
+========================================================================
+  - A mudança de forma (Castform, Aegislash, Ditto...) tem animação em
+    todos os tipos de campo e em todos os estilos de sprite. Antes só
+    existia no Imersivo 3D.
+  - Sombra e reflexo mudam de forma junto com o Pokémon, também na
+    Mega Evolução.
+  - Quem muda de forma ao entrar (Castform, Ditto...) entra na forma
+    normal e só depois se transforma.
+  - Mega Evolução com animação para todos os Pokémon. Dragalge e
+    outras Megas de Pokémon Legends: Z-A não tinham.
+  - Mega Meowstic usa o desenho certo.
+
+========================================================================
+3. HABILIDADES
+========================================================================
+  - Imposter: Ditto se transforma na hora em que a linha aparece no
+    log. Antes o desenho só mudava no fim do turno.
+  - Ditto sem habilidade informada no time usa Imposter.
+  - Thermal Exchange aumenta o Attack ao receber golpe de Fire.
+
+========================================================================
+4. FIM DO TURNO
+========================================================================
+  - Berry de cura (Sitrus Berry e outras) é usada logo depois do dano
+    de veneno, Burn e outros, antes do dano do próximo Pokémon.
+
+========================================================================
+5. PD
+========================================================================
+  - Durante a batalha, golpe que acerta mais de um alvo entra no PD já
+    com a redução de spread, igual ao Dano estimado.
+
+========================================================================
+6. BOTÕES
+========================================================================
+  - Bandeira, robô, opções, log e tela cheia ficam transparentes
+    enquanto há opção ou texto embaixo deles.
+  - Pause fica indisponível por um instante no começo das animações,
+    para não ser tocado sem querer.
+  - Saiu o texto "sem PP: Struggle ou trocar".
+
+########################################################################
 POKÉMON BATTLE STUDIO — v1.24.0
 https://github.com/mviniciushu3-code/PBS2/tree/adaa174da1
 Publicada em 28/12/2026 às 09:05 (horário de Brasília)
